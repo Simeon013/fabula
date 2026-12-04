@@ -1,7 +1,7 @@
 // Fabula · prototype n° 1 : une partie complète contre l'ordinateur (règles v1 de la bible).
 (function(){
 "use strict";
-const T=32,S=16,W=26,H=18,M=4,WIN=30,MAXT=15,KILL=2;let BVW=15,BVH=8.5;
+const T=32,S=16,W=26,H=18,M=4,KILL=2;let WIN=30,MAXT=15;let BVW=15,BVH=8.5;
 let zoom=1;const ZOOMS=[0.75,1,1.5,2];
 const P={deep:"#1f3a5f",water:"#2f5d8a",shallow:"#4b86b4",foam:"#9cc3dd",sand:"#d9b56a",sav:"#c89b3c",savD:"#a87b2a",
  grass:"#6a9a3a",grassD:"#4f7a2c",forest:"#2f5a2a",forestD:"#1d3d1c",hill:"#8a6a45",hillD:"#6b4f33",mount:"#7a7480",mountL:"#a7a0ad",
@@ -135,12 +135,12 @@ function genMap(s){seed=s;rnd=mulberry(s);map=[];
  if(![B,vA,vB,...al].every(p=>seen.has(key(...p))))return null;
  return{A,B,vA,vB,al}}
 
-function newGame(team){let g=null,s=Math.floor(Math.random()*99999);for(let i=0;i<60&&!g;i++)g=genMap(s+i*7919);
+function newGame(team,opts={}){WIN=opts.win||30;MAXT=opts.maxt||15;const aiT=opts.ai||AKAN,nA=opts.startN??3,nB=opts.aiStartN??3;let g=null,s=Math.floor(Math.random()*99999);for(let i=0;i<60&&!g;i++)g=genMap(s+i*7919);
  altars=g.al.map(([x,y],i)=>({x,y,team:null,v:i===0?2:1}));villages=[{x:g.vA[0],y:g.vA[1],team:"af"},{x:g.vB[0],y:g.vB[1],team:"ak"}];uid=0;parts=[];
- G={turn:1,cur:"af",over:null,units:[],forests:[],teams:{
-  af:{off:8,fer:0,foyer:{x:g.A[0],y:g.A[1],str:20,max:20,lvl:0},roster:team.slice(3),nInv:1,recit:false},
-  ak:{off:8,fer:0,foyer:{x:g.B[0],y:g.B[1],str:20,max:20,lvl:0},roster:AKAN.slice(3),nInv:1,recit:false}}};
- for(const[t,ks]of[["af",team],["ak",AKAN]]){const f=G.teams[t].foyer;for(const kk of [ks[0],ks[1],ks[2],null,null]){const p=freeNear(f.x,f.y);G.units.push(mkUnit(t,kk,p[0],p[1]))}}
+ G={turn:1,cur:"af",over:null,units:[],forests:[],opts,kills:{af:0,ak:0},teams:{
+  af:{off:opts.off??8,fer:0,foyer:{x:g.A[0],y:g.A[1],str:20,max:20,lvl:0},roster:team.slice(nA),nInv:1,recit:false},
+  ak:{off:opts.aiOff??8,fer:0,foyer:{x:g.B[0],y:g.B[1],str:20,max:20,lvl:0},roster:aiT.slice(nB),nInv:1,recit:false}}};
+ for(const[t,ks,n,ns]of[["af",team,nA,opts.sold??2],["ak",aiT,nB,opts.aiSold??2]]){const f=G.teams[t].foyer;for(const kk of [...ks.slice(0,n),...Array(ns).fill(null)]){const p=freeNear(f.x,f.y);G.units.push(mkUnit(t,kk,p[0],p[1]))}}
  explored=[...Array(H)].map(()=>Array(W).fill(0));for(const a of altars)for(const[dx,dy]of[[0,0],...D8])if(inB(a.x+dx,a.y+dy))explored[a.y+dy][a.x+dx]=1;drawBase();sel=null;selF=null;mode=null;
  const f=G.teams.af.foyer;centerOn(f.x+2,f.y+1);startTurn("af")}
 
@@ -246,19 +246,29 @@ function canFound(u){if(u.k||u.acted||G.teams[u.team].off<6)return false;const t
 
 // ---------- effets sur l'état ----------
 const incOf=t=>3+G.teams[t].foyer.lvl+2*villages.filter(v=>v.team===t).length,ferOf=t=>altars.filter(a=>a.team===t).reduce((s0,a)=>s0+a.v,0);
-function addFer(t,n){if(!n||G.over)return;G.teams[t].fer+=n;if(G.teams[t].fer>=WIN)gameOver(t,t==="af"?`Ta Ferveur atteint ${WIN} : les récits de tes Orishas l'emportent.`:`La Ferveur adverse atteint ${WIN} : les récits akan l'emportent.`)}
-function timeUp(){const a=G.teams.af.fer,b=G.teams.ak.fer,na=altars.filter(x=>x.team==="af").length,nb=altars.filter(x=>x.team==="ak").length;
+function addFer(t,n){if(!n||G.over)return;G.teams[t].fer+=n;if(t==="af")setTimeout(checkGoal,0);if(G.teams[t].fer>=WIN)gameOver(t,t==="af"?`Ta Ferveur atteint ${WIN} : les récits de tes Orishas l'emportent.`:`La Ferveur adverse atteint ${WIN} : les récits akan l'emportent.`)}
+// ---------- objectifs de mission ----------
+function goalState(){const g=G&&G.opts&&G.opts.goal;if(!g)return null;const na=altars.filter(a=>a.team==="af").length;
+ if(g.type==="autels")return{txt:`Tiens ${g.n} autels à la fin d'un tour`,prog:`${na}/${g.n}`,done:false};
+ if(g.type==="appel"){const inv=!G.teams.af.roster.includes(g.k);return{txt:`Invoque ${HEROES[g.k].name} et atteins ${g.fer} Ferveur`,prog:`${inv?"invoquée ✓":"à invoquer"} · ${G.teams.af.fer}/${g.fer}`,done:inv&&G.teams.af.fer>=g.fer}}
+ if(g.type==="kills")return{txt:`Vaincs ${g.n} Légendes adverses`,prog:`${G.kills.af}/${g.n}`,done:G.kills.af>=g.n};
+ if(g.type==="tenir")return{txt:`Garde ton Foyer et ${g.n} autels jusqu'à la fin du tour ${g.turn}`,prog:`autels ${na}/${g.n}`,done:false};
+ return null}
+function checkGoal(endAf){const g=G&&G.opts&&G.opts.goal;if(!g||G.over)return;const st=goalState(),na=altars.filter(a=>a.team==="af").length;
+ if(st.done||(endAf&&g.type==="autels"&&na>=g.n)||(endAf&&g.type==="tenir"&&G.turn>=g.turn&&na>=g.n&&G.teams.af.foyer.str>0))gameOver("af",G.opts.mission.outro)}
+function timeUp(){if(G.opts&&G.opts.goal){gameOver("ak",`Fin du tour ${MAXT} : l'objectif n'est pas atteint. Réessaie, la veillée n'est pas finie.`);return}const a=G.teams.af.fer,b=G.teams.ak.fer,na=altars.filter(x=>x.team==="af").length,nb=altars.filter(x=>x.team==="ak").length;
  const w=a!==b?(a>b?"af":"ak"):na!==nb?(na>nb?"af":"ak"):null;
  gameOver(w,`Fin du tour ${MAXT}. Ferveur : toi ${a}, adversaire ${b}.`+(a===b?(w?` Égalité départagée par les autels (${na} contre ${nb}).`:" Égalité parfaite."):""))}
 function hurt(v,n,by){if(v.oubli||n<=0)return 0;if(v.shield){const s=Math.min(v.shield.v,n);v.shield.v-=s;n-=s;if(v.shield.v<=0)v.shield=null}v.pv-=n;if(v.pv<=0)fall(v,by);return n}
 function fall(v,by){puff(v.x,v.y,v.team==="af"?[P.af,P.white,P.gold]:[P.ak,P.white,P.ochre]);
  if(v.k){let t=2;if(live().some(o=>o.k==="oya"&&o.team===v.team&&o!==v&&cheb(o,v)<=3))t=1;v.oubli=t;v.fx=v.x;v.fy=v.y;v.pv=0;v.buf=[];v.shield=null;v.x=v.px=-9;v.y=v.py=-9;
-  log(`${name({k:v.k})} est oublié${["oshun","oya","yemoja","yaa","asase"].includes(v.k)?"e":""} pour ${t} tour${t>1?"s":""}. +${KILL} Ferveur pour ${by==="af"?"toi":"l'adversaire"}.`,by==="af"?"ok":"ia");addFer(by,KILL)}
+  log(`${name({k:v.k})} est oublié${["oshun","oya","yemoja","yaa","asase"].includes(v.k)?"e":""} pour ${t} tour${t>1?"s":""}. +${KILL} Ferveur pour ${by==="af"?"toi":"l'adversaire"}.`,by==="af"?"ok":"ia");if(G.kills)G.kills[by]++;addFer(by,KILL);checkGoal()}
  else{G.units.splice(G.units.indexOf(v),1);log(`Un soldat ${v.team==="af"?"à toi":"adverse"} tombe.`,v.team==="af"?"ia":"ok")}
  if(sel===v)sel=null}
 function puff(x,y,cols){if(!tileSeen(x,y))return;for(let i=0;i<26;i++)parts.push({x:x*T+16+(Math.random()-.5)*14,y:y*T+16+(Math.random()-.5)*14,vx:(Math.random()-.5)*3,vy:-Math.random()*3,life:1,c:cols[i%cols.length]})}
 function gameOver(t,why){if(G.over)return;G.over={win:t,why};mode=null;setTimeout(()=>{$("finT").textContent=t==="af"?"Victoire !":t?"Défaite":"Égalité";$("finP").textContent=why;
  $("finS").innerHTML=`<span>${G.turn} tours</span><span>Ta Ferveur : ${G.teams.af.fer}</span><span>Ferveur adverse : ${G.teams.ak.fer}</span><span>Autels tenus : ${altars.filter(a=>a.team==="af").length}/${altars.length}</span>`;
+ if(G.opts.mission)campFin(t==="af");else{$("rejouer").textContent="Rejouer";$("finCamp").hidden=true}
  $("fin").hidden=false;$("menu").hidden=true;S_("fin",t!=="ak");updatePanel()},1100)}
 
 // ---------- tour par tour ----------
@@ -280,7 +290,7 @@ function startTurn(team){if(G.over)return;G.cur=team;const me=G.teams[team],firs
 function endTurn(team){if(G.over)return;
  for(const u of live().filter(u=>u.team===team)){const a=altarAt(u.x,u.y);if(a&&a.team!==team){a.team=team;log(team==="af"?`${name(u)} prend un autel : +${a.v} Ferveur par tour.`:`L'adversaire prend un autel.`,team==="af"?"ok":"ia")}
   const v=villageAt(u.x,u.y);if(v&&v.team!==team){v.team=team;log(team==="af"?`${name(u)} prend un village adverse.`:`L'adversaire prend un de tes villages.`,team==="af"?"ok":"ia")}}
- if(team==="af")startTurn("ak");else{if(G.turn>=MAXT){timeUp();return}G.turn++;startTurn("af")}}
+ if(team==="af"){checkGoal(true);if(G.over)return;startTurn("ak")}else{if(G.turn>=MAXT){timeUp();return}G.turn++;startTurn("af")}}
 let bannerT=0;function banner(txt,ia,sub){const el=$("bandeau");el.textContent=txt;if(sub){const s0=document.createElement("small");s0.textContent=sub;el.appendChild(s0)}el.className="on"+(ia?" ia":"");clearTimeout(bannerT);bannerT=setTimeout(()=>{el.className=ia?"ia":""},1500)}
 function log(txt,cls){const j=$("journal"),s=document.createElement("span");s.textContent=txt;if(cls)s.className=cls;j.appendChild(s);while(j.children.length>3)j.removeChild(j.firstChild);setTimeout(()=>{if(s.parentNode)s.remove()},9000)}
 
@@ -344,7 +354,7 @@ function recruit(t){const me=G.teams[t],c=soldierCost(t),p=freeNear(me.foyer.x,m
 function upgrade(t){const me=G.teams[t],f=me.foyer;if(me.off<10||f.lvl>=3)return false;me.off-=10;f.lvl++;f.str+=5;f.max+=5;if(t==="af")S_("achat");log(t==="af"?`Foyer renforcé : solidité ${f.str}, +1 Offrande par tour.`:"L'adversaire renforce son Foyer.",t==="af"?"ok":"ia");return true}
 function invoke(t,k){const me=G.teams[t],c=invokeCost(t),p=freeNear(me.foyer.x,me.foyer.y);if(me.off<c||!p||!me.roster.includes(k))return false;
  me.off-=c;me.nInv++;me.roster=me.roster.filter(x=>x!==k);const u=mkUnit(t,k,p[0],p[1]);G.units.push(u);puff(p[0],p[1],[P.gold,P.white,P[t]]);S_("pouvoir",k);
- log(t==="af"?`${HEROES[k].name} répond à ton appel !`:`L'adversaire invoque ${HEROES[k].name}.`,t==="af"?"ok":"ia");computeVis();return u}
+ log(t==="af"?`${HEROES[k].name} répond à ton appel !`:`L'adversaire invoque ${HEROES[k].name}.`,t==="af"?"ok":"ia");computeVis();checkGoal();return u}
 function recit(t){const me=G.teams[t];if(me.recit||G.teams[other(t)].fer-me.fer<6)return false;me.recit=true;for(const u of G.units)if(u.team===t)u.cd=0;
  log(t==="af"?"Dernier récit : tous tes pouvoirs sont rechargés !":"L'adversaire raconte son Dernier récit : ses pouvoirs sont rechargés.",t==="af"?"ok":"ia");return true}
 
@@ -418,12 +428,13 @@ function bestAttack(u,x,y){let best=null;for(const tg of targetsFrom(u,x,y,false
   if(rangeOf(u)===1&&!dies){const r=riposteOf(v);s-=r>=u.pv?(u.k?9:3):r*.6}}
  if(!best||s>best.s)best={s,tg}}return best}
 async function aiTurn(tm="ak"){const me=G.teams[tm];dcache.clear();await sleep(reduce?200:700);if(G.over)return;
+ if(tm==="ak"&&G.opts.aiSleep>=G.turn){endTurn(tm);return}
  if(G.teams[other(tm)].fer-me.fer>=6&&live().some(u=>u.team===tm&&u.k&&u.cd>1))recit(tm);
  // Foyer : invoquer, recruter, renforcer
- while(me.roster.length&&me.off>=invokeCost(tm)){if(!invoke(tm,me.roster[0]))break;await sleep(250)}
+ if(!(tm==="ak"&&G.opts.aiNoBuy))while(me.roster.length&&me.off>=invokeCost(tm)){if(!invoke(tm,me.roster[0]))break;await sleep(250)}
  const sold=()=>live().filter(u=>u.team===tm&&!u.k).length,wantV=villages.filter(v=>v.team===tm).length<4;
- if(me.off>=14&&me.foyer.lvl<3&&G.turn>=7)upgrade(tm);
- while(sold()<Math.min(10,2+Math.floor(G.turn/2))&&me.off>=soldierCost(tm)+(wantV&&sold()>=3?6:0)){if(!recruit(tm))break}
+ if(!(tm==="ak"&&G.opts.aiNoBuy)&&me.off>=14&&me.foyer.lvl<3&&G.turn>=7)upgrade(tm);
+ if(!(tm==="ak"&&G.opts.aiNoBuy))while(sold()<Math.min(10,2+Math.floor(G.turn/2))&&me.off>=soldierCost(tm)+(wantV&&sold()>=3?6:0)){if(!recruit(tm))break}
  updatePanel();
  const order=live().filter(u=>u.team===tm&&!u.acted).sort((a,c)=>(c.k?1:0)-(a.k?1:0)||Math.min(...foesOf(a).map(v=>man(v,a)),99)-Math.min(...foesOf(c).map(v=>man(v,c)),99));
  for(const u of order){if(G.over)return;if(u.oubli||!G.units.includes(u)||u.acted)continue;await aiUnit(u);await sleep(reduce?50:160)}
@@ -566,7 +577,7 @@ function updatePanel(){if(!G)return;const me=G.teams.af,foe=G.teams.ak,my=G.cur=
   if(live().some(u=>u.team==="af"&&canAct(u)))btn("Unité suivante","t-o",nextUnit,busy,"Chemin")}
  if(my&&!me.recit&&foe.fer-me.fer>=6)btn("Dernier récit","t-o",()=>{recit("af");updatePanel()},busy,"Conte","1 fois");
  const fin=$("bFin");fin.disabled=!my||busy;fin.classList.toggle("pret",my&&!busy&&!live().some(u=>u.team==="af"&&canAct(u))&&!(me.roster.length&&me.off>=invokeCost("af")));
- OBJ=objectif();const hc=hint();$("conseil").innerHTML=(OBJ?`<span class="obj" role="button" tabindex="0"><b>Objectif</b> · ${OBJ.t}</span>`:"")+(hc&&(!OBJ||!hc.includes("Fin du tour")||!OBJ.t.includes("Fin du tour"))?`<span class="hc">${hc}</span>`:"");
+ OBJ=objectif();const hc=hint();const gs=goalState();$("conseil").innerHTML=(gs?`<span class="mis"><b>Mission</b> · ${gs.txt} <i>(${gs.prog})</i></span>`:"")+(OBJ?`<span class="obj" role="button" tabindex="0"><b>Objectif</b> · ${OBJ.t}</span>`:"")+(hc&&(!OBJ||!hc.includes("Fin du tour")||!OBJ.t.includes("Fin du tour"))?`<span class="hc">${hc}</span>`:"");
  const ob=$("conseil").querySelector(".obj");if(ob)ob.onclick=()=>{if(!OBJ)return;if(OBJ.u&&!locked())select(OBJ.u);if(OBJ.foyer&&!locked())selectFoyer("af");if(OBJ.x!=null)panTo(OBJ.x,OBJ.y)};
  requestAnimationFrame(()=>{const b=$("bas");if(b)$("partie").style.setProperty("--basH",(b.offsetHeight+14)+"px")})}
 $("bFin").addEventListener("click",()=>{if(locked())return;sel=null;selF=null;mode=null;closeInvoc();endTurn("af")});
@@ -789,18 +800,18 @@ function drawLogo(c){const txt="FABULA",gap=1,pad=4;let w=pad*2;for(const ch of 
  for(const[a,b2,yy]of mask)if(yy===0&&!set.has(a+","+(b2-1)))px("#ffffff",a,b2)}
 drawLogo($("logo"));
 paintIco($("icOff"),"Offrandes");paintIco($("icFer"),"Ferveur");paintIco($("icAut"),"Autel");paintIco($("icMenu"),"Réglages");document.querySelectorAll("canvas[data-ic]").forEach(c=>paintIco(c,c.dataset.ic));
-const show=id=>{for(const s of ["titre","equipe","partie"])$(s).hidden=s!==id;if(id==="partie")resize()};
+const show=id=>{for(const s of ["titre","equipe","partie","campagne","veillee"])$(s).hidden=s!==id;if(id==="partie")resize()};
 const sonTxt=()=>{const on=!window.SFX||SFX.on;$("bSon1").textContent=$("mSon").textContent=on?"Son : activé":"Son : coupé"};sonTxt();
 for(const id of ["bSon1","mSon"])$(id).addEventListener("click",()=>{if(window.SFX)SFX.toggle();sonTxt()});
-$("bJouer").addEventListener("click",()=>{S_("select");show("equipe");renderPicks()});
+$("bJouer").addEventListener("click",()=>{S_("select");CAMP=null;show("equipe");renderPicks()});
 $("bRetour").addEventListener("click",()=>show("titre"));
 const aideOpen=()=>{$("aide").hidden=false;$("aFerme").focus()};
 $("bAide1").addEventListener("click",aideOpen);$("mAide").addEventListener("click",()=>{$("menu").hidden=true;aideOpen()});
 $("aFerme").addEventListener("click",()=>{$("aide").hidden=true;try{localStorage.setItem("fabula-aide","vue")}catch(e){}});
 $("bMenu").addEventListener("click",()=>{$("menu").hidden=false});$("mReprendre").addEventListener("click",()=>{$("menu").hidden=true});
 $("mBrouillard").addEventListener("click",e=>{fogOn=!fogOn;e.currentTarget.textContent=fogOn?"Brouillard : activé":"Brouillard : désactivé"});
-$("mQuitter").addEventListener("click",()=>{$("menu").hidden=true;G=null;show("titre")});
-$("rejouer").addEventListener("click",()=>{$("fin").hidden=true;G=null;show("equipe");renderPicks()});
+$("mQuitter").addEventListener("click",()=>{$("menu").hidden=true;G=null;if(CAMP){show("campagne");renderCamp()}else show("titre")});
+$("rejouer").addEventListener("click",()=>{$("fin").hidden=true;G=null;if(CAMP)startMission(CAMP);else{show("equipe");renderPicks()}});
 $("finTitre").addEventListener("click",()=>{$("fin").hidden=true;G=null;show("titre")});
 document.addEventListener("keydown",e=>{if(e.key==="Escape"){if(!$("aide").hidden)$("aide").hidden=true;else if(!$("menu").hidden)$("menu").hidden=true;else if(mode){mode=null;powTiles=null;updatePanel()}else if(!$("invoc").hidden)closeInvoc();else if(G&&!$("partie").hidden)$("menu").hidden=false}});
 function renderPicks(){const box=$("picks");box.innerHTML="";
@@ -812,14 +823,94 @@ function renderPicks(){const box=$("picks");box.innerHTML="";
   e.addEventListener("click",()=>{const j=picks.indexOf(k);if(j>=0)picks.splice(j,1);else if(picks.length<5)picks.push(k);S_("select");renderPicks();info()});box.appendChild(e)}
  const c=$("commencer");c.disabled=picks.length!==5;c.textContent=picks.length===5?"Au combat":`Encore ${5-picks.length}`;
  if(!$("pickInfo").textContent)$("pickInfo").textContent="Survole ou touche une Légende pour voir son pouvoir.";}
+// ---------- Campagne : chapitre 1, les Orishas ----------
+const MISSIONS=[
+ {id:"m1",titre:"Le premier autel",lecon:"Se déplacer, escorter, prendre un autel",k:"shango",team:["shango"],reward:"oya",
+  opts:{startN:1,sold:2,ai:[],aiStartN:0,aiSold:2,aiOff:0,aiNoBuy:true,aiSleep:3,win:99,maxt:8,goal:{type:"autels",n:2}},etoiles:[3,5],
+  veillee:[[null,"Approche-toi du feu. Ce soir, je te raconte comment les récits se disputent le monde."],
+   [null,"Dans les villages, on raconte encore les histoires des Orishas. Chaque récit leur donne de la force : on l'appelle la <b>Ferveur</b>."],
+   ["shango","Shango, maître du tonnerre, s'éveille près de ton Foyer. Mais les autels, ces pierres où l'on raconte les histoires, se sont tus."],
+   ["shango","Fais avancer Shango avec ses soldats et <b>termine ton tour sur deux autels</b>. Glisse-le, ou touche une case au loin : il s'y rendra."]],
+  outro:"Les autels chantent de nouveau. Dans le vent, une voix répond : Oya arrive."},
+ {id:"m2",titre:"L'appel",lecon:"Gagner des Offrandes, invoquer une Légende",k:"oya",team:["shango","oya","yemoja"],reward:"yemoja",
+  opts:{startN:2,sold:2,off:4,ai:["tano"],aiStartN:1,aiSold:2,aiOff:0,aiNoBuy:true,aiSleep:2,win:99,maxt:12,goal:{type:"appel",k:"yemoja",fer:8}},etoiles:[7,9],
+  veillee:[["oya","Oya, reine des vents et des tempêtes, a entendu les autels. Elle rejoint Shango."],
+   ["yemoja","Yemoja, la mère des eaux, attend encore au bord du fleuve. Pour l'appeler, il faut des <b>Offrandes</b>."],
+   [null,"Ton Foyer et tes villages t'en donnent à chaque tour. Quand tu en as assez, touche ton Foyer et <b>invoque</b>-la."],
+   ["tano","Prends garde : Tano, dieu du fleuve des Akan, raconte lui aussi ses histoires sur ces terres. Atteins <b>8 Ferveur</b> avant lui."]],
+  outro:"Yemoja rejoint le cercle. Les eaux protègent désormais tes Légendes."},
+ {id:"m3",titre:"Le tonnerre",lecon:"Utiliser les pouvoirs",k:"shango",team:["shango","oya","yemoja"],reward:"ochosi",
+  opts:{startN:3,sold:2,ai:["tano","anansi"],aiStartN:2,aiSold:2,aiOff:4,win:99,maxt:12,goal:{type:"kills",n:2}},etoiles:[6,9],
+  veillee:[["tano","Les conteurs akan n'aiment pas qu'on leur prenne leurs autels. Tano revient, et Anansi l'araignée l'accompagne."],
+   ["anansi","Anansi est le plus rusé des conteurs : il échange sa place avec n'importe qui. Ne le laisse pas t'embrouiller."],
+   ["shango","Chaque Légende a un <b>pouvoir</b> : la foudre de Shango frappe en ligne, l'ouragan d'Oya repousse, les bras de Yemoja protègent."],
+   [null,"Vaincs <b>deux Légendes adverses</b>. Elles ne disparaissent pas pour toujours : elles reviennent, comme toute bonne histoire."]],
+  outro:"Dans la forêt, un archer a vu ton tonnerre. Ochosi, le chasseur, te rejoint."},
+ {id:"m4",titre:"Les Akan approchent",lecon:"Défendre et contre-attaquer",k:"ochosi",team:["shango","oya","yemoja","ochosi"],reward:"esu",
+  opts:{startN:3,sold:2,off:6,ai:["yaa","sasabonsam","tano"],aiStartN:3,aiSold:3,aiOff:14,win:30,maxt:12,goal:{type:"tenir",turn:10,n:2}},etoiles:null,
+  veillee:[["yaa","Yaa Asantewaa, la reine mère d'Ejisu, rassemble ses guerriers. Son courage est resté dans toutes les mémoires."],
+   ["sasabonsam","Avec elle vient Sasabonsam, le monstre des forêts, invisible tant qu'il reste sous les arbres."],
+   ["ochosi","Ochosi attend au Foyer : sa flèche ne manque jamais. <b>Invoque-le</b> dès que tu peux."],
+   [null,"Tiens bon : garde ton Foyer et <b>au moins 2 autels jusqu'à la fin du tour 10</b>."]],
+  outro:"Les Akan saluent ta résistance. Le messager des carrefours, Èṣù, vient voir qui raconte si bien."},
+ {id:"m5",titre:"La grande veillée",lecon:"Une partie complète",k:"esu",team:["shango","oya","yemoja","ochosi","esu"],reward:null,
+  opts:{},etoiles:[11,13],
+  veillee:[["esu","Èṣù, messager des dieux, ouvre tous les chemins. Avec lui, ton cercle est complet."],
+   ["asase","En face, Asase Yaa, déesse de la Terre, réunit tous les conteurs akan."],
+   [null,"Cette fois, c'est une vraie joute : <b>30 Ferveur</b>, ou le meilleur récit à la fin du tour 15."],
+   ["shango","Que le tonnerre ouvre la veillée."]],
+  outro:"Ce soir, ton récit l'emporte. Mais les Akan ont encore bien des histoires à raconter… Chapitre 2 bientôt."}];
+let CAMP=null;
+// portrait du griot : ancien au bonnet, barbe blanche, boubou et kora
+function griotPortrait(){const c=document.createElement("canvas");c.width=c.height=32;const g=c.getContext("2d"),r=(col,x,y,w=1,h=1)=>{g.fillStyle=col;g.fillRect(x,y,w,h)};
+ const bg=g.createRadialGradient(16,22,2,16,22,22);bg.addColorStop(0,"#5a2a12");bg.addColorStop(1,"#1a1412");g.fillStyle=bg;g.fillRect(0,0,32,32);
+ r("#f08a3c",3,27,2,3);r("#f2d27a",3,28,1,2);r("#f08a3c",27,26,2,4);r("#f2d27a",28,27,1,2);
+ r("#7a2a6a",8,21,16,11);r("#a8448f",9,22,14,10);for(let i=0;i<5;i++)r("#f2d27a",10+i*3,25,1,1);for(let i=0;i<4;i++)r("#f2d27a",11+i*3,28,1,1);
+ r("#0d0907",11,4,10,3);r("#c94a2a",11,4,10,2);r("#f2d27a",12,5,1,1);r("#f2d27a",15,5,1,1);r("#f2d27a",18,5,1,1);
+ r("#0d0907",10,7,12,11);r("#6b3d24",11,7,10,10);r("#8a5232",12,8,6,5);r("#0d0907",13,10,2,1);r("#0d0907",17,10,2,1);r("#f6ebdc",13,10,1,1);r("#f6ebdc",17,10,1,1);
+ r("#e8e0d0",11,14,10,5);r("#f6ebdc",12,15,8,5);r("#e8e0d0",14,20,4,2);r("#6b3d24",14,14,4,1);
+ r("#8a5a2a",18,18,8,8);r("#c8903a",19,19,6,6);r("#5a3a1a",21,21,2,2);r("#8a5a2a",21,6,1,13);for(let i=0;i<4;i++)r("#f6ebdc",22+i,8+i*2,1,1);
+ r("#6b3d24",16,22,4,2);r("#6b3d24",22,25,3,2);return c}
+function campLoad(){try{return JSON.parse(localStorage.getItem("fabula-campagne"))||{}}catch(e){return{}}}
+function campSave(d){try{localStorage.setItem("fabula-campagne",JSON.stringify(d))}catch(e){}}
+function etoilesDe(m){if(m.id==="m4"){const na=altars.filter(a=>a.team==="af").length;return na>=4?3:na>=3?2:1}return G.turn<=m.etoiles[0]?3:G.turn<=m.etoiles[1]?2:1}
+function stars(n,max=3){return"★".repeat(n)+"☆".repeat(max-n)}
+function renderCamp(){const d=campLoad(),box=$("camList");box.innerHTML="";
+ MISSIONS.forEach((m,i)=>{const open=i===0||d[MISSIONS[i-1].id],e=document.createElement("button");e.type="button";e.className="mis-c"+(open?"":" lock")+(d[m.id]?" done":"");e.disabled=!open;
+  const n=document.createElement("span");n.className="num";n.textContent=String(i+1);e.appendChild(n);
+  const pc=portrait(m.k,56);pc.className="mp";e.appendChild(pc);
+  const t=document.createElement("span");t.className="mt";t.innerHTML=`<b>${m.titre}</b><small>${open?m.lecon:"Termine la mission précédente"}</small>`;e.appendChild(t);
+  const st=document.createElement("span");st.className="ms";st.textContent=d[m.id]?stars(d[m.id]):open?"Nouvelle":"🔒";e.appendChild(st);
+  e.addEventListener("click",()=>{S_("select");startVeillee(m)});box.appendChild(e)});
+ const cercle=["shango",...MISSIONS.filter(m=>d[m.id]&&m.reward).map(m=>m.reward)];$("camCercle").innerHTML="";for(const k of cercle){const c=portrait(k,40);c.title=HEROES[k].name;$("camCercle").appendChild(c)}
+ const tot=MISSIONS.reduce((a,m)=>a+(d[m.id]||0),0);$("camEt").textContent=`${tot} / ${MISSIONS.length*3} ★`}
+let VP=0,VM=null;
+function startVeillee(m){VM=m;VP=0;show("veillee");pageVeillee()}
+function pageVeillee(){const m=VM,[k,txt]=m.veillee[VP],pc=$("vPortrait");pc.innerHTML="";
+ if(k){const c=portrait(k,128);pc.appendChild(c);$("vNom").textContent=HEROES[k].name}else{pc.appendChild(griotPortrait());$("vNom").textContent="Le griot"}
+ $("vTitre").textContent=`Mission ${MISSIONS.indexOf(m)+1} · ${m.titre}`;$("vTexte").innerHTML=txt;
+ $("vDots").innerHTML=m.veillee.map((_,i)=>`<i class="${i===VP?"on":""}"></i>`).join("");
+ $("vSuivant").textContent=VP===m.veillee.length-1?"Au combat !":"Suivant";$("vTexte").classList.remove("in");void $("vTexte").offsetWidth;$("vTexte").classList.add("in")}
+$("vSuivant").addEventListener("click",()=>{S_("select");if(VP<VM.veillee.length-1){VP++;pageVeillee()}else startMission(VM)});
+$("vPasser").addEventListener("click",()=>startMission(VM));
+function startMission(m){CAMP=m;$("journal").innerHTML="";show("partie");newGame(m.team.slice(),Object.assign({mission:m},m.opts));}
+function campFin(win){const m=CAMP,d=campLoad();$("finCamp").hidden=false;$("rejouer").textContent=win?"Rejouer":"Réessayer";
+ if(win){const n=etoilesDe(m);$("finP").textContent=m.outro;d[m.id]=Math.max(d[m.id]||0,n);campSave(d);$("finT").textContent="Mission réussie !";
+  $("finS").innerHTML=`<span class="big-st">${stars(n)}</span><span>${G.turn} tours</span>`+(m.reward?`<span>${HEROES[m.reward].name} rejoint ton cercle !</span>`:"<span>Chapitre 1 terminé !</span>");
+  $("finCamp").textContent=MISSIONS.indexOf(m)<MISSIONS.length-1?"Mission suivante":"Campagne"}
+ else{$("finT").textContent="Mission échouée";$("finCamp").textContent="Campagne"}}
+$("finCamp").addEventListener("click",()=>{$("fin").hidden=true;const m=CAMP,i=MISSIONS.indexOf(m),win=G&&G.over&&G.over.win==="af";G=null;
+ if(win&&i<MISSIONS.length-1)startVeillee(MISSIONS[i+1]);else{show("campagne");renderCamp()}});
+$("bCamp").addEventListener("click",()=>{S_("select");show("campagne");renderCamp()});
+$("camRetour").addEventListener("click",()=>show("titre"));
 picks=["shango","oya","yemoja","esu","ochosi"];
-$("commencer").addEventListener("click",()=>{if(picks.length!==5)return;$("journal").innerHTML="";show("partie");newGame(picks.slice());
+$("commencer").addEventListener("click",()=>{if(picks.length!==5)return;CAMP=null;$("journal").innerHTML="";show("partie");newGame(picks.slice());
  let vue=null;try{vue=localStorage.getItem("fabula-aide")}catch(e){}if(!vue)setTimeout(aideOpen,900)});
 function resize(){const p=$("partie");if(p.hidden)return;const r=p.getBoundingClientRect();if(!r.width)return;
  let ps=r.width<760?1.6:r.width<1400?2:2.5;ps=Math.max(ps,r.width/(W*T*.92),r.height/(H*T*.92));
  cv.width=Math.round(r.width/ps);cv.height=Math.round(r.height/ps);BVW=cv.width/T;BVH=cv.height/T;ctx.imageSmoothingEnabled=false;if(G)clampCam()}
 addEventListener("resize",resize);
 window.__ft=()=>powTiles[0];window.__alt=()=>altars[0];window.__scr=(x,y)=>{const r=cv.getBoundingClientRect(),k=cv.width/r.width/zoom;return[r.left+((x+.5)*T-cam.x)/k,r.top+((y+.5)*T-cam.y)/k]};
-window.__fabula={get G(){return G},tap:(x,y)=>onTile(x,y),reachOf,targetsFrom,get sel(){return sel},setFast:v=>{FAST=v},setAuto:v=>{AUTO=v},endTurn,aiTurn,aiUnit,live,newGame,setFog:v=>{fogOn=v},show};
+window.__fabula={get G(){return G},tap:(x,y)=>onTile(x,y),reachOf,targetsFrom,get sel(){return sel},setFast:v=>{FAST=v},setAuto:v=>{AUTO=v},endTurn,aiTurn,aiUnit,live,newGame,setFog:v=>{fogOn=v},show,MISSIONS,startMission,checkGoal,goalState};
 requestAnimationFrame(frame);
 })();
