@@ -29,39 +29,39 @@ const BODY=["......oooo",".....osssso","....osssssso","....osesesso","....osssss
  "....occcccco","...osccccccso","..osscchhccsso","..osscchhccsso","..os.cccccc.so","..oo.dddddd.oo","....oddddddo",
  "....odddddddo","....occo.occo","....osso.osso","....osso.osso","...oooo..oooo"];
 const HEROES={
- shango:{name:"Shango",team:"af",origin:"Orisha du tonnerre · Yoruba",role:"Assaut",pv:6,atq:3,dep:2,cd:3,col:{s:P.skin,c:P.red,d:P.redD,h:P.white},
+ shango:{name:"Shango",team:"af",origin:"Orisha du tonnerre · Yoruba",role:"Assaut",pv:6,atq:3,dep:4,cd:3,col:{s:P.skin,c:P.red,d:P.redD,h:P.white},
   pow:"Foudre",powText:"2 dégâts à chaque ennemi en ligne droite, jusqu'à 3 cases.",pas:"Grondement",pasText:"+1 attaque s'il ne s'est pas déplacé ce tour.",
   acc:r=>{r(P.trunk,19,2,1,14);r(P.mountL,17,1,5,3);r(P.mountL,17,5,5,3)}},
- ogun:{name:"Ogun",team:"af",origin:"Orisha du fer et de la forge · Yoruba",role:"Armée",pv:7,atq:2,dep:2,cd:4,col:{s:P.skin,c:"#2f5a2a",d:"#1d3d1c",h:P.mountL},
+ ogun:{name:"Ogun",team:"af",origin:"Orisha du fer et de la forge · Yoruba",role:"Armée",pv:7,atq:2,dep:4,cd:4,col:{s:P.skin,c:"#2f5a2a",d:"#1d3d1c",h:P.mountL},
   pow:"Forge",powText:"Les alliés à 2 cases ou moins gagnent +1 attaque pendant 2 tours.",pas:"Défricheur",pasText:"Tant qu'il est sur la carte, les soldats coûtent 3 Offrandes au lieu de 4.",
   acc:r=>{r(P.mountL,17,14,6,2);r(P.trunk,16,14,2,3)}},
- oshun:{name:"Oshun",team:"af",origin:"Orisha de la rivière et de l'amour · Yoruba",role:"Soin",pv:5,atq:1,dep:2,cd:3,ranged:"souffle",range:2,col:{s:P.skinL,c:P.gold,d:P.ochre,h:P.white},
+ oshun:{name:"Oshun",team:"af",origin:"Orisha de la rivière et de l'amour · Yoruba",role:"Soin",pv:5,atq:1,dep:4,cd:3,ranged:"souffle",range:2,col:{s:P.skinL,c:P.gold,d:P.ochre,h:P.white},
   pow:"Eaux douces",powText:"Soigne 3 PV à un allié à 3 cases ou moins.",pas:"Charme",pasText:"Le premier ennemi qui l'attaque à chaque tour inflige 1 dégât de moins.",acc:r=>{}},
- oya:{name:"Oya",team:"af",origin:"Orisha des vents et des tempêtes · Yoruba",role:"Contrôle",pv:5,atq:2,dep:3,cd:3,col:{s:P.skin,c:P.purple,d:P.purpleD,h:P.ochre},
+ oya:{name:"Oya",team:"af",origin:"Orisha des vents et des tempêtes · Yoruba",role:"Contrôle",pv:5,atq:2,dep:5,cd:3,col:{s:P.skin,c:P.purple,d:P.purpleD,h:P.ochre},
   pow:"Ouragan",powText:"Pousse de 2 cases tous les ennemis autour d'elle. Ceux qui heurtent un obstacle subissent 1 dégât.",pas:"Gardienne du seuil",pasText:"Quand un allié à 3 cases ou moins est oublié, il revient 1 tour plus tôt.",acc:r=>{}},
- yemoja:{name:"Yemoja",team:"af",origin:"Mère des eaux et de l'océan · Yoruba",role:"Rempart",pv:8,atq:1,dep:2,cd:4,ranged:"souffle",range:2,col:{s:P.skin,c:P.water,d:P.deep,h:P.white},
+ yemoja:{name:"Yemoja",team:"af",origin:"Mère des eaux et de l'océan · Yoruba",role:"Rempart",pv:8,atq:1,dep:4,cd:4,ranged:"souffle",range:2,col:{s:P.skin,c:P.water,d:P.deep,h:P.white},
   pow:"Bras de la mère",powText:"Un allié à 2 cases ou moins reçoit un bouclier de 3 PV pendant 2 tours.",pas:"Mère de tous",pasText:"Les alliés à côté d'elle ripostent avec 1 dégât de plus.",acc:r=>{}},
- esu:{name:"Èṣù",team:"af",origin:"Messager des dieux, maître des carrefours · Yoruba",role:"Mobilité",pv:4,atq:2,dep:3,cd:3,col:{s:P.skin,c:P.red,d:P.black,h:P.white},
+ esu:{name:"Èṣù",team:"af",origin:"Messager des dieux, maître des carrefours · Yoruba",role:"Mobilité",pv:4,atq:2,dep:5,cd:3,col:{s:P.skin,c:P.red,d:P.black,h:P.white},
   pow:"Carrefour",powText:"Se téléporte sur une case libre à côté d'un autel visible.",pas:"Messager",pasText:"+1 case de vision, et traverse les cases occupées.",acc:r=>{}},
- ochosi:{name:"Ochosi",team:"af",origin:"Orisha chasseur, archer infaillible · Yoruba",role:"Tireur",pv:4,atq:2,dep:2,cd:3,ranged:"fleche",range:3,col:{s:P.skin,c:P.water,d:P.deep,h:P.ochre},
+ ochosi:{name:"Ochosi",team:"af",origin:"Orisha chasseur, archer infaillible · Yoruba",role:"Tireur",pv:4,atq:2,dep:4,cd:3,ranged:"fleche",range:3,col:{s:P.skin,c:P.water,d:P.deep,h:P.ochre},
   pow:"Flèche infaillible",powText:"3 dégâts à un ennemi visible jusqu'à 5 cases. La forêt ne le protège pas.",pas:"Chasseur",pasText:"Attaque à 3 cases de distance. +1 dégât contre les créatures.",acc:r=>{}},
- tano:{name:"Tano",team:"ak",origin:"Dieu de la rivière Tano · Akan",role:"Assaut",pv:6,atq:3,dep:2,cd:3,col:{s:P.skin,c:P.water,d:P.deep,h:P.foam},
+ tano:{name:"Tano",team:"ak",origin:"Dieu de la rivière Tano · Akan",role:"Assaut",pv:6,atq:3,dep:4,cd:3,col:{s:P.skin,c:P.water,d:P.deep,h:P.foam},
   pow:"Crue",powText:"Fonce jusqu'à 3 cases en ligne droite : 2 dégâts au premier ennemi touché, repoussé d'1 case.",pas:"Fils de la rivière",pasText:"Traverse les rivières sans pénalité.",
   acc:r=>{r(P.trunk,19,3,1,16);r(P.mountL,18,2,3,1);r(P.mountL,18,0,1,2);r(P.mountL,20,0,1,2);r(P.mountL,19,1,1,1)}},
- yaa:{name:"Yaa Asantewaa",team:"ak",origin:"Reine mère d'Ejisu · Ashanti",role:"Assaut",pv:6,atq:3,dep:2,cd:4,col:{s:P.skin,c:P.gold,d:P.red,h:P.af},
+ yaa:{name:"Yaa Asantewaa",team:"ak",origin:"Reine mère d'Ejisu · Ashanti",role:"Assaut",pv:6,atq:3,dep:4,cd:4,col:{s:P.skin,c:P.gold,d:P.red,h:P.af},
   pow:"Guerre du Tabouret d'or",powText:"Elle et les soldats à côté d'elle gagnent +2 attaque et +1 déplacement ce tour.",pas:"Résistance",pasText:"+1 attaque quand il lui reste moins de la moitié de ses PV.",
   acc:r=>{r(P.gold,8,6,8,2);r(P.af,9,6,2,1);r(P.af,13,6,2,1);r(P.mountL,19,7,1,11);r(P.gold,18,17,3,1)}},
- sasabonsam:{name:"Sasabonsam",team:"ak",origin:"Monstre des forêts · Akan",role:"Monstre",pv:9,atq:3,dep:2,cd:3,creature:true,col:{s:P.black,c:P.forestD,d:P.black,h:P.red},
+ sasabonsam:{name:"Sasabonsam",team:"ak",origin:"Monstre des forêts · Akan",role:"Monstre",pv:9,atq:3,dep:4,cd:3,creature:true,col:{s:P.black,c:P.forestD,d:P.black,h:P.red},
   pow:"Crochets",powText:"Saisit un ennemi à 2 cases, l'attire à côté de lui et lui inflige 2 dégâts.",pas:"Ombre des arbres",pasText:"Invisible tant qu'il est en forêt (sauf pour une unité juste à côté).",
   acc:r=>{r(P.mountL,8,4,1,4);r(P.mountL,15,4,1,4);r(P.blackL,1,12,3,9);r(P.blackL,20,12,3,9);r(P.mountL,1,21,1,2);r(P.mountL,22,21,1,2)}},
- anansi:{name:"Anansi",team:"ak",origin:"L'araignée conteuse · Akan",role:"Ruse",pv:4,atq:1,dep:3,cd:3,col:{s:P.skin,c:P.purple,d:P.purpleD,h:P.gold},
+ anansi:{name:"Anansi",team:"ak",origin:"L'araignée conteuse · Akan",role:"Ruse",pv:4,atq:1,dep:5,cd:3,col:{s:P.skin,c:P.purple,d:P.purpleD,h:P.gold},
   pow:"Fil d'araignée",powText:"Échange sa place avec n'importe quelle Légende, alliée ou ennemie, à 3 cases ou moins.",pas:"Toile",pasText:"Les ennemis qui commencent leur tour à côté de lui ont −1 déplacement.",
   acc:r=>{for(const s of [-1,1]){const x0=s<0?6:18;for(let k=0;k<3;k++){for(let i=0;i<4;i++)r(P.ink,x0+s*i,14+k*3-i,1,1);r(P.ink,x0+s*4,10+k*3,1,3)}}r(P.gold,10,11,1,1);r(P.gold,12,11,1,1)}},
- asase:{name:"Asase Yaa",team:"ak",origin:"Déesse de la Terre · Akan",role:"Rempart",pv:8,atq:1,dep:1,cd:4,ranged:"souffle",range:2,col:{s:P.skinL,c:P.grass,d:P.grassD,h:P.ochre},
+ asase:{name:"Asase Yaa",team:"ak",origin:"Déesse de la Terre · Akan",role:"Rempart",pv:8,atq:1,dep:3,cd:4,ranged:"souffle",range:2,col:{s:P.skinL,c:P.grass,d:P.grassD,h:P.ochre},
   pow:"Terre nourricière",powText:"Les cases autour d'elle deviennent forêt pendant 3 tours.",pas:"Enracinée",pasText:"Ne peut pas être déplacée de force. Regagne 1 PV par tour.",
   acc:r=>{r(P.forest,6,6,12,2);r(P.grass,7,5,2,1);r(P.grass,11,4,2,2);r(P.grass,15,5,2,1)}}
 };
-const SOLDAT={name:"Soldat",pv:3,atq:1,dep:2};
+const SOLDAT={name:"Soldat",pv:3,atq:1,dep:4};
 const ORISHAS=["shango","ogun","oshun","oya","yemoja","esu","ochosi"],AKAN=["tano","yaa","sasabonsam","anansi","asase"];
 function makeSprite(h){const c=document.createElement("canvas");c.width=24;c.height=30;const g=c.getContext("2d");
  const r=(col,x,y,w=1,hh=1)=>{g.fillStyle=col;g.fillRect(x,y,w,hh)};const map0={o:P.ink,s:h.col.s,e:P.ink,m:P.ink,c:h.col.c,d:h.col.d,h:h.col.h};
@@ -110,7 +110,7 @@ function atqOf(u){let a=kit(u).atq;for(const q of u.buf)a+=q.atq||0;if(u.k==="sh
 function depOf(u){let d=kit(u).dep;for(const q of u.buf)d+=q.dep||0;d-=u.toile||0;return Math.max(1,d)}
 const rangeOf=u=>u.k&&HEROES[u.k].range||1;
 function mkUnit(team,k,x,y){return{id:++uid,team,k:k||null,x,y,px:x,py:y,pv:kit({k}).pv,max:kit({k}).pv,moved:true,acted:true,cd:0,oubli:0,buf:[],shield:null,face:team==="af"?1:-1,toile:0}}
-function freeNear(x,y){for(let r=1;r<=3;r++){const c=[];for(let dy=-r;dy<=r;dy++)for(let dx=-r;dx<=r;dx++){if(Math.max(Math.abs(dx),Math.abs(dy))!==r)continue;const X=x+dx,Y=y+dy;if(passable(X,Y)&&!foyerAt(X,Y)&&!unitAt(X,Y)&&map[Y][X].t!=="river")c.push([X,Y])}
+function freeNear(x,y){for(let r=1;r<=3;r++){const c=[];for(let dy=-r;dy<=r;dy++)for(let dx=-r;dx<=r;dx++){if(Math.max(Math.abs(dx),Math.abs(dy))!==r)continue;const X=x+dx,Y=y+dy;if(passable(X,Y)&&!foyerAt(X,Y)&&!(inB(X,Y+1)&&foyerAt(X,Y+1))&&!unitAt(X,Y)&&map[Y][X].t!=="river")c.push([X,Y])}
  if(c.length)return c.sort((a,b2)=>(Math.abs(a[0]-x)+Math.abs(a[1]-y))-(Math.abs(b2[0]-x)+Math.abs(b2[1]-y)))[0]}return null}
 
 // ---------- carte ----------
@@ -176,16 +176,44 @@ function hutAt(X,Y,team,s=1){const r=(c,x,y,w,h)=>{ctx.fillStyle=c;ctx.fillRect(
  r("rgba(0,0,0,.2)",2,13,12,2);r(P.clayD,3,8,10,6);r(P.clay,3,8,8,6);r(P.ink,7,10,2,4);for(let j=0;j<6;j++)r(j%2?P.thatchD:P.thatch,8-j-1,2+j,2*j+2,1);
  if(team){r(P.ink,13,1,1,7);r(P[team],14,1,3,2)}}
 
+// Foyer : grand sanctuaire au toit conique, bannières, braseros
+function drawFoyer(X,Y,tm,t,lvl){const r=(c,x,y,w,h)=>{ctx.fillStyle=c;ctx.fillRect(X+x,Y+y,w,h)},fl=.5+.5*Math.sin(t/90)*Math.sin(t/37),col=P[tm];
+ const hg=ctx.createRadialGradient(X+16,Y+18,2,X+16,Y+18,40+lvl*4);hg.addColorStop(0,"rgba(240,138,60,"+(.22+.08*fl)+")");hg.addColorStop(1,"rgba(240,138,60,0)");ctx.fillStyle=hg;ctx.fillRect(X-30,Y-30,92,84);
+ // socle de terre battue en deux marches
+ ctx.fillStyle="rgba(0,0,0,.3)";ctx.beginPath();ctx.ellipse(X+16,Y+29,25,6,0,0,7);ctx.fill();
+ ctx.fillStyle=P.clayD;ctx.beginPath();ctx.ellipse(X+16,Y+26,23,6,0,0,7);ctx.fill();ctx.fillStyle=P.clay;ctx.beginPath();ctx.ellipse(X+16,Y+24,19,4.5,0,0,7);ctx.fill();
+ // palissade de pieux taillés sur les côtés
+ for(const x of [-9,-5,33,37]){r(P.trunk,x,6,3,18);r(P.thatchD,x+1,4,1,2);r(P.ink,x+2,7,1,17)}
+ // mur rond en banco, frise en zigzag
+ r(P.clayD,1,4,30,20);r(P.clay,1,4,25,20);r("#e6c08a",3,4,4,20);
+ for(let i=0;i<14;i++)r(i%2?P.ink:P.ochre,2+i*2,10+(i%2),2,1);for(let i=0;i<7;i++)r(P.white,3+i*4,17,1,1);
+ for(let k=0;k<lvl;k++)r(P.gold,1,5+k*2,30,1);
+ // porte en arche, lueur du feu sacré
+ r(P.ink,11,11,10,13);r(P.ink,12,10,8,1);r("rgba(240,138,60,"+(.55+.35*fl)+")",13,13,6,11);r("rgba(242,210,122,"+(.4+.4*fl)+")",14,18,4,6);
+ // toit conique en couches de chaume
+ for(let j=0;j<32;j++){const w=Math.round(4+j*1.2);r(Math.floor(j/4)%2?P.thatchD:P.thatch,16-Math.round(w/2),-26+j,w,1)}
+ for(let i=0;i<14;i++)r(P.thatchD,-5+i*3,6,2,2+(i%3===0?2:i%2));
+ r(P.ink,15,-30,2,5);r(P.gold,13,-34,6,4);r(P.white,15,-33,2,1);r(col,14,-27,4,2);
+ // bannières de l'équipe
+ for(const sd of [-1,1]){const px=sd<0?-12:43;r(P.ink,px,-16,1,42);r(P.gold,px-1,-18,3,2);
+  for(let i=0;i<8;i++){const xx=px+(sd<0?-8+i:1+i),w=Math.round(Math.sin(t/170+i*.8)*1.2);r(col,xx,-15+w,1,11);r(P.gold,xx,-15+w+8,1,1)}}
+ // braseros
+ for(const bx of [-3,30]){r(P.ink,bx,25,6,4);r(P.mount,bx+1,25,4,2);
+  const h1=4+Math.round(fl*3),h2=3+Math.round((1-fl)*3);r("#d4553a",bx+1,25-h1,4,h1);r("#f08a3c",bx+2,25-h1-1,2,h1);r("#f2d27a",bx+2,25-h2+1,2,h2-1);
+  if(Math.random()<.04)parts.push({x:X-ox_+bx+3,y:Y-oy_+18,vx:(Math.random()-.5)*.4,vy:-.8,life:.9,c:"#f2d27a"})}}
+let ox_=0,oy_=0;
 // ---------- caméra & entrées ----------
 function clampCam(){const vw=(BVW/zoom)*T,vh=(BVH/zoom)*T;cam.x=vw>=W*T?(W*T-vw)/2:Math.max(0,Math.min(W*T-vw,cam.x));cam.y=vh>=H*T?(H*T-vh)/2:Math.max(0,Math.min(H*T-vh,cam.y))}
 function centerOn(x,y){cam.x=x*T+16-(BVW/zoom)*T/2;cam.y=y*T+16-(BVH/zoom)*T/2;clampCam();camGoal=null}
 function panTo(x,y){camGoal={x:x*T+16-(BVW/zoom)*T/2,y:y*T+16-(BVH/zoom)*T/2}}
-let drag=null,hover=null;
+let drag=null,hover=null,escorte=true;
 const toTile=e=>{const r=cv.getBoundingClientRect(),k=cv.width/r.width/zoom;return[Math.floor(((e.clientX-r.left)*k+cam.x)/T),Math.floor(((e.clientY-r.top)*k+cam.y)/T)]};
-cv.addEventListener("pointerdown",e=>{drag={x:e.clientX,y:e.clientY,cx:cam.x,cy:cam.y,moved:false};cv.setPointerCapture(e.pointerId)});
+cv.addEventListener("pointerdown",e=>{let du=null;if(G&&!locked()&&!mode){const[tx,ty]=toTile(e);du=G.units.find(u=>u.team==="af"&&!u.oubli&&!u.acted&&u.x===tx&&u.y===ty)||null}
+ drag={x:e.clientX,y:e.clientY,cx:cam.x,cy:cam.y,moved:false,unit:du};cv.setPointerCapture(e.pointerId)});
 cv.addEventListener("pointermove",e=>{hover=toTile(e);if(!drag)return;const r=cv.getBoundingClientRect(),k=cv.width/r.width/zoom;const dx=(e.clientX-drag.x)*k,dy=(e.clientY-drag.y)*k;
- if(Math.abs(dx)+Math.abs(dy)>5)drag.moved=true;if(drag.moved){camGoal=null;cam.x=drag.cx-dx;cam.y=drag.cy-dy;clampCam()}});
-cv.addEventListener("pointerup",e=>{if(drag&&!drag.moved){const[tx,ty]=toTile(e);onTile(tx,ty)}drag=null});
+ if(Math.abs(dx)+Math.abs(dy)>5&&!drag.moved){drag.moved=true;if(drag.unit&&sel!==drag.unit)select(drag.unit)}if(drag.moved&&drag.unit)return;if(drag.moved){camGoal=null;cam.x=drag.cx-dx;cam.y=drag.cy-dy;clampCam()}});
+cv.addEventListener("pointerup",e=>{const d=drag;drag=null;if(!d)return;const[tx,ty]=toTile(e);
+ if(!d.moved)onTile(tx,ty);else if(d.unit&&sel===d.unit&&!(tx===d.unit.x&&ty===d.unit.y)&&!locked()){const hit=(sel.reach&&sel.reach.dest.has(key(tx,ty)))||targetsFrom(sel,sel.x,sel.y,true).some(q=>q.x===tx&&q.y===ty);if(hit)onTile(tx,ty);else S_("select")}});
 cv.addEventListener("pointerleave",()=>{hover=null});
 mini.addEventListener("click",e=>{const r=mini.getBoundingClientRect();centerOn((e.clientX-r.left)/r.width*W-.5,(e.clientY-r.top)/r.height*H-.5)});
 function setZoom(z,fx0,fy0){const cx=cam.x+(fx0??BVW*T/zoom/2),cy=cam.y+(fy0??BVH*T/zoom/2),rx=(fx0??BVW*T/zoom/2)/(BVW*T/zoom),ry=(fy0??BVH*T/zoom/2)/(BVH*T/zoom);
@@ -259,8 +287,13 @@ function cutin(k){if(FAST)return Promise.resolve();return new Promise(res=>{cons
  const t=document.createElement("div");t.className="ct";t.innerHTML=`<small>${h.name}</small><b>${h.pow.toUpperCase()} !</b>`;
  ci.appendChild(p);ci.appendChild(t);ci.className="cutin "+h.team;void ci.offsetWidth;ci.classList.add("go");setTimeout(()=>{ci.classList.remove("go");res()},reduce?300:1150)})}
 const vis2=(...us)=>us.some(u=>u&&tileSeen(u.x,u.y));
-async function doMove(u,tx,ty,R){const path=pathTo(u,R||reachOf(u),tx,ty),hidden=u.team!=="af"&&!path.some(([x,y])=>tileSeen(x,y));
- if(!hidden&&u.team!=="af")panTo(tx,ty);await play({k:"walk",u,path,per:u.team==="af"?190:150},hidden);
+const escortOf=(u,o)=>u.k?live().filter(s=>s.team===u.team&&!s.k&&!s.moved&&!s.acted&&cheb(s,o||u)<=1):[];
+async function escortMove(u,o){const n0=escortOf(u,o).sort((a,c)=>man(a,u)-man(c,u));let n=0;
+ for(const s of n0){if(G.over)break;const R=reachOf(s);let best=null,bs=1e9;for(const kk of R.dest){const[x,y]=kk.split(",").map(Number);if(map[y][x].t==="river")continue;const sc=cheb({x,y},u)*10+man({x,y},u);if(sc<bs){bs=sc;best=[x,y]}}
+  if(best&&cheb({x:best[0],y:best[1]},u)<cheb(s,u)+1){await doMove(s,best[0],best[1],R,110);n++}}
+ if(n)log(`${n} soldat${n>1?"s suivent":" suit"} ${name(u)}.`,"ok")}
+async function doMove(u,tx,ty,R,per){const path=pathTo(u,R||reachOf(u),tx,ty),hidden=u.team!=="af"&&!path.some(([x,y])=>tileSeen(x,y));
+ if(!hidden&&u.team!=="af")panTo(tx,ty);await play({k:"walk",u,path,per:per||(u.team==="af"?190:150)},hidden);
  u.x=u.px=tx;u.y=u.py=ty;u.moved=true;computeVis();
  const f=foyerAt(tx,ty);if(f&&f!==u.team)gameOver(u.team,u.team==="af"?`${name(u)} entre dans le Foyer adverse : il est à toi.`:`${name(u)} entre dans ton Foyer : la partie est perdue.`)}
 async function doAttack(a,tg){const ranged=rangeOf(a)>1,hidden=a.team!=="af"&&!vis2(a,tg);if(!hidden)panTo((a.x+tg.x)/2,(a.y+tg.y)/2);
@@ -392,13 +425,16 @@ const canAct=u=>!u.oubli&&!u.acted&&(!u.moved||targetsFrom(u,u.x,u.y,true).lengt
 async function act(fn){busy=true;closeInvoc();updatePanel();try{await fn()}catch(e){console.error(e)}busy=false;mode=null;powTiles=null;if(sel&&(sel.oubli||!G.units.includes(sel)))sel=null;
  if(sel&&sel.team==="af"&&sel.acted&&!G.over){const nx=live().find(u=>u.team==="af"&&u.k&&canAct(u));if(nx){sel=nx;panTo(nx.x,nx.y)}}updatePanel()}
 function select(u){sel=u;selF=null;mode=null;powTiles=null;closeInvoc();S_("select");updatePanel()}
-function onTile(tx,ty){if(!G||!inB(tx,ty))return;const k=key(tx,ty);
- const uAt=G.units.find(u=>!u.oubli&&u.x===tx&&u.y===ty&&seen(u))||G.units.find(u=>!u.oubli&&u.x===tx&&u.y===ty+1&&seen(u));
+function onTile(tx,ty){if(!G||!inB(tx,ty))return;
+ const unitOn=(x,y)=>G.units.find(u=>!u.oubli&&u.x===x&&u.y===y&&seen(u)),foyVis=(x,y)=>{const f=foyerAt(x,y);return f&&(f==="af"||!fogOn||explored[y][x])?f:null};
+ if(!unitOn(tx,ty)&&!foyVis(tx,ty)&&inB(tx,ty+1)&&foyVis(tx,ty+1)&&!(sel&&sel.reach&&sel.reach.dest.has(key(tx,ty))))ty++;
+ const k=key(tx,ty);
+ const uAt=unitOn(tx,ty)||(!foyVis(tx,ty)&&!(sel&&sel.reach&&sel.reach.dest.has(k))?unitOn(tx,ty+1):null);
  if(locked()){if(uAt&&!busy){sel=uAt;selF=null;updatePanel()}return}
  if(mode==="pow"){if(powTiles&&powTiles.some(([x,y])=>x===tx&&y===ty)){const u=sel;act(()=>doPower(u,[tx,ty]))}else{mode=null;powTiles=null;updatePanel()}return}
  if(mode==="powself"){mode=null;powTiles=null;updatePanel();return}
  if(sel&&sel.team==="af"&&!sel.acted){const tg=targetsFrom(sel,sel.x,sel.y,true).find(q=>q.x===tx&&q.y===ty);if(tg){const u=sel;act(()=>doAttack(u,tg));return}
-  if(!sel.moved&&sel.reach&&sel.reach.dest.has(k)){const u=sel,R=sel.reach;act(()=>doMove(u,tx,ty,R));return}}
+  if(!sel.moved&&sel.reach&&sel.reach.dest.has(k)){const u=sel,R=sel.reach,o={x:u.x,y:u.y};act(async()=>{await doMove(u,tx,ty,R);if(u.k&&escorte&&!G.over)await escortMove(u,o)});return}}
  if(uAt){select(uAt);return}
  const f=foyerAt(tx,ty);if(f&&(f==="af"||!fogOn||explored[ty][tx])){selectFoyer(f);return}
  const a=altarAt(tx,ty);if(a){sel=null;selF=null;log(a.team==="af"?"Cet autel est à toi : +1 Ferveur à chaque tour.":a.team?"Autel adverse : finis un tour dessus pour le reprendre.":"Autel libre : finis ton tour dessus avec une unité pour le prendre (+1 Ferveur par tour).");updatePanel();return}
@@ -419,7 +455,8 @@ function hint(){if(!G||G.over)return"";if(G.cur!=="af")return"L'adversaire joue 
   if(sel.acted)return a&&a.team!=="af"?"Cette unité garde l'autel : il sera à toi à la fin du tour.":`${name(sel)} a fini. ${live().some(u=>u.team==="af"&&canAct(u))?"Touche <b>Unité suivante</b>.":"Touche <b>Fin du tour</b>."}`;
   if(a&&a.team!=="af")return"Tu es sur un autel : reste ici et il sera à toi à la fin du tour (<b>+1 Ferveur</b> par tour).";
   const tg=targetsFrom(sel,sel.x,sel.y,true).length;
-  if(!sel.moved)return tg?"Ennemi à portée (case <b>rouge</b>) : touche-le pour attaquer, ou déplace-toi sur une case claire.":"Touche une case claire pour te déplacer. Vise les <b>autels ✦</b> : ils donnent la Ferveur.";
+  if(!sel.moved&&sel.k&&escorte&&escortOf(sel).length&&!tg)return`Glisse ${name(sel)} (ou touche une case claire) : les soldats collés à ${name(sel)} le suivent.`;
+  if(!sel.moved)return tg?"Ennemi à portée (case <b>rouge</b>) : touche-le pour attaquer, ou déplace-toi sur une case claire.":"Glisse l'unité ou touche une case claire pour la déplacer. Vise les <b>autels ✦</b> : ils donnent la Ferveur.";
   return tg?"Touche un ennemi en <b>rouge</b> pour attaquer, ou lance le <b>pouvoir</b>.":"Plus de cible à portée : lance le pouvoir ou touche <b>Attendre</b>."}
  if(me.roster.length&&me.fer>=ic)return`Tu as assez de Ferveur pour <b>invoquer une Légende</b> : touche ton Foyer.`;
  if(G.turn===1&&!sel)return"Objectif : <b>30 Ferveur</b>. Prends les autels ✦ qui brillent sur la carte. Touche une de tes unités pour commencer.";
@@ -464,6 +501,7 @@ function updatePanel(){if(!G)return;const me=G.teams.af,foe=G.teams.ak,my=G.cur=
    else{if(sel.k)btn("Pouvoir","t-o",()=>{if(!P0.tiles){mode="powself";powTiles=POW_AREA[sel.k]?POW_AREA[sel.k](sel):[];updatePanel();return}
       powTiles=P0.tiles(sel);if(!powTiles.length){log(`${h.pow} : aucune cible possible d'ici.`);return}mode="pow";updatePanel()},busy||sel.acted||sel.cd>0,"Mythe éveillé",sel.cd?`dans ${sel.cd}`:sel.acted?"":h.pow);
     else btn("Fonder un village","t-o",()=>{const u=sel;act(()=>doFound(u))},busy||!canFound(sel),"Offrandes","6");
+    if(sel.k&&!sel.moved&&!sel.acted){const ne=escortOf(sel).length;if(ne)btn(escorte?`Escorte : ${ne} soldat${ne>1?"s":""}`:"Escorte : non","t-k",()=>{escorte=!escorte;updatePanel()},busy,"Égide",escorte?"le suivent":"il va seul")}
     if(!sel.acted)btn("Attendre","t-k",()=>{sel.acted=sel.moved=true;const nx=live().find(u=>u.team==="af"&&canAct(u));if(nx){select(nx);panTo(nx.x,nx.y)}else updatePanel()},busy,"Veillée");
     else if(live().some(u=>u.team==="af"&&canAct(u)))btn("Unité suivante","t-k",nextUnit,busy,"Chemin")}
    sel.reach=!sel.moved&&!sel.acted&&!busy&&!mode?reachOf(sel):null}}
@@ -608,8 +646,7 @@ function frameBody(t){
   for(let k=0;k<4;k++){const ph=(t/700+hash(x,y,k))%1;ctx.fillStyle=ph<.5?P.foam:P.shallow;ctx.fillRect(x*T+ox+Math.floor(hash(x,y,k+3)*27),y*T+oy+Math.floor(ph*30),4,1)}}
  // villages et Foyers
  for(const v of villages){hutAt(v.x*T+ox+1,v.y*T+oy+12,v.team);hutAt(v.x*T+ox+15,v.y*T+oy+4,null)}
- for(const tm of ["af","ak"]){const f=G.teams[tm].foyer,X=f.x*T+ox,Y=f.y*T+oy;if(f.str>0){ctx.fillStyle=P.trunk;for(let i=0;i<8;i++){ctx.fillRect(X+i*4,Y+26,2,5);ctx.fillRect(X+i*4,Y-2,2,4)}ctx.fillRect(X,Y+27,T,1);
-   hutAt(X+2,Y-6,null,1.75);ctx.fillStyle=P.ink;ctx.fillRect(X+28,Y-14,1,14);ctx.fillStyle=P[tm];ctx.fillRect(X+29,Y-14,6,4)}
+ for(const tm of ["af","ak"]){const f=G.teams[tm].foyer,X=f.x*T+ox,Y=f.y*T+oy;if(f.str>0){ox_=ox;oy_=oy;drawFoyer(X,Y,tm,t,f.lvl)}
   else{ctx.fillStyle="rgba(20,14,20,.6)";ctx.fillRect(X+4,Y+14,24,12);ctx.fillStyle=P.clayD;ctx.fillRect(X+6,Y+18,6,4);ctx.fillRect(X+18,Y+20,8,3);if(Math.random()<.2)parts.push({x:f.x*T+10+Math.random()*12,y:f.y*T+14,vx:0,vy:-.6,life:.8,c:"#5a5560"})}
   if(!fogOn||tm==="af"||explored[f.y][f.x]){const w=28,r=f.str/f.max;ctx.fillStyle=P.ink;ctx.fillRect(X+2,Y+30,w,4);ctx.fillStyle=P[tm];ctx.fillRect(X+3,Y+31,Math.round((w-2)*r),2)}}
  // autels
@@ -622,7 +659,7 @@ function frameBody(t){
  if(G.cur==="af"&&!G.over)for(const a of altars){if(fogOn&&!explored[a.y][a.x])continue;const X=a.x*T+ox+16,Y=a.y*T+oy-6+Math.round(Math.sin(t/300+a.x));
   const on=live().find(u=>u.team==="af"&&u.x===a.x&&u.y===a.y);
   if(a.team!=="af"){if(fI)ctx.drawImage(fI,X-8,Y-14);lab(on?"à toi en fin de tour":a.team?"autel adverse":"+1 Ferveur/tour",X,Y+12,on?"#7fe0b8":a.team?"#ff9b80":"#f2d27a")}}
- {const me=G.teams.af,f=me.foyer;if(G.cur==="af"&&!G.over&&me.roster.length&&me.fer>=invokeCost("af")){const X=f.x*T+ox+16,Y=f.y*T+oy-20+Math.round(Math.sin(t/200)*2);if(fI)ctx.drawImage(fI,X-8,Y-14);lab("Invoquer !",X,Y+10,"#f08a3c")}}
+ {const me=G.teams.af,f=me.foyer;if(G.cur==="af"&&!G.over&&me.roster.length&&me.fer>=invokeCost("af")){const X=f.x*T+ox+16,Y=f.y*T+oy-42+Math.round(Math.sin(t/200)*2);if(fI)ctx.drawImage(fI,X-8,Y-14);lab("Invoquer !",X,Y+10,"#f08a3c")}}
  // cases : déplacement, attaque, pouvoir
  const my=G.cur==="af"&&!busy&&!G.over;
  if(my&&sel&&sel.team==="af"&&!fx){
@@ -656,8 +693,11 @@ function frameBody(t){
   if(u.heal&&t-u.heal<1400){ctx.font="bold 11px monospace";ctx.textAlign="center";const yy=Y-4-(t-u.heal)/80;ctx.fillStyle=P.ink;ctx.fillText("+"+(u.healV||3),X+17,yy+1);ctx.fillStyle="#8fe08a";ctx.fillText("+"+(u.healV||3),X+16,yy)}
   if(u.dmg&&t-u.dmg<1400){ctx.font="bold 11px monospace";ctx.textAlign="center";const yy=Y-4-(t-u.dmg)/80;ctx.fillStyle=P.ink;ctx.fillText("-"+u.dmgV,X+17,yy+1);ctx.fillStyle=P.gold;ctx.fillText("-"+u.dmgV,X+16,yy)}}
  // dégâts sur un Foyer
+ // escorte : anneau doré sous les soldats qui suivront
+ if(my&&sel&&sel.k&&sel.team==="af"&&escorte&&!sel.moved&&!sel.acted&&!mode&&!fx)for(const s of escortOf(sel)){ctx.strokeStyle="rgba(242,210,122,"+(.6+.3*Math.sin(t/200))+")";ctx.lineWidth=1.5;ctx.beginPath();ctx.ellipse(s.px*T+ox+16,s.py*T+oy+28,12,4.5,0,0,7);ctx.stroke()}
+ if(drag&&drag.unit&&drag.moved&&hover&&!fx){ctx.globalAlpha=.55;ctx.fillStyle=P.af;ctx.beginPath();ctx.ellipse(hover[0]*T+ox+16,hover[1]*T+oy+28,12,4.5,0,0,7);ctx.fill();ctx.globalAlpha=1}
  // case survolée et chemin
- if(hover&&!fx&&!drag&&inB(hover[0],hover[1])){const[hx,hy]=hover,k=key(hx,hy),ok=my&&sel&&sel.reach&&mode!=="pow"&&sel.reach.dest.has(k);
+ if(hover&&!fx&&(!drag||drag.unit)&&inB(hover[0],hover[1])){const[hx,hy]=hover,k=key(hx,hy),ok=my&&sel&&sel.reach&&mode!=="pow"&&sel.reach.dest.has(k);
   if(ok){const path=pathTo(sel,sel.reach,hx,hy);ctx.fillStyle="rgba(242,193,78,.9)";for(const[a,c]of path.slice(1))ctx.fillRect(a*T+ox+14,c*T+oy+14,4,4)}
   ctx.strokeStyle=ok?"rgba(242,193,78,.95)":"rgba(244,236,216,.55)";ctx.lineWidth=2;ctx.strokeRect(hx*T+ox+1,hy*T+oy+1,T-2,T-2)}
  // brouillard
@@ -724,7 +764,7 @@ function resize(){const p=$("partie");if(p.hidden)return;const r=p.getBoundingCl
  let ps=r.width<760?1.6:r.width<1400?2:2.5;ps=Math.max(ps,r.width/(W*T*.92),r.height/(H*T*.92));
  cv.width=Math.round(r.width/ps);cv.height=Math.round(r.height/ps);BVW=cv.width/T;BVH=cv.height/T;ctx.imageSmoothingEnabled=false;if(G)clampCam()}
 addEventListener("resize",resize);
-window.__ft=()=>powTiles[0];
+window.__ft=()=>powTiles[0];window.__scr=(x,y)=>{const r=cv.getBoundingClientRect(),k=cv.width/r.width/zoom;return[r.left+((x+.5)*T-cam.x)/k,r.top+((y+.5)*T-cam.y)/k]};
 window.__fabula={get G(){return G},tap:(x,y)=>onTile(x,y),reachOf,targetsFrom,get sel(){return sel},setFast:v=>{FAST=v},setAuto:v=>{AUTO=v},endTurn,aiTurn,aiUnit,live,newGame,setFog:v=>{fogOn=v},show};
 requestAnimationFrame(frame);
 })();
