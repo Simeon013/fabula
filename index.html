@@ -184,6 +184,20 @@ canvas{image-rendering:pixelated}
  .btn2{font-size:.88rem;min-height:40px}
  #bFin{min-height:44px;font-size:.95rem}
 }
+/* téléphone en paysage (écran bas) : tout se compacte pour laisser voir la carte */
+@media (max-height:540px) and (orientation:landscape){
+ .haut{gap:6px}.res{gap:6px;flex-wrap:nowrap}.pill2{font-size:.85rem;padding:1px 9px 1px 1px}.pill2 canvas{width:24px;height:24px}.pill2 small{font-size:.7rem}
+ .ferv{min-width:0}.ferv .bars{width:76px}#tour{font-size:.85rem}#bMenu{min-height:36px}
+ #conseil{top:calc(max(6px,env(safe-area-inset-top)) + 40px);font-size:.76rem;padding:3px 8px;max-width:calc(100% - 300px)}
+ .roster{top:calc(max(6px,env(safe-area-inset-top)) + 42px);gap:4px}
+ .rb{width:48px;font-size:.56rem;padding:2px 1px 3px}.rb canvas.p{width:36px;height:36px}.rb .hp{width:36px}
+ .mini{top:calc(max(6px,env(safe-area-inset-top)) + 42px)}#minimap{width:96px}.zoom button{min-height:32px}
+ .bas{border-width:12px;border-image-width:12px;grid-template-columns:auto minmax(0,1fr) auto;gap:8px}
+ .fiche{min-height:0;gap:6px}.fiche canvas.pp{width:40px;height:40px}.fi .nm{font-size:.9rem}.fi .tg,.fi .pw{display:none}.fi .st{gap:6px;font-size:.8rem}.fi .st canvas{width:14px;height:14px}
+ .btns{flex-wrap:nowrap;overflow-x:auto;justify-content:safe flex-end;scrollbar-width:none}
+ .btn2{min-height:36px;font-size:.82rem;border-width:9px 12px;border-image-width:9px 12px}.btn2 canvas{width:18px;height:18px}.btns .btn2 small{display:none}
+ #journal span{font-size:.72rem}
+}
 @media (prefers-reduced-motion: reduce){.cutin.go{animation-duration:.3s}#bFin.pret,.rb .bd.go{animation:none}}
 </style>
 </head>
