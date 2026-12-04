@@ -87,7 +87,7 @@ function flipped(f){if(!f._m){const c=document.createElement("canvas");c.width=f
 function portrait(k,size){const h=k?HEROES[k]:null,big=h&&h.big&&h.big.repos&&h.big.repos.ok?h.big.repos:null,S0=big?48:32;
  const c=document.createElement("canvas");c.width=c.height=S0;const g=c.getContext("2d");g.imageSmoothingEnabled=false;const tm=h?h.team:"af";
  g.fillStyle=tm==="af"?"#14382c":"#3b1714";g.fillRect(0,0,S0,S0);g.fillStyle=tm==="af"?"#1d5a45":"#5e2219";for(let i=0;i<S0;i+=4)g.fillRect(i,0,2,S0);
- if(!h){g.fillStyle=P.skin;g.fillRect(12,8,8,8);g.fillStyle=P.af;g.fillRect(10,16,12,10);g.fillStyle=P.trunk;g.fillRect(24,4,2,24);g.fillStyle=P.mountL;g.fillRect(24,2,2,3)}
+ if(!h){const sp=soldierSprite("af",false,false),k0=S0/sp.height*1.05;g.drawImage(sp,Math.round((S0-sp.width*k0)/2),Math.round(S0*.04),Math.round(sp.width*k0),Math.round(sp.height*k0))}
  else if(big&&h.anim){const s=36,sx=Math.round(big.footX-s/2+2);g.drawImage(big,sx,8,s,s,0,2,S0,S0)}
  else if(big){const s=Math.round(big.width*.62),sx=Math.max(0,Math.min(big.width-s,Math.round(big.footX-s/2+4)));g.drawImage(big,sx,0,s,s,0,3,S0,S0)}
  else g.drawImage(h.sprite,0,4,24,22,-4,2,48,44);
@@ -202,6 +202,27 @@ function drawFoyer(X,Y,tm,t,lvl){const r=(c,x,y,w,h)=>{ctx.fillStyle=c;ctx.fillR
   const h1=4+Math.round(fl*3),h2=3+Math.round((1-fl)*3);r("#d4553a",bx+1,25-h1,4,h1);r("#f08a3c",bx+2,25-h1-1,2,h1);r("#f2d27a",bx+2,25-h2+1,2,h2-1);
   if(Math.random()<.04)parts.push({x:X-ox_+bx+3,y:Y-oy_+18,vx:(Math.random()-.5)*.4,vy:-.8,life:.9,c:"#f2d27a"})}}
 let ox_=0,oy_=0;
+// Soldats : sprite propre par équipe ; une image img/soldat_af.png ou img/soldat_ak.png le remplace si elle existe
+// Mettre IMG_SOLDATS=true après avoir déposé img/soldat_af.png et img/soldat_ak.png (voir docs/IMAGES.md)
+const IMG_SOLDATS=false;
+const SOLD_IMG={},SOLD_C={};if(IMG_SOLDATS)for(const t0 of ["af","ak"]){const im=new Image();im.onload=()=>{SOLD_IMG[t0]=im;for(const k in SOLD_C)delete SOLD_C[k]};im.src=`img/soldat_${t0}.png`}
+function soldierSprite(team,flip,flash){const key0=team+(flip?"l":"r")+(flash?"f":"");if(SOLD_C[key0])return SOLD_C[key0];
+ const c=document.createElement("canvas");let g;
+ if(SOLD_IMG[team]){const im=SOLD_IMG[team],h=26,w=Math.round(im.width*h/im.height);c.width=w;c.height=h;g=c.getContext("2d");g.imageSmoothingEnabled=false;g.drawImage(im,0,0,w,h)}
+ else{c.width=20;c.height=28;g=c.getContext("2d");const r=(col,x,y,w=1,h=1)=>{g.fillStyle=col;g.fillRect(x,y,w,h)},col=team==="af"?"#2fae7e":"#d4553a",cd=team==="af"?"#1d6e50":"#8e3524",cl=team==="af"?"#7fe0b8":"#ff9b80",sk="#8a5232",skd="#5e3620";
+  r(P.trunk,15,3,1,24);r(P.mountL,14,2,3,1);r(P.mountL,15,0,1,3);r("#f6ebdc",15,1,1,1);
+  r(skd,7,20,2,6);r(sk,11,20,2,6);r(P.ink,6,26,3,1);r(P.ink,11,26,3,1);
+  r(col,6,12,8,9);r(cd,6,12,2,9);r(cl,12,12,1,8);r(P.clayD,6,16,8,1);r(P.gold,9,16,2,1);r("#f2d27a",6,20,8,1);
+  r(sk,14,13,2,3);r(sk,15,12,1,1);
+  r(sk,7,5,6,7);r(skd,7,10,6,2);r(skd,7,5,1,6);r(P.ink,11,7,1,1);r("#f6ebdc",12,9,1,1);
+  r(col,6,3,8,3);r(cd,6,5,8,1);r(cd,5,4,1,3);r(cl,8,3,3,1);
+  r(P.gold,2,12,6,9);r(cd,3,13,4,7);r(col,3,14,3,5);r(P.gold,4,16,2,1);
+  // contour sombre automatique
+  const id=g.getImageData(0,0,20,28),d=id.data,op=(x,y)=>x>=0&&y>=0&&x<20&&y<28&&d[(y*20+x)*4+3]>0,out=[];
+  for(let y=0;y<28;y++)for(let x=0;x<20;x++)if(!op(x,y)&&(op(x+1,y)||op(x-1,y)||op(x,y+1)||op(x,y-1)))out.push([x,y]);g.fillStyle="#0d0907";for(const[x,y]of out)g.fillRect(x,y,1,1)}
+ if(flash){g.globalCompositeOperation="source-atop";g.fillStyle="rgba(255,255,255,.7)";g.fillRect(0,0,c.width,c.height)}
+ let res=c;if(flip){const f=document.createElement("canvas");f.width=c.width;f.height=c.height;const fg=f.getContext("2d");fg.translate(c.width,0);fg.scale(-1,1);fg.drawImage(c,0,0);res=f}
+ SOLD_C[key0]=res;return res}
 // ---------- caméra & entrées ----------
 function clampCam(){const vw=(BVW/zoom)*T,vh=(BVH/zoom)*T;cam.x=vw>=W*T?(W*T-vw)/2:Math.max(0,Math.min(W*T-vw,cam.x));cam.y=vh>=H*T?(H*T-vh)/2:Math.max(0,Math.min(H*T-vh,cam.y))}
 function centerOn(x,y){cam.x=x*T+16-(BVW/zoom)*T/2;cam.y=y*T+16-(BVH/zoom)*T/2;clampCam();camGoal=null}
@@ -747,10 +768,10 @@ function frameBody(t){
     ctx.drawImage(f,0,cut,f.width,f.height-cut,fx0,fy0+cut,f.width,f.height-cut);ctx.drawImage(f,0,0,f.width,cut,fx0,fy0+br,f.width,cut);
     if(fl){ctx.globalAlpha=.6;ctx.globalCompositeOperation="lighter";ctx.drawImage(f,fx0,fy0);ctx.globalCompositeOperation="source-over";ctx.globalAlpha=tired?.62:1}}
    else{if(fl)ctx.globalCompositeOperation="lighter";ctx.drawImage(u.face<0?flipped(H0.sprite):H0.sprite,X+4,Y+(u.walking?2+hop:2+bob*(u.pose?0:1)));ctx.globalCompositeOperation="source-over"}}
-  else{const col=P[u.team],dir=u.face||1;if(u===sel&&!fx){ctx.fillStyle=P.gold;const k=Math.sin(t/150)>0?1:0;ctx.fillRect(X+15,Y-4-k,3,3)}
-   for(const[sx,sy]of[[2,13],[15,6],[14,16]]){const r=(c,x,y,w=1,h=1)=>{ctx.fillStyle=c;ctx.fillRect(X+sx+x,Y+sy+y+(u.walking?0:bob),w,h)};
-    ctx.fillStyle="rgba(0,0,0,.25)";ctx.fillRect(X+sx+3,Y+sy+14,10,2);
-    r(fl?P.white:P.skin,6,2,4,4);r(fl?P.white:col,5,6,6,6);r(P.ink,5,12,2,3);r(P.ink,9,12,2,3);r(P.trunk,dir>0?12:3,0,1,13);r(P.mountL,dir>0?12:3,-1,1,2);r(P.clayD,dir>0?3:11,7,2,4)}}
+  else{const dir=u.face||1;if(u===sel&&!fx){ctx.fillStyle=P.gold;const k=Math.sin(t/150)>0?1:0;ctx.fillRect(X+15,Y-6-k,3,3)}
+   const sp=soldierSprite(u.team,dir<0,fl);
+   for(const[sx,sy,a]of[[-1,-3,.85],[9,1,1]]){const yy=Y+sy+(u.walking?-Math.round(Math.abs(Math.sin(t/70+sx))*2):(sx>0?bob:0));ctx.fillStyle="rgba(0,0,0,.28)";ctx.beginPath();ctx.ellipse(X+sx+10,Y+sy+29,7,2.2,0,0,7);ctx.fill();
+    ctx.globalAlpha=(tired?.62:1)*a;ctx.drawImage(sp,X+sx,yy+28-sp.height+1);ctx.globalAlpha=tired?.62:1}}
   ctx.globalAlpha=1;
   // barre de PV
   const bw=22,bx=X+5,by=Y+31;ctx.fillStyle=P.ink;ctx.fillRect(bx-1,by-1,bw+2,4);const sh=u.shield?u.shield.v:0,tot=Math.max(u.max,u.pv+sh);
