@@ -246,7 +246,7 @@ function canFound(u){if(u.k||u.acted||G.teams[u.team].off<6)return false;const t
 
 // ---------- effets sur l'état ----------
 const incOf=t=>3+G.teams[t].foyer.lvl+2*villages.filter(v=>v.team===t).length,ferOf=t=>altars.filter(a=>a.team===t).reduce((s0,a)=>s0+a.v,0);
-function addFer(t,n){if(!n||G.over)return;G.teams[t].fer+=n;if(t==="af")setTimeout(checkGoal,0);if(G.teams[t].fer>=WIN)gameOver(t,t==="af"?`Ta Ferveur atteint ${WIN} : les récits de tes Orishas l'emportent.`:`La Ferveur adverse atteint ${WIN} : les récits akan l'emportent.`)}
+function addFer(t,n){if(!n||G.over)return;G.teams[t].fer+=n;if(t==="af")setTimeout(checkGoal,0);if(G.teams[t].fer>=WIN)gameOver(t,t==="af"?`Ta Ferveur atteint ${WIN} : ton récit l'emporte.`:`La Ferveur adverse atteint ${WIN} : le récit adverse l'emporte.`)}
 // ---------- objectifs de mission ----------
 function goalState(){const g=G&&G.opts&&G.opts.goal;if(!g)return null;const na=altars.filter(a=>a.team==="af").length;
  if(g.type==="autels")return{txt:`Tiens ${g.n} autels à la fin d'un tour`,prog:`${na}/${g.n}`,done:false};
@@ -404,6 +404,10 @@ const POW={
    await play({k:"asase",u,ts},hid);for(const[X,Y]of ts){G.forests.push({x:X,y:Y,orig:map[Y][X].t,t:3,team:u.team});map[Y][X].t="forest";redraw(X,Y)}}}
 };
 // pouvoirs simples côté ordinateur pour les Orishas (utile si on inverse les camps plus tard)
+POW.oshun.ai=u=>{let best=null;for(const v of friendsOf(u).filter(v=>man(v,u)<=3)){const m=Math.min(3,v.max-v.pv);if(m<2)continue;const sc=m*1.3+(v.k?1:0);if(!best||sc>best.s)best={s:sc,t:[v.x,v.y]}}return best};
+POW.yemoja.ai=u=>{let best=null;for(const v of friendsOf(u).filter(v=>man(v,u)<=2&&!v.shield)){const th=foesOf(u).filter(f=>man(f,v)<=3).length;if(!th)continue;const sc=th*1.2+(v.k?1.5:0);if(!best||sc>best.s)best={s:sc,t:[v.x,v.y]}}return best};
+POW.ochosi.ai=u=>{let best=null;for(const v of foesOf(u).filter(v=>man(v,u)<=5)){const sc=valKill(v,3+(v.k&&HEROES[v.k].creature?1:0));if(!best||sc>best.s)best={s:sc,t:[v.x,v.y]}}return best};
+POW.esu.ai=u=>{const ts=POW.esu.tiles(u);let best=null;for(const a of altars.filter(a=>a.team!==u.team)){if(man(a,u)<=depOf(u)+1)continue;for(const t of ts){if(cheb({x:t[0],y:t[1]},a)>1)continue;const sc=(a.v>1?5:4)-danger(u,t[0],t[1])*.5;if(!best||sc>best.s)best={s:sc,t}}}return best};
 for(const k of ["ogun","oya"])POW[k].ai=u=>({s:k==="oya"?oyaPushes(u).length*2:friendsOf(u).filter(v=>cheb(v,u)<=2).length*1.5});
 async function doPower(u,t){const h=HEROES[u.k],hid=u.team!=="af"&&!vis2(u);u.pose="pouvoir";
  if(!hid){panTo(u.x,u.y);S_("cutin");await cutin(u.k);S_("pouvoir",u.k)}
@@ -524,7 +528,7 @@ function statLine(u){const s=document.createElement("span");s.className="st";
 function updatePanel(){if(!G)return;const me=G.teams.af,foe=G.teams.ak,my=G.cur==="af"&&!G.over;
  // ressources et tour
  const inc=3+me.foyer.lvl+2*villages.filter(v=>v.team==="af").length;$("off").textContent=me.off;$("offp").textContent="+"+inc+"/tour";
- $("fer").textContent=me.fer;$("ferMax").textContent=" /"+WIN;$("ferp").textContent=ferOf("af")?"+"+ferOf("af")+"/tour":"";$("barA").style.width=Math.min(100,me.fer/WIN*100)+"%";$("barE").style.width=Math.min(100,foe.fer/WIN*100)+"%";
+ $("fer").textContent=me.fer;$("ferMax").textContent=WIN>=99?"":" /"+WIN;$("ferp").textContent=ferOf("af")?"+"+ferOf("af")+"/tour":"";const WB=WIN>=99?30:WIN;$("barA").style.width=Math.min(100,me.fer/WB*100)+"%";$("barE").style.width=Math.min(100,foe.fer/WB*100)+"%";
  $("pFer").title=`Ferveur : toi ${me.fer} (+${ferOf("af")}/tour), adversaire ${foe.fer} (+${ferOf("ak")}/tour). ${WIN} pour gagner.`;
  const na=altars.filter(a=>a.team==="af").length,nb=altars.filter(a=>a.team==="ak").length;$("aut").textContent=`${na}/${altars.length}`;$("autE").textContent=`adv. ${nb}`;$("pAut").title=`Autels : ${na} à toi, ${nb} à l'adversaire, ${altars.length-na-nb} libres.`;
  const tr=$("tour"),last=MAXT-G.turn;tr.textContent=G.over?"Partie terminée":`Tour ${G.turn}/${MAXT} · `+(my?"À toi":"Adversaire");tr.classList.toggle("ia",!my);tr.classList.toggle("fin",!G.over&&last<3);
@@ -800,7 +804,7 @@ function drawLogo(c){const txt="FABULA",gap=1,pad=4;let w=pad*2;for(const ch of 
  for(const[a,b2,yy]of mask)if(yy===0&&!set.has(a+","+(b2-1)))px("#ffffff",a,b2)}
 drawLogo($("logo"));
 paintIco($("icOff"),"Offrandes");paintIco($("icFer"),"Ferveur");paintIco($("icAut"),"Autel");paintIco($("icMenu"),"Réglages");document.querySelectorAll("canvas[data-ic]").forEach(c=>paintIco(c,c.dataset.ic));
-const show=id=>{for(const s of ["titre","equipe","partie","campagne","veillee"])$(s).hidden=s!==id;if(id==="partie")resize()};
+const show=id=>{for(const s of ["titre","equipe","partie","campagne","veillee","sagas"])$(s).hidden=s!==id;if(id==="partie")resize()};
 const sonTxt=()=>{const on=!window.SFX||SFX.on;$("bSon1").textContent=$("mSon").textContent=on?"Son : activé":"Son : coupé"};sonTxt();
 for(const id of ["bSon1","mSon"])$(id).addEventListener("click",()=>{if(window.SFX)SFX.toggle();sonTxt()});
 $("bJouer").addEventListener("click",()=>{S_("select");CAMP=null;show("equipe");renderPicks()});
@@ -810,7 +814,7 @@ $("bAide1").addEventListener("click",aideOpen);$("mAide").addEventListener("clic
 $("aFerme").addEventListener("click",()=>{$("aide").hidden=true;try{localStorage.setItem("fabula-aide","vue")}catch(e){}});
 $("bMenu").addEventListener("click",()=>{$("menu").hidden=false});$("mReprendre").addEventListener("click",()=>{$("menu").hidden=true});
 $("mBrouillard").addEventListener("click",e=>{fogOn=!fogOn;e.currentTarget.textContent=fogOn?"Brouillard : activé":"Brouillard : désactivé"});
-$("mQuitter").addEventListener("click",()=>{$("menu").hidden=true;G=null;if(CAMP){show("campagne");renderCamp()}else show("titre")});
+$("mQuitter").addEventListener("click",()=>{$("menu").hidden=true;G=null;if(CAMP){SAGA=CAMP.saga;show("campagne");renderCamp()}else show("titre")});
 $("rejouer").addEventListener("click",()=>{$("fin").hidden=true;G=null;if(CAMP)startMission(CAMP);else{show("equipe");renderPicks()}});
 $("finTitre").addEventListener("click",()=>{$("fin").hidden=true;G=null;show("titre")});
 document.addEventListener("keydown",e=>{if(e.key==="Escape"){if(!$("aide").hidden)$("aide").hidden=true;else if(!$("menu").hidden)$("menu").hidden=true;else if(mode){mode=null;powTiles=null;updatePanel()}else if(!$("invoc").hidden)closeInvoc();else if(G&&!$("partie").hidden)$("menu").hidden=false}});
@@ -823,8 +827,10 @@ function renderPicks(){const box=$("picks");box.innerHTML="";
   e.addEventListener("click",()=>{const j=picks.indexOf(k);if(j>=0)picks.splice(j,1);else if(picks.length<5)picks.push(k);S_("select");renderPicks();info()});box.appendChild(e)}
  const c=$("commencer");c.disabled=picks.length!==5;c.textContent=picks.length===5?"Au combat":`Encore ${5-picks.length}`;
  if(!$("pickInfo").textContent)$("pickInfo").textContent="Survole ou touche une Légende pour voir son pouvoir.";}
-// ---------- Campagne : chapitre 1, les Orishas ----------
-const MISSIONS=[
+// ---------- Sagas : une par panthéon, chacune avec ses chapitres et ses missions ----------
+const SAGAS=[
+ {id:"orishas",nom:"La saga des Orishas",peuple:"Yoruba · Nigeria, Bénin",k:"shango",needs:0,intro:"Les divinités yoruba réveillent les autels où l'on raconte leurs histoires.",
+  chapitres:[{id:"o1",titre:"L'éveil des autels",missions:[
  {id:"m1",titre:"Le premier autel",lecon:"Se déplacer, escorter, prendre un autel",k:"shango",team:["shango"],reward:"oya",
   opts:{startN:1,sold:2,ai:[],aiStartN:0,aiSold:2,aiOff:0,aiNoBuy:true,aiSleep:3,win:99,maxt:8,goal:{type:"autels",n:2}},etoiles:[3,5],
   veillee:[[null,"Approche-toi du feu. Ce soir, je te raconte comment les récits se disputent le monde."],
@@ -859,50 +865,91 @@ const MISSIONS=[
    ["asase","En face, Asase Yaa, déesse de la Terre, réunit tous les conteurs akan."],
    [null,"Cette fois, c'est une vraie joute : <b>30 Ferveur</b>, ou le meilleur récit à la fin du tour 15."],
    ["shango","Que le tonnerre ouvre la veillée."]],
-  outro:"Ce soir, ton récit l'emporte. Mais les Akan ont encore bien des histoires à raconter… Chapitre 2 bientôt."}];
-let CAMP=null;
-// portrait du griot : ancien au bonnet, barbe blanche, boubou et kora
-function griotPortrait(){const c=document.createElement("canvas");c.width=c.height=32;const g=c.getContext("2d"),r=(col,x,y,w=1,h=1)=>{g.fillStyle=col;g.fillRect(x,y,w,h)};
- const bg=g.createRadialGradient(16,22,2,16,22,22);bg.addColorStop(0,"#5a2a12");bg.addColorStop(1,"#1a1412");g.fillStyle=bg;g.fillRect(0,0,32,32);
- r("#f08a3c",3,27,2,3);r("#f2d27a",3,28,1,2);r("#f08a3c",27,26,2,4);r("#f2d27a",28,27,1,2);
- r("#7a2a6a",8,21,16,11);r("#a8448f",9,22,14,10);for(let i=0;i<5;i++)r("#f2d27a",10+i*3,25,1,1);for(let i=0;i<4;i++)r("#f2d27a",11+i*3,28,1,1);
- r("#0d0907",11,4,10,3);r("#c94a2a",11,4,10,2);r("#f2d27a",12,5,1,1);r("#f2d27a",15,5,1,1);r("#f2d27a",18,5,1,1);
- r("#0d0907",10,7,12,11);r("#6b3d24",11,7,10,10);r("#8a5232",12,8,6,5);r("#0d0907",13,10,2,1);r("#0d0907",17,10,2,1);r("#f6ebdc",13,10,1,1);r("#f6ebdc",17,10,1,1);
- r("#e8e0d0",11,14,10,5);r("#f6ebdc",12,15,8,5);r("#e8e0d0",14,20,4,2);r("#6b3d24",14,14,4,1);
- r("#8a5a2a",18,18,8,8);r("#c8903a",19,19,6,6);r("#5a3a1a",21,21,2,2);r("#8a5a2a",21,6,1,13);for(let i=0;i<4;i++)r("#f6ebdc",22+i,8+i*2,1,1);
- r("#6b3d24",16,22,4,2);r("#6b3d24",22,25,3,2);return c}
+  outro:"Ce soir, ton récit l'emporte. Mais les Akan ont encore bien des histoires à raconter… La saga continue."}]}]},
+ {id:"akan",nom:"La saga des Akan",peuple:"Akan · Ghana, Côte d'Ivoire",k:"anansi",needs:1,intro:"Anansi l'araignée possède toutes les histoires du monde. Encore faut-il les faire entendre.",
+  chapitres:[{id:"a1",titre:"La toile d'Anansi",missions:[
+ {id:"a1",titre:"Le fil d'Anansi",lecon:"Se déplacer, escorter, prendre un autel",k:"anansi",team:["anansi"],reward:"yaa",
+  opts:{startN:1,sold:2,ai:[],aiStartN:0,aiSold:2,aiOff:0,aiNoBuy:true,aiSleep:3,win:99,maxt:8,goal:{type:"autels",n:2}},etoiles:[3,5],
+  veillee:[[null,"Autrefois, toutes les histoires du monde appartenaient à Nyame, le dieu du ciel. Il les gardait dans un grand coffre."],
+   ["anansi","Anansi l'araignée voulut les acheter. Nyame lui demanda un prix impossible : le python, le léopard, les frelons et la fée Mmoatia."],
+   ["anansi","Par la ruse, Anansi les captura tous. Depuis, les histoires sont à lui : on les appelle les <b>Anansesem</b>, les histoires de l'araignée."],
+   ["anansi","Mais ces terres écoutent d'autres conteurs. <b>Tiens deux autels</b> à la fin d'un tour pour que les récits d'Anansi y résonnent."]],
+  outro:"Les autels murmurent le nom d'Anansi. À Ejisu, une reine se lève : Yaa Asantewaa."},
+ {id:"a2",titre:"Le Tabouret d'or",lecon:"Gagner des Offrandes, invoquer une Légende",k:"yaa",team:["yaa","anansi","tano"],reward:"tano",
+  opts:{startN:2,sold:2,off:4,ai:["ogun"],aiStartN:1,aiSold:2,aiOff:0,aiNoBuy:true,aiSleep:2,win:99,maxt:12,goal:{type:"appel",k:"tano",fer:8}},etoiles:[7,9],
+  veillee:[["yaa","Yaa Asantewaa, reine mère d'Ejisu, a défendu le Tabouret d'or, l'âme du peuple ashanti. Son courage est entré dans la légende."],
+   ["tano","Tano, le dieu du fleuve, attend qu'on l'appelle. Il faut des <b>Offrandes</b> : invoque-le depuis ton Foyer."],
+   ["ogun","En face, Ogun, le forgeron des Orishas, défend ses autels avec ses soldats."],
+   [null,"Invoque Tano et atteins <b>8 Ferveur</b>."]],
+  outro:"Le fleuve gronde : Tano rejoint le cercle. Dans la forêt profonde, quelque chose s'éveille…"},
+ {id:"a3",titre:"L'ombre de la forêt",lecon:"Utiliser les pouvoirs et la forêt",k:"sasabonsam",team:["sasabonsam","yaa","tano"],reward:"asase",
+  opts:{startN:3,sold:2,ai:["shango","oya"],aiStartN:2,aiSold:2,aiOff:4,win:99,maxt:12,goal:{type:"kills",n:2}},etoiles:[6,9],
+  veillee:[["sasabonsam","Sasabonsam vit tout en haut des grands arbres de la forêt. Ses longues jambes pendent comme des lianes."],
+   ["sasabonsam","Sous les arbres, il est <b>invisible</b>. Sers-toi de la forêt pour surprendre l'ennemi."],
+   ["shango","Shango et Oya, les Orishas de l'orage et du vent, ont traversé le fleuve."],
+   [null,"Vaincs <b>deux Légendes adverses</b>. La Crue de Tano et les Crochets de Sasabonsam t'y aideront."]],
+  outro:"La forêt se tait. La Terre elle-même, Asase Yaa, a vu ta victoire."},
+ {id:"a4",titre:"La Terre-Mère",lecon:"Une partie complète",k:"asase",team:["asase","yaa","tano","sasabonsam","anansi"],reward:null,
+  opts:{ai:["shango","oya","yemoja","ochosi","esu"]},etoiles:[11,13],
+  veillee:[["asase","Asase Yaa, la Terre-Mère, porte les vivants et accueille les ancêtres. Le jeudi, son jour, on laisse la terre se reposer."],
+   ["anansi","Toutes les histoires sont réunies. En face, les Orishas aussi ont rassemblé leur cercle."],
+   [null,"Une vraie joute : <b>30 Ferveur</b>, ou le meilleur récit à la fin du tour 15."],
+   ["yaa","Que le Tabouret d'or nous guide."]],
+  outro:"Les récits akan montent jusqu'au ciel de Nyame. La saga continue…"}]}]},
+ {id:"mande",nom:"La saga du Mandé",peuple:"Mali, Guinée",k:null,soon:true,intro:"L'épopée de Soundiata Keita, racontée par les griots."},
+ {id:"egypte",nom:"La saga d'Égypte",peuple:"Vallée du Nil",k:null,soon:true,intro:"Les dieux du Nil et leurs pharaons."}];
+for(const sg of SAGAS)for(const ch of sg.chapitres||[])for(const m of ch.missions){m.saga=sg;m.chap=ch}
+const MISSIONS=SAGAS.flatMap(sg=>(sg.chapitres||[]).flatMap(ch=>ch.missions));
+let CAMP=null,SAGA=null;
+const griotPortrait=()=>{const i=new Image();i.src="img/griot.png";i.alt="Le griot";i.className="griot";return i};
 function campLoad(){try{return JSON.parse(localStorage.getItem("fabula-campagne"))||{}}catch(e){return{}}}
 function campSave(d){try{localStorage.setItem("fabula-campagne",JSON.stringify(d))}catch(e){}}
-function etoilesDe(m){if(m.id==="m4"){const na=altars.filter(a=>a.team==="af").length;return na>=4?3:na>=3?2:1}return G.turn<=m.etoiles[0]?3:G.turn<=m.etoiles[1]?2:1}
+const chapDone=(ch,d)=>ch.missions.every(m=>d[m.id]),nChaps=d=>SAGAS.reduce((a,sg)=>a+(sg.chapitres||[]).filter(ch=>chapDone(ch,d)).length,0);
+const sagaOpen=(sg,d)=>!sg.soon&&nChaps(d)>=sg.needs;
+function etoilesDe(m){if(m.goal==="tenir"||m.opts.goal&&m.opts.goal.type==="tenir"){const na=altars.filter(a=>a.team==="af").length;return na>=4?3:na>=3?2:1}return G.turn<=m.etoiles[0]?3:G.turn<=m.etoiles[1]?2:1}
 function stars(n,max=3){return"★".repeat(n)+"☆".repeat(max-n)}
-function renderCamp(){const d=campLoad(),box=$("camList");box.innerHTML="";
- MISSIONS.forEach((m,i)=>{const open=i===0||d[MISSIONS[i-1].id],e=document.createElement("button");e.type="button";e.className="mis-c"+(open?"":" lock")+(d[m.id]?" done":"");e.disabled=!open;
-  const n=document.createElement("span");n.className="num";n.textContent=String(i+1);e.appendChild(n);
-  const pc=portrait(m.k,56);pc.className="mp";e.appendChild(pc);
-  const t=document.createElement("span");t.className="mt";t.innerHTML=`<b>${m.titre}</b><small>${open?m.lecon:"Termine la mission précédente"}</small>`;e.appendChild(t);
-  const st=document.createElement("span");st.className="ms";st.textContent=d[m.id]?stars(d[m.id]):open?"Nouvelle":"🔒";e.appendChild(st);
-  e.addEventListener("click",()=>{S_("select");startVeillee(m)});box.appendChild(e)});
- const cercle=["shango",...MISSIONS.filter(m=>d[m.id]&&m.reward).map(m=>m.reward)];$("camCercle").innerHTML="";for(const k of cercle){const c=portrait(k,40);c.title=HEROES[k].name;$("camCercle").appendChild(c)}
- const tot=MISSIONS.reduce((a,m)=>a+(d[m.id]||0),0);$("camEt").textContent=`${tot} / ${MISSIONS.length*3} ★`}
+function renderSagas(){const d=campLoad(),box=$("sagaList");box.innerHTML="";
+ for(const sg of SAGAS){const open=sagaOpen(sg,d),e=document.createElement("button");e.type="button";e.className="saga-c"+(open?"":" lock")+(sg.soon?" soon":"");e.disabled=!open;
+  if(sg.k){const pc=portrait(sg.k,96);pc.className="sp";e.appendChild(pc)}else{const q=document.createElement("span");q.className="sp vide";q.textContent="?";e.appendChild(q)}
+  const ms=(sg.chapitres||[]).flatMap(c=>c.missions),st=ms.reduce((a,m)=>a+(d[m.id]||0),0);
+  const t=document.createElement("span");t.className="st2";t.innerHTML=`<b>${sg.nom}</b><small>${sg.peuple}</small><i>${sg.intro}</i>`;e.appendChild(t);
+  const f=document.createElement("span");f.className="sf";f.textContent=sg.soon?"Bientôt":!open?"🔒 Termine un chapitre d'une autre saga":`${(sg.chapitres||[]).length} chapitre · ${st}/${ms.length*3} ★`;e.appendChild(f);
+  e.addEventListener("click",()=>{S_("select");SAGA=sg;show("campagne");renderCamp()});box.appendChild(e)}}
+function renderCamp(){const d=campLoad(),sg=SAGA,box=$("camList");box.innerHTML="";$("camNom").textContent=sg.nom;$("camIntro").textContent=sg.intro;
+ let prevDone=true;
+ for(const ch of sg.chapitres){const h=document.createElement("h3");h.className="chap-t";h.textContent=`Chapitre ${sg.chapitres.indexOf(ch)+1} · ${ch.titre}`+(chapDone(ch,d)?" ✓":"");box.appendChild(h);
+  ch.missions.forEach((m,i)=>{const open=prevDone&&(i===0||d[ch.missions[i-1].id]),e=document.createElement("button");e.type="button";e.className="mis-c"+(open?"":" lock")+(d[m.id]?" done":"");e.disabled=!open;
+   const n=document.createElement("span");n.className="num";n.textContent=String(i+1);e.appendChild(n);
+   const pc=portrait(m.k,56);pc.className="mp";e.appendChild(pc);
+   const t=document.createElement("span");t.className="mt";t.innerHTML=`<b>${m.titre}</b><small>${open?m.lecon:"Termine la mission précédente"}</small>`;e.appendChild(t);
+   const st=document.createElement("span");st.className="ms";st.textContent=d[m.id]?stars(d[m.id]):open?"Nouvelle":"🔒";e.appendChild(st);
+   e.addEventListener("click",()=>{S_("select");startVeillee(m)});box.appendChild(e)});prevDone=chapDone(ch,d)}
+ const ms=sg.chapitres.flatMap(c=>c.missions),cercle=[...new Set([ms[0].team[0],...ms.filter(m=>d[m.id]&&m.reward).map(m=>m.reward)])];
+ $("camCercle").innerHTML="";for(const k of cercle){const c=portrait(k,40);c.title=HEROES[k].name;$("camCercle").appendChild(c)}
+ $("camEt").textContent=`${ms.reduce((a,m)=>a+(d[m.id]||0),0)} / ${ms.length*3} ★`}
 let VP=0,VM=null;
 function startVeillee(m){VM=m;VP=0;show("veillee");pageVeillee()}
 function pageVeillee(){const m=VM,[k,txt]=m.veillee[VP],pc=$("vPortrait");pc.innerHTML="";
  if(k){const c=portrait(k,128);pc.appendChild(c);$("vNom").textContent=HEROES[k].name}else{pc.appendChild(griotPortrait());$("vNom").textContent="Le griot"}
- $("vTitre").textContent=`Mission ${MISSIONS.indexOf(m)+1} · ${m.titre}`;$("vTexte").innerHTML=txt;
+ $("vTitre").textContent=`${m.saga.nom} · Chapitre ${m.saga.chapitres.indexOf(m.chap)+1} · Mission ${m.chap.missions.indexOf(m)+1} : ${m.titre}`;$("vTexte").innerHTML=txt;
  $("vDots").innerHTML=m.veillee.map((_,i)=>`<i class="${i===VP?"on":""}"></i>`).join("");
  $("vSuivant").textContent=VP===m.veillee.length-1?"Au combat !":"Suivant";$("vTexte").classList.remove("in");void $("vTexte").offsetWidth;$("vTexte").classList.add("in")}
 $("vSuivant").addEventListener("click",()=>{S_("select");if(VP<VM.veillee.length-1){VP++;pageVeillee()}else startMission(VM)});
 $("vPasser").addEventListener("click",()=>startMission(VM));
-function startMission(m){CAMP=m;$("journal").innerHTML="";show("partie");newGame(m.team.slice(),Object.assign({mission:m},m.opts));}
-function campFin(win){const m=CAMP,d=campLoad();$("finCamp").hidden=false;$("rejouer").textContent=win?"Rejouer":"Réessayer";
- if(win){const n=etoilesDe(m);$("finP").textContent=m.outro;d[m.id]=Math.max(d[m.id]||0,n);campSave(d);$("finT").textContent="Mission réussie !";
-  $("finS").innerHTML=`<span class="big-st">${stars(n)}</span><span>${G.turn} tours</span>`+(m.reward?`<span>${HEROES[m.reward].name} rejoint ton cercle !</span>`:"<span>Chapitre 1 terminé !</span>");
-  $("finCamp").textContent=MISSIONS.indexOf(m)<MISSIONS.length-1?"Mission suivante":"Campagne"}
- else{$("finT").textContent="Mission échouée";$("finCamp").textContent="Campagne"}}
-$("finCamp").addEventListener("click",()=>{$("fin").hidden=true;const m=CAMP,i=MISSIONS.indexOf(m),win=G&&G.over&&G.over.win==="af";G=null;
- if(win&&i<MISSIONS.length-1)startVeillee(MISSIONS[i+1]);else{show("campagne");renderCamp()}});
-$("bCamp").addEventListener("click",()=>{S_("select");show("campagne");renderCamp()});
-$("camRetour").addEventListener("click",()=>show("titre"));
+function startMission(m){CAMP=m;SAGA=m.saga;$("journal").innerHTML="";show("partie");newGame(m.team.slice(),Object.assign({mission:m},m.opts));}
+let campNext=null;
+function campFin(win){const m=CAMP,d=campLoad(),before=SAGAS.filter(sg=>sagaOpen(sg,d)).map(sg=>sg.id);$("finCamp").hidden=false;$("rejouer").textContent=win?"Rejouer":"Réessayer";campNext=null;
+ if(win){const n=etoilesDe(m);d[m.id]=Math.max(d[m.id]||0,n);campSave(d);$("finT").textContent="Mission réussie !";$("finP").textContent=m.outro;
+  const i=m.chap.missions.indexOf(m),nouv=SAGAS.filter(sg=>sagaOpen(sg,d)&&!before.includes(sg.id));
+  let extra=m.reward?`<span>${HEROES[m.reward].name} rejoint ton cercle !</span>`:"";if(i===m.chap.missions.length-1)extra+=`<span>Chapitre « ${m.chap.titre} » terminé !</span>`;
+  for(const sg of nouv)extra+=`<span class="nouv">Nouvelle saga ouverte : ${sg.nom} !</span>`;
+  $("finS").innerHTML=`<span class="big-st">${stars(n)}</span><span>${G.turn} tours</span>`+extra;
+  if(i<m.chap.missions.length-1){campNext=m.chap.missions[i+1];$("finCamp").textContent="Mission suivante"}else $("finCamp").textContent=nouv.length?"Voir les sagas":"Retour à la saga"}
+ else{$("finT").textContent="Mission échouée";$("finCamp").textContent="Retour à la saga"}}
+$("finCamp").addEventListener("click",()=>{$("fin").hidden=true;G=null;if(campNext)startVeillee(campNext);else if($("finCamp").textContent==="Voir les sagas"){show("sagas");renderSagas()}else{show("campagne");renderCamp()}});
+$("bCamp").addEventListener("click",()=>{S_("select");show("sagas");renderSagas()});
+$("camRetour").addEventListener("click",()=>{show("sagas");renderSagas()});
+$("sagaRetour").addEventListener("click",()=>show("titre"));
 picks=["shango","oya","yemoja","esu","ochosi"];
 $("commencer").addEventListener("click",()=>{if(picks.length!==5)return;CAMP=null;$("journal").innerHTML="";show("partie");newGame(picks.slice());
  let vue=null;try{vue=localStorage.getItem("fabula-aide")}catch(e){}if(!vue)setTimeout(aideOpen,900)});
@@ -911,6 +958,6 @@ function resize(){const p=$("partie");if(p.hidden)return;const r=p.getBoundingCl
  cv.width=Math.round(r.width/ps);cv.height=Math.round(r.height/ps);BVW=cv.width/T;BVH=cv.height/T;ctx.imageSmoothingEnabled=false;if(G)clampCam()}
 addEventListener("resize",resize);
 window.__ft=()=>powTiles[0];window.__alt=()=>altars[0];window.__scr=(x,y)=>{const r=cv.getBoundingClientRect(),k=cv.width/r.width/zoom;return[r.left+((x+.5)*T-cam.x)/k,r.top+((y+.5)*T-cam.y)/k]};
-window.__fabula={get G(){return G},tap:(x,y)=>onTile(x,y),reachOf,targetsFrom,get sel(){return sel},setFast:v=>{FAST=v},setAuto:v=>{AUTO=v},endTurn,aiTurn,aiUnit,live,newGame,setFog:v=>{fogOn=v},show,MISSIONS,startMission,checkGoal,goalState};
+window.__fabula={get G(){return G},tap:(x,y)=>onTile(x,y),reachOf,targetsFrom,get sel(){return sel},setFast:v=>{FAST=v},setAuto:v=>{AUTO=v},endTurn,aiTurn,aiUnit,live,newGame,setFog:v=>{fogOn=v},show,MISSIONS,SAGAS,startMission,checkGoal,goalState};
 requestAnimationFrame(frame);
 })();
