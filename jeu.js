@@ -1,7 +1,7 @@
 // Fabula · prototype n° 1 : une partie complète contre l'ordinateur (règles v1 de la bible).
 (function(){
 "use strict";
-const T=32,S=16,W=36,H=26,M=3;let BVW=15,BVH=8.5;
+const T=32,S=16,W=26,H=18,M=4,WIN=30,MAXT=15,KILL=2;let BVW=15,BVH=8.5;
 let zoom=1;const ZOOMS=[0.75,1,1.5,2];
 const P={deep:"#1f3a5f",water:"#2f5d8a",shallow:"#4b86b4",foam:"#9cc3dd",sand:"#d9b56a",sav:"#c89b3c",savD:"#a87b2a",
  grass:"#6a9a3a",grassD:"#4f7a2c",forest:"#2f5a2a",forestD:"#1d3d1c",hill:"#8a6a45",hillD:"#6b4f33",mount:"#7a7480",mountL:"#a7a0ad",
@@ -136,11 +136,11 @@ function genMap(s){seed=s;rnd=mulberry(s);map=[];
  return{A,B,vA,vB,al}}
 
 function newGame(team){let g=null,s=Math.floor(Math.random()*99999);for(let i=0;i<60&&!g;i++)g=genMap(s+i*7919);
- altars=g.al.map(([x,y])=>({x,y,team:null}));villages=[{x:g.vA[0],y:g.vA[1],team:"af"},{x:g.vB[0],y:g.vB[1],team:"ak"}];uid=0;parts=[];
+ altars=g.al.map(([x,y],i)=>({x,y,team:null,v:i===0?2:1}));villages=[{x:g.vA[0],y:g.vA[1],team:"af"},{x:g.vB[0],y:g.vB[1],team:"ak"}];uid=0;parts=[];
  G={turn:1,cur:"af",over:null,units:[],forests:[],teams:{
-  af:{off:6,fer:0,foyer:{x:g.A[0],y:g.A[1],str:20,max:20,lvl:0},roster:team.slice(1),nInv:1,recit:false},
-  ak:{off:6,fer:0,foyer:{x:g.B[0],y:g.B[1],str:20,max:20,lvl:0},roster:AKAN.slice(1),nInv:1,recit:false}}};
- for(const[t,k]of[["af",team[0]],["ak",AKAN[0]]]){const f=G.teams[t].foyer;for(const kk of [k,null,null]){const p=freeNear(f.x,f.y);G.units.push(mkUnit(t,kk,p[0],p[1]))}}
+  af:{off:8,fer:0,foyer:{x:g.A[0],y:g.A[1],str:20,max:20,lvl:0},roster:team.slice(3),nInv:1,recit:false},
+  ak:{off:8,fer:0,foyer:{x:g.B[0],y:g.B[1],str:20,max:20,lvl:0},roster:AKAN.slice(3),nInv:1,recit:false}}};
+ for(const[t,ks]of[["af",team],["ak",AKAN]]){const f=G.teams[t].foyer;for(const kk of [ks[0],ks[1],ks[2],null,null]){const p=freeNear(f.x,f.y);G.units.push(mkUnit(t,kk,p[0],p[1]))}}
  explored=[...Array(H)].map(()=>Array(W).fill(0));for(const a of altars)for(const[dx,dy]of[[0,0],...D8])if(inB(a.x+dx,a.y+dy))explored[a.y+dy][a.x+dx]=1;drawBase();sel=null;selF=null;mode=null;
  const f=G.teams.af.foyer;centerOn(f.x+2,f.y+1);startTurn("af")}
 
@@ -240,42 +240,47 @@ function targetsFrom(u,x,y,forPlayer){const r=rangeOf(u),out=[];
 function dmgCalc(a,d,noForest){let n=atqOf(a);if(a.k==="ochosi"&&d.k&&HEROES[d.k].creature)n+=1;if(!noForest&&map[d.y][d.x].t==="forest")n-=1;if(d.k==="oshun"&&!d.charme)n-=1;return Math.max(1,n)}
 function riposteOf(d){return 1+(live().some(y=>y.k==="yemoja"&&y.team===d.team&&y!==d&&cheb(y,d)<=1)?1:0)}
 const soldierCost=t=>live().some(u=>u.k==="ogun"&&u.team===t)?3:4;
-const invokeCost=t=>[4,6,8,10][G.teams[t].nInv-1]||99;
+const invokeCost=t=>[10,14,18,22][G.teams[t].nInv-1]||99;
 function canFound(u){if(u.k||u.acted||G.teams[u.team].off<6)return false;const t=map[u.y][u.x].t;if(t==="river"||altarAt(u.x,u.y))return false;
  return!villages.some(v=>cheb(v,u)<=2)&&!["af","ak"].some(t2=>cheb(G.teams[t2].foyer,u)<=2)}
 
 // ---------- effets sur l'état ----------
-function addFer(t,n){if(!n||G.over)return;G.teams[t].fer+=n;if(G.teams[t].fer>=30)gameOver(t,t==="af"?"Ta Ferveur atteint 30 : les récits de tes Orishas l'emportent.":"La Ferveur adverse atteint 30 : les récits akan l'emportent.")}
+const incOf=t=>3+G.teams[t].foyer.lvl+2*villages.filter(v=>v.team===t).length,ferOf=t=>altars.filter(a=>a.team===t).reduce((s0,a)=>s0+a.v,0);
+function addFer(t,n){if(!n||G.over)return;G.teams[t].fer+=n;if(G.teams[t].fer>=WIN)gameOver(t,t==="af"?`Ta Ferveur atteint ${WIN} : les récits de tes Orishas l'emportent.`:`La Ferveur adverse atteint ${WIN} : les récits akan l'emportent.`)}
+function timeUp(){const a=G.teams.af.fer,b=G.teams.ak.fer,na=altars.filter(x=>x.team==="af").length,nb=altars.filter(x=>x.team==="ak").length;
+ const w=a!==b?(a>b?"af":"ak"):na!==nb?(na>nb?"af":"ak"):null;
+ gameOver(w,`Fin du tour ${MAXT}. Ferveur : toi ${a}, adversaire ${b}.`+(a===b?(w?` Égalité départagée par les autels (${na} contre ${nb}).`:" Égalité parfaite."):""))}
 function hurt(v,n,by){if(v.oubli||n<=0)return 0;if(v.shield){const s=Math.min(v.shield.v,n);v.shield.v-=s;n-=s;if(v.shield.v<=0)v.shield=null}v.pv-=n;if(v.pv<=0)fall(v,by);return n}
 function fall(v,by){puff(v.x,v.y,v.team==="af"?[P.af,P.white,P.gold]:[P.ak,P.white,P.ochre]);
- if(v.k){let t=3;if(live().some(o=>o.k==="oya"&&o.team===v.team&&o!==v&&cheb(o,v)<=3))t=2;v.oubli=t;v.pv=0;v.buf=[];v.shield=null;v.x=v.px=-9;v.y=v.py=-9;
-  log(`${name({k:v.k})} est oublié${["oshun","oya","yemoja","yaa","asase"].includes(v.k)?"e":""} pour ${t} tours. +3 Ferveur pour ${by==="af"?"toi":"l'adversaire"}.`,by==="af"?"ok":"ia");addFer(by,3)}
+ if(v.k){let t=2;if(live().some(o=>o.k==="oya"&&o.team===v.team&&o!==v&&cheb(o,v)<=3))t=1;v.oubli=t;v.fx=v.x;v.fy=v.y;v.pv=0;v.buf=[];v.shield=null;v.x=v.px=-9;v.y=v.py=-9;
+  log(`${name({k:v.k})} est oublié${["oshun","oya","yemoja","yaa","asase"].includes(v.k)?"e":""} pour ${t} tour${t>1?"s":""}. +${KILL} Ferveur pour ${by==="af"?"toi":"l'adversaire"}.`,by==="af"?"ok":"ia");addFer(by,KILL)}
  else{G.units.splice(G.units.indexOf(v),1);log(`Un soldat ${v.team==="af"?"à toi":"adverse"} tombe.`,v.team==="af"?"ia":"ok")}
  if(sel===v)sel=null}
 function puff(x,y,cols){if(!tileSeen(x,y))return;for(let i=0;i<26;i++)parts.push({x:x*T+16+(Math.random()-.5)*14,y:y*T+16+(Math.random()-.5)*14,vx:(Math.random()-.5)*3,vy:-Math.random()*3,life:1,c:cols[i%cols.length]})}
-function gameOver(t,why){if(G.over)return;G.over={win:t,why};mode=null;setTimeout(()=>{$("finT").textContent=t==="af"?"Victoire !":"Défaite";$("finP").textContent=why;
+function gameOver(t,why){if(G.over)return;G.over={win:t,why};mode=null;setTimeout(()=>{$("finT").textContent=t==="af"?"Victoire !":t?"Défaite":"Égalité";$("finP").textContent=why;
  $("finS").innerHTML=`<span>${G.turn} tours</span><span>Ta Ferveur : ${G.teams.af.fer}</span><span>Ferveur adverse : ${G.teams.ak.fer}</span><span>Autels tenus : ${altars.filter(a=>a.team==="af").length}/${altars.length}</span>`;
- $("fin").hidden=false;$("menu").hidden=true;S_("fin",t==="af");updatePanel()},1100)}
+ $("fin").hidden=false;$("menu").hidden=true;S_("fin",t!=="ak");updatePanel()},1100)}
 
 // ---------- tour par tour ----------
 function startTurn(team){if(G.over)return;G.cur=team;const me=G.teams[team],first=G.turn===1;
  for(const u of G.units)u.charme=false;
  for(const f of G.forests)if(f.team===team&&--f.t<=0){map[f.y][f.x].t=f.orig;redraw(f.x,f.y)}G.forests=G.forests.filter(f=>f.t>0);
  for(const u of G.units.filter(u=>u.team===team)){
-  if(u.oubli){if(--u.oubli<=0){const p=freeNear(me.foyer.x,me.foyer.y);if(p){u.x=u.px=p[0];u.y=u.py=p[1];u.pv=u.max;u.moved=u.acted=false;log(`${name(u)} revient au Foyer.`,team==="af"?"ok":"ia")}else u.oubli=1}continue}
-  u.moved=u.acted=false;if(u.cd>0)u.cd--;u.buf=u.buf.filter(q=>--q.t>0);if(u.shield&&--u.shield.t<=0)u.shield=null;if(u.k==="asase"&&u.pv<u.max)u.pv++;
+  if(u.oubli){if(--u.oubli<=0){let p=null,where="au Foyer";for(const a of altars.filter(a=>a.team===team).sort((a,c)=>Math.hypot(a.x-(u.fx||0),a.y-(u.fy||0))-Math.hypot(c.x-(u.fx||0),c.y-(u.fy||0)))){p=freeNear(a.x,a.y);if(p){where="sur un autel";break}}
+  if(!p)p=freeNear(me.foyer.x,me.foyer.y);if(p){u.x=u.px=p[0];u.y=u.py=p[1];u.pv=u.max;u.moved=u.acted=false;u.undo=null;log(`${name(u)} revient ${where}.`,team==="af"?"ok":"ia");if(team==="af")floatAt(p[0],p[1],"De retour !",P.gold,400)}else u.oubli=1}continue}
+  u.moved=u.acted=false;u.undo=null;if(u.cd>0)u.cd--;u.buf=u.buf.filter(q=>--q.t>0);if(u.shield&&--u.shield.t<=0)u.shield=null;if(u.k==="asase"&&u.pv<u.max)u.pv++;
   u.toile=live().some(o=>o.k==="anansi"&&o.team!==team&&cheb(o,u)<=1)?1:0}
- if(!first){const o=3+me.foyer.lvl+2*villages.filter(v=>v.team===team).length,f=altars.filter(a=>a.team===team).length;me.off+=o;
+ if(!first){const o=incOf(team),f=ferOf(team);me.off+=o;
   if(team==="af"){log(`Revenus : +${o} Offrandes${f?`, +${f} Ferveur`:""}.`,"ok");floatAt(me.foyer.x,me.foyer.y,"+"+(3+me.foyer.lvl),"#e8b25c",300);
-   for(const v of villages.filter(v=>v.team==="af"))floatAt(v.x,v.y,"+2","#e8b25c",500);for(const a of altars.filter(a=>a.team==="af"))floatAt(a.x,a.y,"+1 Ferveur","#f2c14e",700)}addFer(team,f)}
+   for(const v of villages.filter(v=>v.team==="af"))floatAt(v.x,v.y,"+2","#e8b25c",500);for(const a of altars.filter(a=>a.team==="af"))floatAt(a.x,a.y,`+${a.v} Ferveur`,"#f2c14e",700)}addFer(team,f)}
  if(G.over)return;computeVis();sel=null;selF=null;mode=null;
- banner(team==="af"?`Tour ${G.turn}`:"Tour de l'adversaire",team!=="af",team==="af"?"À toi de jouer":"");
+ banner(team==="af"?`Tour ${G.turn}/${MAXT}`:"Tour de l'adversaire",team!=="af",team==="af"?(G.turn===MAXT?"Dernier tour !":MAXT-G.turn<3?`Plus que ${MAXT-G.turn+1} tours`:"À toi de jouer"):"");
  if(team==="af"&&!AUTO){S_("tour");const u=live().find(u=>u.team==="af"&&u.k);if(u){sel=u;panTo(u.x,u.y)}updatePanel()}
  else{updatePanel();aiTurn(team).catch(err=>{console.error(err);if(!G.over)endTurn(team)})}}
 function endTurn(team){if(G.over)return;
- for(const u of live().filter(u=>u.team===team)){const a=altarAt(u.x,u.y);if(a&&a.team!==team){a.team=team;log(team==="af"?`${name(u)} prend un autel : +1 Ferveur par tour.`:`L'adversaire prend un autel.`,team==="af"?"ok":"ia")}
+ for(const u of live().filter(u=>u.team===team)){const a=altarAt(u.x,u.y);if(a&&a.team!==team){a.team=team;log(team==="af"?`${name(u)} prend un autel : +${a.v} Ferveur par tour.`:`L'adversaire prend un autel.`,team==="af"?"ok":"ia")}
   const v=villageAt(u.x,u.y);if(v&&v.team!==team){v.team=team;log(team==="af"?`${name(u)} prend un village adverse.`:`L'adversaire prend un de tes villages.`,team==="af"?"ok":"ia")}}
- if(team==="af")startTurn("ak");else{G.turn++;startTurn("af")}}
+ if(team==="af")startTurn("ak");else{if(G.turn>=MAXT){timeUp();return}G.turn++;startTurn("af")}}
 let bannerT=0;function banner(txt,ia,sub){const el=$("bandeau");el.textContent=txt;if(sub){const s0=document.createElement("small");s0.textContent=sub;el.appendChild(s0)}el.className="on"+(ia?" ia":"");clearTimeout(bannerT);bannerT=setTimeout(()=>{el.className=ia?"ia":""},1500)}
 function log(txt,cls){const j=$("journal"),s=document.createElement("span");s.textContent=txt;if(cls)s.className=cls;j.appendChild(s);while(j.children.length>3)j.removeChild(j.firstChild);setTimeout(()=>{if(s.parentNode)s.remove()},9000)}
 
@@ -287,6 +292,19 @@ function cutin(k){if(FAST)return Promise.resolve();return new Promise(res=>{cons
  const t=document.createElement("div");t.className="ct";t.innerHTML=`<small>${h.name}</small><b>${h.pow.toUpperCase()} !</b>`;
  ci.appendChild(p);ci.appendChild(t);ci.className="cutin "+h.team;void ci.offsetWidth;ci.classList.add("go");setTimeout(()=>{ci.classList.remove("go");res()},reduce?300:1150)})}
 const vis2=(...us)=>us.some(u=>u&&tileSeen(u.x,u.y));
+const seenFoes=()=>new Set(live().filter(v=>v.team!=="af"&&seen(v)).map(v=>v.id));
+const escBack=e=>G.units.includes(e.s)&&!e.s.oubli&&!e.s.acted;
+const canUndo=u=>!!(u&&u.undo&&u.moved&&!u.acted&&!live().some(v=>v!==u&&v.x===u.undo.x&&v.y===u.undo.y&&!u.undo.esc.some(e=>e.s===v&&escBack(e))));
+function undoMove(u){if(!canUndo(u))return false;const d=u.undo;const back=d.esc.filter(escBack);
+ for(const e of back){e.s.x=e.s.px=-50-e.s.id;e.s.y=e.s.py=-50}u.x=u.px=d.x;u.y=u.py=d.y;u.moved=false;u.undo=null;
+ for(const e of back){const s0=e.s;let p=[e.x,e.y];if(live().some(v=>v!==s0&&v.x===e.x&&v.y===e.y))p=freeNear(e.x,e.y)||p;s0.x=s0.px=p[0];s0.y=s0.py=p[1];s0.moved=false}
+ computeVis();return true}
+function reachFor(u){if(!u.moved)return reachOf(u);const d=u.undo,sx=u.x,sy=u.y;u.x=d.x;u.y=d.y;const R=reachOf(u);u.x=sx;u.y=sy;R.dest.delete(key(sx,sy));R.dest.add(key(d.x,d.y));return R}
+async function playerMove(u,tx,ty,order){const again=u.moved;if(again)undoMove(u);if(!order)u.order=null;
+ if(again&&u.x===tx&&u.y===ty){S_("select");return}
+ const o={x:u.x,y:u.y},before=seenFoes(),esc=u.k&&escorte?escortOf(u).map(s0=>({s:s0,x:s0.x,y:s0.y})):[];
+ await doMove(u,tx,ty,reachOf(u),again?90:undefined);if(u.k&&escorte&&!G.over)await escortMove(u,o);
+ u.undo={x:o.x,y:o.y,esc};const now=seenFoes();if([...now].some(id=>!before.has(id))){u.undo=null;log("Ennemi repéré : déplacement validé.","ia")}}
 const escortOf=(u,o)=>u.k?live().filter(s=>s.team===u.team&&!s.k&&!s.moved&&!s.acted&&cheb(s,o||u)<=1):[];
 async function escortMove(u,o){const n0=escortOf(u,o).sort((a,c)=>man(a,u)-man(c,u));let n=0;
  for(const s of n0){if(G.over)break;const R=reachOf(s);let best=null,bs=1e9;for(const kk of R.dest){const[x,y]=kk.split(",").map(Number);if(map[y][x].t==="river")continue;const sc=cheb({x,y},u)*10+man({x,y},u);if(sc<bs){bs=sc;best=[x,y]}}
@@ -310,10 +328,10 @@ async function doFound(u){const me=G.teams[u.team];me.off-=6;villages.push({x:u.
  log(u.team==="af"?"Nouveau village : +2 Offrandes par tour.":"L'adversaire fonde un village.",u.team==="af"?"ok":"ia");S_("achat");computeVis()}
 function recruit(t){const me=G.teams[t],c=soldierCost(t),p=freeNear(me.foyer.x,me.foyer.y);if(me.off<c||!p)return false;me.off-=c;G.units.push(mkUnit(t,null,p[0],p[1]));puff(p[0],p[1],[P[t],P.white]);if(t==="af")S_("achat");return true}
 function upgrade(t){const me=G.teams[t],f=me.foyer;if(me.off<10||f.lvl>=3)return false;me.off-=10;f.lvl++;f.str+=5;f.max+=5;if(t==="af")S_("achat");log(t==="af"?`Foyer renforcé : solidité ${f.str}, +1 Offrande par tour.`:"L'adversaire renforce son Foyer.",t==="af"?"ok":"ia");return true}
-function invoke(t,k){const me=G.teams[t],c=invokeCost(t),p=freeNear(me.foyer.x,me.foyer.y);if(me.fer<c||!p||!me.roster.includes(k))return false;
- me.fer-=c;me.nInv++;me.roster=me.roster.filter(x=>x!==k);const u=mkUnit(t,k,p[0],p[1]);G.units.push(u);puff(p[0],p[1],[P.gold,P.white,P[t]]);S_("pouvoir",k);
+function invoke(t,k){const me=G.teams[t],c=invokeCost(t),p=freeNear(me.foyer.x,me.foyer.y);if(me.off<c||!p||!me.roster.includes(k))return false;
+ me.off-=c;me.nInv++;me.roster=me.roster.filter(x=>x!==k);const u=mkUnit(t,k,p[0],p[1]);G.units.push(u);puff(p[0],p[1],[P.gold,P.white,P[t]]);S_("pouvoir",k);
  log(t==="af"?`${HEROES[k].name} répond à ton appel !`:`L'adversaire invoque ${HEROES[k].name}.`,t==="af"?"ok":"ia");computeVis();return u}
-function recit(t){const me=G.teams[t];if(me.recit||G.teams[other(t)].fer-me.fer<10)return false;me.recit=true;for(const u of G.units)if(u.team===t)u.cd=0;
+function recit(t){const me=G.teams[t];if(me.recit||G.teams[other(t)].fer-me.fer<6)return false;me.recit=true;for(const u of G.units)if(u.team===t)u.cd=0;
  log(t==="af"?"Dernier récit : tous tes pouvoirs sont rechargés !":"L'adversaire raconte son Dernier récit : ses pouvoirs sont rechargés.",t==="af"?"ok":"ia");return true}
 
 // ---------- pouvoirs : cibles, effet, et choix de l'ordinateur ----------
@@ -386,9 +404,9 @@ function bestAttack(u,x,y){let best=null;for(const tg of targetsFrom(u,x,y,false
   if(rangeOf(u)===1&&!dies){const r=riposteOf(v);s-=r>=u.pv?(u.k?9:3):r*.6}}
  if(!best||s>best.s)best={s,tg}}return best}
 async function aiTurn(tm="ak"){const me=G.teams[tm];dcache.clear();await sleep(reduce?200:700);if(G.over)return;
- if(G.teams[other(tm)].fer-me.fer>=10&&live().some(u=>u.team===tm&&u.k&&u.cd>1))recit(tm);
+ if(G.teams[other(tm)].fer-me.fer>=6&&live().some(u=>u.team===tm&&u.k&&u.cd>1))recit(tm);
  // Foyer : invoquer, recruter, renforcer
- while(me.roster.length&&me.fer>=invokeCost(tm)&&me.fer<24){if(!invoke(tm,me.roster[0]))break;await sleep(250)}
+ while(me.roster.length&&me.off>=invokeCost(tm)){if(!invoke(tm,me.roster[0]))break;await sleep(250)}
  const sold=()=>live().filter(u=>u.team===tm&&!u.k).length,wantV=villages.filter(v=>v.team===tm).length<4;
  if(me.off>=14&&me.foyer.lvl<3&&G.turn>=7)upgrade(tm);
  while(sold()<Math.min(10,2+Math.floor(G.turn/2))&&me.off>=soldierCost(tm)+(wantV&&sold()>=3?6:0)){if(!recruit(tm))break}
@@ -434,10 +452,10 @@ function onTile(tx,ty){if(!G||!inB(tx,ty))return;
  if(mode==="pow"){if(powTiles&&powTiles.some(([x,y])=>x===tx&&y===ty)){const u=sel;act(()=>doPower(u,[tx,ty]))}else{mode=null;powTiles=null;updatePanel()}return}
  if(mode==="powself"){mode=null;powTiles=null;updatePanel();return}
  if(sel&&sel.team==="af"&&!sel.acted){const tg=targetsFrom(sel,sel.x,sel.y,true).find(q=>q.x===tx&&q.y===ty);if(tg){const u=sel;act(()=>doAttack(u,tg));return}
-  if(!sel.moved&&sel.reach&&sel.reach.dest.has(k)){const u=sel,R=sel.reach,o={x:u.x,y:u.y};act(async()=>{await doMove(u,tx,ty,R);if(u.k&&escorte&&!G.over)await escortMove(u,o)});return}}
+  if(sel.reach&&sel.reach.dest.has(k)&&(!sel.moved||canUndo(sel))){const u=sel;act(()=>playerMove(u,tx,ty));return}}
  if(uAt){select(uAt);return}
  const f=foyerAt(tx,ty);if(f&&(f==="af"||!fogOn||explored[ty][tx])){selectFoyer(f);return}
- const a=altarAt(tx,ty);if(a){sel=null;selF=null;log(a.team==="af"?"Cet autel est à toi : +1 Ferveur à chaque tour.":a.team?"Autel adverse : finis un tour dessus pour le reprendre.":"Autel libre : finis ton tour dessus avec une unité pour le prendre (+1 Ferveur par tour).");updatePanel();return}
+ const a=altarAt(tx,ty);if(a){sel=null;selF=null;log((a.v>1?"Grand autel. ":"")+(a.team==="af"?`Cet autel est à toi : +${a.v} Ferveur à chaque tour.`:a.team?"Autel adverse : finis un tour dessus pour le reprendre.":`Autel libre : finis ton tour dessus avec une unité pour le prendre (+${a.v} Ferveur par tour).`));updatePanel();return}
  sel=null;selF=null;updatePanel()}
 function selectFoyer(f){sel=null;selF=f;mode=null;S_("select");const fo=G.teams[f].foyer;panTo(fo.x,fo.y);updatePanel()}
 function btn(txt,cls,fn,dis,icn,sub){const e=document.createElement("button");e.type="button";e.className="btn2 "+(cls||"t-k");if(icn)e.appendChild(ico(icn));
@@ -448,18 +466,19 @@ function hint(){if(!G||G.over)return"";if(G.cur!=="af")return"L'adversaire joue 
  const me=G.teams.af,ic=invokeCost("af");
  if(mode==="pow")return`<b>${HEROES[sel.k].pow}</b> : touche une case dorée pour viser. Touche ailleurs pour annuler.`;
  if(mode==="powself")return`<b>${HEROES[sel.k].pow}</b> agit sur la zone dorée. Touche <b>Lancer</b> pour confirmer.`;
- if(selF==="af")return me.roster.length&&me.fer>=ic?`Tu as <b>${me.fer} Ferveur</b> : touche <b>Invoquer</b> pour appeler une Légende.`:me.roster.length?`Invoquer coûte <b>${ic} Ferveur</b> (tu en as ${me.fer}). Prends des autels pour en gagner.`:"Toutes tes Légendes sont en jeu.";
+ if(selF==="af")return me.roster.length&&me.off>=ic?`Tu as <b>${me.off} Offrandes</b> : touche <b>Invoquer</b> pour appeler une Légende.`:me.roster.length?`Invoquer coûte <b>${ic} Offrandes</b> (tu en as ${me.off}, +${incOf("af")} par tour).`:"Toutes tes Légendes sont en jeu.";
  if(selF==="ak")return"Le Foyer adverse : fais-le tomber à 0, puis entre dedans.";
  if(sel&&sel.team!=="af")return`${name(sel)} (adversaire) : PV ${sel.pv}/${sel.max}, attaque ${atqOf(sel)}.`;
  if(sel&&!sel.oubli){const a=altarAt(sel.x,sel.y);
   if(sel.acted)return a&&a.team!=="af"?"Cette unité garde l'autel : il sera à toi à la fin du tour.":`${name(sel)} a fini. ${live().some(u=>u.team==="af"&&canAct(u))?"Touche <b>Unité suivante</b>.":"Touche <b>Fin du tour</b>."}`;
   if(a&&a.team!=="af")return"Tu es sur un autel : reste ici et il sera à toi à la fin du tour (<b>+1 Ferveur</b> par tour).";
   const tg=targetsFrom(sel,sel.x,sel.y,true).length;
+  if(sel.moved&&canUndo(sel))return tg?`Attaque un ennemi en <b>rouge</b>, ou replace ${name(sel)} sur une case claire (rien n'est validé).`:`Tu peux encore replacer ${name(sel)} : touche une case claire, ou <b>Annuler le déplacement</b>.`;
   if(!sel.moved&&sel.k&&escorte&&escortOf(sel).length&&!tg)return`Glisse ${name(sel)} (ou touche une case claire) : les soldats collés à ${name(sel)} le suivent.`;
   if(!sel.moved)return tg?"Ennemi à portée (case <b>rouge</b>) : touche-le pour attaquer, ou déplace-toi sur une case claire.":"Glisse l'unité ou touche une case claire pour la déplacer. Vise les <b>autels ✦</b> : ils donnent la Ferveur.";
   return tg?"Touche un ennemi en <b>rouge</b> pour attaquer, ou lance le <b>pouvoir</b>.":"Plus de cible à portée : lance le pouvoir ou touche <b>Attendre</b>."}
- if(me.roster.length&&me.fer>=ic)return`Tu as assez de Ferveur pour <b>invoquer une Légende</b> : touche ton Foyer.`;
- if(G.turn===1&&!sel)return"Objectif : <b>30 Ferveur</b>. Prends les autels ✦ qui brillent sur la carte. Touche une de tes unités pour commencer.";
+ if(me.roster.length&&me.off>=ic)return`Tu as assez d'Offrandes pour <b>invoquer une Légende</b> : touche ton Foyer.`;
+ if(G.turn===1&&!sel)return`Objectif : <b>${WIN} Ferveur</b> avant la fin du tour ${MAXT}. Prends les autels ✦ qui brillent sur la carte. Touche une de tes unités pour commencer.`;
  const n=live().filter(u=>u.team==="af"&&canAct(u)).length;return n?`${n} unité${n>1?"s":""} peu${n>1?"vent":"t"} encore agir.`:"Tout le monde a joué : touche <b>Fin du tour</b>."}
 function statLine(u){const s=document.createElement("span");s.className="st";
  const add=(icn,txt,title)=>{const e=document.createElement("span");e.title=title;e.appendChild(ico(icn));e.appendChild(document.createTextNode(txt));s.appendChild(e)};
@@ -467,13 +486,14 @@ function statLine(u){const s=document.createElement("span");s.className="st";
  if(rangeOf(u)>1)add("Vision","portée "+rangeOf(u),"Attaque à distance");return s}
 function updatePanel(){if(!G)return;const me=G.teams.af,foe=G.teams.ak,my=G.cur==="af"&&!G.over;
  // ressources et tour
- const inc=3+me.foyer.lvl+2*villages.filter(v=>v.team==="af").length;$("off").textContent=me.off;$("offp").textContent="+"+inc;
- $("fer").textContent=me.fer;$("barA").style.width=Math.min(100,me.fer/30*100)+"%";$("barE").style.width=Math.min(100,foe.fer/30*100)+"%";
- $("pFer").title=`Ferveur : toi ${me.fer}, adversaire ${foe.fer}. 30 pour gagner.`;
- const tr=$("tour");tr.textContent=G.over?"Partie terminée":my?`Tour ${G.turn} · À toi`:`Tour ${G.turn} · Adversaire`;tr.classList.toggle("ia",!my);
+ const inc=3+me.foyer.lvl+2*villages.filter(v=>v.team==="af").length;$("off").textContent=me.off;$("offp").textContent="+"+inc+"/tour";
+ $("fer").textContent=me.fer;$("ferMax").textContent=" /"+WIN;$("ferp").textContent=ferOf("af")?"+"+ferOf("af")+"/tour":"";$("barA").style.width=Math.min(100,me.fer/WIN*100)+"%";$("barE").style.width=Math.min(100,foe.fer/WIN*100)+"%";
+ $("pFer").title=`Ferveur : toi ${me.fer} (+${ferOf("af")}/tour), adversaire ${foe.fer} (+${ferOf("ak")}/tour). ${WIN} pour gagner.`;
+ const na=altars.filter(a=>a.team==="af").length,nb=altars.filter(a=>a.team==="ak").length;$("aut").textContent=`${na}/${altars.length}`;$("autE").textContent=`adv. ${nb}`;$("pAut").title=`Autels : ${na} à toi, ${nb} à l'adversaire, ${altars.length-na-nb} libres.`;
+ const tr=$("tour"),last=MAXT-G.turn;tr.textContent=G.over?"Partie terminée":`Tour ${G.turn}/${MAXT} · `+(my?"À toi":"Adversaire");tr.classList.toggle("ia",!my);tr.classList.toggle("fin",!G.over&&last<3);
  // colonne : Foyer, Légendes, soldats
  const bar=$("roster");bar.innerHTML="";
- const canInv=my&&me.roster.length&&me.fer>=invokeCost("af");
+ const canInv=my&&me.roster.length&&me.off>=invokeCost("af");
  const fb=document.createElement("button");fb.type="button";fb.className="rb foy"+(canInv?" alerte":"");fb.setAttribute("aria-pressed",String(selF==="af"));
  const fp=foyerPortrait("af",52);fp.className="p";fb.appendChild(fp);const fs=document.createElement("span");fs.textContent="Foyer";fb.appendChild(fs);
  if(canInv){const b=document.createElement("i");b.className="bd go";b.textContent="!";fb.appendChild(b)}
@@ -504,26 +524,27 @@ function updatePanel(){if(!G)return;const me=G.teams.af,foe=G.teams.ak,my=G.cur=
     if(sel.k&&!sel.moved&&!sel.acted){const ne=escortOf(sel).length;if(ne)btn(escorte?`Escorte : ${ne} soldat${ne>1?"s":""}`:"Escorte : non","t-k",()=>{escorte=!escorte;updatePanel()},busy,"Égide",escorte?"le suivent":"il va seul")}
     if(!sel.acted)btn("Attendre","t-k",()=>{sel.acted=sel.moved=true;const nx=live().find(u=>u.team==="af"&&canAct(u));if(nx){select(nx);panTo(nx.x,nx.y)}else updatePanel()},busy,"Veillée");
     else if(live().some(u=>u.team==="af"&&canAct(u)))btn("Unité suivante","t-k",nextUnit,busy,"Chemin")}
-   sel.reach=!sel.moved&&!sel.acted&&!busy&&!mode?reachOf(sel):null}}
+   if(canUndo(sel))btn("Annuler le déplacement","t-k",()=>{if(undoMove(sel)){S_("select");updatePanel()}},busy,"Chemin","retour");
+   sel.reach=!sel.acted&&!busy&&!mode&&(!sel.moved||canUndo(sel))?reachFor(sel):null}}
  else if(selF){const f=G.teams[selF].foyer,mine=selF==="af",pp=foyerPortrait(selF,64);pp.className="pp"+(mine?"":" ak");pan.appendChild(pp);
   const d=document.createElement("div");d.className="fi";d.innerHTML=`<b class="nm">${mine?"Ton Foyer":"Foyer adverse"}</b>`;const st=document.createElement("span");st.className="st";
   const e1=document.createElement("span");e1.appendChild(ico("Égide"));e1.appendChild(document.createTextNode(`solidité ${f.str}/${f.max}`));st.appendChild(e1);
   if(mine){const e2=document.createElement("span");e2.appendChild(ico("Offrandes"));e2.appendChild(document.createTextNode(`+${inc} par tour`));st.appendChild(e2)}d.appendChild(st);
-  const pw=document.createElement("span");pw.className="pw";pw.textContent=mine?"Ici, tu invoques tes Légendes (Ferveur), tu recrutes des soldats et tu renforces le Foyer (Offrandes).":"Fais-le tomber à 0, puis entre dedans avec une unité pour gagner.";d.appendChild(pw);pan.appendChild(d);
+  const pw=document.createElement("span");pw.className="pw";pw.textContent=mine?"Ici, tu dépenses tes Offrandes : invoquer une Légende, recruter un soldat, renforcer le Foyer.":"Fais-le tomber à 0, puis entre dedans avec une unité pour gagner.";d.appendChild(pw);pan.appendChild(d);
   if(mine&&my){const c=soldierCost("af"),ic=invokeCost("af");
-   const bi=btn("Invoquer","t-a",openInvoc,busy||!me.roster.length,"Ferveur",me.roster.length?`${ic} Ferveur`:"complet");
+   const bi=btn("Invoquer","t-a",openInvoc,busy||!me.roster.length,"Offrandes",me.roster.length?`${ic}`:"complet");
    btn("Recruter un soldat","t-o",()=>{if(recruit("af")){log("Un soldat rejoint ton Foyer. Il agira au prochain tour.","ok");updatePanel()}},busy||me.off<c||!freeNear(f.x,f.y),"Offrandes",String(c));
    btn("Renforcer","t-k",()=>{if(upgrade("af"))updatePanel()},busy||me.off<10||f.lvl>=3,"Égide","10")}}
  else if(my){const d=document.createElement("div");d.className="fi";d.innerHTML=`<b class="nm">Tour ${G.turn}</b><span class="pw">Touche une unité, ton Foyer ou un autel pour en savoir plus.</span>`;pan.appendChild(d);
   if(live().some(u=>u.team==="af"&&canAct(u)))btn("Unité suivante","t-o",nextUnit,busy,"Chemin")}
- if(my&&!me.recit&&foe.fer-me.fer>=10)btn("Dernier récit","t-o",()=>{recit("af");updatePanel()},busy,"Conte","1 fois");
- const fin=$("bFin");fin.disabled=!my||busy;fin.classList.toggle("pret",my&&!busy&&!live().some(u=>u.team==="af"&&canAct(u))&&!(me.roster.length&&me.fer>=invokeCost("af")));
+ if(my&&!me.recit&&foe.fer-me.fer>=6)btn("Dernier récit","t-o",()=>{recit("af");updatePanel()},busy,"Conte","1 fois");
+ const fin=$("bFin");fin.disabled=!my||busy;fin.classList.toggle("pret",my&&!busy&&!live().some(u=>u.team==="af"&&canAct(u))&&!(me.roster.length&&me.off>=invokeCost("af")));
  $("conseil").innerHTML=hint();
  requestAnimationFrame(()=>{const b=$("bas");if(b)$("partie").style.setProperty("--basH",(b.offsetHeight+14)+"px")})}
 $("bFin").addEventListener("click",()=>{if(locked())return;sel=null;selF=null;mode=null;closeInvoc();endTurn("af")});
 // tiroir d'invocation
-function openInvoc(){const me=G.teams.af,c=invokeCost("af");$("invP").innerHTML=`Coût : <b>${c} Ferveur</b> (tu en as ${me.fer}). Les suivantes coûteront plus cher. La Légende arrive à côté du Foyer et agit au prochain tour.`;
- const L=$("invList");L.innerHTML="";for(const k of me.roster){const h=HEROES[k],b=document.createElement("button");b.type="button";b.className="inv";b.disabled=me.fer<c||!freeNear(me.foyer.x,me.foyer.y);
+function openInvoc(){const me=G.teams.af,c=invokeCost("af");$("invP").innerHTML=`Coût : <b>${c} Offrandes</b> (tu en as ${me.off}). Les suivantes coûteront plus cher. La Légende arrive à côté du Foyer et agit au prochain tour.`;
+ const L=$("invList");L.innerHTML="";for(const k of me.roster){const h=HEROES[k],b=document.createElement("button");b.type="button";b.className="inv";b.disabled=me.off<c||!freeNear(me.foyer.x,me.foyer.y);
   b.appendChild(portrait(k,56));const t=document.createElement("b");t.textContent=h.name;b.appendChild(t);const s=document.createElement("small");s.textContent=`${h.role} · PV ${h.pv} · ${h.pow}`;b.appendChild(s);b.title=`${h.pow} : ${h.powText}`;
   b.addEventListener("click",()=>{const u=invoke("af",k);if(u){closeInvoc();sel=u;selF=null;panTo(u.x,u.y);floatAt(u.x,u.y,"Invoqué !",P.gold)}updatePanel()});L.appendChild(b)}
  $("invoc").hidden=false}
@@ -532,8 +553,9 @@ $("invFerme").addEventListener("click",closeInvoc);
 // textes flottants sur la carte
 let floats=[];function floatAt(x,y,txt,col,delay=0){floats.push({x:x*T+16,y:y*T,txt,col,t0:performance.now()+delay})}
 // explications des ressources
-$("pOff").addEventListener("click",()=>log(`Offrandes : +3 par le Foyer, +2 par village, à chaque tour. Elles servent à recruter (4), fonder un village (6) et renforcer le Foyer (10).`));
-$("pFer").addEventListener("click",()=>log(`Ferveur : +1 par autel que tu tiens, à chaque tour, et +3 par Légende ennemie oubliée. Elle sert à invoquer. À 30, tu gagnes.`));
+$("pOff").addEventListener("click",()=>log(`Offrandes : +${incOf("af")} par tour (Foyer +${3+G.teams.af.foyer.lvl}, villages +2 chacun). Elles servent à invoquer (${invokeCost("af")}), recruter (${soldierCost("af")}), fonder un village (6), renforcer (10).`));
+$("pAut").addEventListener("click",()=>{const na=altars.filter(a=>a.team==="af").length,nb=altars.filter(a=>a.team==="ak").length;log(`Autels : ${na} à toi, ${nb} à l'adversaire, ${altars.length-na-nb} libres. Finis ton tour sur un autel pour le prendre.`)});
+$("pFer").addEventListener("click",()=>log(`Ferveur : c'est le score. +${ferOf("af")} par tour avec tes autels (le grand autel du centre donne +2), +${KILL} par Légende ennemie vaincue. ${WIN} pour gagner, sinon le plus haut score au tour ${MAXT}.`));
 
 // ---------- effets visuels ----------
 function bolt(x1,y1,x2,y2){const p=[[x1,y1]];for(let i=1;i<7;i++){const t=i/7;p.push([x1+(x2-x1)*t+(Math.random()-.5)*14,y1+(y2-y1)*t])}p.push([x2,y2]);return p}
@@ -658,8 +680,8 @@ function frameBody(t){
  const fI=icoImg("Ferveur"),lab=(txt,x,y,col)=>{ctx.font="bold 8px 'Pixelify Sans',monospace";ctx.textAlign="center";const w=Math.ceil(ctx.measureText(txt).width)+6;ctx.fillStyle="rgba(13,9,7,.85)";ctx.fillRect(Math.round(x-w/2),y-8,w,11);ctx.fillStyle=col;ctx.fillText(txt,x,y)};
  if(G.cur==="af"&&!G.over)for(const a of altars){if(fogOn&&!explored[a.y][a.x])continue;const X=a.x*T+ox+16,Y=a.y*T+oy-6+Math.round(Math.sin(t/300+a.x));
   const on=live().find(u=>u.team==="af"&&u.x===a.x&&u.y===a.y);
-  if(a.team!=="af"){if(fI)ctx.drawImage(fI,X-8,Y-14);lab(on?"à toi en fin de tour":a.team?"autel adverse":"+1 Ferveur/tour",X,Y+12,on?"#7fe0b8":a.team?"#ff9b80":"#f2d27a")}}
- {const me=G.teams.af,f=me.foyer;if(G.cur==="af"&&!G.over&&me.roster.length&&me.fer>=invokeCost("af")){const X=f.x*T+ox+16,Y=f.y*T+oy-42+Math.round(Math.sin(t/200)*2);if(fI)ctx.drawImage(fI,X-8,Y-14);lab("Invoquer !",X,Y+10,"#f08a3c")}}
+  if(a.team!=="af"){if(fI)ctx.drawImage(fI,X-8,Y-14);lab(on?"à toi en fin de tour":a.team?"autel adverse":`+${a.v} Ferveur/tour`,X,Y+12,on?"#7fe0b8":a.team?"#ff9b80":"#f2d27a")}}
+ {const me=G.teams.af,f=me.foyer;if(G.cur==="af"&&!G.over&&me.roster.length&&me.off>=invokeCost("af")){const X=f.x*T+ox+16,Y=f.y*T+oy-42+Math.round(Math.sin(t/200)*2);if(fI)ctx.drawImage(fI,X-8,Y-14);lab("Invoquer !",X,Y+10,"#f08a3c")}}
  // cases : déplacement, attaque, pouvoir
  const my=G.cur==="af"&&!busy&&!G.over;
  if(my&&sel&&sel.team==="af"&&!fx){
@@ -693,6 +715,7 @@ function frameBody(t){
   if(u.heal&&t-u.heal<1400){ctx.font="bold 11px monospace";ctx.textAlign="center";const yy=Y-4-(t-u.heal)/80;ctx.fillStyle=P.ink;ctx.fillText("+"+(u.healV||3),X+17,yy+1);ctx.fillStyle="#8fe08a";ctx.fillText("+"+(u.healV||3),X+16,yy)}
   if(u.dmg&&t-u.dmg<1400){ctx.font="bold 11px monospace";ctx.textAlign="center";const yy=Y-4-(t-u.dmg)/80;ctx.fillStyle=P.ink;ctx.fillText("-"+u.dmgV,X+17,yy+1);ctx.fillStyle=P.gold;ctx.fillText("-"+u.dmgV,X+16,yy)}}
  // dégâts sur un Foyer
+ if(my&&sel&&sel.team==="af"&&canUndo(sel)&&!mode&&!fx){const d=sel.undo;ctx.setLineDash([3,3]);ctx.strokeStyle="rgba(242,210,122,.9)";ctx.lineWidth=1.5;ctx.strokeRect(d.x*T+ox+3.5,d.y*T+oy+3.5,T-7,T-7);ctx.setLineDash([])}
  // escorte : anneau doré sous les soldats qui suivront
  if(my&&sel&&sel.k&&sel.team==="af"&&escorte&&!sel.moved&&!sel.acted&&!mode&&!fx)for(const s of escortOf(sel)){ctx.strokeStyle="rgba(242,210,122,"+(.6+.3*Math.sin(t/200))+")";ctx.lineWidth=1.5;ctx.beginPath();ctx.ellipse(s.px*T+ox+16,s.py*T+oy+28,12,4.5,0,0,7);ctx.stroke()}
  if(drag&&drag.unit&&drag.moved&&hover&&!fx){ctx.globalAlpha=.55;ctx.fillStyle=P.af;ctx.beginPath();ctx.ellipse(hover[0]*T+ox+16,hover[1]*T+oy+28,12,4.5,0,0,7);ctx.fill();ctx.globalAlpha=1}
@@ -733,7 +756,7 @@ function drawLogo(c){const txt="FABULA",gap=1,pad=4;let w=pad*2;for(const ch of 
  for(const[a,b2,yy]of mask)px(yy<2?"#fff1c4":yy<4?"#f2d27a":yy<6?"#f2c14e":"#f08a3c",a,b2);
  for(const[a,b2,yy]of mask)if(yy===0&&!set.has(a+","+(b2-1)))px("#ffffff",a,b2)}
 drawLogo($("logo"));
-paintIco($("icOff"),"Offrandes");paintIco($("icFer"),"Ferveur");paintIco($("icMenu"),"Réglages");document.querySelectorAll("canvas[data-ic]").forEach(c=>paintIco(c,c.dataset.ic));
+paintIco($("icOff"),"Offrandes");paintIco($("icFer"),"Ferveur");paintIco($("icAut"),"Autel");paintIco($("icMenu"),"Réglages");document.querySelectorAll("canvas[data-ic]").forEach(c=>paintIco(c,c.dataset.ic));
 const show=id=>{for(const s of ["titre","equipe","partie"])$(s).hidden=s!==id;if(id==="partie")resize()};
 const sonTxt=()=>{const on=!window.SFX||SFX.on;$("bSon1").textContent=$("mSon").textContent=on?"Son : activé":"Son : coupé"};sonTxt();
 for(const id of ["bSon1","mSon"])$(id).addEventListener("click",()=>{if(window.SFX)SFX.toggle();sonTxt()});

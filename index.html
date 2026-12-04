@@ -80,6 +80,8 @@ canvas{image-rendering:pixelated}
 .ferv .bar.e i{background:var(--ennemi)}
 #tour{margin:0 auto}
 #tour.ia{filter:hue-rotate(-25deg) saturate(1.3)}
+#tour.fin{animation:finpulse 1s steps(2) infinite}@keyframes finpulse{50%{filter:brightness(1.35) saturate(1.4)}}
+.res .pill2{pointer-events:auto}
 .ico{min-width:52px;padding:0}
 #conseil{position:absolute;top:calc(max(8px,env(safe-area-inset-top)) + 52px);left:50%;transform:translateX(-50%);width:max-content;max-width:min(620px,calc(100% - 300px));background:rgba(13,9,7,.9);border:2px solid var(--or);color:var(--texte);padding:6px 12px;font-size:.92rem;text-align:center;pointer-events:none}
 #conseil b{color:var(--or)}
@@ -199,7 +201,7 @@ canvas{image-rendering:pixelated}
  <section id="equipe" class="ecran" hidden>
   <div class="panel2 eq-box">
    <h2>Choisis tes 5 Légendes</h2>
-   <p>La première choisie entre en jeu avec toi. Les 4 autres attendent au Foyer : tu les invoqueras avec de la Ferveur.</p>
+   <p>Les 3 premières choisies entrent en jeu avec toi. Les 2 autres attendent au Foyer : tu les invoqueras avec des Offrandes.</p>
    <div id="picks" class="picks"></div>
    <div id="pickInfo" class="pick-info"></div>
    <div class="eq-row">
@@ -214,7 +216,8 @@ canvas{image-rendering:pixelated}
   <div class="haut">
    <div class="res">
     <button type="button" class="pill2" id="pOff" title="Offrandes"><canvas id="icOff"></canvas><span id="off">6</span><small id="offp"></small></button>
-    <button type="button" class="pill2 ferv-p" id="pFer" title="Ferveur"><canvas id="icFer"></canvas><span class="ferv"><span><span id="fer">0</span><small> /30</small></span><span class="bars"><span class="bar"><i id="barA"></i></span><span class="bar e"><i id="barE"></i></span></span></span></button>
+    <button type="button" class="pill2 ferv-p" id="pFer" title="Ferveur"><canvas id="icFer"></canvas><span class="ferv"><span><span id="fer">0</span><small id="ferMax"> /30</small> <small id="ferp"></small></span><span class="bars"><span class="bar"><i id="barA"></i></span><span class="bar e"><i id="barE"></i></span></span></span></button>
+    <button type="button" class="pill2" id="pAut" title="Autels"><canvas id="icAut"></canvas><span id="aut">0/5</span><small id="autE"></small></button>
    </div>
    <span id="tour" class="ban2">Tour 1</span>
    <button type="button" class="btn2 t-k ico" id="bMenu" aria-label="Menu"><canvas id="icMenu"></canvas></button>
@@ -247,11 +250,11 @@ canvas{image-rendering:pixelated}
 
  <div id="aide" class="voile" hidden><div class="panel2 vbox aide-box"><h2>Comment jouer</h2>
   <div class="etapes">
-   <div class="etape"><span class="h"><canvas data-ic="Ferveur"></canvas>Gagner</span><p><b>30 Ferveur</b> et tu gagnes. Ou fais tomber le Foyer adverse à 0, puis entres-y avec une unité.</p></div>
-   <div class="etape"><span class="h"><canvas data-ic="Autel"></canvas>La Ferveur</span><p>Elle vient des <b>autels</b>, les pierres qui brillent sur la carte. Finis ton tour sur un autel : il est à toi et donne <b>+1 Ferveur à chaque tour</b>. Faire tomber une Légende ennemie donne +3.</p></div>
-   <div class="etape"><span class="h"><canvas data-ic="Chemin"></canvas>Ton tour</span><p>Touche une unité : les cases claires montrent où elle peut aller. Ensuite, une action : attaquer un ennemi en <b>rouge</b>, lancer son <b>pouvoir</b>, ou attendre.</p></div>
-   <div class="etape"><span class="h"><canvas data-ic="Foyer"></canvas>Le Foyer</span><p>Touche ton Foyer (en haut de la colonne de gauche) pour <b>invoquer</b> tes Légendes avec la Ferveur, <b>recruter</b> des soldats et le <b>renforcer</b> avec les Offrandes.</p></div>
-   <div class="etape"><span class="h"><canvas data-ic="Offrandes"></canvas>Les Offrandes</span><p>Le Foyer en donne 3 par tour, chaque village 2. Un soldat peut fonder un village sur sa case pour 6 Offrandes.</p></div>
+   <div class="etape"><span class="h"><canvas data-ic="Ferveur"></canvas>Gagner</span><p><b>30 Ferveur</b> et tu gagnes. Sinon, au bout de <b>15 tours</b>, le plus haut score l'emporte. Tu peux aussi faire tomber le Foyer adverse à 0, puis y entrer.</p></div>
+   <div class="etape"><span class="h"><canvas data-ic="Autel"></canvas>La Ferveur</span><p>Elle vient des <b>autels</b>, les pierres qui brillent sur la carte. Finis ton tour sur un autel : il est à toi et donne <b>+1 Ferveur à chaque tour</b> (+2 pour le grand autel du centre). Vaincre une Légende ennemie donne +2.</p></div>
+   <div class="etape"><span class="h"><canvas data-ic="Chemin"></canvas>Se déplacer</span><p>Glisse une unité (ou touche-la puis une case claire) pour la déplacer. Tu peux la <b>replacer</b> tant qu'elle n'a pas agi. Les soldats collés à une Légende la suivent. Touche une case lointaine : elle s'y rend sur plusieurs tours.</p></div>
+   <div class="etape"><span class="h"><canvas data-ic="Foyer"></canvas>Le Foyer</span><p>Touche ton Foyer (en haut de la colonne de gauche) pour <b>invoquer</b> une Légende, <b>recruter</b> un soldat ou le <b>renforcer</b>. Tout se paie en Offrandes.</p></div>
+   <div class="etape"><span class="h"><canvas data-ic="Offrandes"></canvas>Les Offrandes</span><p>Ta monnaie : le Foyer en donne 3 par tour, chaque village 2. Un soldat peut fonder un village sur sa case pour 6 Offrandes.</p></div>
    <div class="etape"><span class="h"><canvas data-ic="Mythe éveillé"></canvas>Les pouvoirs</span><p>Chaque Légende a un pouvoir. Touche <b>Pouvoir</b> : la zone dorée montre l'effet, touche une case dorée (ou <b>Lancer</b>). Il se recharge ensuite quelques tours.</p></div>
   </div>
   <div><button type="button" class="btn2 t-a" id="aFerme">J'ai compris</button></div></div></div>
