@@ -290,7 +290,7 @@ function puff(x,y,cols){if(!tileSeen(x,y))return;for(let i=0;i<26;i++)parts.push
 function gameOver(t,why){if(G.over)return;G.over={win:t,why};mode=null;setTimeout(()=>{$("finT").textContent=t==="af"?"Victoire !":t?"Défaite":"Égalité";$("finP").textContent=why;
  $("finS").innerHTML=`<span>${G.turn} tours</span><span>Ta Ferveur : ${G.teams.af.fer}</span><span>Ferveur adverse : ${G.teams.ak.fer}</span><span>Autels tenus : ${altars.filter(a=>a.team==="af").length}/${altars.length}</span>`;
  if(G.opts.mission)campFin(t==="af");else{$("rejouer").textContent="Rejouer";$("finCamp").hidden=true}
- $("fin").hidden=false;$("menu").hidden=true;S_("fin",t!=="ak");updatePanel()},1100)}
+ $("fin").hidden=false;$("menu").hidden=true;if(G.opts.mission&&t==="af")S_("mission");else S_("fin",t!=="ak");updatePanel()},1100)}
 
 // ---------- tour par tour ----------
 function startTurn(team){if(G.over)return;G.cur=team;const me=G.teams[team],first=G.turn===1;
@@ -309,7 +309,7 @@ function startTurn(team){if(G.over)return;G.cur=team;const me=G.teams[team],firs
  if(team==="af"&&!AUTO){S_("tour");const u=live().find(u=>u.team==="af"&&u.k);if(u){sel=u;panTo(u.x,u.y)}updatePanel();if(live().some(u=>u.team==="af"&&u.order))setTimeout(runOrders,reduce?200:900)}
  else{updatePanel();aiTurn(team).catch(err=>{console.error(err);if(!G.over)endTurn(team)})}}
 function endTurn(team){if(G.over)return;
- for(const u of live().filter(u=>u.team===team)){const a=altarAt(u.x,u.y);if(a&&a.team!==team){a.team=team;log(team==="af"?`${name(u)} prend un autel : +${a.v} Ferveur par tour.`:`L'adversaire prend un autel.`,team==="af"?"ok":"ia")}
+ for(const u of live().filter(u=>u.team===team)){const a=altarAt(u.x,u.y);if(a&&a.team!==team){const was=a.team;a.team=team;if(team==="af")S_("autel",true);else if(was==="af")S_("autel",false);log(team==="af"?`${name(u)} prend un autel : +${a.v} Ferveur par tour.`:`L'adversaire prend un autel.`,team==="af"?"ok":"ia")}
   const v=villageAt(u.x,u.y);if(v&&v.team!==team){v.team=team;log(team==="af"?`${name(u)} prend un village adverse.`:`L'adversaire prend un de tes villages.`,team==="af"?"ok":"ia")}}
  if(team==="af"){checkGoal(true);if(G.over)return;startTurn("ak")}else{if(G.turn>=MAXT){timeUp();return}G.turn++;startTurn("af")}}
 let bannerT=0;function banner(txt,ia,sub){const el=$("bandeau");el.textContent=txt;if(sub){const s0=document.createElement("small");s0.textContent=sub;el.appendChild(s0)}el.className="on"+(ia?" ia":"");clearTimeout(bannerT);bannerT=setTimeout(()=>{el.className=ia?"ia":""},1500)}
@@ -342,7 +342,7 @@ function farOk(u,tx,ty){if(!u||u.team!=="af"||u.acted||!inB(tx,ty)||(u.moved&&!c
  const o=u.moved?u.undo:u;return distMap(tx,ty)[o.y][o.x]<99}
 function orderStep(u){const d=distMap(u.order.x,u.order.y),R=reachOf(u);let best=null,bd=d[u.y][u.x];for(const k of R.dest){const[x,y]=k.split(",").map(Number);if(d[y][x]<bd){bd=d[y][x];best=[x,y]}}return best}
 const turnsTo=(u,x,y)=>{const o=u.moved&&u.undo?u.undo:u;return Math.max(1,Math.ceil(distMap(x,y)[o.y][o.x]/depOf(u)))};
-function giveOrder(u,tx,ty){if(u.moved)undoMove(u);u.order={x:tx,y:ty};const n=turnsTo(u,tx,ty);const st=orderStep(u);
+function giveOrder(u,tx,ty){if(u.moved)undoMove(u);u.order={x:tx,y:ty};S_("ordre");const n=turnsTo(u,tx,ty);const st=orderStep(u);
  log(`${name(u)} part vers cette case : environ ${n} tour${n>1?"s":""} de marche.`,"ok");
  if(st)act(async()=>{await playerMove(u,st[0],st[1],true);if(u.order&&u.x===u.order.x&&u.y===u.order.y)u.order=null});else updatePanel()}
 function runOrders(){const us=live().filter(u=>u.team==="af"&&u.order&&!u.acted);if(!us.length||G.over)return;

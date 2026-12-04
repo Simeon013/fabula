@@ -59,6 +59,10 @@ const UI={
  gagne:t=>{[523,659,784,1046].forEach((f,i)=>tone(t+i*.15,{type:"square",f,dec:.4,vol:.07}))},
  perdu:t=>{[392,330,262,196].forEach((f,i)=>tone(t+i*.2,{type:"triangle",f,dec:.5,vol:.1}))},
  achat:t=>{tone(t,{type:"square",f:880,dec:.05,vol:.05});tone(t+.06,{type:"square",f:1320,dec:.08,vol:.05})},
+ autel:t=>{[392,494,587,784].forEach((f,i)=>tone(t+i*.08,{type:"triangle",f,dec:.35,vol:.09}));tone(t+.32,{f:1568,dec:.6,vol:.04});noise(t,{ft:"lowpass",f:200,dec:.3,vol:.18})},
+ autelPerdu:t=>{[330,277,220].forEach((f,i)=>tone(t+i*.12,{type:"sawtooth",f,dec:.25,vol:.05}));noise(t,{ft:"lowpass",f:150,dec:.4,vol:.2})},
+ ordre:t=>{for(let i=0;i<3;i++)noise(t+i*.09,{ft:"lowpass",f:260,dec:.07,vol:.22});tone(t+.27,{type:"square",f:523,dec:.05,vol:.04});tone(t+.33,{type:"square",f:784,dec:.07,vol:.04})},
+ mission:t=>{[523,659,784,1046,784,1046,1318].forEach((f,i)=>tone(t+i*.11,{type:i<4?"square":"triangle",f,dec:i===6?.9:.25,vol:.06}));noise(t,{ft:"lowpass",f:180,dec:.25,vol:.25});noise(t+.44,{ft:"lowpass",f:180,dec:.25,vol:.25})},
  cutin:t=>{noise(t,{a:.05,f:600,f2:3000,q:1,dec:.25,vol:.15});tone(t+.05,{type:"square",f:330,dec:.1,vol:.05});tone(t+.12,{type:"square",f:494,dec:.15,vol:.05})}
 };
 function at(d){return ac.currentTime+(d||0)/1000}
@@ -69,6 +73,6 @@ window.SFX={
  attaque(k,ranged){const a=ARME[(L[k]||{}).arme||"lourd"];if(ranged){run(a,380);run(t=>flecheVol(t,.4),400)}else run(a,300)},
  touche(k,d){const v=(L[k]||{}).voix||{f:140,vowel:"a"};run(t=>impact(t,true),d||0);run(t=>voice(t,v),(d||0)+40)},
  pouvoir(k){run(POUVOIR[k]||(t=>{[523,659,784].forEach((f,i)=>tone(t+i*.1,{f,dec:.4,vol:.08}))}))},
- cutin(){run(UI.cutin)},tour(){run(UI.tour)},fin(w){run(w?UI.gagne:UI.perdu)},achat(){run(UI.achat)},select(){run(UI.select)},pas(){run(UI.pas)}
+ cutin(){run(UI.cutin)},tour(){run(UI.tour)},fin(w){run(w?UI.gagne:UI.perdu)},achat(){run(UI.achat)},select(){run(UI.select)},pas(){run(UI.pas)},autel(mine){run(mine?UI.autel:UI.autelPerdu)},ordre(){run(UI.ordre)},mission(){run(UI.mission)}
 };
 })();
