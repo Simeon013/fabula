@@ -213,7 +213,7 @@ cv.addEventListener("pointerdown",e=>{let du=null;if(G&&!locked()&&!mode){const[
 cv.addEventListener("pointermove",e=>{hover=toTile(e);if(!drag)return;const r=cv.getBoundingClientRect(),k=cv.width/r.width/zoom;const dx=(e.clientX-drag.x)*k,dy=(e.clientY-drag.y)*k;
  if(Math.abs(dx)+Math.abs(dy)>5&&!drag.moved){drag.moved=true;if(drag.unit&&sel!==drag.unit)select(drag.unit)}if(drag.moved&&drag.unit)return;if(drag.moved){camGoal=null;cam.x=drag.cx-dx;cam.y=drag.cy-dy;clampCam()}});
 cv.addEventListener("pointerup",e=>{const d=drag;drag=null;if(!d)return;const[tx,ty]=toTile(e);
- if(!d.moved)onTile(tx,ty);else if(d.unit&&sel===d.unit&&!(tx===d.unit.x&&ty===d.unit.y)&&!locked()){const hit=(sel.reach&&sel.reach.dest.has(key(tx,ty)))||targetsFrom(sel,sel.x,sel.y,true).some(q=>q.x===tx&&q.y===ty);if(hit)onTile(tx,ty);else S_("select")}});
+ if(!d.moved)onTile(tx,ty);else if(d.unit&&sel===d.unit&&!(tx===d.unit.x&&ty===d.unit.y)&&!locked()){const hit=(sel.reach&&sel.reach.dest.has(key(tx,ty)))||farOk(sel,tx,ty)||targetsFrom(sel,sel.x,sel.y,true).some(q=>q.x===tx&&q.y===ty);if(hit)onTile(tx,ty);else S_("select")}});
 cv.addEventListener("pointerleave",()=>{hover=null});
 mini.addEventListener("click",e=>{const r=mini.getBoundingClientRect();centerOn((e.clientX-r.left)/r.width*W-.5,(e.clientY-r.top)/r.height*H-.5)});
 function setZoom(z,fx0,fy0){const cx=cam.x+(fx0??BVW*T/zoom/2),cy=cam.y+(fy0??BVH*T/zoom/2),rx=(fx0??BVW*T/zoom/2)/(BVW*T/zoom),ry=(fy0??BVH*T/zoom/2)/(BVH*T/zoom);
@@ -275,7 +275,7 @@ function startTurn(team){if(G.over)return;G.cur=team;const me=G.teams[team],firs
    for(const v of villages.filter(v=>v.team==="af"))floatAt(v.x,v.y,"+2","#e8b25c",500);for(const a of altars.filter(a=>a.team==="af"))floatAt(a.x,a.y,`+${a.v} Ferveur`,"#f2c14e",700)}addFer(team,f)}
  if(G.over)return;computeVis();sel=null;selF=null;mode=null;
  banner(team==="af"?`Tour ${G.turn}/${MAXT}`:"Tour de l'adversaire",team!=="af",team==="af"?(G.turn===MAXT?"Dernier tour !":MAXT-G.turn<3?`Plus que ${MAXT-G.turn+1} tours`:"À toi de jouer"):"");
- if(team==="af"&&!AUTO){S_("tour");const u=live().find(u=>u.team==="af"&&u.k);if(u){sel=u;panTo(u.x,u.y)}updatePanel()}
+ if(team==="af"&&!AUTO){S_("tour");const u=live().find(u=>u.team==="af"&&u.k);if(u){sel=u;panTo(u.x,u.y)}updatePanel();if(live().some(u=>u.team==="af"&&u.order))setTimeout(runOrders,reduce?200:900)}
  else{updatePanel();aiTurn(team).catch(err=>{console.error(err);if(!G.over)endTurn(team)})}}
 function endTurn(team){if(G.over)return;
  for(const u of live().filter(u=>u.team===team)){const a=altarAt(u.x,u.y);if(a&&a.team!==team){a.team=team;log(team==="af"?`${name(u)} prend un autel : +${a.v} Ferveur par tour.`:`L'adversaire prend un autel.`,team==="af"?"ok":"ia")}
@@ -305,6 +305,20 @@ async function playerMove(u,tx,ty,order){const again=u.moved;if(again)undoMove(u
  const o={x:u.x,y:u.y},before=seenFoes(),esc=u.k&&escorte?escortOf(u).map(s0=>({s:s0,x:s0.x,y:s0.y})):[];
  await doMove(u,tx,ty,reachOf(u),again?90:undefined);if(u.k&&escorte&&!G.over)await escortMove(u,o);
  u.undo={x:o.x,y:o.y,esc};const now=seenFoes();if([...now].some(id=>!before.has(id))){u.undo=null;log("Ennemi repéré : déplacement validé.","ia")}}
+// ordres de marche : une destination lointaine, atteinte sur plusieurs tours
+function farOk(u,tx,ty){if(!u||u.team!=="af"||u.acted||!inB(tx,ty)||(u.moved&&!canUndo(u)))return false;if(fogOn&&!explored[ty][tx])return false;
+ if(blocked(tx,ty,u.team)||map[ty][tx].t==="river"&&u.k!=="tano")return false;if(live().some(v=>v.x===tx&&v.y===ty&&(v.team==="af"||seen(v))))return false;
+ const o=u.moved?u.undo:u;return distMap(tx,ty)[o.y][o.x]<99}
+function orderStep(u){const d=distMap(u.order.x,u.order.y),R=reachOf(u);let best=null,bd=d[u.y][u.x];for(const k of R.dest){const[x,y]=k.split(",").map(Number);if(d[y][x]<bd){bd=d[y][x];best=[x,y]}}return best}
+const turnsTo=(u,x,y)=>{const o=u.moved&&u.undo?u.undo:u;return Math.max(1,Math.ceil(distMap(x,y)[o.y][o.x]/depOf(u)))};
+function giveOrder(u,tx,ty){if(u.moved)undoMove(u);u.order={x:tx,y:ty};const n=turnsTo(u,tx,ty);const st=orderStep(u);
+ log(`${name(u)} part vers cette case : environ ${n} tour${n>1?"s":""} de marche.`,"ok");
+ if(st)act(async()=>{await playerMove(u,st[0],st[1],true);if(u.order&&u.x===u.order.x&&u.y===u.order.y)u.order=null});else updatePanel()}
+function runOrders(){const us=live().filter(u=>u.team==="af"&&u.order&&!u.acted);if(!us.length||G.over)return;
+ act(async()=>{for(const u of us){if(G.over||u.oubli||!u.order)continue;
+  const e=live().find(v=>v.team!=="af"&&seen(v)&&man(v,u)<=depOf(v)+rangeOf(v)+1);if(e){u.order=null;log(`${name(u)} s'arrête : ${name(e)} en vue.`,"ia");floatAt(u.x,u.y,"Ennemi en vue !","#ff9b80");continue}
+  const st=orderStep(u);if(!st){u.order=null;continue}sel=u;panTo(st[0],st[1]);await playerMove(u,st[0],st[1],true);
+  if(u.order&&u.x===u.order.x&&u.y===u.order.y){u.order=null;log(`${name(u)} est arrivé${["oshun","oya","yemoja","yaa","asase"].includes(u.k)?"e":""}.`,"ok")}}})}
 const escortOf=(u,o)=>u.k?live().filter(s=>s.team===u.team&&!s.k&&!s.moved&&!s.acted&&cheb(s,o||u)<=1):[];
 async function escortMove(u,o){const n0=escortOf(u,o).sort((a,c)=>man(a,u)-man(c,u));let n=0;
  for(const s of n0){if(G.over)break;const R=reachOf(s);let best=null,bs=1e9;for(const kk of R.dest){const[x,y]=kk.split(",").map(Number);if(map[y][x].t==="river")continue;const sc=cheb({x,y},u)*10+man({x,y},u);if(sc<bs){bs=sc;best=[x,y]}}
@@ -452,7 +466,8 @@ function onTile(tx,ty){if(!G||!inB(tx,ty))return;
  if(mode==="pow"){if(powTiles&&powTiles.some(([x,y])=>x===tx&&y===ty)){const u=sel;act(()=>doPower(u,[tx,ty]))}else{mode=null;powTiles=null;updatePanel()}return}
  if(mode==="powself"){mode=null;powTiles=null;updatePanel();return}
  if(sel&&sel.team==="af"&&!sel.acted){const tg=targetsFrom(sel,sel.x,sel.y,true).find(q=>q.x===tx&&q.y===ty);if(tg){const u=sel;act(()=>doAttack(u,tg));return}
-  if(sel.reach&&sel.reach.dest.has(k)&&(!sel.moved||canUndo(sel))){const u=sel;act(()=>playerMove(u,tx,ty));return}}
+  if(sel.reach&&sel.reach.dest.has(k)&&(!sel.moved||canUndo(sel))){const u=sel;act(()=>playerMove(u,tx,ty));return}
+  if(!mode&&farOk(sel,tx,ty)&&!foyerAt(tx,ty)){giveOrder(sel,tx,ty);return}}
  if(uAt){select(uAt);return}
  const f=foyerAt(tx,ty);if(f&&(f==="af"||!fogOn||explored[ty][tx])){selectFoyer(f);return}
  const a=altarAt(tx,ty);if(a){sel=null;selF=null;log((a.v>1?"Grand autel. ":"")+(a.team==="af"?`Cet autel est à toi : +${a.v} Ferveur à chaque tour.`:a.team?"Autel adverse : finis un tour dessus pour le reprendre.":`Autel libre : finis ton tour dessus avec une unité pour le prendre (+${a.v} Ferveur par tour).`));updatePanel();return}
@@ -473,13 +488,24 @@ function hint(){if(!G||G.over)return"";if(G.cur!=="af")return"L'adversaire joue 
   if(sel.acted)return a&&a.team!=="af"?"Cette unité garde l'autel : il sera à toi à la fin du tour.":`${name(sel)} a fini. ${live().some(u=>u.team==="af"&&canAct(u))?"Touche <b>Unité suivante</b>.":"Touche <b>Fin du tour</b>."}`;
   if(a&&a.team!=="af")return"Tu es sur un autel : reste ici et il sera à toi à la fin du tour (<b>+1 Ferveur</b> par tour).";
   const tg=targetsFrom(sel,sel.x,sel.y,true).length;
+  if(sel.order&&!tg){const n=Math.max(1,Math.ceil(distMap(sel.order.x,sel.order.y)[sel.y][sel.x]/depOf(sel))-(sel.moved?0:0));return`${name(sel)} est en marche (encore ~${n} tour${n>1?"s":""}). Touche une autre case pour changer de destination.`}
   if(sel.moved&&canUndo(sel))return tg?`Attaque un ennemi en <b>rouge</b>, ou replace ${name(sel)} sur une case claire (rien n'est validé).`:`Tu peux encore replacer ${name(sel)} : touche une case claire, ou <b>Annuler le déplacement</b>.`;
   if(!sel.moved&&sel.k&&escorte&&escortOf(sel).length&&!tg)return`Glisse ${name(sel)} (ou touche une case claire) : les soldats collés à ${name(sel)} le suivent.`;
-  if(!sel.moved)return tg?"Ennemi à portée (case <b>rouge</b>) : touche-le pour attaquer, ou déplace-toi sur une case claire.":"Glisse l'unité ou touche une case claire pour la déplacer. Vise les <b>autels ✦</b> : ils donnent la Ferveur.";
+  if(!sel.moved)return tg?"Ennemi à portée (case <b>rouge</b>) : touche-le pour attaquer, ou déplace-toi sur une case claire.":"Glisse l'unité ou touche une case claire pour la déplacer. Une case plus loin : elle s'y rend sur plusieurs tours. Vise les <b>autels ✦</b> : ils donnent la Ferveur.";
   return tg?"Touche un ennemi en <b>rouge</b> pour attaquer, ou lance le <b>pouvoir</b>.":"Plus de cible à portée : lance le pouvoir ou touche <b>Attendre</b>."}
  if(me.roster.length&&me.off>=ic)return`Tu as assez d'Offrandes pour <b>invoquer une Légende</b> : touche ton Foyer.`;
  if(G.turn===1&&!sel)return`Objectif : <b>${WIN} Ferveur</b> avant la fin du tour ${MAXT}. Prends les autels ✦ qui brillent sur la carte. Touche une de tes unités pour commencer.`;
  const n=live().filter(u=>u.team==="af"&&canAct(u)).length;return n?`${n} unité${n>1?"s":""} peu${n>1?"vent":"t"} encore agir.`:"Tout le monde a joué : touche <b>Fin du tour</b>."}
+function objectif(){if(!G||G.over||G.cur!=="af"||busy)return null;const me=G.teams.af,mine=live().filter(u=>u.team==="af"),foes=live().filter(v=>v.team!=="af"&&seen(v));
+ for(const a of altars.filter(a=>a.team==="af")){const e=foes.find(v=>cheb(v,a)<=2);if(e)return{t:`Défends ton autel : ${name(e)} approche.`,x:e.x,y:e.y}}
+ {const f=me.foyer,e=foes.find(v=>cheb(v,f)<=3);if(e)return{t:`Protège ton Foyer : ${name(e)} est tout près.`,x:e.x,y:e.y}}
+ for(const u of mine.filter(u=>!u.acted).sort((a,c)=>(c.k?1:0)-(a.k?1:0))){const tg=targetsFrom(u,u.x,u.y,true)[0];if(tg)return{t:`${name(u)} peut attaquer ${tg.v?name(tg.v):"le Foyer adverse"}.`,x:tg.x,y:tg.y,u}}
+ if(me.roster.length&&me.off>=invokeCost("af"))return{t:"Invoque une nouvelle Légende : touche ton Foyer.",x:me.foyer.x,y:me.foyer.y,foyer:true};
+ let best=null;for(const a of altars.filter(a=>a.team!=="af"&&!mine.some(u=>u.x===a.x&&u.y===a.y)))for(const u of mine.filter(u=>u.k&&!u.acted&&(!u.moved||canUndo(u)))){const d=distMap(a.x,a.y)[u.y][u.x]-(a.v>1?3:0)-(a.team?1:0);if(!best||d<best.d)best={d,a,u}}
+ if(best){const a=best.a,n=turnsTo(best.u,a.x,a.y);return{t:`Prends ${a.v>1?"le grand autel":a.team?"l'autel adverse":"l'autel"} avec ${name(best.u)} (${n} tour${n>1?"s":""}).`,x:a.x,y:a.y,u:best.u}}
+ if(!mine.some(canAct))return{t:"Tout le monde a joué : touche Fin du tour."};
+ return null}
+let OBJ=null;
 function statLine(u){const s=document.createElement("span");s.className="st";
  const add=(icn,txt,title)=>{const e=document.createElement("span");e.title=title;e.appendChild(ico(icn));e.appendChild(document.createTextNode(txt));s.appendChild(e)};
  add("Points de vie",`${u.pv}/${u.max}${u.shield?" +"+u.shield.v:""}`,"Points de vie");add("Coup",String(atqOf(u)),"Attaque");add("Chemin",String(depOf(u)),"Déplacement");
@@ -521,9 +547,10 @@ function updatePanel(){if(!G)return;const me=G.teams.af,foe=G.teams.ak,my=G.cur=
    else{if(sel.k)btn("Pouvoir","t-o",()=>{if(!P0.tiles){mode="powself";powTiles=POW_AREA[sel.k]?POW_AREA[sel.k](sel):[];updatePanel();return}
       powTiles=P0.tiles(sel);if(!powTiles.length){log(`${h.pow} : aucune cible possible d'ici.`);return}mode="pow";updatePanel()},busy||sel.acted||sel.cd>0,"Mythe éveillé",sel.cd?`dans ${sel.cd}`:sel.acted?"":h.pow);
     else btn("Fonder un village","t-o",()=>{const u=sel;act(()=>doFound(u))},busy||!canFound(sel),"Offrandes","6");
-    if(sel.k&&!sel.moved&&!sel.acted){const ne=escortOf(sel).length;if(ne)btn(escorte?`Escorte : ${ne} soldat${ne>1?"s":""}`:"Escorte : non","t-k",()=>{escorte=!escorte;updatePanel()},busy,"Égide",escorte?"le suivent":"il va seul")}
+    if(sel.k&&!sel.moved&&!sel.acted){const ne=escortOf(sel).length;if(ne)btn(escorte?`Escorte : ${ne} soldat${ne>1?"s":""}`:"Escorte : non","t-k",()=>{escorte=!escorte;updatePanel()},busy,"Égide",escorte?(ne>1?"le suivent":"le suit"):"seul")}
     if(!sel.acted)btn("Attendre","t-k",()=>{sel.acted=sel.moved=true;const nx=live().find(u=>u.team==="af"&&canAct(u));if(nx){select(nx);panTo(nx.x,nx.y)}else updatePanel()},busy,"Veillée");
     else if(live().some(u=>u.team==="af"&&canAct(u)))btn("Unité suivante","t-k",nextUnit,busy,"Chemin")}
+   if(sel.order)btn("Arrêter la marche","t-k",()=>{sel.order=null;updatePanel()},busy,"Chemin");
    if(canUndo(sel))btn("Annuler le déplacement","t-k",()=>{if(undoMove(sel)){S_("select");updatePanel()}},busy,"Chemin","retour");
    sel.reach=!sel.acted&&!busy&&!mode&&(!sel.moved||canUndo(sel))?reachFor(sel):null}}
  else if(selF){const f=G.teams[selF].foyer,mine=selF==="af",pp=foyerPortrait(selF,64);pp.className="pp"+(mine?"":" ak");pan.appendChild(pp);
@@ -539,7 +566,8 @@ function updatePanel(){if(!G)return;const me=G.teams.af,foe=G.teams.ak,my=G.cur=
   if(live().some(u=>u.team==="af"&&canAct(u)))btn("Unité suivante","t-o",nextUnit,busy,"Chemin")}
  if(my&&!me.recit&&foe.fer-me.fer>=6)btn("Dernier récit","t-o",()=>{recit("af");updatePanel()},busy,"Conte","1 fois");
  const fin=$("bFin");fin.disabled=!my||busy;fin.classList.toggle("pret",my&&!busy&&!live().some(u=>u.team==="af"&&canAct(u))&&!(me.roster.length&&me.off>=invokeCost("af")));
- $("conseil").innerHTML=hint();
+ OBJ=objectif();const hc=hint();$("conseil").innerHTML=(OBJ?`<span class="obj" role="button" tabindex="0"><b>Objectif</b> · ${OBJ.t}</span>`:"")+(hc&&(!OBJ||!hc.includes("Fin du tour")||!OBJ.t.includes("Fin du tour"))?`<span class="hc">${hc}</span>`:"");
+ const ob=$("conseil").querySelector(".obj");if(ob)ob.onclick=()=>{if(!OBJ)return;if(OBJ.u&&!locked())select(OBJ.u);if(OBJ.foyer&&!locked())selectFoyer("af");if(OBJ.x!=null)panTo(OBJ.x,OBJ.y)};
  requestAnimationFrame(()=>{const b=$("bas");if(b)$("partie").style.setProperty("--basH",(b.offsetHeight+14)+"px")})}
 $("bFin").addEventListener("click",()=>{if(locked())return;sel=null;selF=null;mode=null;closeInvoc();endTurn("af")});
 // tiroir d'invocation
@@ -682,6 +710,7 @@ function frameBody(t){
   const on=live().find(u=>u.team==="af"&&u.x===a.x&&u.y===a.y);
   if(a.team!=="af"){if(fI)ctx.drawImage(fI,X-8,Y-14);lab(on?"à toi en fin de tour":a.team?"autel adverse":`+${a.v} Ferveur/tour`,X,Y+12,on?"#7fe0b8":a.team?"#ff9b80":"#f2d27a")}}
  {const me=G.teams.af,f=me.foyer;if(G.cur==="af"&&!G.over&&me.roster.length&&me.off>=invokeCost("af")){const X=f.x*T+ox+16,Y=f.y*T+oy-42+Math.round(Math.sin(t/200)*2);if(fI)ctx.drawImage(fI,X-8,Y-14);lab("Invoquer !",X,Y+10,"#f08a3c")}}
+ if(OBJ&&OBJ.x!=null&&G.cur==="af"&&!fx&&!G.over){const X=OBJ.x*T+ox+16,Y=OBJ.y*T+oy-30+Math.round(Math.abs(Math.sin(t/220))*-5);ctx.fillStyle=P.ink;ctx.beginPath();ctx.moveTo(X-7,Y-1);ctx.lineTo(X+7,Y-1);ctx.lineTo(X,Y+9);ctx.fill();ctx.fillStyle="#f2d27a";ctx.beginPath();ctx.moveTo(X-5,Y);ctx.lineTo(X+5,Y);ctx.lineTo(X,Y+7);ctx.fill()}
  // cases : déplacement, attaque, pouvoir
  const my=G.cur==="af"&&!busy&&!G.over;
  if(my&&sel&&sel.team==="af"&&!fx){
@@ -716,13 +745,16 @@ function frameBody(t){
   if(u.dmg&&t-u.dmg<1400){ctx.font="bold 11px monospace";ctx.textAlign="center";const yy=Y-4-(t-u.dmg)/80;ctx.fillStyle=P.ink;ctx.fillText("-"+u.dmgV,X+17,yy+1);ctx.fillStyle=P.gold;ctx.fillText("-"+u.dmgV,X+16,yy)}}
  // dégâts sur un Foyer
  if(my&&sel&&sel.team==="af"&&canUndo(sel)&&!mode&&!fx){const d=sel.undo;ctx.setLineDash([3,3]);ctx.strokeStyle="rgba(242,210,122,.9)";ctx.lineWidth=1.5;ctx.strokeRect(d.x*T+ox+3.5,d.y*T+oy+3.5,T-7,T-7);ctx.setLineDash([])}
+ for(const u of live().filter(u=>u.team==="af"&&u.order)){const X=u.order.x*T+ox,Y=u.order.y*T+oy;ctx.fillStyle=P.ink;ctx.fillRect(X+14,Y+6,2,20);ctx.fillStyle=P.af;const w=Math.round(Math.sin(t/200));ctx.fillRect(X+16,Y+6+w,9,6);ctx.fillStyle=P.gold;ctx.fillRect(X+16,Y+12+w,9,1);
+  if(u===sel&&!fx){const d=distMap(u.order.x,u.order.y);let x=u.x,y=u.y;ctx.fillStyle="rgba(47,174,126,.85)";for(let i=0;i<60&&d[y][x]>0;i++){let nx=x,ny=y;for(const[dx,dy]of D4){const X2=x+dx,Y2=y+dy;if(inB(X2,Y2)&&d[Y2][X2]<d[ny][nx])nx=X2,ny=Y2}if(nx===x&&ny===y)break;x=nx;y=ny;ctx.fillRect(x*T+ox+14,y*T+oy+14,4,4)}}}
  // escorte : anneau doré sous les soldats qui suivront
  if(my&&sel&&sel.k&&sel.team==="af"&&escorte&&!sel.moved&&!sel.acted&&!mode&&!fx)for(const s of escortOf(sel)){ctx.strokeStyle="rgba(242,210,122,"+(.6+.3*Math.sin(t/200))+")";ctx.lineWidth=1.5;ctx.beginPath();ctx.ellipse(s.px*T+ox+16,s.py*T+oy+28,12,4.5,0,0,7);ctx.stroke()}
  if(drag&&drag.unit&&drag.moved&&hover&&!fx){ctx.globalAlpha=.55;ctx.fillStyle=P.af;ctx.beginPath();ctx.ellipse(hover[0]*T+ox+16,hover[1]*T+oy+28,12,4.5,0,0,7);ctx.fill();ctx.globalAlpha=1}
  // case survolée et chemin
  if(hover&&!fx&&(!drag||drag.unit)&&inB(hover[0],hover[1])){const[hx,hy]=hover,k=key(hx,hy),ok=my&&sel&&sel.reach&&mode!=="pow"&&sel.reach.dest.has(k);
   if(ok){const path=pathTo(sel,sel.reach,hx,hy);ctx.fillStyle="rgba(242,193,78,.9)";for(const[a,c]of path.slice(1))ctx.fillRect(a*T+ox+14,c*T+oy+14,4,4)}
-  ctx.strokeStyle=ok?"rgba(242,193,78,.95)":"rgba(244,236,216,.55)";ctx.lineWidth=2;ctx.strokeRect(hx*T+ox+1,hy*T+oy+1,T-2,T-2)}
+  const far=!ok&&my&&sel&&!mode&&farOk(sel,hx,hy)&&!foyerAt(hx,hy);if(far){const n=turnsTo(sel,hx,hy);lab(`${n} tour${n>1?"s":""}`,hx*T+ox+16,hy*T+oy-2,"#7fe0b8")}
+  ctx.strokeStyle=ok?"rgba(242,193,78,.95)":far?"rgba(127,224,184,.9)":"rgba(244,236,216,.55)";ctx.lineWidth=2;ctx.strokeRect(hx*T+ox+1,hy*T+oy+1,T-2,T-2)}
  // brouillard
  if(fogOn)for(let y=y0;y<=y1;y++)for(let x=x0;x<=x1;x++){const v=vis[y][x];if(v===2)continue;ctx.fillStyle="rgba(14,10,26,"+(v===1?.48:.9)+")";ctx.fillRect(x*T+ox,y*T+oy,T,T)}
  runFx(t);
@@ -787,7 +819,7 @@ function resize(){const p=$("partie");if(p.hidden)return;const r=p.getBoundingCl
  let ps=r.width<760?1.6:r.width<1400?2:2.5;ps=Math.max(ps,r.width/(W*T*.92),r.height/(H*T*.92));
  cv.width=Math.round(r.width/ps);cv.height=Math.round(r.height/ps);BVW=cv.width/T;BVH=cv.height/T;ctx.imageSmoothingEnabled=false;if(G)clampCam()}
 addEventListener("resize",resize);
-window.__ft=()=>powTiles[0];window.__scr=(x,y)=>{const r=cv.getBoundingClientRect(),k=cv.width/r.width/zoom;return[r.left+((x+.5)*T-cam.x)/k,r.top+((y+.5)*T-cam.y)/k]};
+window.__ft=()=>powTiles[0];window.__alt=()=>altars[0];window.__scr=(x,y)=>{const r=cv.getBoundingClientRect(),k=cv.width/r.width/zoom;return[r.left+((x+.5)*T-cam.x)/k,r.top+((y+.5)*T-cam.y)/k]};
 window.__fabula={get G(){return G},tap:(x,y)=>onTile(x,y),reachOf,targetsFrom,get sel(){return sel},setFast:v=>{FAST=v},setAuto:v=>{AUTO=v},endTurn,aiTurn,aiUnit,live,newGame,setFog:v=>{fogOn=v},show};
 requestAnimationFrame(frame);
 })();
