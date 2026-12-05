@@ -1,7 +1,7 @@
 // Fabula · prototype n° 1 : une partie complète contre l'ordinateur (règles v1 de la bible).
 (function(){
 "use strict";
-const T=32,S=16,W=26,H=18,M=4,KILL=2;let WIN=30,MAXT=15;let BVW=15,BVH=8.5;
+const T=32,S=16,W=26,H=18,M=4,KILL=2;let WIN=40,MAXT=15;let BVW=15,BVH=8.5;
 let zoom=1;const ZOOMS=[0.75,1,1.5,2];
 const P={deep:"#1f3a5f",water:"#2f5d8a",shallow:"#4b86b4",foam:"#9cc3dd",sand:"#d9b56a",sav:"#c89b3c",savD:"#a87b2a",
  grass:"#6a9a3a",grassD:"#4f7a2c",forest:"#2f5a2a",forestD:"#1d3d1c",hill:"#8a6a45",hillD:"#6b4f33",mount:"#7a7480",mountL:"#a7a0ad",
@@ -41,23 +41,23 @@ const HEROES={
   pow:"Ouragan",powText:"Pousse de 2 cases tous les ennemis autour d'elle. Ceux qui heurtent un obstacle subissent 1 dégât.",pas:"Gardienne du seuil",pasText:"Quand un allié à 3 cases ou moins est oublié, il revient 1 tour plus tôt.",acc:r=>{}},
  yemoja:{name:"Yemoja",team:"af",origin:"Mère des eaux et de l'océan · Yoruba",role:"Rempart",pv:8,atq:1,dep:4,cd:4,ranged:"souffle",range:2,col:{s:P.skin,c:P.water,d:P.deep,h:P.white},
   pow:"Bras de la mère",powText:"Un allié à 2 cases ou moins reçoit un bouclier de 3 PV pendant 2 tours.",pas:"Mère de tous",pasText:"Les alliés à côté d'elle ripostent avec 1 dégât de plus.",acc:r=>{}},
- esu:{name:"Èṣù",team:"af",origin:"Messager des dieux, maître des carrefours · Yoruba",role:"Mobilité",pv:4,atq:2,dep:5,cd:3,col:{s:P.skin,c:P.red,d:P.black,h:P.white},
+ esu:{name:"Èṣù",team:"af",origin:"Messager des dieux, maître des carrefours · Yoruba",role:"Mobilité",pv:4,atq:2,dep:5,cd:4,col:{s:P.skin,c:P.red,d:P.black,h:P.white},
   pow:"Carrefour",powText:"Se téléporte sur une case libre à côté d'un autel visible.",pas:"Messager",pasText:"+1 case de vision, et traverse les cases occupées.",acc:r=>{}},
  ochosi:{name:"Ochosi",team:"af",origin:"Orisha chasseur, archer infaillible · Yoruba",role:"Tireur",pv:4,atq:2,dep:4,cd:3,ranged:"fleche",range:3,col:{s:P.skin,c:P.water,d:P.deep,h:P.ochre},
   pow:"Flèche infaillible",powText:"3 dégâts à un ennemi visible jusqu'à 5 cases. La forêt ne le protège pas.",pas:"Chasseur",pasText:"Attaque à 3 cases de distance. +1 dégât contre les créatures.",acc:r=>{}},
  tano:{name:"Tano",team:"ak",origin:"Dieu de la rivière Tano · Akan",role:"Assaut",pv:6,atq:3,dep:4,cd:3,col:{s:P.skin,c:P.water,d:P.deep,h:P.foam},
   pow:"Crue",powText:"Fonce jusqu'à 3 cases en ligne droite : 2 dégâts au premier ennemi touché, repoussé d'1 case.",pas:"Fils de la rivière",pasText:"Traverse les rivières sans pénalité.",
   acc:r=>{r(P.trunk,19,3,1,16);r(P.mountL,18,2,3,1);r(P.mountL,18,0,1,2);r(P.mountL,20,0,1,2);r(P.mountL,19,1,1,1)}},
- yaa:{name:"Yaa Asantewaa",team:"ak",origin:"Reine mère d'Ejisu · Ashanti",role:"Assaut",pv:6,atq:3,dep:4,cd:4,col:{s:P.skin,c:P.gold,d:P.red,h:P.af},
+ yaa:{name:"Yaa Asantewaa",team:"ak",origin:"Reine mère d'Ejisu · Ashanti",role:"Assaut",pv:6,atq:3,dep:4,cd:3,col:{s:P.skin,c:P.gold,d:P.red,h:P.af},
   pow:"Guerre du Tabouret d'or",powText:"Elle et les soldats à côté d'elle gagnent +2 attaque et +1 déplacement ce tour.",pas:"Résistance",pasText:"+1 attaque quand il lui reste moins de la moitié de ses PV.",
   acc:r=>{r(P.gold,8,6,8,2);r(P.af,9,6,2,1);r(P.af,13,6,2,1);r(P.mountL,19,7,1,11);r(P.gold,18,17,3,1)}},
  sasabonsam:{name:"Sasabonsam",team:"ak",origin:"Monstre des forêts · Akan",role:"Monstre",pv:9,atq:3,dep:4,cd:3,creature:true,col:{s:P.black,c:P.forestD,d:P.black,h:P.red},
   pow:"Crochets",powText:"Saisit un ennemi à 2 cases, l'attire à côté de lui et lui inflige 2 dégâts.",pas:"Ombre des arbres",pasText:"Invisible tant qu'il est en forêt (sauf pour une unité juste à côté).",
   acc:r=>{r(P.mountL,8,4,1,4);r(P.mountL,15,4,1,4);r(P.blackL,1,12,3,9);r(P.blackL,20,12,3,9);r(P.mountL,1,21,1,2);r(P.mountL,22,21,1,2)}},
- anansi:{name:"Anansi",team:"ak",origin:"L'araignée conteuse · Akan",role:"Ruse",pv:4,atq:1,dep:5,cd:3,col:{s:P.skin,c:P.purple,d:P.purpleD,h:P.gold},
+ anansi:{name:"Anansi",team:"ak",origin:"L'araignée conteuse · Akan",role:"Ruse",pv:5,atq:1,dep:5,cd:3,col:{s:P.skin,c:P.purple,d:P.purpleD,h:P.gold},
   pow:"Fil d'araignée",powText:"Échange sa place avec n'importe quelle Légende, alliée ou ennemie, à 3 cases ou moins.",pas:"Toile",pasText:"Les ennemis qui commencent leur tour à côté de lui ont −1 déplacement.",
   acc:r=>{for(const s of [-1,1]){const x0=s<0?6:18;for(let k=0;k<3;k++){for(let i=0;i<4;i++)r(P.ink,x0+s*i,14+k*3-i,1,1);r(P.ink,x0+s*4,10+k*3,1,3)}}r(P.gold,10,11,1,1);r(P.gold,12,11,1,1)}},
- asase:{name:"Asase Yaa",team:"ak",origin:"Déesse de la Terre · Akan",role:"Rempart",pv:8,atq:1,dep:3,cd:4,ranged:"souffle",range:2,col:{s:P.skinL,c:P.grass,d:P.grassD,h:P.ochre},
+ asase:{name:"Asase Yaa",team:"ak",origin:"Déesse de la Terre · Akan",role:"Rempart",pv:8,atq:1,dep:4,cd:4,ranged:"souffle",range:2,col:{s:P.skinL,c:P.grass,d:P.grassD,h:P.ochre},
   pow:"Terre nourricière",powText:"Les cases autour d'elle deviennent forêt pendant 3 tours.",pas:"Enracinée",pasText:"Ne peut pas être déplacée de force. Regagne 1 PV par tour.",
   acc:r=>{r(P.forest,6,6,12,2);r(P.grass,7,5,2,1);r(P.grass,11,4,2,2);r(P.grass,15,5,2,1)}}
 };
@@ -135,11 +135,11 @@ function genMap(s){seed=s;rnd=mulberry(s);map=[];
  if(![B,vA,vB,...al].every(p=>seen.has(key(...p))))return null;
  return{A,B,vA,vB,al}}
 
-function newGame(team,opts={}){WIN=opts.win||30;MAXT=opts.maxt||15;const aiT=opts.ai||AKAN,nA=opts.startN??3,nB=opts.aiStartN??3;let g=null,s=Math.floor(Math.random()*99999);for(let i=0;i<60&&!g;i++)g=genMap(s+i*7919);
+function newGame(team,opts={}){WIN=opts.win||40;MAXT=opts.maxt||15;const aiT=opts.ai||AKAN,nA=opts.startN??3,nB=opts.aiStartN??3;let g=null,s=Math.floor(Math.random()*99999);for(let i=0;i<60&&!g;i++)g=genMap(s+i*7919);
  altars=g.al.map(([x,y],i)=>({x,y,team:null,v:i===0?2:1}));villages=[{x:g.vA[0],y:g.vA[1],team:"af"},{x:g.vB[0],y:g.vB[1],team:"ak"}];uid=0;parts=[];
  G={turn:1,cur:"af",over:null,units:[],forests:[],opts,diff:opts.diff||DIFF,kills:{af:0,ak:0},teams:{
-  af:{off:opts.off??8,fer:0,foyer:{x:g.A[0],y:g.A[1],str:20,max:20,lvl:0},roster:team.slice(nA),nInv:1,recit:false},
-  ak:{off:(opts.aiOff??8)+((opts.diff||DIFF)==="difficile"?4:0),fer:0,foyer:{x:g.B[0],y:g.B[1],str:20,max:20,lvl:0},roster:aiT.slice(nB),nInv:1,recit:false}}};
+  af:{off:opts.off??8,fer:0,foyer:{x:g.A[0],y:g.A[1],str:15,max:15,lvl:0},roster:team.slice(nA),nInv:1,recit:false},
+  ak:{off:(opts.aiOff??8)+((opts.diff||DIFF)==="difficile"?4:0),fer:0,foyer:{x:g.B[0],y:g.B[1],str:15,max:15,lvl:0},roster:aiT.slice(nB),nInv:1,recit:false}}};
  for(const[t,ks,n,ns]of[["af",team,nA,opts.sold??2],["ak",aiT,nB,opts.aiSold??2]]){const f=G.teams[t].foyer;for(const kk of [...ks.slice(0,n),...Array(ns).fill(null)]){const p=freeNear(f.x,f.y);G.units.push(mkUnit(t,kk,p[0],p[1]))}}
  explored=[...Array(H)].map(()=>Array(W).fill(0));for(const a of altars)for(const[dx,dy]of[[0,0],...D8])if(inB(a.x+dx,a.y+dy))explored[a.y+dy][a.x+dx]=1;drawBase();sel=null;selF=null;mode=null;
  const f=G.teams.af.foyer;centerOn(f.x+2,f.y+1);startTurn("af")}
@@ -289,7 +289,7 @@ function timeUp(){if(G.opts&&G.opts.goal){gameOver("ak",`Fin du tour ${MAXT} : l
  gameOver(w,`Fin du tour ${MAXT}. Ferveur : toi ${a}, adversaire ${b}.`+(a===b?(w?` Égalité départagée par les autels (${na} contre ${nb}).`:" Égalité parfaite."):""))}
 function hurt(v,n,by){if(v.oubli||n<=0)return 0;if(v.shield){const s=Math.min(v.shield.v,n);v.shield.v-=s;n-=s;if(v.shield.v<=0)v.shield=null}v.pv-=n;if(v.pv<=0)fall(v,by);return n}
 function fall(v,by){puff(v.x,v.y,v.team==="af"?[P.af,P.white,P.gold]:[P.ak,P.white,P.ochre]);
- if(v.k){let t=2;if(live().some(o=>o.k==="oya"&&o.team===v.team&&o!==v&&cheb(o,v)<=3))t=1;v.oubli=t;v.fx=v.x;v.fy=v.y;v.pv=0;v.buf=[];v.shield=null;v.x=v.px=-9;v.y=v.py=-9;
+ if(v.k){stat("oubli",v.k);let t=2;if(live().some(o=>o.k==="oya"&&o.team===v.team&&o!==v&&cheb(o,v)<=3))t=1;v.oubli=t;v.fx=v.x;v.fy=v.y;v.pv=0;v.buf=[];v.shield=null;v.x=v.px=-9;v.y=v.py=-9;
   log(`${name({k:v.k})} est oublié${["oshun","oya","yemoja","yaa","asase"].includes(v.k)?"e":""} pour ${t} tour${t>1?"s":""}. +${KILL} Ferveur pour ${by==="af"?"toi":"l'adversaire"}.`,by==="af"?"ok":"ia");if(G.kills)G.kills[by]++;addFer(by,KILL);checkGoal()}
  else{DYING.push({team:v.team,px:v.px,py:v.py,face:v.face||1,t:performance.now()});G.units.splice(G.units.indexOf(v),1);log(`Un soldat ${v.team==="af"?"à toi":"adverse"} tombe.`,v.team==="af"?"ia":"ok")}
  if(sel===v)sel=null}
@@ -302,6 +302,7 @@ function gameOver(t,why){if(G.over)return;G.over={win:t,why};clearSave();mode=nu
 // ---------- tour par tour ----------
 // ---------- sauvegarde de la partie en cours ----------
 const SAVE_K="fabula-partie",TRANS=["pose","walking","animK","animT","sK","sT","flash","dmg","dmgV","heal","healV","hit","reach","undo"];
+function stat(c,k){if(!G)return;const s0=G.st||(G.st={});s0[c+":"+k]=(s0[c+":"+k]||0)+1}
 function saveGame(){if(!G||G.over||AUTO)return;try{const o=Object.assign({},G.opts);if(o.mission)o.mission=o.mission.id;
  const units=G.units.map(u=>{const c=Object.assign({},u);for(const k of TRANS)delete c[k];return c});
  localStorage.setItem(SAVE_K,JSON.stringify({v:1,date:Date.now(),seed,WIN,MAXT,altars,villages,uid,explored,G:Object.assign({},G,{opts:o,units})}))}catch(e){}}
@@ -329,7 +330,7 @@ function startTurn(team){if(G.over)return;G.cur=team;const me=G.teams[team],firs
  if(team==="af"&&!AUTO){saveGame();S_("tour");const u=live().find(u=>u.team==="af"&&u.k);if(u){sel=u;panTo(u.x,u.y)}updatePanel();if(live().some(u=>u.team==="af"&&u.order))setTimeout(runOrders,reduce?200:900)}
  else{updatePanel();aiTurn(team).catch(err=>{console.error(err);if(!G.over)endTurn(team)})}}
 function endTurn(team){if(G.over)return;
- for(const u of live().filter(u=>u.team===team)){const a=altarAt(u.x,u.y);if(a&&a.team!==team){const was=a.team;a.team=team;if(team==="af")S_("autel",true);else if(was==="af")S_("autel",false);log(team==="af"?`${name(u)} prend un autel : +${a.v} Ferveur par tour.`:`L'adversaire prend un autel.`,team==="af"?"ok":"ia")}
+ for(const u of live().filter(u=>u.team===team)){const a=altarAt(u.x,u.y);if(a&&a.team!==team){stat("autel",u.k||"soldat");const was=a.team;a.team=team;if(team==="af")S_("autel",true);else if(was==="af")S_("autel",false);log(team==="af"?`${name(u)} prend un autel : +${a.v} Ferveur par tour.`:`L'adversaire prend un autel.`,team==="af"?"ok":"ia")}
   const v=villageAt(u.x,u.y);if(v&&v.team!==team){v.team=team;log(team==="af"?`${name(u)} prend un village adverse.`:`L'adversaire prend un de tes villages.`,team==="af"?"ok":"ia")}}
  if(team==="af"){checkGoal(true);if(G.over)return;startTurn("ak")}else{if(G.turn>=MAXT){timeUp();return}G.turn++;startTurn("af")}}
 let bannerT=0;function banner(txt,ia,sub){const el=$("bandeau");el.textContent=txt;if(sub){const s0=document.createElement("small");s0.textContent=sub;el.appendChild(s0)}el.className="on"+(ia?" ia":"");clearTimeout(bannerT);bannerT=setTimeout(()=>{el.className=ia?"ia":""},1500)}
@@ -391,8 +392,19 @@ async function doAttack(a,tg){const ranged=rangeOf(a)>1,hidden=a.team!=="af"&&!v
  a.acted=true;a.moved=true}
 async function doFound(u){const me=G.teams[u.team];me.off-=6;villages.push({x:u.x,y:u.y,team:u.team});u.acted=u.moved=true;puff(u.x,u.y,[P.thatch,P.clay,P.white]);
  log(u.team==="af"?"Nouveau village : +2 Offrandes par tour.":"L'adversaire fonde un village.",u.team==="af"?"ok":"ia");S_("achat");computeVis()}
-function recruit(t){const me=G.teams[t],c=soldierCost(t),p=freeNear(me.foyer.x,me.foyer.y);if(me.off<c||!p)return false;me.off-=c;G.units.push(mkUnit(t,null,p[0],p[1]));puff(p[0],p[1],[P[t],P.white]);if(t==="af")S_("achat");return true}
-function upgrade(t){const me=G.teams[t],f=me.foyer;if(me.off<10||f.lvl>=3)return false;me.off-=10;f.lvl++;f.str+=5;f.max+=5;if(t==="af")S_("achat");log(t==="af"?`Foyer renforcé : solidité ${f.str}, +1 Offrande par tour.`:"L'adversaire renforce son Foyer.",t==="af"?"ok":"ia");return true}
+function recruit(t){const me=G.teams[t],c=soldierCost(t),p=freeNear(me.foyer.x,me.foyer.y);if(me.off<c||!p)return false;me.off-=c;const nu=mkUnit(t,null,p[0],p[1]);if(me.vet){nu.pv++;nu.max++}G.units.push(nu);puff(p[0],p[1],[P[t],P.white]);if(t==="af")S_("achat");return true}
+// nouvelles dépenses du Foyer
+const COST={rappel:6,soin:3,vet:8};
+const oublies=t=>G.units.filter(u=>u.team===t&&u.k&&u.oubli>0);
+const soinCibles=t=>{const f=G.teams[t].foyer;return live().filter(u=>u.team===t&&u.pv<u.max&&cheb(u,f)<=2)};
+function rappel(t){const me=G.teams[t],u=oublies(t).sort((a,c)=>c.oubli-a.oubli)[0],p=freeNear(me.foyer.x,me.foyer.y);if(!u||!p||me.off<COST.rappel)return false;
+ me.off-=COST.rappel;u.oubli=0;u.x=u.px=p[0];u.y=u.py=p[1];u.pv=u.max;u.moved=u.acted=true;u.undo=null;puff(p[0],p[1],[P[t],P.white,P.gold]);if(t==="af"){S_("achat");floatAt(p[0],p[1],"De retour !",P.gold)}
+ log(t==="af"?`${name(u)} est rappelé${["oshun","oya","yemoja","yaa","asase"].includes(u.k)?"e":""} au Foyer. ${["oshun","oya","yemoja","yaa","asase"].includes(u.k)?"Elle":"Il"} agira au prochain tour.`:`L'adversaire rappelle ${name(u)} au Foyer.`,t==="af"?"ok":"ia");return true}
+function soin(t){const me=G.teams[t],L=soinCibles(t);if(!L.length||me.off<COST.soin||me.soinT===G.turn)return false;me.off-=COST.soin;me.soinT=G.turn;
+ for(const u of L){const n=Math.min(3,u.max-u.pv);u.pv+=n;u.heal=performance.now();u.healV=n}if(t==="af")S_("achat");log(t==="af"?`Soins du Foyer : ${L.length} unité${L.length>1?"s":""} soignée${L.length>1?"s":""}.`:"L'adversaire soigne ses unités au Foyer.",t==="af"?"ok":"ia");return true}
+function aguerrir(t){const me=G.teams[t];if(me.vet||me.off<COST.vet)return false;me.off-=COST.vet;me.vet=true;for(const u of live().filter(u=>u.team===t&&!u.k)){u.max++;u.pv++}
+ if(t==="af")S_("achat");log(t==="af"?"Soldats aguerris : +1 PV pour tous, maintenant et à l'avenir.":"L'adversaire aguerrit ses soldats.",t==="af"?"ok":"ia");return true}
+function upgrade(t){const me=G.teams[t],f=me.foyer;if(me.off<10||f.lvl>=3)return false;me.off-=10;f.lvl++;f.str+=3;f.max+=3;if(t==="af")S_("achat");log(t==="af"?`Foyer renforcé : solidité ${f.str}, +1 Offrande par tour.`:"L'adversaire renforce son Foyer.",t==="af"?"ok":"ia");return true}
 function invoke(t,k){const me=G.teams[t],c=invokeCost(t),p=freeNear(me.foyer.x,me.foyer.y);if(me.off<c||!p||!me.roster.includes(k))return false;
  me.off-=c;me.nInv++;me.roster=me.roster.filter(x=>x!==k);const u=mkUnit(t,k,p[0],p[1]);G.units.push(u);puff(p[0],p[1],[P.gold,P.white,P[t]]);S_("pouvoir",k);
  log(t==="af"?`${HEROES[k].name} répond à ton appel !`:`L'adversaire invoque ${HEROES[k].name}.`,t==="af"?"ok":"ia");computeVis();checkGoal();return u}
@@ -450,7 +462,7 @@ POW.yemoja.ai=u=>{let best=null;for(const v of friendsOf(u).filter(v=>man(v,u)<=
 POW.ochosi.ai=u=>{let best=null;for(const v of foesOf(u).filter(v=>man(v,u)<=5)){const sc=valKill(v,3+(v.k&&HEROES[v.k].creature?1:0));if(!best||sc>best.s)best={s:sc,t:[v.x,v.y]}}return best};
 POW.esu.ai=u=>{const ts=POW.esu.tiles(u);let best=null;for(const a of altars.filter(a=>a.team!==u.team)){if(man(a,u)<=depOf(u)+1)continue;for(const t of ts){if(cheb({x:t[0],y:t[1]},a)>1)continue;const sc=(a.v>1?5:4)-danger(u,t[0],t[1])*.5;if(!best||sc>best.s)best={s:sc,t}}}return best};
 for(const k of ["ogun","oya"])POW[k].ai=u=>({s:k==="oya"?oyaPushes(u).length*2:friendsOf(u).filter(v=>cheb(v,u)<=2).length*1.5});
-async function doPower(u,t){const h=HEROES[u.k],hid=u.team!=="af"&&!vis2(u);u.pose="pouvoir";
+async function doPower(u,t){stat("pouvoir",u.k);const h=HEROES[u.k],hid=u.team!=="af"&&!vis2(u);u.pose="pouvoir";
  if(!hid){panTo(u.x,u.y);S_("cutin");await cutin(u.k);S_("pouvoir",u.k)}
  log(`${h.name} : ${h.pow}.`,u.team==="af"?"ok":"ia");await POW[u.k].run(u,t,hid);u.pose=null;u.cd=h.cd;u.acted=true;u.moved=true;computeVis()}
 
@@ -461,14 +473,14 @@ function distMap(x,y){const k=key(x,y);if(dcache.has(k))return dcache.get(k);con
 function objectives(u){const tm=u.team,me=G.teams[tm],foe=G.teams[other(tm)],o=[],myN=live().filter(v=>v.team===tm).length;
  for(const a of altars)if(a.team!==tm)o.push([a.x,a.y,a.team?8:7]);
  for(const v of villages)if(v.team!==tm)o.push([v.x,v.y,5]);
- o.push([foe.foyer.x,foe.foyer.y,3+(foe.foyer.str<=10?5:0)+(myN>=6?4:0)+(G.turn>=14?3:0)]);
+ o.push([foe.foyer.x,foe.foyer.y,4+(foe.foyer.str<=8?6:0)+(foe.foyer.str===0?20:0)+(myN>=6?4:0)+(G.turn>=10?3:0)+(foe.fer-me.fer>=6?5:0)]);
  const threat=foesOf(u).filter(v=>man(v,me.foyer)<=5);for(const v of threat)o.push([v.x,v.y,9]);
  if(u.k)for(const v of foesOf(u))o.push([v.x,v.y,u.pv*2>u.max?5:2]);
  return o}
 function objScore(x,y,obs){let s=-1e9;for(const[ox,oy,v]of obs){const d=distMap(ox,oy)[y][x];s=Math.max(s,v-.55*d)}return s}
 function danger(u,x,y){let sum=0;for(const v of foesOf(u)){const d=Math.abs(v.x-x)+Math.abs(v.y-y);if(d<=depOf(v)+rangeOf(v))sum+=atqOf(v)}return sum}
 function bestAttack(u,x,y){let best=null;for(const tg of targetsFrom(u,x,y,false)){let s;
- if(tg.foyer){const n=Math.max(1,atqOf(u)),f=G.teams[tg.foyer].foyer;s=n*1.3+(f.str<=n?12:0)}
+ if(tg.foyer){const n=Math.max(1,atqOf(u)),f=G.teams[tg.foyer].foyer;s=n*1.8+(f.str<=n?14:0)}
  else{const v=tg.v,ox=u.x,oy=u.y;u.x=x;u.y=y;const n=dmgCalc(u,v);u.x=ox;u.y=oy;s=valKill(v,n);const dies=n>=v.pv+(v.shield?v.shield.v:0);
   if(rangeOf(u)===1&&!dies){const r=riposteOf(v);s-=r>=u.pv?(u.k?9:3):r*.6}}
  if(!best||s>best.s)best={s,tg}}return best}
@@ -477,6 +489,9 @@ async function aiTurn(tm="ak"){const me=G.teams[tm];dcache.clear();await sleep(r
  if(G.teams[other(tm)].fer-me.fer>=6&&live().some(u=>u.team===tm&&u.k&&u.cd>1))recit(tm);
  // Foyer : invoquer, recruter, renforcer
  if(!(tm==="ak"&&G.opts.aiNoBuy))while(me.roster.length&&me.off>=invokeCost(tm)){if(!invoke(tm,me.roster[0]))break;await sleep(250)}
+ if(!(tm==="ak"&&G.opts.aiNoBuy)){while(oublies(tm).length&&oublies(tm)[0].oubli>=1&&me.off>=COST.rappel){if(!rappel(tm))break}
+  if(soinCibles(tm).reduce((a,u)=>a+u.max-u.pv,0)>=3)soin(tm);
+  if(!me.vet&&me.off>=COST.vet+4&&live().filter(u=>u.team===tm&&!u.k).length>=4)aguerrir(tm)}
  const sold=()=>live().filter(u=>u.team===tm&&!u.k).length,wantV=villages.filter(v=>v.team===tm).length<4;
  if(!(tm==="ak"&&G.opts.aiNoBuy)&&me.off>=14&&me.foyer.lvl<3&&G.turn>=7)upgrade(tm);
  if(!(tm==="ak"&&G.opts.aiNoBuy))while(sold()<Math.min(tm==="ak"&&G.diff==="facile"?6:10,2+Math.floor(G.turn/2))&&me.off>=soldierCost(tm)+(wantV&&sold()>=3?6:0)){if(!recruit(tm))break}
@@ -529,7 +544,7 @@ function onTile(tx,ty){if(!G||!inB(tx,ty))return;
  const f=foyerAt(tx,ty);if(f&&(f==="af"||!fogOn||explored[ty][tx])){selectFoyer(f);return}
  const a=altarAt(tx,ty);if(a){sel=null;selF=null;log((a.v>1?"Grand autel. ":"")+(a.team==="af"?`Cet autel est à toi : +${a.v} Ferveur à chaque tour.`:a.team?"Autel adverse : finis un tour dessus pour le reprendre.":`Autel libre : finis ton tour dessus avec une unité pour le prendre (+${a.v} Ferveur par tour).`));updatePanel();return}
  sel=null;selF=null;updatePanel()}
-function selectFoyer(f){sel=null;selF=f;mode=null;S_("select");const fo=G.teams[f].foyer;panTo(fo.x,fo.y);updatePanel()}
+function selectFoyer(f){sel=null;selF=f;mode=null;foyerPlus=false;S_("select");const fo=G.teams[f].foyer;panTo(fo.x,fo.y);updatePanel()}
 function btn(txt,cls,fn,dis,icn,sub){const e=document.createElement("button");e.type="button";e.className="btn2 "+(cls||"t-k");if(icn)e.appendChild(ico(icn));
  const s=document.createElement("span");s.textContent=txt;e.appendChild(s);if(sub){const m=document.createElement("small");m.textContent=sub;e.appendChild(m)}
  e.disabled=!!dis;e.addEventListener("click",fn);$("btns").appendChild(e);return e}
@@ -562,7 +577,7 @@ function objectif(){if(!G||G.over||G.cur!=="af"||busy)return null;const me=G.tea
  if(best){const a=best.a,n=turnsTo(best.u,a.x,a.y);return{t:`Prends ${a.v>1?"le grand autel":a.team?"l'autel adverse":"l'autel"} avec ${name(best.u)} (${n} tour${n>1?"s":""}).`,x:a.x,y:a.y,u:best.u}}
  if(!mine.some(canAct))return{t:"Tout le monde a joué : touche Fin du tour."};
  return null}
-let OBJ=null;
+let OBJ=null,foyerPlus=false;
 function statLine(u){const s=document.createElement("span");s.className="st";
  const add=(icn,txt,title)=>{const e=document.createElement("span");e.title=title;e.appendChild(ico(icn));e.appendChild(document.createTextNode(txt));s.appendChild(e)};
  add("Points de vie",`${u.pv}/${u.max}${u.shield?" +"+u.shield.v:""}`,"Points de vie");add("Coup",String(atqOf(u)),"Attaque");add("Chemin",String(depOf(u)),"Déplacement");
@@ -614,11 +629,17 @@ function updatePanel(){if(!G)return;const me=G.teams.af,foe=G.teams.ak,my=G.cur=
   const d=document.createElement("div");d.className="fi";d.innerHTML=`<b class="nm">${mine?"Ton Foyer":"Foyer adverse"}</b>`;const st=document.createElement("span");st.className="st";
   const e1=document.createElement("span");e1.appendChild(ico("Égide"));e1.appendChild(document.createTextNode(`solidité ${f.str}/${f.max}`));st.appendChild(e1);
   if(mine){const e2=document.createElement("span");e2.appendChild(ico("Offrandes"));e2.appendChild(document.createTextNode(`+${inc} par tour`));st.appendChild(e2)}d.appendChild(st);
-  const pw=document.createElement("span");pw.className="pw";pw.textContent=mine?"Ici, tu dépenses tes Offrandes : invoquer une Légende, recruter un soldat, renforcer le Foyer.":"Fais-le tomber à 0, puis entre dedans avec une unité pour gagner.";d.appendChild(pw);pan.appendChild(d);
+  const pw=document.createElement("span");pw.className="pw";pw.textContent=mine?`${foyerPlus?"Renforcer : +3 solidité et +1 Offrande par tour. Soigner : +3 PV à tes unités à 2 cases ou moins (1 fois par tour). Aguerrir : +1 PV à tous tes soldats, pour toujours.":"Ici, tu dépenses tes Offrandes : invoquer une Légende, rappeler une Légende oubliée, recruter un soldat…"}`:"Fais-le tomber à 0, puis entre dedans avec une unité pour gagner.";d.appendChild(pw);pan.appendChild(d);
   if(mine&&my){const c=soldierCost("af"),ic=invokeCost("af");
-   const bi=btn("Invoquer","t-a",openInvoc,busy||!me.roster.length,"Offrandes",me.roster.length?`${ic}`:"complet");
-   btn("Recruter un soldat","t-o",()=>{if(recruit("af")){log("Un soldat rejoint ton Foyer. Il agira au prochain tour.","ok");updatePanel()}},busy||me.off<c||!freeNear(f.x,f.y),"Offrandes",String(c));
-   btn("Renforcer","t-k",()=>{if(upgrade("af"))updatePanel()},busy||me.off<10||f.lvl>=3,"Égide","10")}}
+   const ob=oublies("af").sort((a,c)=>c.oubli-a.oubli)[0];
+   if(!foyerPlus){const bi=btn("Invoquer","t-a",openInvoc,busy||!me.roster.length,"Offrandes",me.roster.length?`${ic}`:"complet");
+    if(ob)btn("Rappeler "+name(ob),"t-a",()=>{if(rappel("af"))updatePanel()},busy||me.off<COST.rappel||!freeNear(f.x,f.y),"Offrandes",String(COST.rappel));
+    btn("Recruter","t-o",()=>{if(recruit("af")){log("Un soldat rejoint ton Foyer. Il agira au prochain tour.","ok");updatePanel()}},busy||me.off<c||!freeNear(f.x,f.y),"Offrandes",String(c));
+    btn("Autres…","t-k",()=>{foyerPlus=true;updatePanel()},busy,"Foyer")}
+   else{btn("Renforcer","t-k",()=>{if(upgrade("af"))updatePanel()},busy||me.off<10||f.lvl>=3,"Égide",f.lvl>=3?"max":"10");
+    btn(me.soinT===G.turn?"Soigné":"Soigner","t-k",()=>{if(soin("af"))updatePanel()},busy||me.off<COST.soin||me.soinT===G.turn||!soinCibles("af").length,"Offrandes",String(COST.soin));
+    btn(me.vet?"Aguerris":"Aguerrir","t-k",()=>{if(aguerrir("af"))updatePanel()},busy||me.vet||me.off<COST.vet,"Offrandes",me.vet?"fait":String(COST.vet));
+    btn("Retour","t-o",()=>{foyerPlus=false;updatePanel()},false)}}}
  else if(my){const d=document.createElement("div");d.className="fi";d.innerHTML=`<b class="nm">Tour ${G.turn}</b><span class="pw">Touche une unité, ton Foyer ou un autel pour en savoir plus.</span>`;pan.appendChild(d);
   if(live().some(u=>u.team==="af"&&canAct(u)))btn("Unité suivante","t-o",nextUnit,busy,"Chemin")}
  if(my&&!me.recit&&foe.fer-me.fer>=6)btn("Dernier récit","t-o",()=>{recit("af");updatePanel()},busy,"Conte","1 fois");
@@ -915,10 +936,10 @@ const SAGAS=[
    [null,"Tiens bon : garde ton Foyer et <b>au moins 2 autels jusqu'à la fin du tour 10</b>."]],
   outro:"Les Akan saluent ta résistance. Le messager des carrefours, Èṣù, vient voir qui raconte si bien."},
  {id:"m5",titre:"La grande veillée",lecon:"Une partie complète",k:"esu",team:["shango","oya","yemoja","ochosi","esu"],reward:null,
-  opts:{},etoiles:[11,13],
+  opts:{},etoiles:[13,14],
   veillee:[["esu","Èṣù, messager des dieux, ouvre tous les chemins. Avec lui, ton cercle est complet."],
    ["asase","En face, Asase Yaa, déesse de la Terre, réunit tous les conteurs akan."],
-   [null,"Cette fois, c'est une vraie joute : <b>30 Ferveur</b>, ou le meilleur récit à la fin du tour 15."],
+   [null,"Cette fois, c'est une vraie joute : <b>40 Ferveur</b>, ou le meilleur récit à la fin du tour 15."],
    ["shango","Que le tonnerre ouvre la veillée."]],
   outro:"Ce soir, ton récit l'emporte. Mais les Akan ont encore bien des histoires à raconter… La saga continue."}]}]},
  {id:"akan",nom:"La saga des Akan",peuple:"Akan · Ghana, Côte d'Ivoire",k:"anansi",needs:1,intro:"Anansi l'araignée possède toutes les histoires du monde. Encore faut-il les faire entendre.",
@@ -945,10 +966,10 @@ const SAGAS=[
    [null,"Vaincs <b>deux Légendes adverses</b>. La Crue de Tano et les Crochets de Sasabonsam t'y aideront."]],
   outro:"La forêt se tait. La Terre elle-même, Asase Yaa, a vu ta victoire."},
  {id:"a4",titre:"La Terre-Mère",lecon:"Une partie complète",k:"asase",team:["asase","yaa","tano","sasabonsam","anansi"],reward:null,
-  opts:{ai:["shango","oya","yemoja","ochosi","esu"]},etoiles:[11,13],
+  opts:{ai:["shango","oya","yemoja","ochosi","esu"]},etoiles:[13,14],
   veillee:[["asase","Asase Yaa, la Terre-Mère, porte les vivants et accueille les ancêtres. Le jeudi, son jour, on laisse la terre se reposer."],
    ["anansi","Toutes les histoires sont réunies. En face, les Orishas aussi ont rassemblé leur cercle."],
-   [null,"Une vraie joute : <b>30 Ferveur</b>, ou le meilleur récit à la fin du tour 15."],
+   [null,"Une vraie joute : <b>40 Ferveur</b>, ou le meilleur récit à la fin du tour 15."],
    ["yaa","Que le Tabouret d'or nous guide."]],
   outro:"Les récits akan montent jusqu'au ciel de Nyame. La saga continue…"}]}]},
  {id:"mande",nom:"La saga du Mandé",peuple:"Mali, Guinée",k:null,soon:true,intro:"L'épopée de Soundiata Keita, racontée par les griots."},
