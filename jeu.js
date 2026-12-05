@@ -204,11 +204,11 @@ function drawFoyer(X,Y,tm,t,lvl){const r=(c,x,y,w,h)=>{ctx.fillStyle=c;ctx.fillR
 let ox_=0,oy_=0;
 // Soldats : sprite propre par équipe ; une image img/soldat_af.png ou img/soldat_ak.png le remplace si elle existe
 // Mettre IMG_SOLDATS=true après avoir déposé img/soldat_af.png et img/soldat_ak.png (voir docs/IMAGES.md)
-const IMG_SOLDATS=false;
+const IMG_SOLDATS=true;
 const SOLD_IMG={},SOLD_C={};if(IMG_SOLDATS)for(const t0 of ["af","ak"]){const im=new Image();im.onload=()=>{SOLD_IMG[t0]=im;for(const k in SOLD_C)delete SOLD_C[k]};im.src=`img/soldat_${t0}.png`}
 function soldierSprite(team,flip,flash){const key0=team+(flip?"l":"r")+(flash?"f":"");if(SOLD_C[key0])return SOLD_C[key0];
  const c=document.createElement("canvas");let g;
- if(SOLD_IMG[team]){const im=SOLD_IMG[team],h=26,w=Math.round(im.width*h/im.height);c.width=w;c.height=h;g=c.getContext("2d");g.imageSmoothingEnabled=false;g.drawImage(im,0,0,w,h)}
+ if(SOLD_IMG[team]){const im=SOLD_IMG[team],h=30,w=Math.round(im.width*h/im.height);c.width=w;c.height=h;g=c.getContext("2d");g.imageSmoothingEnabled=false;g.drawImage(im,0,0,w,h)}
  else{c.width=20;c.height=28;g=c.getContext("2d");const r=(col,x,y,w=1,h=1)=>{g.fillStyle=col;g.fillRect(x,y,w,h)},col=team==="af"?"#2fae7e":"#d4553a",cd=team==="af"?"#1d6e50":"#8e3524",cl=team==="af"?"#7fe0b8":"#ff9b80",sk="#8a5232",skd="#5e3620";
   r(P.trunk,15,3,1,24);r(P.mountL,14,2,3,1);r(P.mountL,15,0,1,3);r("#f6ebdc",15,1,1,1);
   r(skd,7,20,2,6);r(sk,11,20,2,6);r(P.ink,6,26,3,1);r(P.ink,11,26,3,1);
