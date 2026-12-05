@@ -206,6 +206,13 @@ let ox_=0,oy_=0;
 // Mettre IMG_SOLDATS=true après avoir déposé img/soldat_af.png et img/soldat_ak.png (voir docs/IMAGES.md)
 const IMG_SOLDATS=true;
 const SOLD_IMG={},SOLD_C={};if(IMG_SOLDATS)for(const t0 of ["af","ak"]){const im=new Image();im.onload=()=>{SOLD_IMG[t0]=im;for(const k in SOLD_C)delete SOLD_C[k]};im.src=`img/soldat_${t0}.png`}
+// Animations PixelLab des soldats : 3 rangées (repos, marche, attaque) × 8 images de 35×31, pied à x=12.5
+const SA={fw:35,fh:31,foot:12.5},SOLD_AN={},DYING=[];
+for(const t0 of ["af","ak"]){const im=new Image();im.onload=()=>{const R=[];for(let r=0;r<3;r++){R.push([]);for(let i=0;i<8;i++){const c=document.createElement("canvas");c.width=SA.fw;c.height=SA.fh;c.getContext("2d").drawImage(im,i*SA.fw,r*SA.fh,SA.fw,SA.fh,0,0,SA.fw,SA.fh);c.footX=SA.foot;c.bottom=SA.fh;c.ok=true;R[r].push(c)}}SOLD_AN[t0]=R};im.src=`img/soldat_${t0}_anim.png`}
+function soldierFrame(u,t,sx){const R=SOLD_AN[u.team];if(!R)return null;const k0=u.walking?"m":u.pose==="prep"?"p":u.pose==="frappe"?"f":"r";
+ if(u.sK!==k0){u.sK=k0;u.sT=t}const e=t-u.sT,j=sx>0?0:1;
+ if(k0==="m")return R[1][Math.floor((t+j*190)/95)%8];if(k0==="p")return R[2][Math.min(3,Math.floor(e/75))];if(k0==="f")return R[2][4+Math.min(3,Math.floor(e/90))];
+ return R[0][Math.floor((t+u.id*170+j*400)/150)%8]}
 function soldierSprite(team,flip,flash){const key0=team+(flip?"l":"r")+(flash?"f":"");if(SOLD_C[key0])return SOLD_C[key0];
  const c=document.createElement("canvas");let g;
  if(SOLD_IMG[team]){const im=SOLD_IMG[team],h=30,w=Math.round(im.width*h/im.height);c.width=w;c.height=h;g=c.getContext("2d");g.imageSmoothingEnabled=false;g.drawImage(im,0,0,w,h)}
@@ -284,7 +291,7 @@ function hurt(v,n,by){if(v.oubli||n<=0)return 0;if(v.shield){const s=Math.min(v.
 function fall(v,by){puff(v.x,v.y,v.team==="af"?[P.af,P.white,P.gold]:[P.ak,P.white,P.ochre]);
  if(v.k){let t=2;if(live().some(o=>o.k==="oya"&&o.team===v.team&&o!==v&&cheb(o,v)<=3))t=1;v.oubli=t;v.fx=v.x;v.fy=v.y;v.pv=0;v.buf=[];v.shield=null;v.x=v.px=-9;v.y=v.py=-9;
   log(`${name({k:v.k})} est oublié${["oshun","oya","yemoja","yaa","asase"].includes(v.k)?"e":""} pour ${t} tour${t>1?"s":""}. +${KILL} Ferveur pour ${by==="af"?"toi":"l'adversaire"}.`,by==="af"?"ok":"ia");if(G.kills)G.kills[by]++;addFer(by,KILL);checkGoal()}
- else{G.units.splice(G.units.indexOf(v),1);log(`Un soldat ${v.team==="af"?"à toi":"adverse"} tombe.`,v.team==="af"?"ia":"ok")}
+ else{DYING.push({team:v.team,px:v.px,py:v.py,face:v.face||1,t:performance.now()});G.units.splice(G.units.indexOf(v),1);log(`Un soldat ${v.team==="af"?"à toi":"adverse"} tombe.`,v.team==="af"?"ia":"ok")}
  if(sel===v)sel=null}
 function puff(x,y,cols){if(!tileSeen(x,y))return;for(let i=0;i<26;i++)parts.push({x:x*T+16+(Math.random()-.5)*14,y:y*T+16+(Math.random()-.5)*14,vx:(Math.random()-.5)*3,vy:-Math.random()*3,life:1,c:cols[i%cols.length]})}
 function gameOver(t,why){if(G.over)return;G.over={win:t,why};mode=null;setTimeout(()=>{$("finT").textContent=t==="af"?"Victoire !":t?"Défaite":"Égalité";$("finP").textContent=why;
@@ -755,6 +762,9 @@ function frameBody(t){
    for(const[x,y]of powTiles){ctx.fillStyle="rgba(242,193,78,"+(.28+.1*Math.sin(t/180))+")";ctx.fillRect(x*T+ox,y*T+oy,T,T);ctx.strokeStyle="rgba(242,193,78,.9)";ctx.lineWidth=1;ctx.strokeRect(x*T+ox+1.5,y*T+oy+1.5,T-3,T-3)}}
   else{if(sel.reach)for(const k of sel.reach.dest){const[x,y]=k.split(",").map(Number);ctx.fillStyle="rgba(244,236,216,"+(.14+.05*Math.sin(t/250))+")";ctx.fillRect(x*T+ox+2,y*T+oy+2,T-4,T-4);ctx.strokeStyle="rgba(244,236,216,.35)";ctx.lineWidth=1;ctx.strokeRect(x*T+ox+2.5,y*T+oy+2.5,T-5,T-5)}
    if(!sel.acted)for(const tg of targetsFrom(sel,sel.x,sel.y,true)){ctx.fillStyle="rgba(212,85,58,"+(.3+.12*Math.sin(t/160))+")";ctx.fillRect(tg.x*T+ox,tg.y*T+oy,T,T);ctx.strokeStyle="rgba(255,140,110,.9)";ctx.lineWidth=2;ctx.strokeRect(tg.x*T+ox+1,tg.y*T+oy+1,T-2,T-2)}}}
+ // soldats qui tombent : basculent en arrière puis s'effacent
+ for(let i=DYING.length-1;i>=0;i--){const d=DYING[i],e=t-d.t,R=SOLD_AN[d.team];if(e>1100||e<-50||!R){DYING.splice(i,1);continue}let f=R[0][0];if(d.face<0)f=flipped(f);const X=Math.round(d.px*T+ox),Y=Math.round(d.py*T+oy),k=Math.min(1,e/380);
+  ctx.globalAlpha=e<700?1:1-(e-700)/400;for(const[sx,sy]of[[-1,-3],[9,1]]){ctx.save();ctx.translate(X+sx+6.5-d.face*k*6,Y+sy+29);ctx.rotate(-d.face*k*1.45);ctx.drawImage(f,-f.footX,-f.bottom);ctx.restore()}ctx.globalAlpha=1}
  // unités triées par profondeur
  for(const u of [...G.units].filter(u=>!u.oubli&&!u.hide&&seen(u)).sort((a,c)=>a.py-c.py)){const X=Math.round(u.px*T+ox),Y=Math.round(u.py*T+oy),bob=Math.round(Math.sin(t/320+u.id*1.7));
   const fl=u.flash&&t-u.flash<250&&Math.floor((t-u.flash)/60)%2===0,tired=G.cur==="af"&&u.team==="af"&&u.acted&&!fx;if(tired)ctx.globalAlpha=.62;
@@ -769,9 +779,13 @@ function frameBody(t){
     if(fl){ctx.globalAlpha=.6;ctx.globalCompositeOperation="lighter";ctx.drawImage(f,fx0,fy0);ctx.globalCompositeOperation="source-over";ctx.globalAlpha=tired?.62:1}}
    else{if(fl)ctx.globalCompositeOperation="lighter";ctx.drawImage(u.face<0?flipped(H0.sprite):H0.sprite,X+4,Y+(u.walking?2+hop:2+bob*(u.pose?0:1)));ctx.globalCompositeOperation="source-over"}}
   else{const dir=u.face||1;if(u===sel&&!fx){ctx.fillStyle=P.gold;const k=Math.sin(t/150)>0?1:0;ctx.fillRect(X+15,Y-6-k,3,3)}
-   const sp=soldierSprite(u.team,dir<0,fl);
-   for(const[sx,sy,a]of[[-1,-3,.85],[9,1,1]]){const yy=Y+sy+(u.walking?-Math.round(Math.abs(Math.sin(t/70+sx))*2):(sx>0?bob:0));ctx.fillStyle="rgba(0,0,0,.28)";ctx.beginPath();ctx.ellipse(X+sx+10,Y+sy+29,7,2.2,0,0,7);ctx.fill();
-    ctx.globalAlpha=(tired?.62:1)*a;ctx.drawImage(sp,X+sx,yy+28-sp.height+1);ctx.globalAlpha=tired?.62:1}}
+   const sp=soldierSprite(u.team,dir<0,fl),hurtT=u.pose==="touche"||(u.flash&&t-u.flash<420);
+   for(const[sx,sy,a]of[[-1,-3,.85],[9,1,1]]){let f=soldierFrame(u,t,sx);ctx.fillStyle="rgba(0,0,0,.28)";ctx.beginPath();ctx.ellipse(X+sx+10,Y+sy+29,7,2.2,0,0,7);ctx.fill();ctx.globalAlpha=(tired?.62:1)*a;
+    if(f){if(hurtT)f=SOLD_AN[u.team][0][0];if(dir<0)f=flipped(f);const fx0=X+sx+6.5-f.footX,fy0=Y+sy+29-f.bottom;
+     if(hurtT){ctx.save();ctx.translate(X+sx+6.5,Y+sy+29);ctx.rotate(-dir*.22);ctx.drawImage(f,-f.footX-dir*2,-f.bottom);if(fl){ctx.globalCompositeOperation="lighter";ctx.globalAlpha*=.6;ctx.drawImage(f,-f.footX-dir*2,-f.bottom)}ctx.restore()}
+     else{ctx.drawImage(f,fx0,fy0);if(fl){ctx.globalCompositeOperation="lighter";ctx.globalAlpha*=.6;ctx.drawImage(f,fx0,fy0);ctx.globalCompositeOperation="source-over"}}}
+    else{const yy=Y+sy+(u.walking?-Math.round(Math.abs(Math.sin(t/70+sx))*2):(sx>0?bob:0));ctx.drawImage(sp,X+sx,yy+28-sp.height+1)}
+    ctx.globalAlpha=tired?.62:1}}
   ctx.globalAlpha=1;
   // barre de PV
   const bw=22,bx=X+5,by=Y+31;ctx.fillStyle=P.ink;ctx.fillRect(bx-1,by-1,bw+2,4);const sh=u.shield?u.shield.v:0,tot=Math.max(u.max,u.pv+sh);

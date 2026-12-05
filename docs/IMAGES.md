@@ -50,3 +50,14 @@ Pour les images larges (bannières), utilise `--fond aucun` et choisis la hauteu
 - **Bannières de saga et veillée** : emplacements prévus. Il suffit d'ajouter `<img>` dans `renderSagas()` une fois les fichiers créés.
 
 ⚠️ N'utilise pas de visage de personne réelle. Pour les divinités, reste sur des représentations inventées.
+
+## Animations des soldats (PixelLab)
+
+Sur PixelLab : **Add Animation → Free motion → PixMiniMax**, direction **East** seule (1 génération par animation). Faites : Idle, Walking, Right Punch.
+Télécharge le zip du personnage, décompresse-le, puis :
+
+```bash
+python3 tools/soldats_anim.py chemin/du/zip_decompresse img
+```
+
+Le script fait les planches `img/soldat_af_anim.png` et `img/soldat_ak_anim.png` (8 images × repos/marche/attaque) et redessine la lance sur le coup de poing. « Touché » et la chute sont faits en code.
