@@ -325,7 +325,7 @@ function startTurn(team){if(G.over)return;G.cur=team;const me=G.teams[team],firs
  if(!first){const o=incOf(team),f=ferOf(team);me.off+=o;
   if(team==="af"){log(`Revenus : +${o} Offrandes${f?`, +${f} Ferveur`:""}.`,"ok");floatAt(me.foyer.x,me.foyer.y,"+"+(3+me.foyer.lvl),"#e8b25c",300);
    for(const v of villages.filter(v=>v.team==="af"))floatAt(v.x,v.y,"+2","#e8b25c",500);for(const a of altars.filter(a=>a.team==="af"))floatAt(a.x,a.y,`+${a.v} Ferveur`,"#f2c14e",700)}addFer(team,f)}
- if(G.over)return;computeVis();sel=null;selF=null;mode=null;
+ if(G.over)return;if(team==="af"){(G.hist||(G.hist=[])).push({t:G.turn,fa:G.teams.af.fer,fk:G.teams.ak.fer,oa:G.teams.af.off,ok:G.teams.ak.off,aa:altars.filter(a=>a.team==="af").length,ak:altars.filter(a=>a.team==="ak").length,ua:live().filter(u=>u.team==="af").length,uk:live().filter(u=>u.team==="ak").length})}computeVis();sel=null;selF=null;mode=null;
  banner(team==="af"?`Tour ${G.turn}/${MAXT}`:"Tour de l'adversaire",team!=="af",team==="af"?(G.turn===MAXT?"Dernier tour !":MAXT-G.turn<3?`Plus que ${MAXT-G.turn+1} tours`:"À toi de jouer"):"");
  if(team==="af"&&!AUTO){saveGame();S_("tour");const u=live().find(u=>u.team==="af"&&u.k);if(u){sel=u;panTo(u.x,u.y)}updatePanel();if(live().some(u=>u.team==="af"&&u.order))setTimeout(runOrders,reduce?200:900)}
  else{updatePanel();aiTurn(team).catch(err=>{console.error(err);if(!G.over)endTurn(team)})}}
@@ -334,7 +334,7 @@ function endTurn(team){if(G.over)return;
   const v=villageAt(u.x,u.y);if(v&&v.team!==team){v.team=team;log(team==="af"?`${name(u)} prend un village adverse.`:`L'adversaire prend un de tes villages.`,team==="af"?"ok":"ia")}}
  if(team==="af"){checkGoal(true);if(G.over)return;startTurn("ak")}else{if(G.turn>=MAXT){timeUp();return}G.turn++;startTurn("af")}}
 let bannerT=0;function banner(txt,ia,sub){const el=$("bandeau");el.textContent=txt;if(sub){const s0=document.createElement("small");s0.textContent=sub;el.appendChild(s0)}el.className="on"+(ia?" ia":"");clearTimeout(bannerT);bannerT=setTimeout(()=>{el.className=ia?"ia":""},1500)}
-function log(txt,cls){const j=$("journal"),s=document.createElement("span");s.textContent=txt;if(cls)s.className=cls;j.appendChild(s);while(j.children.length>3)j.removeChild(j.firstChild);setTimeout(()=>{if(s.parentNode)s.remove()},9000)}
+function log(txt,cls){if(G){const L=G.dlog||(G.dlog=[]);L.push([G.turn,G.cur,txt]);if(L.length>400)L.shift()}const j=$("journal"),s=document.createElement("span");s.textContent=txt;if(cls)s.className=cls;j.appendChild(s);while(j.children.length>3)j.removeChild(j.firstChild);setTimeout(()=>{if(s.parentNode)s.remove()},9000)}
 
 // ---------- actions (communes au joueur et à l'ordinateur) ----------
 function play(o,hidden){if(hidden||FAST)return Promise.resolve();return new Promise(res=>{fx=Object.assign({t0:performance.now(),parts},o);fxDone=res})}
@@ -499,17 +499,21 @@ async function aiTurn(tm="ak"){const me=G.teams[tm];dcache.clear();await sleep(r
  const order=live().filter(u=>u.team===tm&&!u.acted).sort((a,c)=>(c.k?1:0)-(a.k?1:0)||Math.min(...foesOf(a).map(v=>man(v,a)),99)-Math.min(...foesOf(c).map(v=>man(v,c)),99));
  for(const u of order){if(G.over)return;if(u.oubli||!G.units.includes(u)||u.acted)continue;await aiUnit(u);await sleep(reduce?50:160)}
  if(!G.over)endTurn(tm)}
+// note d'une case pour l'IA, détaillée (utilisée aussi par le mode développeur)
+function tileScore(u,x,y,obs){const d={};let s=d.objectif=objScore(x,y,obs);
+ const a=altarAt(x,y);if(a&&a.team!==u.team){s+=6;d.autel=6}const vl=villageAt(x,y);if(vl&&vl.team!==u.team){s+=4;d.village=4}
+ const at=bestAttack(u,x,y);if(at&&at.s>0){s+=at.s*1.6;d.attaque=at.s*1.6}
+ const dg=danger(u,x,y),pen=dg>=u.pv?(u.k?5:1.5):dg*.25;if(pen){s-=pen;d.danger=-pen}
+ if(!u.k&&G.teams[u.team].off>=6&&villages.filter(v=>v.team===u.team).length<5){const ox=u.x,oy=u.y;u.x=x;u.y=y;if(canFound(u)){s+=3.2;d.fonder=3.2}u.x=ox;u.y=oy}
+ if(map[y][x].t==="forest"){s+=.4;d.foret=.4}if(u.team==="ak"&&G.diff==="difficile"&&dg>=u.pv){const q=u.k?3:1;s-=q;d.prudence=-q}
+ if(STRAT[u.team]){const q=STRAT[u.team](u,x,y,d);if(q){s+=q;d.style=q}}return{s,d}}
+const STRAT={};
 async function aiUnit(u){const obs=objectives(u),P0=POW[u.k];
  const powNow=u.k&&u.cd===0&&P0&&P0.ai?P0.ai(u):null;
  const easy=u.team==="ak"&&G.diff==="facile",hard=u.team==="ak"&&G.diff==="difficile";
  if(powNow&&powNow.s>=(easy?6:4)){await doPower(u,powNow.t);return}
  const R=u.moved?{dest:new Set(),prev:new Map()}:reachOf(u);let best=null;
- for(const k of [key(u.x,u.y),...R.dest]){const[x,y]=k.split(",").map(Number);let s=objScore(x,y,obs);
-  const a=altarAt(x,y);if(a&&a.team!==u.team)s+=6;const vl=villageAt(x,y);if(vl&&vl.team!==u.team)s+=4;
-  const at=bestAttack(u,x,y);if(at&&at.s>0)s+=at.s*1.6;
-  const dg=danger(u,x,y);s-=dg>=u.pv?(u.k?5:1.5):dg*.25;
-  if(!u.k&&G.teams[u.team].off>=6&&villages.filter(v=>v.team===u.team).length<5){const ox=u.x,oy=u.y;u.x=x;u.y=y;if(canFound(u))s+=3.2;u.x=ox;u.y=oy}
-  if(map[y][x].t==="forest")s+=.4;if(easy)s+=Math.random()*6;if(hard&&dg>=u.pv)s-=u.k?3:1;if(!best||s>best.s)best={s,x,y}}
+ for(const k of [key(u.x,u.y),...R.dest]){const[x,y]=k.split(",").map(Number);const s=tileScore(u,x,y,obs).s+(easy?Math.random()*6:0);if(!best||s>best.s)best={s,x,y}}
  if(best&&(best.x!==u.x||best.y!==u.y))await doMove(u,best.x,best.y,R);if(G.over||u.oubli)return;
  const pw=u.k&&u.cd===0&&P0&&P0.ai?P0.ai(u):null,at=bestAttack(u,u.x,u.y);
  if(pw&&pw.s>=(easy?5:3)&&(!at||pw.s>=at.s))await doPower(u,pw.t);
@@ -847,6 +851,7 @@ function frameBody(t){
  floats=floats.filter(f=>t-f.t0<1800);for(const f of floats){const e=t-f.t0;if(e<0)continue;const a=Math.min(1,(1800-e)/400);ctx.globalAlpha=a;ctx.font="bold 10px 'Pixelify Sans',monospace";ctx.textAlign="center";
   const y=f.y+oy-6-e/45;ctx.fillStyle="#0d0907";ctx.fillText(f.txt,f.x+ox+1,y+1);ctx.fillStyle=f.col;ctx.fillText(f.txt,f.x+ox,y);ctx.globalAlpha=1}
  for(const p of parts){p.x+=p.vx;p.y+=p.vy;p.vy+=.12;p.life-=.02;if(p.life>0){ctx.fillStyle=p.c;ctx.fillRect(Math.round(p.x+ox),Math.round(p.y+oy),2,2)}}parts=parts.filter(p=>p.life>0);if(fx)fx.parts=parts;
+ if(window.__devDraw)try{window.__devDraw(ctx,ox,oy,T,t)}catch(e){}
  ctx.setTransform(1,0,0,1,0,0);
  // flèches vers les autels hors de l'écran
  if(G.cur==="af"&&!G.over){const r=cv.getBoundingClientRect(),k=r.width?cv.width/r.width:.5,mT=118*k,mB=(parseFloat(getComputedStyle($("partie")).getPropertyValue("--basH"))||150)*k+10,mL=(innerWidth<760?14:84)*k,mR=14*k;
@@ -1035,7 +1040,11 @@ function resize(){const p=$("partie");if(p.hidden)return;const r=p.getBoundingCl
  cv.width=Math.round(r.width/ps);cv.height=Math.round(r.height/ps);BVW=cv.width/T;BVH=cv.height/T;ctx.imageSmoothingEnabled=false;if(G)clampCam()}
 addEventListener("resize",resize);
 window.__ft=()=>powTiles[0];window.__alt=()=>altars[0];window.__scr=(x,y)=>{const r=cv.getBoundingClientRect(),k=cv.width/r.width/zoom;return[r.left+((x+.5)*T-cam.x)/k,r.top+((y+.5)*T-cam.y)/k]};
-window.__fabula={get G(){return G},saveGame,resumeGame,loadSave,tap:(x,y)=>onTile(x,y),reachOf,targetsFrom,get sel(){return sel},setFast:v=>{FAST=v},setAuto:v=>{AUTO=v},endTurn,aiTurn,aiUnit,live,newGame,setFog:v=>{fogOn=v},show,MISSIONS,SAGAS,startMission,checkGoal,goalState};
+window.__fabula={get G(){return G},get map(){return map},get altars(){return altars},get villages(){return villages},get fog(){return fogOn},get selF(){return selF},get CAMP(){return CAMP},HEROES,ORISHAS,AKAN,STRAT,tileScore,objectives,reachOf2:u=>reachOf(u),mkUnit,freeNear,computeVis,updatePanel,drawBase,campLoad,campSave,renderSagas,stat,fall,select:u=>select(u),clearSave,get DIFF(){return DIFF},gameOver,addFer,get busy(){return busy},get AUTO(){return AUTO},get WIN(){return WIN},saveGame,resumeGame,loadSave,tap:(x,y)=>onTile(x,y),reachOf,targetsFrom,get sel(){return sel},setFast:v=>{FAST=v},setAuto:v=>{AUTO=v},endTurn,aiTurn,aiUnit,live,newGame,setFog:v=>{fogOn=v},show,MISSIONS,SAGAS,startMission,checkGoal,goalState};
 titreMaj();
+// mode développeur : ?dev dans l'adresse (ou 7 touches sur le logo) ; ?dev=0 pour le couper
+{let on=false;try{const q=new URLSearchParams(location.search);if(q.has("dev"))localStorage.setItem("fabula-dev",q.get("dev")==="0"?"0":"1");on=localStorage.getItem("fabula-dev")==="1"}catch(e){}
+ const load=()=>{if(window.__devOn)return;window.__devOn=true;const sc=document.createElement("script");sc.src="dev.js";document.body.appendChild(sc)};if(on)load();
+ let taps=0,tt=0;$("logo").addEventListener("click",()=>{clearTimeout(tt);tt=setTimeout(()=>taps=0,1500);if(++taps>=7){taps=0;try{localStorage.setItem("fabula-dev","1")}catch(e){}load()}})}
 requestAnimationFrame(frame);
 })();
