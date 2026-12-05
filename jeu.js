@@ -931,12 +931,13 @@ function etoilesDe(m){if(m.goal==="tenir"||m.opts.goal&&m.opts.goal.type==="teni
 function stars(n,max=3){return"★".repeat(n)+"☆".repeat(max-n)}
 function renderSagas(){const d=campLoad(),box=$("sagaList");box.innerHTML="";
  for(const sg of SAGAS){const open=sagaOpen(sg,d),e=document.createElement("button");e.type="button";e.className="saga-c"+(open?"":" lock")+(sg.soon?" soon":"");e.disabled=!open;
+  {const bn=new Image();bn.src=`img/saga_${sg.id}.png`;bn.alt="";bn.className="sban";e.appendChild(bn)}
   if(sg.k){const pc=portrait(sg.k,96);pc.className="sp";e.appendChild(pc)}else{const q=document.createElement("span");q.className="sp vide";q.textContent="?";e.appendChild(q)}
   const ms=(sg.chapitres||[]).flatMap(c=>c.missions),st=ms.reduce((a,m)=>a+(d[m.id]||0),0);
   const t=document.createElement("span");t.className="st2";t.innerHTML=`<b>${sg.nom}</b><small>${sg.peuple}</small><i>${sg.intro}</i>`;e.appendChild(t);
   const f=document.createElement("span");f.className="sf";f.textContent=sg.soon?"Bientôt":!open?"🔒 Termine un chapitre d'une autre saga":`${(sg.chapitres||[]).length} chapitre · ${st}/${ms.length*3} ★`;e.appendChild(f);
   e.addEventListener("click",()=>{S_("select");SAGA=sg;show("campagne");renderCamp()});box.appendChild(e)}}
-function renderCamp(){const d=campLoad(),sg=SAGA,box=$("camList");box.innerHTML="";$("camNom").textContent=sg.nom;$("camIntro").textContent=sg.intro;
+function renderCamp(){const d=campLoad(),sg=SAGA,box=$("camList");box.innerHTML="";{const b=$("camBan");if(b){b.src=`img/saga_${sg.id}.png`}}$("camNom").textContent=sg.nom;$("camIntro").textContent=sg.intro;
  let prevDone=true;
  for(const ch of sg.chapitres){const h=document.createElement("h3");h.className="chap-t";h.textContent=`Chapitre ${sg.chapitres.indexOf(ch)+1} · ${ch.titre}`+(chapDone(ch,d)?" ✓":"");box.appendChild(h);
   ch.missions.forEach((m,i)=>{const open=prevDone&&(i===0||d[ch.missions[i-1].id]),e=document.createElement("button");e.type="button";e.className="mis-c"+(open?"":" lock")+(d[m.id]?" done":"");e.disabled=!open;

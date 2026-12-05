@@ -240,6 +240,10 @@ canvas{image-rendering:pixelated}
 .saga-c .sp{grid-row:1/3;width:84px;height:84px;border:2px solid var(--or)}.saga-c .sp.vide{display:grid;place-items:center;font-size:2rem;color:var(--doux);border-color:var(--reflet)}
 .saga-c .st2{display:grid;gap:2px}.saga-c .st2 b{color:var(--or);font-size:1.1rem}.saga-c .st2 small{color:var(--braise);font-size:.78rem}.saga-c .st2 i{font-style:normal;color:var(--doux);font-size:.82rem}
 .saga-c .sf{color:var(--ferveur);font-weight:700;font-size:.85rem}
+.saga-c .sban{grid-column:1/-1;width:100%;aspect-ratio:12/5;object-fit:cover;image-rendering:pixelated;border:2px solid var(--reflet);margin-bottom:4px}.saga-c.lock .sban{filter:grayscale(.8) brightness(.55)}.saga-c.soon .sban{filter:grayscale(.3) brightness(.7)}
+.saga-c{grid-template-rows:auto 1fr auto}.saga-c .sp{grid-row:2/4}
+@media (max-height:540px) and (orientation:landscape){#camBan{max-height:80px!important}.saga-c .sban{aspect-ratio:4/1}}
+#camBan{width:100%;max-height:200px;object-fit:cover;image-rendering:pixelated;border:2px solid var(--or);display:block;margin-bottom:8px}
 .chap-t{margin:6px 0 0;color:var(--braise);font-size:1rem}
 img.griot{width:clamp(110px,22vw,190px);height:auto;aspect-ratio:1;image-rendering:pixelated;border:3px solid var(--or);box-shadow:0 0 30px rgba(240,138,60,.45);display:block}
 .stats .nouv{color:var(--or);font-weight:700;flex-basis:100%;text-align:center}
@@ -271,6 +275,7 @@ img.griot{width:clamp(110px,22vw,190px);height:auto;aspect-ratio:1;image-renderi
 
  <section id="campagne" class="ecran" hidden>
   <div class="panel2 cam-box">
+   <img id="camBan" alt="">
    <div class="cam-head"><div><h2 id="camNom">Saga</h2><p id="camIntro"></p></div><span id="camEt" class="ban2">0 ★</span></div>
    <div id="camList" class="cam-list"></div>
    <div class="cam-foot"><span class="cercle-l">Ton cercle</span><span id="camCercle" class="cercle"></span><button type="button" class="btn2 t-k" id="camRetour">Retour</button></div>

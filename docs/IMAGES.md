@@ -1,5 +1,12 @@
 # Images générées : comment faire
 
+**Mise à jour (déc. 2026) — circuit retenu :**
+- **Personnages de carte et animations** → PixelLab, sur le site avec les générations gratuites ; Claude récupère ensuite tout depuis ton compte via l'API, sans coût.
+- **Illustrations** (griot, bannières, scènes) → Hugging Face (connecteur claude.ai, gratuit avec quota quotidien : FLUX Krea, FLUX Schnell, Qwen-Image, Z-Image).
+- **Secours** → Vercel AI Gateway, modèle `recraft/recraft-v4.1-flash` (≈0,007 $/image, inclus dans l'offre gratuite).
+
+La méthode manuelle ci-dessous reste valable en dépannage.
+
 Les API d'images gratuites sont à zéro : l'API Gemini gratuite donne 0 image, les crédits Canva sont épuisés et PixelLab n'a plus d'essais. On génère donc **à la main dans l'appli Gemini gratuite** (gemini.google.com), puis on convertit en pixel-art avec `tools/pixelize.py`.
 
 ## Méthode
