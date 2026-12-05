@@ -121,7 +121,7 @@ function tTests(bd){
  if(tRes)bd.append(resume(tRes));}
 let tStop=false;
 async function runTests(A,B,diff,n,sa,sb,prog){tStop=false;const out=[];F.setFast(true);F.setAuto(true);F.show("partie");
- const S=F.STYLES||{};F.STRAT.af=S[sa]||null;F.STRAT.ak=S[sb]||null;
+ const S=F.STYLES||{};F.STRAT.af=S[sa]?sa:null;F.STRAT.ak=S[sb]?sb:null;
  for(let i=0;i<n&&!tStop;i++){prog(`partie ${i+1}/${n}`);F.newGame(A.slice(),{ai:B.slice(),diff});const t0=performance.now();
   while(!F.G.over&&performance.now()-t0<120000)await new Promise(r=>setTimeout(r,25));
   const G=F.G,H=(G.hist||[]).concat([{fa:G.teams.af.fer,fk:G.teams.ak.fer}]),f=fun(H);

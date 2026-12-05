@@ -492,9 +492,10 @@ async function aiTurn(tm="ak"){const me=G.teams[tm];dcache.clear();await sleep(r
  if(!(tm==="ak"&&G.opts.aiNoBuy)){while(oublies(tm).length&&oublies(tm)[0].oubli>=1&&me.off>=COST.rappel){if(!rappel(tm))break}
   if(soinCibles(tm).reduce((a,u)=>a+u.max-u.pv,0)>=3)soin(tm);
   if(!me.vet&&me.off>=COST.vet+4&&live().filter(u=>u.team===tm&&!u.k).length>=4)aguerrir(tm)}
- const sold=()=>live().filter(u=>u.team===tm&&!u.k).length,wantV=villages.filter(v=>v.team===tm).length<4;
+ const sold=()=>live().filter(u=>u.team===tm&&!u.k).length,sty=STYLES[STRAT[tm]],wantV=villages.filter(v=>v.team===tm).length<(sty?sty.villages:4);
+ if(sty&&sty.renforce&&!(tm==="ak"&&G.opts.aiNoBuy)&&me.off>=10&&me.foyer.lvl<3&&G.turn>=3)upgrade(tm);
  if(!(tm==="ak"&&G.opts.aiNoBuy)&&me.off>=14&&me.foyer.lvl<3&&G.turn>=7)upgrade(tm);
- if(!(tm==="ak"&&G.opts.aiNoBuy))while(sold()<Math.min(tm==="ak"&&G.diff==="facile"?6:10,2+Math.floor(G.turn/2))&&me.off>=soldierCost(tm)+(wantV&&sold()>=3?6:0)){if(!recruit(tm))break}
+ if(!(tm==="ak"&&G.opts.aiNoBuy))while(sold()<Math.min(tm==="ak"&&G.diff==="facile"?6:10,Math.round((2+Math.floor(G.turn/2))*(STYLES[STRAT[tm]]?STYLES[STRAT[tm]].recrute:1)))&&me.off>=soldierCost(tm)+(wantV&&sold()>=3?6:0)){if(!recruit(tm))break}
  updatePanel();
  const order=live().filter(u=>u.team===tm&&!u.acted).sort((a,c)=>(c.k?1:0)-(a.k?1:0)||Math.min(...foesOf(a).map(v=>man(v,a)),99)-Math.min(...foesOf(c).map(v=>man(v,c)),99));
  for(const u of order){if(G.over)return;if(u.oubli||!G.units.includes(u)||u.acted)continue;await aiUnit(u);await sleep(reduce?50:160)}
@@ -504,10 +505,17 @@ function tileScore(u,x,y,obs){const d={};let s=d.objectif=objScore(x,y,obs);
  const a=altarAt(x,y);if(a&&a.team!==u.team){s+=6;d.autel=6}const vl=villageAt(x,y);if(vl&&vl.team!==u.team){s+=4;d.village=4}
  const at=bestAttack(u,x,y);if(at&&at.s>0){s+=at.s*1.6;d.attaque=at.s*1.6}
  const dg=danger(u,x,y),pen=dg>=u.pv?(u.k?5:1.5):dg*.25;if(pen){s-=pen;d.danger=-pen}
- if(!u.k&&G.teams[u.team].off>=6&&villages.filter(v=>v.team===u.team).length<5){const ox=u.x,oy=u.y;u.x=x;u.y=y;if(canFound(u)){s+=3.2;d.fonder=3.2}u.x=ox;u.y=oy}
+ if(!u.k&&G.teams[u.team].off>=6&&villages.filter(v=>v.team===u.team).length<vMax(u.team)){const ox=u.x,oy=u.y;u.x=x;u.y=y;if(canFound(u)){s+=3.2;d.fonder=3.2}u.x=ox;u.y=oy}
  if(map[y][x].t==="forest"){s+=.4;d.foret=.4}if(u.team==="ak"&&G.diff==="difficile"&&dg>=u.pv){const q=u.k?3:1;s-=q;d.prudence=-q}
- if(STRAT[u.team]){const q=STRAT[u.team](u,x,y,d);if(q){s+=q;d.style=q}}return{s,d}}
-const STRAT={};
+ const sty=STYLES[STRAT[u.team]];if(sty){const q=sty.tile(u,x,y,d);if(q){s+=q;d.style=q}}return{s,d}}
+// personnalités d'IA : un bonus par case et quelques choix d'achat
+const STRAT={af:null,ak:null},vMax=t=>STYLES[STRAT[t]]?Math.max(5,STYLES[STRAT[t]].villages):5;
+const nearAlly=(t,x,y,r)=>altars.some(a=>a.team===t&&Math.abs(a.x-x)+Math.abs(a.y-y)<=r)||Math.abs(G.teams[t].foyer.x-x)+Math.abs(G.teams[t].foyer.y-y)<=r;
+const STYLES={
+ fonceur:{txt:"attaque le Foyer adverse dès le début",tile:(u,x,y,d)=>{const f=G.teams[other(u.team)].foyer,dd=distMap(f.x,f.y)[y][x];return Math.max(0,9-.45*dd)+(d.danger?-d.danger*.5:0)},recrute:1.3,villages:2},
+ econome:{txt:"fonde des villages et renforce son Foyer, se bat peu",tile:(u,x,y,d)=>(d.fonder?3:0)+(d.village?2:0)-(d.attaque?d.attaque*.4:0)+(d.danger?d.danger*.6:0),recrute:.8,villages:7,renforce:true},
+ prudent:{txt:"tient ses autels et son Foyer, évite les risques",tile:(u,x,y,d)=>(nearAlly(u.team,x,y,2)?2.5:0)+(d.danger?d.danger*1.2:0),recrute:1,villages:4},
+ chasseur:{txt:"traque les Légendes adverses",tile:(u,x,y,d)=>{let b=d.attaque?d.attaque*.6:0;let m=99;for(const v of live())if(v.team!==u.team&&v.k)m=Math.min(m,Math.abs(v.x-x)+Math.abs(v.y-y));return b+(u.k?Math.max(0,4-.4*m):0)},recrute:1.1,villages:3}};
 async function aiUnit(u){const obs=objectives(u),P0=POW[u.k];
  const powNow=u.k&&u.cd===0&&P0&&P0.ai?P0.ai(u):null;
  const easy=u.team==="ak"&&G.diff==="facile",hard=u.team==="ak"&&G.diff==="difficile";
@@ -518,7 +526,7 @@ async function aiUnit(u){const obs=objectives(u),P0=POW[u.k];
  const pw=u.k&&u.cd===0&&P0&&P0.ai?P0.ai(u):null,at=bestAttack(u,u.x,u.y);
  if(pw&&pw.s>=(easy?5:3)&&(!at||pw.s>=at.s))await doPower(u,pw.t);
  else if(at&&at.s>0)await doAttack(u,at.tg);
- else if(canFound(u)&&villages.filter(v=>v.team===u.team).length<5)await doFound(u);
+ else if(canFound(u)&&villages.filter(v=>v.team===u.team).length<vMax(u.team))await doFound(u);
  u.acted=true}
 
 // ---------- joueur : interface de jeu ----------
@@ -1040,7 +1048,7 @@ function resize(){const p=$("partie");if(p.hidden)return;const r=p.getBoundingCl
  cv.width=Math.round(r.width/ps);cv.height=Math.round(r.height/ps);BVW=cv.width/T;BVH=cv.height/T;ctx.imageSmoothingEnabled=false;if(G)clampCam()}
 addEventListener("resize",resize);
 window.__ft=()=>powTiles[0];window.__alt=()=>altars[0];window.__scr=(x,y)=>{const r=cv.getBoundingClientRect(),k=cv.width/r.width/zoom;return[r.left+((x+.5)*T-cam.x)/k,r.top+((y+.5)*T-cam.y)/k]};
-window.__fabula={get G(){return G},get map(){return map},get altars(){return altars},get villages(){return villages},get fog(){return fogOn},get selF(){return selF},get CAMP(){return CAMP},HEROES,ORISHAS,AKAN,STRAT,tileScore,objectives,reachOf2:u=>reachOf(u),mkUnit,freeNear,computeVis,updatePanel,drawBase,campLoad,campSave,renderSagas,stat,fall,select:u=>select(u),clearSave,get DIFF(){return DIFF},gameOver,addFer,get busy(){return busy},get AUTO(){return AUTO},get WIN(){return WIN},saveGame,resumeGame,loadSave,tap:(x,y)=>onTile(x,y),reachOf,targetsFrom,get sel(){return sel},setFast:v=>{FAST=v},setAuto:v=>{AUTO=v},endTurn,aiTurn,aiUnit,live,newGame,setFog:v=>{fogOn=v},show,MISSIONS,SAGAS,startMission,checkGoal,goalState};
+window.__fabula={get G(){return G},get map(){return map},get altars(){return altars},get villages(){return villages},get fog(){return fogOn},get selF(){return selF},get CAMP(){return CAMP},HEROES,ORISHAS,AKAN,STRAT,tileScore,objectives,reachOf2:u=>reachOf(u),mkUnit,freeNear,computeVis,updatePanel,drawBase,campLoad,campSave,renderSagas,stat,fall,select:u=>select(u),clearSave,get DIFF(){return DIFF},STYLES,gameOver,addFer,get busy(){return busy},get AUTO(){return AUTO},get WIN(){return WIN},saveGame,resumeGame,loadSave,tap:(x,y)=>onTile(x,y),reachOf,targetsFrom,get sel(){return sel},setFast:v=>{FAST=v},setAuto:v=>{AUTO=v},endTurn,aiTurn,aiUnit,live,newGame,setFog:v=>{fogOn=v},show,MISSIONS,SAGAS,startMission,checkGoal,goalState};
 titreMaj();
 // mode développeur : ?dev dans l'adresse (ou 7 touches sur le logo) ; ?dev=0 pour le couper
 {let on=false;try{const q=new URLSearchParams(location.search);if(q.has("dev"))localStorage.setItem("fabula-dev",q.get("dev")==="0"?"0":"1");on=localStorage.getItem("fabula-dev")==="1"}catch(e){}
