@@ -49,7 +49,10 @@ canvas{image-rendering:pixelated}
 #logo{width:min(84vw,520px);height:auto}
 .sous{margin:0 0 12px;font-size:clamp(1.1rem,3.5vw,1.6rem);color:var(--or);text-shadow:2px 2px 0 var(--contour)}
 .titre-box .btn2{min-width:240px}
+#bReprendre{flex-direction:column;gap:0}#bReprendre small{font-size:.72rem;font-weight:400;opacity:.85}
 .btn2.big{font-size:1.35rem;min-height:56px}
+@media (max-height:520px) and (orientation:landscape){.titre-box{grid-template-columns:repeat(2,auto);gap:8px 12px;align-self:center;margin:0}
+ .titre-box #logo,.titre-box .sous{grid-column:1/-1}#logo{width:min(48vw,340px)}.sous{margin:0 0 4px}.titre-box .btn2{min-width:210px}.titre-box .btn2.big{font-size:1rem}.credit{display:none}}
 .credit{position:absolute;bottom:max(10px,env(safe-area-inset-bottom));left:0;right:0;text-align:center;margin:0;font-size:.8rem;color:var(--doux)}
 /* ---------- choix d'équipe ---------- */
 #equipe{display:grid;place-items:center;padding:16px;background:radial-gradient(ellipse at 50% 120%,#3a1d10,var(--fond) 60%)}
@@ -257,9 +260,11 @@ img.griot{width:clamp(110px,22vw,190px);height:auto;aspect-ratio:1;image-renderi
   <div class="titre-box">
    <canvas id="logo" aria-label="Fabula"></canvas>
    <p class="sous">Mythes et Légendes</p>
+   <button type="button" class="btn2 t-a big" id="bReprendre" hidden>Reprendre<small></small></button>
    <button type="button" class="btn2 t-a big" id="bCamp">Les sagas</button>
    <button type="button" class="btn2 t-o" id="bJouer">Partie rapide</button>
    <button type="button" class="btn2 t-k" id="bAide1">Comment jouer</button>
+   <button type="button" class="btn2 t-k" id="bDiff1">Difficulté : Normale</button>
    <button type="button" class="btn2 t-k" id="bSon1">Son : activé</button>
   </div>
   <p class="credit">Prototype · Sagas des Orishas et des Akan</p>

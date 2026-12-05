@@ -137,9 +137,9 @@ function genMap(s){seed=s;rnd=mulberry(s);map=[];
 
 function newGame(team,opts={}){WIN=opts.win||30;MAXT=opts.maxt||15;const aiT=opts.ai||AKAN,nA=opts.startN??3,nB=opts.aiStartN??3;let g=null,s=Math.floor(Math.random()*99999);for(let i=0;i<60&&!g;i++)g=genMap(s+i*7919);
  altars=g.al.map(([x,y],i)=>({x,y,team:null,v:i===0?2:1}));villages=[{x:g.vA[0],y:g.vA[1],team:"af"},{x:g.vB[0],y:g.vB[1],team:"ak"}];uid=0;parts=[];
- G={turn:1,cur:"af",over:null,units:[],forests:[],opts,kills:{af:0,ak:0},teams:{
+ G={turn:1,cur:"af",over:null,units:[],forests:[],opts,diff:opts.diff||DIFF,kills:{af:0,ak:0},teams:{
   af:{off:opts.off??8,fer:0,foyer:{x:g.A[0],y:g.A[1],str:20,max:20,lvl:0},roster:team.slice(nA),nInv:1,recit:false},
-  ak:{off:opts.aiOff??8,fer:0,foyer:{x:g.B[0],y:g.B[1],str:20,max:20,lvl:0},roster:aiT.slice(nB),nInv:1,recit:false}}};
+  ak:{off:(opts.aiOff??8)+((opts.diff||DIFF)==="difficile"?4:0),fer:0,foyer:{x:g.B[0],y:g.B[1],str:20,max:20,lvl:0},roster:aiT.slice(nB),nInv:1,recit:false}}};
  for(const[t,ks,n,ns]of[["af",team,nA,opts.sold??2],["ak",aiT,nB,opts.aiSold??2]]){const f=G.teams[t].foyer;for(const kk of [...ks.slice(0,n),...Array(ns).fill(null)]){const p=freeNear(f.x,f.y);G.units.push(mkUnit(t,kk,p[0],p[1]))}}
  explored=[...Array(H)].map(()=>Array(W).fill(0));for(const a of altars)for(const[dx,dy]of[[0,0],...D8])if(inB(a.x+dx,a.y+dy))explored[a.y+dy][a.x+dx]=1;drawBase();sel=null;selF=null;mode=null;
  const f=G.teams.af.foyer;centerOn(f.x+2,f.y+1);startTurn("af")}
@@ -273,7 +273,7 @@ function canFound(u){if(u.k||u.acted||G.teams[u.team].off<6)return false;const t
  return!villages.some(v=>cheb(v,u)<=2)&&!["af","ak"].some(t2=>cheb(G.teams[t2].foyer,u)<=2)}
 
 // ---------- effets sur l'état ----------
-const incOf=t=>3+G.teams[t].foyer.lvl+2*villages.filter(v=>v.team===t).length,ferOf=t=>altars.filter(a=>a.team===t).reduce((s0,a)=>s0+a.v,0);
+const incOf=t=>3+G.teams[t].foyer.lvl+2*villages.filter(v=>v.team===t).length+(t==="ak"&&G.diff==="difficile"?2:0),ferOf=t=>altars.filter(a=>a.team===t).reduce((s0,a)=>s0+a.v,0);
 function addFer(t,n){if(!n||G.over)return;G.teams[t].fer+=n;if(t==="af")setTimeout(checkGoal,0);if(G.teams[t].fer>=WIN)gameOver(t,t==="af"?`Ta Ferveur atteint ${WIN} : ton récit l'emporte.`:`La Ferveur adverse atteint ${WIN} : le récit adverse l'emporte.`)}
 // ---------- objectifs de mission ----------
 function goalState(){const g=G&&G.opts&&G.opts.goal;if(!g)return null;const na=altars.filter(a=>a.team==="af").length;
@@ -294,12 +294,25 @@ function fall(v,by){puff(v.x,v.y,v.team==="af"?[P.af,P.white,P.gold]:[P.ak,P.whi
  else{DYING.push({team:v.team,px:v.px,py:v.py,face:v.face||1,t:performance.now()});G.units.splice(G.units.indexOf(v),1);log(`Un soldat ${v.team==="af"?"à toi":"adverse"} tombe.`,v.team==="af"?"ia":"ok")}
  if(sel===v)sel=null}
 function puff(x,y,cols){if(!tileSeen(x,y))return;for(let i=0;i<26;i++)parts.push({x:x*T+16+(Math.random()-.5)*14,y:y*T+16+(Math.random()-.5)*14,vx:(Math.random()-.5)*3,vy:-Math.random()*3,life:1,c:cols[i%cols.length]})}
-function gameOver(t,why){if(G.over)return;G.over={win:t,why};mode=null;setTimeout(()=>{$("finT").textContent=t==="af"?"Victoire !":t?"Défaite":"Égalité";$("finP").textContent=why;
+function gameOver(t,why){if(G.over)return;G.over={win:t,why};clearSave();mode=null;setTimeout(()=>{$("finT").textContent=t==="af"?"Victoire !":t?"Défaite":"Égalité";$("finP").textContent=why;
  $("finS").innerHTML=`<span>${G.turn} tours</span><span>Ta Ferveur : ${G.teams.af.fer}</span><span>Ferveur adverse : ${G.teams.ak.fer}</span><span>Autels tenus : ${altars.filter(a=>a.team==="af").length}/${altars.length}</span>`;
  if(G.opts.mission)campFin(t==="af");else{$("rejouer").textContent="Rejouer";$("finCamp").hidden=true}
  $("fin").hidden=false;$("menu").hidden=true;if(G.opts.mission&&t==="af")S_("mission");else S_("fin",t!=="ak");updatePanel()},1100)}
 
 // ---------- tour par tour ----------
+// ---------- sauvegarde de la partie en cours ----------
+const SAVE_K="fabula-partie",TRANS=["pose","walking","animK","animT","sK","sT","flash","dmg","dmgV","heal","healV","hit","reach","undo"];
+function saveGame(){if(!G||G.over||AUTO)return;try{const o=Object.assign({},G.opts);if(o.mission)o.mission=o.mission.id;
+ const units=G.units.map(u=>{const c=Object.assign({},u);for(const k of TRANS)delete c[k];return c});
+ localStorage.setItem(SAVE_K,JSON.stringify({v:1,date:Date.now(),seed,WIN,MAXT,altars,villages,uid,explored,G:Object.assign({},G,{opts:o,units})}))}catch(e){}}
+function clearSave(){try{localStorage.removeItem(SAVE_K)}catch(e){}}
+function loadSave(){try{const d=JSON.parse(localStorage.getItem(SAVE_K));return d&&d.v===1&&d.G?d:null}catch(e){return null}}
+function resumeGame(){const d=loadSave();if(!d)return false;try{genMap(d.seed);WIN=d.WIN;MAXT=d.MAXT;altars=d.altars;villages=d.villages;uid=d.uid;explored=d.explored;
+ const g=d.G;if(g.opts.mission){const m=MISSIONS.find(m=>m.id===g.opts.mission);if(!m)throw 0;g.opts.mission=m;CAMP=m;SAGA=m.saga}else CAMP=null;
+ for(const u of g.units){u.px=u.x;u.py=u.y}for(const f of g.forests)map[f.y][f.x].t="forest";G=g;parts=[];fx=null;busy=false;
+ $("journal").innerHTML="";show("partie");drawBase();sel=null;selF=null;mode=null;const f=G.teams.af.foyer;centerOn(f.x+2,f.y+1);
+ computeVis();banner(`Tour ${G.turn}/${MAXT}`,false,"Partie reprise");S_("tour");const u=live().find(u=>u.team==="af"&&u.k);if(u){sel=u;panTo(u.x,u.y)}updatePanel();log("Partie reprise là où tu l'avais laissée.","ok");return true}
+ catch(e){console.error(e);clearSave();G=null;return false}}
 function startTurn(team){if(G.over)return;G.cur=team;const me=G.teams[team],first=G.turn===1;
  for(const u of G.units)u.charme=false;
  for(const f of G.forests)if(f.team===team&&--f.t<=0){map[f.y][f.x].t=f.orig;redraw(f.x,f.y)}G.forests=G.forests.filter(f=>f.t>0);
@@ -313,7 +326,7 @@ function startTurn(team){if(G.over)return;G.cur=team;const me=G.teams[team],firs
    for(const v of villages.filter(v=>v.team==="af"))floatAt(v.x,v.y,"+2","#e8b25c",500);for(const a of altars.filter(a=>a.team==="af"))floatAt(a.x,a.y,`+${a.v} Ferveur`,"#f2c14e",700)}addFer(team,f)}
  if(G.over)return;computeVis();sel=null;selF=null;mode=null;
  banner(team==="af"?`Tour ${G.turn}/${MAXT}`:"Tour de l'adversaire",team!=="af",team==="af"?(G.turn===MAXT?"Dernier tour !":MAXT-G.turn<3?`Plus que ${MAXT-G.turn+1} tours`:"À toi de jouer"):"");
- if(team==="af"&&!AUTO){S_("tour");const u=live().find(u=>u.team==="af"&&u.k);if(u){sel=u;panTo(u.x,u.y)}updatePanel();if(live().some(u=>u.team==="af"&&u.order))setTimeout(runOrders,reduce?200:900)}
+ if(team==="af"&&!AUTO){saveGame();S_("tour");const u=live().find(u=>u.team==="af"&&u.k);if(u){sel=u;panTo(u.x,u.y)}updatePanel();if(live().some(u=>u.team==="af"&&u.order))setTimeout(runOrders,reduce?200:900)}
  else{updatePanel();aiTurn(team).catch(err=>{console.error(err);if(!G.over)endTurn(team)})}}
 function endTurn(team){if(G.over)return;
  for(const u of live().filter(u=>u.team===team)){const a=altarAt(u.x,u.y);if(a&&a.team!==team){const was=a.team;a.team=team;if(team==="af")S_("autel",true);else if(was==="af")S_("autel",false);log(team==="af"?`${name(u)} prend un autel : +${a.v} Ferveur par tour.`:`L'adversaire prend un autel.`,team==="af"?"ok":"ia")}
@@ -466,24 +479,25 @@ async function aiTurn(tm="ak"){const me=G.teams[tm];dcache.clear();await sleep(r
  if(!(tm==="ak"&&G.opts.aiNoBuy))while(me.roster.length&&me.off>=invokeCost(tm)){if(!invoke(tm,me.roster[0]))break;await sleep(250)}
  const sold=()=>live().filter(u=>u.team===tm&&!u.k).length,wantV=villages.filter(v=>v.team===tm).length<4;
  if(!(tm==="ak"&&G.opts.aiNoBuy)&&me.off>=14&&me.foyer.lvl<3&&G.turn>=7)upgrade(tm);
- if(!(tm==="ak"&&G.opts.aiNoBuy))while(sold()<Math.min(10,2+Math.floor(G.turn/2))&&me.off>=soldierCost(tm)+(wantV&&sold()>=3?6:0)){if(!recruit(tm))break}
+ if(!(tm==="ak"&&G.opts.aiNoBuy))while(sold()<Math.min(tm==="ak"&&G.diff==="facile"?6:10,2+Math.floor(G.turn/2))&&me.off>=soldierCost(tm)+(wantV&&sold()>=3?6:0)){if(!recruit(tm))break}
  updatePanel();
  const order=live().filter(u=>u.team===tm&&!u.acted).sort((a,c)=>(c.k?1:0)-(a.k?1:0)||Math.min(...foesOf(a).map(v=>man(v,a)),99)-Math.min(...foesOf(c).map(v=>man(v,c)),99));
  for(const u of order){if(G.over)return;if(u.oubli||!G.units.includes(u)||u.acted)continue;await aiUnit(u);await sleep(reduce?50:160)}
  if(!G.over)endTurn(tm)}
 async function aiUnit(u){const obs=objectives(u),P0=POW[u.k];
  const powNow=u.k&&u.cd===0&&P0&&P0.ai?P0.ai(u):null;
- if(powNow&&powNow.s>=4){await doPower(u,powNow.t);return}
+ const easy=u.team==="ak"&&G.diff==="facile",hard=u.team==="ak"&&G.diff==="difficile";
+ if(powNow&&powNow.s>=(easy?6:4)){await doPower(u,powNow.t);return}
  const R=u.moved?{dest:new Set(),prev:new Map()}:reachOf(u);let best=null;
  for(const k of [key(u.x,u.y),...R.dest]){const[x,y]=k.split(",").map(Number);let s=objScore(x,y,obs);
   const a=altarAt(x,y);if(a&&a.team!==u.team)s+=6;const vl=villageAt(x,y);if(vl&&vl.team!==u.team)s+=4;
   const at=bestAttack(u,x,y);if(at&&at.s>0)s+=at.s*1.6;
   const dg=danger(u,x,y);s-=dg>=u.pv?(u.k?5:1.5):dg*.25;
   if(!u.k&&G.teams[u.team].off>=6&&villages.filter(v=>v.team===u.team).length<5){const ox=u.x,oy=u.y;u.x=x;u.y=y;if(canFound(u))s+=3.2;u.x=ox;u.y=oy}
-  if(map[y][x].t==="forest")s+=.4;if(!best||s>best.s)best={s,x,y}}
+  if(map[y][x].t==="forest")s+=.4;if(easy)s+=Math.random()*6;if(hard&&dg>=u.pv)s-=u.k?3:1;if(!best||s>best.s)best={s,x,y}}
  if(best&&(best.x!==u.x||best.y!==u.y))await doMove(u,best.x,best.y,R);if(G.over||u.oubli)return;
  const pw=u.k&&u.cd===0&&P0&&P0.ai?P0.ai(u):null,at=bestAttack(u,u.x,u.y);
- if(pw&&pw.s>=3&&(!at||pw.s>=at.s))await doPower(u,pw.t);
+ if(pw&&pw.s>=(easy?5:3)&&(!at||pw.s>=at.s))await doPower(u,pw.t);
  else if(at&&at.s>0)await doAttack(u,at.tg);
  else if(canFound(u)&&villages.filter(v=>v.team===u.team).length<5)await doFound(u);
  u.acted=true}
@@ -839,7 +853,13 @@ function drawLogo(c){const txt="FABULA",gap=1,pad=4;let w=pad*2;for(const ch of 
  for(const[a,b2,yy]of mask)if(yy===0&&!set.has(a+","+(b2-1)))px("#ffffff",a,b2)}
 drawLogo($("logo"));
 paintIco($("icOff"),"Offrandes");paintIco($("icFer"),"Ferveur");paintIco($("icAut"),"Autel");paintIco($("icMenu"),"Réglages");document.querySelectorAll("canvas[data-ic]").forEach(c=>paintIco(c,c.dataset.ic));
-const show=id=>{for(const s of ["titre","equipe","partie","campagne","veillee","sagas"])$(s).hidden=s!==id;if(id==="partie")resize()};
+const show=id=>{for(const s of ["titre","equipe","partie","campagne","veillee","sagas"])$(s).hidden=s!==id;if(id==="partie")resize();if(id==="titre")titreMaj()};
+let DIFF="normal";try{DIFF=localStorage.getItem("fabula-diff")||"normal"}catch(e){}
+const DIFFS={facile:"Facile",normal:"Normale",difficile:"Difficile"};
+function titreMaj(){const d=loadSave(),b=$("bReprendre");b.hidden=!d;if(d){const m=d.G.opts.mission&&MISSIONS.find(m=>m.id===d.G.opts.mission);$("bReprendre").querySelector("small").textContent=(m?m.titre:"Partie rapide")+` · tour ${d.G.turn}`}
+ $("bDiff1").textContent="Difficulté : "+DIFFS[DIFF]}
+$("bReprendre").addEventListener("click",()=>{S_("select");if(!resumeGame())titreMaj()});
+$("bDiff1").addEventListener("click",()=>{const L=Object.keys(DIFFS);DIFF=L[(L.indexOf(DIFF)+1)%L.length];try{localStorage.setItem("fabula-diff",DIFF)}catch(e){}S_("select");titreMaj()});
 const sonTxt=()=>{const on=!window.SFX||SFX.on;$("bSon1").textContent=$("mSon").textContent=on?"Son : activé":"Son : coupé"};sonTxt();
 for(const id of ["bSon1","mSon"])$(id).addEventListener("click",()=>{if(window.SFX)SFX.toggle();sonTxt()});
 $("bJouer").addEventListener("click",()=>{S_("select");CAMP=null;show("equipe");renderPicks()});
@@ -994,6 +1014,7 @@ function resize(){const p=$("partie");if(p.hidden)return;const r=p.getBoundingCl
  cv.width=Math.round(r.width/ps);cv.height=Math.round(r.height/ps);BVW=cv.width/T;BVH=cv.height/T;ctx.imageSmoothingEnabled=false;if(G)clampCam()}
 addEventListener("resize",resize);
 window.__ft=()=>powTiles[0];window.__alt=()=>altars[0];window.__scr=(x,y)=>{const r=cv.getBoundingClientRect(),k=cv.width/r.width/zoom;return[r.left+((x+.5)*T-cam.x)/k,r.top+((y+.5)*T-cam.y)/k]};
-window.__fabula={get G(){return G},tap:(x,y)=>onTile(x,y),reachOf,targetsFrom,get sel(){return sel},setFast:v=>{FAST=v},setAuto:v=>{AUTO=v},endTurn,aiTurn,aiUnit,live,newGame,setFog:v=>{fogOn=v},show,MISSIONS,SAGAS,startMission,checkGoal,goalState};
+window.__fabula={get G(){return G},saveGame,resumeGame,loadSave,tap:(x,y)=>onTile(x,y),reachOf,targetsFrom,get sel(){return sel},setFast:v=>{FAST=v},setAuto:v=>{AUTO=v},endTurn,aiTurn,aiUnit,live,newGame,setFog:v=>{fogOn=v},show,MISSIONS,SAGAS,startMission,checkGoal,goalState};
+titreMaj();
 requestAnimationFrame(frame);
 })();
