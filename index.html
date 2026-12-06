@@ -252,6 +252,12 @@ img.griot{width:clamp(110px,22vw,190px);height:auto;aspect-ratio:1;image-renderi
 .stats .nouv{color:var(--or);font-weight:700;flex-basis:100%;text-align:center}
 @media (max-height:540px) and (orientation:landscape){img.griot{width:110px}}
 @media (prefers-reduced-motion: reduce){.cutin.go{animation-duration:.3s}#bFin.pret,.rb .bd.go{animation:none}}
+#relais{position:fixed;inset:0;z-index:50;display:flex;align-items:center;justify-content:center;padding:16px;background:#120c09}
+#relais[hidden]{display:none}
+#relais.t-af{background:radial-gradient(circle at 50% 40%,#1d4a3a,#0c1a14 70%)}#relais.t-ak{background:radial-gradient(circle at 50% 40%,#5a2219,#1a0b08 70%)}
+#relais .rel-box{max-width:420px;width:100%;text-align:center;padding:22px 20px}
+#relais h2{margin:0;font-size:clamp(1.6rem,6vw,2.2rem)}#relais.t-af h2{color:#7fe0b8}#relais.t-ak h2{color:#ff9b80}
+#relais .rel-p{margin:2px 0 14px;opacity:.8}#relais p{line-height:1.5}#relais .btn2{margin-top:10px;min-width:0;width:100%}
 </style>
 </head>
 <body>
@@ -263,6 +269,7 @@ img.griot{width:clamp(110px,22vw,190px);height:auto;aspect-ratio:1;image-renderi
    <button type="button" class="btn2 t-a big" id="bReprendre" hidden>Reprendre<small></small></button>
    <button type="button" class="btn2 t-a big" id="bCamp">Les sagas</button>
    <button type="button" class="btn2 t-o" id="bJouer">Partie rapide</button>
+   <button type="button" class="btn2 t-o" id="bDuo">2 joueurs</button>
    <button type="button" class="btn2 t-k" id="bAide1">Comment jouer</button>
    <button type="button" class="btn2 t-k" id="bDiff1">Difficulté : Normale</button>
    <button type="button" class="btn2 t-k" id="bSon1">Son : activé</button>
