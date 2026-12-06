@@ -20,6 +20,7 @@
 @media (prefers-color-scheme: dark){:root:not([data-theme="light"]){--fond:#1a1412}}
 *{box-sizing:border-box;min-width:0}
 html,body{height:100%;margin:0}
+*{font-variant-ligatures:none}
 body{background:var(--fond);color:var(--texte);font:16px/1.35 var(--f);overflow:hidden;-webkit-user-select:none;user-select:none}
 button{font-family:var(--f)}
 [hidden]{display:none!important}
@@ -265,8 +266,8 @@ img.griot{width:clamp(110px,22vw,190px);height:auto;aspect-ratio:1;image-renderi
 #gJouer .btn2{flex-direction:column;gap:0}
 #logo{animation:flotte 6s ease-in-out infinite}@keyframes flotte{50%{transform:translateY(-5px)}}
 body.reduit #logo{animation:none}
-.cpt-ico{position:absolute;top:max(12px,env(safe-area-inset-top));right:max(12px,env(safe-area-inset-right));min-width:0!important;width:52px;height:48px;padding:0!important;display:grid;place-items:center;z-index:2}
-.cpt-ico.on::after{content:"";position:absolute;right:7px;bottom:8px;width:9px;height:9px;background:#5fd38a;box-shadow:0 0 0 2px #0d0907}
+.cpt-ico{position:absolute;top:max(12px,env(safe-area-inset-top));right:max(12px,env(safe-area-inset-right));min-width:0!important;height:44px;padding:0 14px 0 12px!important;display:flex;align-items:center;gap:8px;font-size:15px;z-index:2}
+.cpt-ico.on::after{content:"";position:absolute;left:24px;top:8px;width:8px;height:8px;border-radius:50%;background:#5fd38a;box-shadow:0 0 0 2px #2a1d14}
 #reglages,#demande{position:fixed;z-index:40}
 .regbox{width:min(520px,100%);max-height:calc(100vh - 32px)}
 .regbox h3{margin:14px 0 6px;font-size:1rem;color:var(--or)}.regbox h3:first-child{margin-top:0}
@@ -300,7 +301,7 @@ body.reduit #logo{animation:none}
     <button type="button" class="btn2 t-k" id="bJRetour">Retour</button>
    </div>
   </div>
-  <button type="button" class="btn2 t-k cpt-ico" id="bCompteIco" aria-label="Compte" title="Compte"><svg viewBox="0 0 12 12" width="22" height="22" shape-rendering="crispEdges" aria-hidden="true"><rect x="4" y="1" width="4" height="4" fill="currentColor"/><rect x="3" y="2" width="6" height="2" fill="currentColor"/><rect x="2" y="7" width="8" height="1" fill="currentColor"/><rect x="1" y="8" width="10" height="3" fill="currentColor"/></svg></button>
+  <button type="button" class="btn2 t-k cpt-ico" id="bCompteIco" aria-label="Compte" title="Compte"><svg viewBox="0 0 16 16" width="20" height="20" shape-rendering="crispEdges" aria-hidden="true"><rect x="6" y="1" width="4" height="1" fill="currentColor"/><rect x="5" y="2" width="6" height="4" fill="currentColor"/><rect x="6" y="6" width="4" height="1" fill="currentColor"/><rect x="4" y="9" width="8" height="1" fill="currentColor"/><rect x="3" y="10" width="10" height="1" fill="currentColor"/><rect x="2" y="11" width="12" height="4" fill="currentColor"/></svg><span class="cpt-txt">Compte</span></button>
   <p class="credit">Prototype · Sagas des Orishas et des Akan · <a href="confidentialite.html">Confidentialité</a></p>
  </section>
 
@@ -393,12 +394,12 @@ body.reduit #logo{animation:none}
  <div id="fin" class="voile" hidden><div class="panel2 vbox fin-box"><h2 id="finT">Victoire</h2><p id="finP"></p><div class="stats" id="finS"></div>
   <div style="display:flex;gap:8px;flex-wrap:wrap;justify-content:center"><button type="button" class="btn2 t-a" id="finCamp" hidden>Campagne</button><button type="button" class="btn2 t-k" id="rejouer">Rejouer</button><button type="button" class="btn2 t-k" id="finTitre">Écran titre</button></div></div></div>
 </div>
-<script src="v2.js"></script>
-<script src="sfx.js"></script>
+<script src="v2.js?v=202612061820"></script>
+<script src="sfx.js?v=202612061820"></script>
 <div id="reglages" class="voile" hidden><div class="panel2 vbox regbox" role="dialog" aria-labelledby="regT"><h2 id="regT">Paramètres</h2><div id="regCorps"></div><button type="button" class="btn2 t-a" id="regFermer">Fermer</button></div></div>
 <div id="demande" class="voile" hidden><div class="panel2 vbox dembox" role="alertdialog"><p id="demT"></p><div class="dem-b"><button type="button" class="btn2 t-k" id="demNon">Annuler</button><button type="button" class="btn2 t-a" id="demOui">Oui</button></div></div></div>
-<script src="titre.js"></script>
-<script src="jeu.js"></script>
-<script type="module" src="compte.js"></script>
+<script src="titre.js?v=202612061820"></script>
+<script src="jeu.js?v=202612061820"></script>
+<script type="module" src="compte.js?v=202612061820"></script>
 </body>
 </html>

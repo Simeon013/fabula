@@ -57,7 +57,7 @@ const nomDe = u => (u.displayName || u.email || "joueur").split(/[ @]/)[0];
 function majBouton() {
   const txt = etat === "indispo" ? "Compte : hors ligne" : user ? "Compte : " + nomDe(user) + " ✓" : "Compte : se connecter";
   const b = $("bCompte"); if (b) b.textContent = txt;
-  const ic = $("bCompteIco"); if (ic) { ic.classList.toggle("on", !!user); ic.title = ic.ariaLabel = txt; ic.setAttribute("aria-label", txt) }
+  const ic = $("bCompteIco"); if (ic) { ic.classList.toggle("on", !!user); ic.title = ic.ariaLabel = txt; ic.setAttribute("aria-label", txt); const t = ic.querySelector(".cpt-txt"); if (t) t.textContent = user ? "Connecté" : "Compte" }
   window.dispatchEvent(new Event("fabula-compte"));
 }
 function ouvrir() { box.hidden = false; dessiner() }

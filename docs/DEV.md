@@ -27,3 +27,7 @@ Le code est dans `dev.js`. Il n'est chargé que si le mode est activé.
 ## Équipe « Sur mesure »
 
 Dans Regarder et Tests, choisis « Sur mesure » à la place d'un panthéon : 5 cases apparaissent. Les cases Carte 1 à 3 sont les Légendes présentes sur la carte au départ, Invoc. 1 et 2 celles à invoquer plus tard. On peut mélanger Orishas et Akan ; une Légende ne peut pas être choisie deux fois dans le même camp, mais les deux camps peuvent avoir la même. Laisser une case sur « (aucune) » donne une équipe plus petite.
+
+## Mise en ligne
+
+Avant chaque commit qui change un script, lancer `python3 tools/version.py` : il ajoute `?v=<date>` aux scripts dans `index.html`, pour que les navigateurs rechargent les nouveaux fichiers au lieu de garder les anciens en mémoire.
