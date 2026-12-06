@@ -77,18 +77,18 @@ Aujourd'hui la carte est un bruit aléatoire : les montagnes, l'eau et les forê
 
 | Taille | Cases | Durée visée |
 |---|---|---|
-| Petite (par défaut) | 26×18 (actuelle) | ~20 min |
-| Moyenne | 32×22 | ~30 min |
-| Grande | 40×26 | ~40 min |
+| Petite (par défaut) | 27×19 (en ligne) | ~20 min |
+| Moyenne | 33×23 | ~30 min |
+| Grande | 41×27 | ~40 min |
 
 Le choix se fait au lancement, comme la difficulté. Le nombre de villages, d'autels et peut-être de tours s'adapte à la taille ; les durées seront vérifiées par des tournois IA contre IA.
 
-Les sagas gardent des cartes fixes adaptées à chaque mission.
+Des tailles impaires, pour que la carte ait une vraie case centrale (le grand autel, à égale distance des deux Foyers). Les sagas utilisent aussi ces cartes, en taille Petite.
 
 ## 6. Ordre de travail
 
 1. ✅ **2a · Règles** (en ligne, à tester) : coûts de déplacement, forêt qui cache, gués et cols, retrait des bonus généraux ; l'IA apprend à les utiliser ; tournoi IA pour vérifier l'équilibre.
-2. **2b · Nouvelle génération** des cartes, en miroir.
+2. ✅ **2b · Nouvelle génération** des cartes, en miroir (en ligne, à tester).
 3. **2c · Facultés** des Légendes, avec leur description dans la fiche de chaque Légende.
 4. **2d · Tailles** de carte et tournois de durée.
 
@@ -99,6 +99,13 @@ Notes de la 2a :
 - L'IA ne voit pas non plus les unités cachées en forêt.
 - Tournoi IA (40 parties avant / après) : équilibre inchangé (~50/50, ~13 tours), 3 à 4 gués par carte.
 - Les cols sont encore rares (0,1 par carte) car les montagnes actuelles sont des taches : ils viendront avec la nouvelle génération (2b).
+
+Notes de la 2b :
+- Symétrie autour du centre : la moitié rouge est le reflet exact de la moitié verte, seul le décor varie.
+- 1 ou 2 chaînes de montagnes par moitié (dont parfois une près du centre), avec 1 ou 2 cols chacune ; jusqu'à 2 rivières par moitié, un gué toutes les 5 cases.
+- Environ 4 cols et 5 gués par carte ; 300 cartes générées sur 300 essais.
+- 100 parties IA : premier joueur 47 %, ~13 tours ; les Orishas gagnent ~60 %, comme avant (voir « À reprendre » dans la feuille de route).
+- Les parties en cours commencées avant la 2b ne peuvent pas être reprises (format de carte différent).
 
 ## 7. Plus tard (noté, pas maintenant)
 

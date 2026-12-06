@@ -1,7 +1,7 @@
 // Fabula · prototype n° 1 : une partie complète contre l'ordinateur (règles v1 de la bible).
 (function(){
 "use strict";
-const T=32,S=16,W=26,H=18,M=4;
+const T=32,S=16,W=27,H=19,M=4;
 // règles réglables (testées en simulation) : sanct = un défenseur sur son autel subit 1 dégât de moins ; kill = Ferveur par Légende vaincue ; offr = Offrande au récit (Offrandes → Ferveur)
 const RULES={sanct:false,kill:2,offr:false,win:40,maxt:15,foyer:15,foyerUp:3,foyerInc:3,village:2,soldat:4,oubli:2,offDep:8,villFer:0};
 const RULES0=Object.assign({},RULES);let WIN=40,MAXT=15;let BVW=15,BVH=8.5;
@@ -130,27 +130,54 @@ function freeNear(x,y){for(let r=1;r<=3;r++){const c=[];for(let dy=-r;dy<=r;dy++
  if(c.length)return c.sort((a,b2)=>(Math.abs(a[0]-x)+Math.abs(a[1]-y))-(Math.abs(b2[0]-x)+Math.abs(b2[1]-y)))[0]}return null}
 
 // ---------- carte ----------
-function genMap(s){seed=s;rnd=mulberry(s);map=[];
- for(let y=0;y<H;y++){map.push([]);for(let x=0;x<W;x++){const dx=(x-W/2)/(W/2),dy=(y-H/2)/(H/2),edge=Math.max(Math.abs(dx),Math.abs(dy));
-  const e=fbm(x/7,y/7,s)-Math.pow(edge,3)*.38+.07,m=fbm(x/5.5,y/5.5,s+99);
-  map[y].push({t:e<.30?"deep":e<.36?"water":e<.40?"sand":e>.72?"mount":e>.65?"hill":m>.57?"forest":m<.43?"sav":"grass",e})}}
- for(let r=0;r<4;r++){let best=null;for(let i=0;i<80;i++){const x=1+Math.floor(rnd()*(W-2)),y=1+Math.floor(rnd()*(H-2));if(!best||map[y][x].e>map[best[1]][best[0]].e)best=[x,y]}
-  let[x,y]=best;for(let k=0;k<120;k++){const c=map[y][x];if(c.t==="water"||c.t==="deep")break;if(c.t!=="mount")c.t=k%6===3?"gue":"river";
-   let nx=x,ny=y,low=9;for(const[dx,dy]of D4){const X=x+dx,Y=y+dy;if(X<0||Y<0||X>=W||Y>=H)continue;const v=map[Y][X].e+rnd()*.04;if(map[Y][X].t!=="river"&&map[Y][X].t!=="gue"&&v<low){low=v;nx=X;ny=Y}}
-   if(nx===x&&ny===y)break;x=nx;y=ny}}
- {const cols=[];for(let y=1;y<H-1;y++)for(let x=1;x<W-1;x++){if(map[y][x].t!=="mount")continue;const M=(X,Y)=>map[Y][X].t==="mount",O=(X,Y)=>passable(X,Y);
-  if(((O(x-1,y)&&O(x+1,y)&&M(x,y-1)&&M(x,y+1))||(O(x,y-1)&&O(x,y+1)&&M(x-1,y)&&M(x+1,y)))&&hash(x,y,s+7)<.5&&!cols.some(([a,b])=>Math.abs(a-x)+Math.abs(b-y)<5)){cols.push([x,y]);map[y][x].t="col"}}}
- const used=[],flat=t=>t==="grass"||t==="sav";
- const pick=(cx,cy)=>{let best=null,bd=1e9;for(let y=2;y<H-2;y++)for(let x=2;x<W-2;x++){if(!flat(map[y][x].t)||used.some(([a,c])=>Math.max(Math.abs(a-x),Math.abs(c-y))<=2))continue;const d=(x-cx)**2+(y-cy)**2;if(d<bd){bd=d;best=[x,y]}}if(best)used.push(best);return best};
- const C=[Math.floor(W/2),Math.floor(H/2)];
- for(let y=C[1]-3;y<=C[1]+3;y++)for(let x=C[0]-4;x<=C[0]+4;x++){const c=map[y][x];if(c.t!=="hill")c.t=hash(x,y,s)<.5?"grass":"sav"}
- const A=pick(W*.14,H*.3),B=pick(W*.86,H*.7);if(!A||!B)return null;
- for(const[x,y]of[A,B])for(const[dx,dy]of D8){const c=map[y+dy][x+dx];if(!["grass","sav","forest","hill"].includes(c.t))c.t="grass"}
- used.push(C);const vA=pick(A[0]+3,A[1]+3),vB=pick(B[0]-3,B[1]-3);
- const al=[C,pick(W*.3,H*.84),pick(W*.7,H*.16),pick(W*.1,H*.8),pick(W*.9,H*.2)];if(!vA||!vB||al.some(a=>!a))return null;
- // tout doit être relié par la terre
- const seen=new Set([key(...A)]),q=[A];while(q.length){const[x,y]=q.pop();for(const[dx,dy]of D4){const X=x+dx,Y=y+dy;if(passable(X,Y)&&!seen.has(key(X,Y))){seen.add(key(X,Y));q.push([X,Y])}}}
- if(![B,vA,vB,...al].every(p=>seen.has(key(...p))))return null;
+// génération v3 : carte en miroir (symétrie autour du centre), relief en chaînes avec cols,
+// rivières qui descendent vers la mer avec des gués, forêts près de l'eau
+function genMap(s){seed=s;rnd=mulberry(s);const CX=(W-1)/2,CY=(H-1)/2,R=()=>rnd();
+ const src=(x,y)=>x<CX||(x===CX&&y<=CY),mir=(x,y)=>[W-1-x,H-1-y],inb=(x,y)=>x>=0&&y>=0&&x<W&&y<H;
+ // 1. relief de base et côtes (côté gauche, haut ou bas ; le miroir fait l'autre côté)
+ const cote={g:R()<.45?.9:.25,h:R(),b:R()};if(Math.max(cote.h,cote.b)<.55)cote[R()<.5?"h":"b"]=.85;
+ const E=[],Mo=[];for(let y=0;y<H;y++){E.push([]);Mo.push([]);for(let x=0;x<W;x++){
+  let e=fbm(x/6.5,y/6.5,s)*.55+.3;
+  const pen=(d,w)=>w*Math.max(0,3.2-d)/3.2*.42;e-=Math.max(pen(x,cote.g),pen(y,cote.h),pen(H-1-y,cote.b));
+  E[y].push(e);Mo[y].push(fbm(x/5,y/5,s+99))}}
+ const T0=[];for(let y=0;y<H;y++){T0.push([]);for(let x=0;x<W;x++){const e=E[y][x];T0[y].push(e<.28?"deep":e<.34?"water":e<.38?"sand":"land")}}
+ const sol=(x,y)=>inb(x,y)&&T0[y][x]!=="deep"&&T0[y][x]!=="water";
+ // 2. chaînes de montagnes (dans la moitié source) avec un ou deux cols
+ const chaines=[];const nC=1+(R()<.6?1:0);
+ for(let c=0;c<nC;c++){const haut=R()<.5,centrale=c===1;let x=centrale?CX-1-Math.floor(R()*2):5+Math.floor(R()*5),y=haut?0:H-1;const L=centrale?4+Math.floor(R()*2):6+Math.floor(R()*4),ch=[];
+  for(let k=0;k<L;k++){if(sol(x,y)&&src(x,y))ch.push([x,y]);y+=haut?1:-1;if(R()<.35)x+=R()<.5?-1:1;x=Math.max(2,Math.min(CX-1,x))}
+  if(ch.length>=3)chaines.push(ch)}
+ for(const ch of chaines){for(const[x,y]of ch){T0[y][x]="mount";for(const[dx,dy]of D4){const X=x+dx,Y=y+dy;if(sol(X,Y)&&T0[Y][X]==="land"&&src(X,Y)&&R()<.55)T0[Y][X]="hill"}}
+  const nCol=ch.length>=7?2:1;for(let i=0;i<nCol;i++){const k=Math.floor(ch.length*(i+1)/(nCol+1)),[x,y]=ch[k];T0[y][x]="col";for(const dx of[-1,1])if(sol(x+dx,y)&&T0[y][x+dx]==="mount")T0[y][x+dx]="hill"}}
+ // quelques collines isolées sur les hauteurs
+ for(let y=0;y<H;y++)for(let x=0;x<W;x++)if(T0[y][x]==="land"&&src(x,y)&&E[y][x]>.69)T0[y][x]="hill";
+ // 3. rivières : des montagnes ou des hauteurs vers l'eau, sans quitter la moitié source
+ const dEau=[...Array(H)].map(()=>Array(W).fill(99)),q=[];for(let y=0;y<H;y++)for(let x=0;x<W;x++)if(!sol(x,y)&&src(x,y)){dEau[y][x]=0;q.push([x,y])}
+ while(q.length){const[x,y]=q.shift();for(const[dx,dy]of D4){const X=x+dx,Y=y+dy;if(!inb(X,Y)||!src(X,Y)||dEau[Y][X]<99||T0[Y][X]==="mount"||T0[Y][X]==="col")continue;dEau[Y][X]=dEau[y][x]+1;q.push([X,Y])}}
+ const departs=[];for(const ch of chaines){const[x,y]=ch[ch.length-1];for(const[dx,dy]of D4)if(inb(x+dx,y+dy)&&dEau[y+dy][x+dx]<99&&dEau[y+dy][x+dx]>=4)departs.push([x+dx,y+dy])}
+ for(let i=0;i<40&&departs.length<3;i++){const x=1+Math.floor(R()*(CX-1)),y=1+Math.floor(R()*(H-2));if(T0[y][x]==="hill"&&dEau[y][x]>=4&&dEau[y][x]<99)departs.push([x,y])}
+ const riv=new Set();let nR=0;
+ for(const d of departs){if(nR>=2)break;let[x,y]=d;if(riv.has(key(x,y)))continue;const ch=[];
+  while(dEau[y][x]>0&&ch.length<30){ch.push([x,y]);let best=null;for(const[dx,dy]of D4){const X=x+dx,Y=y+dy;if(!inb(X,Y)||!src(X,Y))continue;if(dEau[Y][X]<dEau[y][x]&&(!best||R()<.5))best=[X,Y]}if(!best)break;[x,y]=best}
+  if(ch.length<4)continue;nR++;ch.forEach(([x,y],k)=>{riv.add(key(x,y));T0[y][x]=k%5===2?"gue":"river"})}
+ // 4. végétation : humide près de l'eau et au pied des montagnes
+ for(let y=0;y<H;y++)for(let x=0;x<W;x++){if(T0[y][x]!=="land")continue;let m=Mo[y][x],pe=9,pm=9;
+  for(let dy=-3;dy<=3;dy++)for(let dx=-3;dx<=3;dx++){const X=x+dx,Y=y+dy;if(!inb(X,Y))continue;const t=T0[Y][X],d=Math.max(Math.abs(dx),Math.abs(dy));if(t==="river"||t==="water"||t==="gue")pe=Math.min(pe,d);if(t==="mount")pm=Math.min(pm,d)}
+  if(pe<=3)m+=.2*(4-pe)/3;if(pm<=2)m+=.08;T0[y][x]=m>.63?"forest":m<.43?"sav":"grass"}
+ // 5. miroir : la moitié rouge reprend la moitié verte
+ map=[];for(let y=0;y<H;y++){map.push([]);for(let x=0;x<W;x++){const[a,b]=src(x,y)?[x,y]:mir(x,y);map[y].push({t:T0[b][a],e:E[b][a]})}}
+ // 6. Foyers, villages et autels, placés deux par deux en miroir
+ const used=[],flat=t=>t==="grass"||t==="sav",C=[CX,CY];
+ for(let y=C[1]-3;y<=C[1]+3;y++)for(let x=C[0]-3;x<=C[0]+3;x++){const c=map[y][x];if(!["hill","gue"].includes(c.t))c.t=hash(...(src(x,y)?[x,y]:mir(x,y)),s)<.5?"grass":"sav"}
+ const pick=(cx,cy)=>{let best=null,bd=1e9;for(let y=2;y<H-2;y++)for(let x=2;x<W-2;x++){if(!src(x,y)||(x===CX)||!flat(map[y][x].t)||used.some(([a,c])=>Math.max(Math.abs(a-x),Math.abs(c-y))<=2))continue;const d=(x-cx)**2+(y-cy)**2;if(d<bd){bd=d;best=[x,y]}}
+  if(best){used.push(best,mir(...best))}return best};
+ const A=pick(W*.12,H*(R()<.5?.3:.7));if(!A)return null;
+ for(const[dx,dy]of D8)for(const[x,y]of[[A[0]+dx,A[1]+dy],mir(A[0]+dx,A[1]+dy)]){const c=map[y][x];if(!["grass","sav","forest","hill"].includes(c.t))c.t="grass"}
+ used.push(C);const vA=pick(A[0]+3,A[1]+(A[1]<CY?3:-3)),p1=pick(W*.3,H*.84),p2=pick(W*.1,H*.8);if(!vA||!p1||!p2)return null;
+ const B=mir(...A),vB=mir(...vA),al=[C,p1,mir(...p1),p2,mir(...p2)];
+ // 7. contrôles : tout est relié par la terre, assez de terre, Foyers pas trop près de l'eau
+ const seen=new Set([key(...A)]),qq=[A];while(qq.length){const[x,y]=qq.pop();for(const[dx,dy]of D4){const X=x+dx,Y=y+dy;if(passable(X,Y)&&!seen.has(key(X,Y))){seen.add(key(X,Y));qq.push([X,Y])}}}
+ if(![B,vA,vB,...al].every(p=>seen.has(key(...p))))return null;if(seen.size<W*H*.5)return null;
  return{A,B,vA,vB,al}}
 
 function newGame(team,opts={}){ME="af";if(!AUTO)fogOn=true;{const r=document.getElementById("relais");if(r)r.hidden=true}WIN=opts.win||RULES.win;MAXT=opts.maxt||RULES.maxt;const aiT=opts.ai||AKAN,nA=opts.startN??3,nB=opts.aiStartN??3;let g=null,s=Math.floor(Math.random()*99999);for(let i=0;i<60&&!g;i++)g=genMap(s+i*7919);
@@ -326,10 +353,10 @@ const SAVE_K="fabula-partie",TRANS=["pose","walking","animK","animT","sK","sT","
 function stat(c,k){if(!G)return;const s0=G.st||(G.st={});s0[c+":"+k]=(s0[c+":"+k]||0)+1}
 function saveGame(){if(!G||G.over||AUTO)return;try{const o=Object.assign({},G.opts);if(o.mission)o.mission=o.mission.id;
  const units=G.units.map(u=>{const c=Object.assign({},u);for(const k of TRANS)delete c[k];return c});
- localStorage.setItem(SAVE_K,JSON.stringify({v:1,date:Date.now(),seed,WIN,MAXT,altars,villages,uid,explored,G:Object.assign({},G,{opts:o,units})}));cloud()}catch(e){}}
+ localStorage.setItem(SAVE_K,JSON.stringify({v:2,date:Date.now(),seed,WIN,MAXT,altars,villages,uid,explored,G:Object.assign({},G,{opts:o,units})}));cloud()}catch(e){}}
 function clearSave(){try{localStorage.removeItem(SAVE_K);localStorage.setItem("fabula-partie-fin",String(Date.now()))}catch(e){}cloud()}
 function cloud(){try{window.FabulaCompte&&FabulaCompte.change()}catch(e){}}
-function loadSave(){try{const d=JSON.parse(localStorage.getItem(SAVE_K));return d&&d.v===1&&d.G?d:null}catch(e){return null}}
+function loadSave(){try{const d=JSON.parse(localStorage.getItem(SAVE_K));return d&&d.v===2&&d.G?d:null}catch(e){return null}}
 function resumeGame(){const d=loadSave();if(!d)return false;try{genMap(d.seed);WIN=d.WIN;MAXT=d.MAXT;altars=d.altars;villages=d.villages;uid=d.uid;explored=d.explored;
  const g=d.G;if(g.opts.mission){const m=MISSIONS.find(m=>m.id===g.opts.mission);if(!m)throw 0;g.opts.mission=m;CAMP=m;SAGA=m.saga}else CAMP=null;
  for(const u of g.units){u.px=u.x;u.py=u.y}for(const f of g.forests)map[f.y][f.x].t="forest";G=g;ME=g.opts.duo?g.cur:"af";parts=[];fx=null;busy=false;
@@ -1124,7 +1151,7 @@ function resize(){const p=$("partie");if(p.hidden)return;const r=p.getBoundingCl
  cv.width=Math.round(r.width/ps);cv.height=Math.round(r.height/ps);BVW=cv.width/T;BVH=cv.height/T;ctx.imageSmoothingEnabled=false;if(G)clampCam()}
 addEventListener("resize",resize);
 window.__ft=()=>powTiles[0];window.__alt=()=>altars[0];window.__scr=(x,y)=>{const r=cv.getBoundingClientRect(),k=cv.width/r.width/zoom;return[r.left+((x+.5)*T-cam.x)/k,r.top+((y+.5)*T-cam.y)/k]};
-window.__fabula={centerOn:(x,y)=>centerOn(x,y),seen:u=>seen(u),computeVis:()=>computeVis(),get G(){return G},get ME(){return ME},get explored(){return explored},get map(){return map},get altars(){return altars},get villages(){return villages},get fog(){return fogOn},get selF(){return selF},get CAMP(){return CAMP},HEROES,ORISHAS,AKAN,STRAT,tileScore,objectives,reachOf2:u=>reachOf(u),mkUnit,freeNear,computeVis,updatePanel,drawBase,campLoad,campSave,renderSagas,stat,fall,select:u=>select(u),clearSave,get DIFF(){return DIFF},STYLES,RULES,RULES0,get SPD(){return SPD},setSpd:v=>{SPD=v},get PAUSE(){return PAUSE},setPause:v=>{PAUSE=v},step:()=>{STEP++},get fx(){return fx},gameOver,addFer,get busy(){return busy},get AUTO(){return AUTO},get WIN(){return WIN},saveGame,resumeGame,loadSave,tap:(x,y)=>onTile(x,y),reachOf,targetsFrom,get sel(){return sel},setFast:v=>{FAST=v},setAuto:v=>{AUTO=v},endTurn,aiTurn,aiUnit,live,newGame,setFog:v=>{fogOn=v},show,MISSIONS,SAGAS,startMission,checkGoal,goalState};
+window.__fabula={genMap:s=>genMap(s),centerOn:(x,y)=>centerOn(x,y),seen:u=>seen(u),computeVis:()=>computeVis(),get G(){return G},get ME(){return ME},get explored(){return explored},get map(){return map},get altars(){return altars},get villages(){return villages},get fog(){return fogOn},get selF(){return selF},get CAMP(){return CAMP},HEROES,ORISHAS,AKAN,STRAT,tileScore,objectives,reachOf2:u=>reachOf(u),mkUnit,freeNear,computeVis,updatePanel,drawBase,campLoad,campSave,renderSagas,stat,fall,select:u=>select(u),clearSave,get DIFF(){return DIFF},STYLES,RULES,RULES0,get SPD(){return SPD},setSpd:v=>{SPD=v},get PAUSE(){return PAUSE},setPause:v=>{PAUSE=v},step:()=>{STEP++},get fx(){return fx},gameOver,addFer,get busy(){return busy},get AUTO(){return AUTO},get WIN(){return WIN},saveGame,resumeGame,loadSave,tap:(x,y)=>onTile(x,y),reachOf,targetsFrom,get sel(){return sel},setFast:v=>{FAST=v},setAuto:v=>{AUTO=v},endTurn,aiTurn,aiUnit,live,newGame,setFog:v=>{fogOn=v},show,MISSIONS,SAGAS,startMission,checkGoal,goalState};
 titreMaj();
 // mode développeur : ?dev dans l'adresse (ou 7 touches sur le logo) ; ?dev=0 pour le couper
 {let on=false;try{const q=new URLSearchParams(location.search);if(q.has("dev"))localStorage.setItem("fabula-dev",q.get("dev")==="0"?"0":"1");on=localStorage.getItem("fabula-dev")==="1"}catch(e){}

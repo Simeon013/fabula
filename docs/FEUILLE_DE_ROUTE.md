@@ -37,14 +37,14 @@ Pistes pour plus tard : illustration découpée en plans pour un vrai effet de p
 
 But : que le terrain compte vraiment dans les choix tactiques.
 
-- ⏳ Fiche « Terrain v3 » à valider ensemble avant de coder (terrains, effets, Légendes concernées, exemples de cartes).
+- ✅ Fiche « Terrain v3 » validée (`docs/TERRAIN_V3.md`).
 - ✅ (2a) Coût de déplacement par terrain : plaine et savane 1 ; forêt, colline, sable et col 2 ; la rivière arrête l'unité, sauf au gué (1) ; eau, mer et montagne infranchissables.
 - ✅ (2a) Forêt qui cache (vu seulement par un ennemi collé, jusqu'à ce qu'on attaque) ; colline +1 vision pour tous ; gués sur les rivières (les cols viendront surtout avec la 2b).
 - ⏳ Facultés de terrain des Légendes (pistes : Yemoja et Mami Wata sur l'eau peu profonde, Ochosi à l'aise en forêt, Ogun abat la forêt, Asase Yaa et le relief ; plus tard le désert et le Nil pour l'Égypte).
-- ⏳ Génération logique : chaînes de montagnes, rivières des montagnes vers la mer, grandes forêts près de l'eau, gués et cols comme passages obligés.
-- ⏳ Carte équitable (moitié rouge en miroir de la moitié verte, avec variations), indispensable pour le mode 2 joueurs.
-- ⏳ Tailles de carte au choix (pistes : 26×18, 32×22, 40×26), durée vérifiée par tournois IA (~30 min par partie).
-- ⏳ L'IA doit comprendre les nouveaux terrains ; rééquilibrer avec les tournois.
+- ✅ (2b) Génération logique : chaînes de montagnes avec cols, rivières qui descendent vers la mer avec des gués, forêts près de l'eau et au pied des montagnes.
+- ✅ (2b) Carte équitable : la moitié rouge est le reflet exact de la moitié verte (symétrie autour du centre) ; seul le décor varie. Petite carte passée à 27×19 pour avoir une vraie case centrale (le grand autel).
+- ⏳ (2d) Tailles de carte au choix (impaires pour garder une case centrale : 27×19, 33×23, 41×27), durée vérifiée par tournois IA (~30 min par partie).
+- ✅ L'IA comprend les coûts de terrain et la forêt qui cache ; tournois : premier joueur 47 % sur 100 parties (équitable), durée inchangée (~13 tours).
 
 Décisions de l'étape :
 - ✅ Coût de déplacement par terrain.
@@ -104,4 +104,6 @@ Décisions de l'étape :
 - ⏳ IA « économe » trop faible ; victoires par prise de Foyer rares.
 - ⏳ Valider le bonus du second joueur (+3 Offrandes) avec de vraies parties à 2 ; passer à +5 si le rouge perd trop.
 - ⏳ Mettre à jour les fiches de la bible avec les valeurs des règles v2.
+- ⏳ Les Orishas gagnent ~60 % des parties IA contre IA (déjà le cas avant le terrain v3) : rééquilibrer les deux panthéons.
+- ⏳ Même Légende dans les deux camps (2 joueurs, mode dev, plus tard en ligne) : l'adversaire doit avoir une autre couleur ou une autre tenue pour ne pas les confondre. À faire avec les portraits de face (étape 3) ; décision à prendre : simple changement de couleur ou vraie tenue alternative.
 - ⏳ Plus tard : un nom de domaine à toi à la place de github.io ; éventuellement des mentions légales.
