@@ -16,7 +16,7 @@ Ce que tu as déjà décidé :
 | Plaine, savane | 1 | — | pareil |
 | Sable (rivage) | 2 | — | coût 1 |
 | Forêt | 2 | **cache** l'unité (voir plus bas) | −1 aux dégâts reçus pour tous |
-| Colline | 2 | — | +1 vision pour tous |
+| Colline | 2 | +1 vision | +1 vision pour tous |
 | Rivière | on y entre, mais on s'y arrête | — | pareil |
 | **Gué** (nouveau) | 1 | passage sûr sur une rivière | n'existe pas |
 | **Col** (nouveau) | 2 | seul passage à travers une chaîne de montagnes | n'existe pas |
@@ -27,7 +27,7 @@ Exemple : avec 4 de déplacement, une Légende traverse 4 cases de plaine, ou 2 
 
 **Forêt qui cache.** Une unité en forêt n'est vue que par un ennemi collé à elle. Si elle attaque, elle se dévoile jusqu'à la fin du tour suivant de l'adversaire. Aujourd'hui, seul Sasabonsam a ce pouvoir : il reçoit donc une nouvelle faculté (Embuscade, plus bas).
 
-❓ **Colline** : sans effet commun, la colline ne fait que ralentir. Est-ce que ça te va, ou on lui garde +1 vision pour tous ?
+✅ **Colline** : elle garde +1 vision pour tous (décidé).
 
 ## 2. Catalogue des facultés de terrain
 
@@ -61,7 +61,7 @@ Un catalogue court, que chaque nouvelle Légende pourra piocher :
 Shango, Èṣù, Yaa Asantewaa et Anansi n'ont pas de faculté de terrain : leur force est ailleurs.
 Plus tard, quand l'Égypte arrivera, on ajoutera le désert, le Nil et des facultés comme « Fils du désert ».
 
-❓ Cette répartition te va-t-elle ? Tu veux en enlever ou en ajouter ?
+✅ Répartition validée.
 
 ## 4. Génération de la carte
 
@@ -87,12 +87,18 @@ Les sagas gardent des cartes fixes adaptées à chaque mission.
 
 ## 6. Ordre de travail
 
-1. **2a · Règles** : coûts de déplacement, forêt qui cache, gués et cols, retrait des bonus généraux ; l'IA apprend à les utiliser ; tournoi IA pour vérifier l'équilibre.
+1. ✅ **2a · Règles** (en ligne, à tester) : coûts de déplacement, forêt qui cache, gués et cols, retrait des bonus généraux ; l'IA apprend à les utiliser ; tournoi IA pour vérifier l'équilibre.
 2. **2b · Nouvelle génération** des cartes, en miroir.
 3. **2c · Facultés** des Légendes, avec leur description dans la fiche de chaque Légende.
 4. **2d · Tailles** de carte et tournois de durée.
 
 Après chaque sous-étape : mise en ligne, et tu testes avant la suivante.
+
+Notes de la 2a :
+- Sasabonsam a déjà reçu Embuscade + Couvert (son ancien pouvoir « invisible en forêt » est devenu la règle de tous).
+- L'IA ne voit pas non plus les unités cachées en forêt.
+- Tournoi IA (40 parties avant / après) : équilibre inchangé (~50/50, ~13 tours), 3 à 4 gués par carte.
+- Les cols sont encore rares (0,1 par carte) car les montagnes actuelles sont des taches : ils viendront avec la nouvelle génération (2b).
 
 ## 7. Plus tard (noté, pas maintenant)
 

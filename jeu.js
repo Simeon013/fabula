@@ -54,7 +54,7 @@ const HEROES={
  esu:{name:"Èṣù",team:"af",origin:"Messager des dieux, maître des carrefours · Yoruba",role:"Mobilité",pv:4,atq:2,dep:5,cd:4,col:{s:P.skin,c:P.red,d:P.black,h:P.white},
   pow:"Carrefour",powText:"Se téléporte sur une case libre à côté d'un autel visible.",pas:"Messager",pasText:"+1 case de vision, et traverse les cases occupées.",acc:r=>{}},
  ochosi:{name:"Ochosi",team:"af",origin:"Orisha chasseur, archer infaillible · Yoruba",role:"Tireur",pv:4,atq:2,dep:4,cd:3,ranged:"fleche",range:3,col:{s:P.skin,c:P.water,d:P.deep,h:P.ochre},
-  pow:"Flèche infaillible",powText:"3 dégâts à un ennemi visible jusqu'à 5 cases. La forêt ne le protège pas.",pas:"Chasseur",pasText:"Attaque à 3 cases de distance. +1 dégât contre les créatures.",acc:r=>{}},
+  pow:"Flèche infaillible",powText:"3 dégâts à un ennemi visible jusqu'à 5 cases.",pas:"Chasseur",pasText:"Attaque à 3 cases de distance. +1 dégât contre les créatures.",acc:r=>{}},
  tano:{name:"Tano",team:"ak",origin:"Dieu de la rivière Tano · Akan",role:"Assaut",pv:6,atq:3,dep:4,cd:3,col:{s:P.skin,c:P.water,d:P.deep,h:P.foam},
   pow:"Crue",powText:"Fonce jusqu'à 3 cases en ligne droite : 2 dégâts au premier ennemi touché, repoussé d'1 case.",pas:"Fils de la rivière",pasText:"Traverse les rivières sans pénalité.",
   acc:r=>{r(P.trunk,19,3,1,16);r(P.mountL,18,2,3,1);r(P.mountL,18,0,1,2);r(P.mountL,20,0,1,2);r(P.mountL,19,1,1,1)}},
@@ -62,7 +62,7 @@ const HEROES={
   pow:"Guerre du Tabouret d'or",powText:"Elle et les soldats à côté d'elle gagnent +2 attaque et +1 déplacement ce tour.",pas:"Résistance",pasText:"+1 attaque quand il lui reste moins de la moitié de ses PV.",
   acc:r=>{r(P.gold,8,6,8,2);r(P.af,9,6,2,1);r(P.af,13,6,2,1);r(P.mountL,19,7,1,11);r(P.gold,18,17,3,1)}},
  sasabonsam:{name:"Sasabonsam",team:"ak",origin:"Monstre des forêts · Akan",role:"Monstre",pv:9,atq:3,dep:4,cd:3,creature:true,col:{s:P.black,c:P.forestD,d:P.black,h:P.red},
-  pow:"Crochets",powText:"Saisit un ennemi à 2 cases, l'attire à côté de lui et lui inflige 2 dégâts.",pas:"Ombre des arbres",pasText:"Invisible tant qu'il est en forêt (sauf pour une unité juste à côté).",
+  pow:"Crochets",powText:"Saisit un ennemi à 2 cases, l'attire à côté de lui et lui inflige 2 dégâts.",pas:"Seigneur des arbres",pasText:"En forêt, il reste caché même quand il attaque, et subit 1 dégât de moins.",
   acc:r=>{r(P.mountL,8,4,1,4);r(P.mountL,15,4,1,4);r(P.blackL,1,12,3,9);r(P.blackL,20,12,3,9);r(P.mountL,1,21,1,2);r(P.mountL,22,21,1,2)}},
  anansi:{name:"Anansi",team:"ak",origin:"L'araignée conteuse · Akan",role:"Ruse",pv:5,atq:1,dep:5,cd:3,col:{s:P.skin,c:P.purple,d:P.purpleD,h:P.gold},
   pow:"Fil d'araignée",powText:"Échange sa place avec n'importe quelle Légende, alliée ou ennemie, à 3 cases ou moins.",pas:"Toile",pasText:"Les ennemis qui commencent leur tour à côté de lui ont −1 déplacement.",
@@ -117,6 +117,12 @@ const foyerAt=(x,y)=>["af","ak"].find(t=>G.teams[t].foyer.x===x&&G.teams[t].foye
 const altarAt=(x,y)=>altars.find(a=>a.x===x&&a.y===y),villageAt=(x,y)=>villages.find(v=>v.x===x&&v.y===y);
 function blocked(x,y,team){if(!passable(x,y))return true;const f=foyerAt(x,y);if(f&&(f===team||G.teams[f].foyer.str>0))return true;return false}
 function atqOf(u){let a=kit(u).atq;for(const q of u.buf)a+=q.atq||0;if(u.k==="shango"&&!u.moved)a+=1;if(u.k==="yaa"&&u.pv*2<u.max)a+=1;return a}
+const COUT={sand:2,forest:2,hill:2,col:2};
+const coutCase=(u,x,y)=>COUT[map[y][x].t]||1;
+const arreteSur=(u,x,y)=>map[y][x].t==="river"&&u.k!=="tano";
+// forêt qui cache : une unité en forêt n'est vue que par un ennemi collé à elle (sauf si elle vient d'attaquer)
+const cache=v=>map[v.y][v.x].t==="forest"&&!v.rev;
+const vuPar=(v,team)=>!cache(v)||live().some(o=>o.team===team&&cheb(o,v)<=1);
 function depOf(u){let d=kit(u).dep;for(const q of u.buf)d+=q.dep||0;d-=u.toile||0;return Math.max(1,d)}
 const rangeOf=u=>u.k&&HEROES[u.k].range||1;
 function mkUnit(team,k,x,y){return{id:++uid,team,k:k||null,x,y,px:x,py:y,pv:kit({k}).pv,max:kit({k}).pv,moved:true,acted:true,cd:0,oubli:0,buf:[],shield:null,face:team==="af"?1:-1,toile:0}}
@@ -129,9 +135,11 @@ function genMap(s){seed=s;rnd=mulberry(s);map=[];
   const e=fbm(x/7,y/7,s)-Math.pow(edge,3)*.38+.07,m=fbm(x/5.5,y/5.5,s+99);
   map[y].push({t:e<.30?"deep":e<.36?"water":e<.40?"sand":e>.72?"mount":e>.65?"hill":m>.57?"forest":m<.43?"sav":"grass",e})}}
  for(let r=0;r<4;r++){let best=null;for(let i=0;i<80;i++){const x=1+Math.floor(rnd()*(W-2)),y=1+Math.floor(rnd()*(H-2));if(!best||map[y][x].e>map[best[1]][best[0]].e)best=[x,y]}
-  let[x,y]=best;for(let k=0;k<120;k++){const c=map[y][x];if(c.t==="water"||c.t==="deep")break;if(c.t!=="mount")c.t="river";
-   let nx=x,ny=y,low=9;for(const[dx,dy]of D4){const X=x+dx,Y=y+dy;if(X<0||Y<0||X>=W||Y>=H)continue;const v=map[Y][X].e+rnd()*.04;if(map[Y][X].t!=="river"&&v<low){low=v;nx=X;ny=Y}}
+  let[x,y]=best;for(let k=0;k<120;k++){const c=map[y][x];if(c.t==="water"||c.t==="deep")break;if(c.t!=="mount")c.t=k%6===3?"gue":"river";
+   let nx=x,ny=y,low=9;for(const[dx,dy]of D4){const X=x+dx,Y=y+dy;if(X<0||Y<0||X>=W||Y>=H)continue;const v=map[Y][X].e+rnd()*.04;if(map[Y][X].t!=="river"&&map[Y][X].t!=="gue"&&v<low){low=v;nx=X;ny=Y}}
    if(nx===x&&ny===y)break;x=nx;y=ny}}
+ {const cols=[];for(let y=1;y<H-1;y++)for(let x=1;x<W-1;x++){if(map[y][x].t!=="mount")continue;const M=(X,Y)=>map[Y][X].t==="mount",O=(X,Y)=>passable(X,Y);
+  if(((O(x-1,y)&&O(x+1,y)&&M(x,y-1)&&M(x,y+1))||(O(x,y-1)&&O(x,y+1)&&M(x-1,y)&&M(x+1,y)))&&hash(x,y,s+7)<.5&&!cols.some(([a,b])=>Math.abs(a-x)+Math.abs(b-y)<5)){cols.push([x,y]);map[y][x].t="col"}}}
  const used=[],flat=t=>t==="grass"||t==="sav";
  const pick=(cx,cy)=>{let best=null,bd=1e9;for(let y=2;y<H-2;y++)for(let x=2;x<W-2;x++){if(!flat(map[y][x].t)||used.some(([a,c])=>Math.max(Math.abs(a-x),Math.abs(c-y))<=2))continue;const d=(x-cx)**2+(y-cy)**2;if(d<bd){bd=d;best=[x,y]}}if(best)used.push(best);return best};
  const C=[Math.floor(W/2),Math.floor(H/2)];
@@ -160,13 +168,13 @@ function computeVis(){vis=[];const src=[];
  const f=G.teams[ME].foyer;src.push([f.x,f.y,3]);for(const v of villages.filter(v=>v.team===ME))src.push([v.x,v.y,2]);
  for(let y=0;y<H;y++){vis.push([]);for(let x=0;x<W;x++){let v=0;for(const[sx,sy,r]of src)if(Math.hypot(x-sx,y-sy)<=r+.25){v=2;break}if(v)explored[y][x]=1;vis[y].push(v||explored[y][x])}}}
 function seen(u){if(!fogOn||u.team===ME)return true;if(!vis||vis[u.y][u.x]<2)return false;
- if(u.k==="sasabonsam"&&map[u.y][u.x].t==="forest")return live().some(o=>o.team===ME&&cheb(o,u)<=1);return true}
+ return vuPar(u,ME)}
 const tileSeen=(x,y)=>!fogOn||(vis&&vis[y]&&vis[y][x]===2);
 
 // ---------- dessin du terrain ----------
 const px=(c,x,y,w=1,h=1)=>{b.fillStyle=c;b.fillRect(x,y,w,h)};
 function tile(x,y){const c=map[y][x];for(let sy=0;sy<2;sy++)for(let sx=0;sx<2;sx++)sub(c,x*T+sx*S,y*T+sy*S);
- const wet=t=>["deep","water","river"].includes(t);
+ const wet=t=>["deep","water","river","gue"].includes(t);
  if(!wet(c.t))for(const[dx,dy,ax,ay,w,hh]of[[0,-1,0,0,T,1],[0,1,0,T-1,T,1],[-1,0,0,0,1,T],[1,0,T-1,0,1,T]]){const n=map[y+dy]&&map[y+dy][x+dx];if(n&&wet(n.t))px(P.foam,x*T+ax,y*T+ay,w,hh)}
  px("rgba(20,14,30,.16)",x*T,y*T,T,1);px("rgba(20,14,30,.16)",x*T,y*T,1,T)}
 function sub(c,X,Y){const h=(i,j,k=0)=>hash(X+i,Y+j,seed+k);const fill=(a,bb,th)=>{for(let j=0;j<S;j++)for(let i=0;i<S;i++)px(h(i,j)<th?a:bb,X+i,Y+j)};
@@ -174,6 +182,8 @@ function sub(c,X,Y){const h=(i,j,k=0)=>hash(X+i,Y+j,seed+k);const fill=(a,bb,th)
   case"deep":fill(P.deep,P.water,.85);break;
   case"water":case"river":fill(P.water,P.shallow,.8);break;
   case"sand":fill(P.sand,P.sav,.8);break;
+  case"gue":fill(P.shallow,P.water,.75);for(const[a,c2]of[[2,3],[9,8],[4,12]]){px("rgba(0,0,0,.25)",X+a,Y+c2+3,6,1);px(P.sand,X+a,Y+c2,6,3);px(P.foam,X+a+1,Y+c2,3,1)}break;
+  case"col":fill(P.hill,P.hillD,.65);for(let j=0;j<S;j+=2)px("#c2a274",X+6+Math.round(Math.sin((Y+j)/3)*2),Y+j,3,2);px(P.mount,X,Y,3,5);px(P.mountL,X,Y,2,3);px(P.mount,X+S-3,Y+S-5,3,5);px(P.mountL,X+S-3,Y+S-5,2,3);break;
   case"sav":fill(P.sav,P.savD,.82);if(h(1,1,7)<.18){px("rgba(0,0,0,.18)",X+3,Y+13,11,2);px(P.trunk,X+6,Y+7,4,8);px(P.trunk,X+5,Y+14,6,1);px(P.forest,X+2,Y+3,12,4);px(P.grassD,X+3,Y+2,10,2);px(P.forestD,X+2,Y+6,12,1)}
    else for(let k=0;k<4;k++)px(P.savD,X+Math.floor(h(k,2,5)*14),Y+Math.floor(h(2,k,6)*13),1,2);break;
   case"grass":fill(P.grass,P.grassD,.8);for(let k=0;k<5;k++)px(P.grassD,X+Math.floor(h(k,3,5)*15),Y+Math.floor(h(3,k,6)*14),1,2);if(h(4,4,9)<.06){px(P.gold,X+5,Y+6,2,2);px(P.white,X+10,Y+9,2,2)}break;
@@ -269,17 +279,17 @@ const S_=(f,...a)=>{if(window.SFX&&SFX[f])try{SFX[f](...a)}catch(e){}};
 function reachOf(u){const dep=depOf(u),best=new Map([[key(u.x,u.y),dep]]),prev=new Map(),q=[[u.x,u.y,dep]];const occ=new Map(live().map(v=>[key(v.x,v.y),v]));
  while(q.length){let bi=0;for(let i=1;i<q.length;i++)if(q[i][2]>q[bi][2])bi=i;const[x,y,r]=q.splice(bi,1)[0];if(r<=0||best.get(key(x,y))>r)continue;
   for(const[dx,dy]of D4){const X=x+dx,Y=y+dy,k=key(X,Y);if(blocked(X,Y,u.team))continue;const o=occ.get(k);if(o&&o.team!==u.team&&u.k!=="esu")continue;
-   const nr=map[Y][X].t==="river"&&u.k!=="tano"?0:r-1;if(!best.has(k)||best.get(k)<nr){best.set(k,nr);prev.set(k,key(x,y));q.push([X,Y,nr])}}}
+   const nr=arreteSur(u,X,Y)?0:r-coutCase(u,X,Y);if(nr<0)continue;if(!best.has(k)||best.get(k)<nr){best.set(k,nr);prev.set(k,key(x,y));q.push([X,Y,nr])}}}
  const dest=new Set();for(const k of best.keys())if(k!==key(u.x,u.y)&&!occ.has(k))dest.add(k);return{dest,prev}}
 function pathTo(u,R,tx,ty){const p=[];let k=key(tx,ty);while(k&&k!==key(u.x,u.y)){p.unshift(k.split(",").map(Number));k=R.prev.get(k)}p.unshift([u.x,u.y]);return p}
 function targetsFrom(u,x,y,forPlayer){const r=rangeOf(u),out=[];
- for(const v of live())if(v.team!==u.team&&Math.abs(v.x-x)+Math.abs(v.y-y)<=r&&(!forPlayer||seen(v)))out.push({v,x:v.x,y:v.y});
+ for(const v of live())if(v.team!==u.team&&Math.abs(v.x-x)+Math.abs(v.y-y)<=r&&(forPlayer?seen(v):vuPar(v,u.team)))out.push({v,x:v.x,y:v.y});
  const f=G.teams[other(u.team)].foyer;if(f.str>0&&Math.abs(f.x-x)+Math.abs(f.y-y)<=r)out.push({foyer:other(u.team),x:f.x,y:f.y});return out}
-function dmgCalc(a,d,noForest){let n=atqOf(a);if(a.k==="ochosi"&&d.k&&HEROES[d.k].creature)n+=1;if(!noForest&&map[d.y][d.x].t==="forest")n-=1;if(d.k==="oshun"&&!d.charme)n-=1;if(RULES.sanct&&d.team){const a=altarAt(d.x,d.y);if(a&&a.team===d.team)n-=1}return Math.max(1,n)}
+function dmgCalc(a,d,noForest){let n=atqOf(a);if(a.k==="ochosi"&&d.k&&HEROES[d.k].creature)n+=1;if(!noForest&&d.k==="sasabonsam"&&map[d.y][d.x].t==="forest")n-=1;if(d.k==="oshun"&&!d.charme)n-=1;if(RULES.sanct&&d.team){const a=altarAt(d.x,d.y);if(a&&a.team===d.team)n-=1}return Math.max(1,n)}
 function riposteOf(d){return 1+(live().some(y=>y.k==="yemoja"&&y.team===d.team&&y!==d&&cheb(y,d)<=1)?1:0)}
 const soldierCost=t=>RULES.soldat-(live().some(u=>u.k==="ogun"&&u.team===t)?1:0);
 const invokeCost=t=>[10,14,18,22][G.teams[t].nInv-1]||99;
-function canFound(u){if(u.k||u.acted||G.teams[u.team].off<6)return false;const t=map[u.y][u.x].t;if(t==="river"||altarAt(u.x,u.y))return false;
+function canFound(u){if(u.k||u.acted||G.teams[u.team].off<6)return false;const t=map[u.y][u.x].t;if(t==="river"||t==="gue"||altarAt(u.x,u.y))return false;
  return!villages.some(v=>cheb(v,u)<=2)&&!["af","ak"].some(t2=>cheb(G.teams[t2].foyer,u)<=2)}
 
 // ---------- effets sur l'état ----------
@@ -327,7 +337,7 @@ function resumeGame(){const d=loadSave();if(!d)return false;try{genMap(d.seed);W
  computeVis();log("Partie reprise là où tu l'avais laissée.","ok");if(DUO()){updatePanel();relais(ME,()=>debutTour(ME,"Partie reprise"))}else debutTour(ME,"Partie reprise");return true}
  catch(e){console.error(e);clearSave();G=null;return false}}
 function explInit(){const e=[...Array(H)].map(()=>Array(W).fill(0));for(const a of altars)for(const[dx,dy]of[[0,0],...D8])if(inB(a.x+dx,a.y+dy))e[a.y+dy][a.x+dx]=1;return e}
-function startTurn(team){if(G.over)return;G.cur=team;if(!AUTO)SPD=human(team)?1:REG.vitesse;if(human(team)){if(DUO()&&ME!==team){G.expl=G.expl||{};G.expl[ME]=explored;explored=G.expl[team]||explInit()}ME=team}const me=G.teams[team],first=G.turn===1;
+function startTurn(team){if(G.over)return;G.cur=team;for(const u of G.units)if(u.team===team)u.rev=false;if(!AUTO)SPD=human(team)?1:REG.vitesse;if(human(team)){if(DUO()&&ME!==team){G.expl=G.expl||{};G.expl[ME]=explored;explored=G.expl[team]||explInit()}ME=team}const me=G.teams[team],first=G.turn===1;
  for(const u of G.units)u.charme=false;
  for(const f of G.forests)if(f.team===team&&--f.t<=0){map[f.y][f.x].t=f.orig;redraw(f.x,f.y)}G.forests=G.forests.filter(f=>f.t>0);
  for(const u of G.units.filter(u=>u.team===team)){
@@ -379,7 +389,7 @@ async function playerMove(u,tx,ty,order){const again=u.moved;if(again)undoMove(u
  u.undo={x:o.x,y:o.y,esc};const now=seenFoes();if([...now].some(id=>!before.has(id))){u.undo=null;log("Ennemi repéré : déplacement validé.","ia")}}
 // ordres de marche : une destination lointaine, atteinte sur plusieurs tours
 function farOk(u,tx,ty){if(!u||u.team!==ME||u.acted||!inB(tx,ty)||(u.moved&&!canUndo(u)))return false;if(fogOn&&!explored[ty][tx])return false;
- if(blocked(tx,ty,u.team)||map[ty][tx].t==="river"&&u.k!=="tano")return false;if(live().some(v=>v.x===tx&&v.y===ty&&(v.team===ME||seen(v))))return false;
+ if(blocked(tx,ty,u.team)||arreteSur(u,tx,ty))return false;if(live().some(v=>v.x===tx&&v.y===ty&&(v.team===ME||seen(v))))return false;
  const o=u.moved?u.undo:u;return distMap(tx,ty)[o.y][o.x]<99}
 function orderStep(u){const d=distMap(u.order.x,u.order.y),R=reachOf(u);let best=null,bd=d[u.y][u.x];for(const k of R.dest){const[x,y]=k.split(",").map(Number);if(d[y][x]<bd){bd=d[y][x];best=[x,y]}}return best}
 const turnsTo=(u,x,y)=>{const o=u.moved&&u.undo?u.undo:u;return Math.max(1,Math.ceil(distMap(x,y)[o.y][o.x]/depOf(u)))};
@@ -400,7 +410,7 @@ async function doMove(u,tx,ty,R,per){const path=pathTo(u,R||reachOf(u),tx,ty),hi
  if(!hidden&&u.team!==ME)panTo(tx,ty);await play({k:"walk",u,path,per:per||(u.team===ME?190:150)},hidden);
  u.x=u.px=tx;u.y=u.py=ty;u.moved=true;computeVis();
  const f=foyerAt(tx,ty);if(f&&f!==u.team)gameOver(u.team,u.team===ME?`${name(u)} entre dans le Foyer adverse : il est à toi.`:`${name(u)} entre dans ton Foyer : la partie est perdue.`)}
-async function doAttack(a,tg){const ranged=rangeOf(a)>1,hidden=a.team!==ME&&!vis2(a,tg);if(!hidden)panTo((a.x+tg.x)/2,(a.y+tg.y)/2);
+async function doAttack(a,tg){if(map[a.y][a.x].t==="forest"&&a.k!=="sasabonsam")a.rev=true;const ranged=rangeOf(a)>1,hidden=a.team!==ME&&!vis2(a,tg);if(!hidden)panTo((a.x+tg.x)/2,(a.y+tg.y)/2);
  if(tg.foyer){const f=G.teams[tg.foyer].foyer,n=Math.max(1,atqOf(a));if(!hidden){S_("attaque",a.k||"soldat",ranged);S_("touche","soldat",ranged?800:380)}
   await play({k:"att",u:a,target:{x:f.x,y:f.y},dmgV:n},hidden);f.str=Math.max(0,f.str-n);
   log(tg.foyer==="ak"?`Foyer adverse : −${n} (${f.str} restants).`:`Ton Foyer subit ${n} dégâts (${f.str} restants).`,tg.foyer==="ak"?"ok":"ia");
@@ -437,7 +447,7 @@ function recit(t){const me=G.teams[t];if(me.recit||G.teams[other(t)].fer-me.fer<
 const inB=(x,y)=>x>=0&&y>=0&&x<W&&y<H;
 const lineTiles=u=>{const o=[];for(const[dx,dy]of D4)for(let i=1;i<=3;i++)if(inB(u.x+dx*i,u.y+dy*i))o.push([u.x+dx*i,u.y+dy*i]);return o};
 const dirOf=(u,[x,y])=>[Math.sign(x-u.x),Math.sign(y-u.y)];
-const foesOf=u=>live().filter(v=>v.team!==u.team),friendsOf=u=>live().filter(v=>v.team===u.team&&v!==u);
+const foesOf=u=>live().filter(v=>v.team!==u.team&&vuPar(v,u.team)),friendsOf=u=>live().filter(v=>v.team===u.team&&v!==u);
 const valKill=(v,n)=>n*(v.k?1.4:1)+(n>=v.pv+(v.shield?v.shield.v:0)?(v.k?9:4):0);
 function shangoVictims(u,t){const[dx,dy]=dirOf(u,t);return foesOf(u).filter(v=>{for(let i=1;i<=3;i++)if(v.x===u.x+dx*i&&v.y===u.y+dy*i)return true;return false})}
 function oyaPushes(u){const occ=new Set(live().map(v=>key(v.x,v.y))),out=[];
@@ -491,7 +501,7 @@ async function doPower(u,t){stat("pouvoir",u.k);const h=HEROES[u.k],hid=u.team!=
 // ---------- ordinateur ----------
 const dcache=new Map();
 function distMap(x,y){const k=key(x,y);if(dcache.has(k))return dcache.get(k);const d=[...Array(H)].map(()=>Array(W).fill(99)),q=[[x,y]];d[y][x]=0;
- while(q.length){const[cx,cy]=q.shift();for(const[dx,dy]of D4){const X=cx+dx,Y=cy+dy;if(!passable(X,Y)||d[Y][X]<99)continue;d[Y][X]=d[cy][cx]+(map[Y][X].t==="river"?2:1);q.push([X,Y])}}dcache.set(k,d);return d}
+ while(q.length){const[cx,cy]=q.shift();for(const[dx,dy]of D4){const X=cx+dx,Y=cy+dy;if(!passable(X,Y))continue;const t=map[Y][X].t,nd=d[cy][cx]+(t==="river"?2:COUT[t]||1);if(nd>=d[Y][X])continue;d[Y][X]=nd;q.push([X,Y])}}dcache.set(k,d);return d}
 function objectives(u){const tm=u.team,me=G.teams[tm],foe=G.teams[other(tm)],o=[],myN=live().filter(v=>v.team===tm).length;
  for(const a of altars)if(a.team!==tm)o.push([a.x,a.y,a.team?8:7]);
  for(const v of villages)if(v.team!==tm)o.push([v.x,v.y,5]);
@@ -1010,7 +1020,7 @@ const SAGAS=[
  {id:"m4",titre:"Les Akan approchent",lecon:"Défendre et contre-attaquer",k:"ochosi",team:["shango","oya","yemoja","ochosi"],reward:"esu",
   opts:{startN:3,sold:2,off:6,ai:["yaa","sasabonsam","tano"],aiStartN:3,aiSold:3,aiOff:14,win:30,maxt:12,goal:{type:"tenir",turn:10,n:2}},etoiles:null,
   veillee:[["yaa","Yaa Asantewaa, la reine mère d'Ejisu, rassemble ses guerriers. Son courage est resté dans toutes les mémoires."],
-   ["sasabonsam","Avec elle vient Sasabonsam, le monstre des forêts, invisible tant qu'il reste sous les arbres."],
+   ["sasabonsam","Avec elle vient Sasabonsam, le monstre des forêts, qui frappe depuis les arbres sans jamais se montrer."],
    ["ochosi","Ochosi attend au Foyer : sa flèche ne manque jamais. <b>Invoque-le</b> dès que tu peux."],
    [null,"Tiens bon : garde ton Foyer et <b>au moins 2 autels jusqu'à la fin du tour 10</b>."]],
   outro:"Les Akan saluent ta résistance. Le messager des carrefours, Èṣù, vient voir qui raconte si bien."},
@@ -1040,7 +1050,7 @@ const SAGAS=[
  {id:"a3",titre:"L'ombre de la forêt",lecon:"Utiliser les pouvoirs et la forêt",k:"sasabonsam",team:["sasabonsam","yaa","tano"],reward:"asase",
   opts:{startN:3,sold:2,ai:["shango","oya"],aiStartN:2,aiSold:2,aiOff:4,win:99,maxt:12,goal:{type:"kills",n:2}},etoiles:[6,9],
   veillee:[["sasabonsam","Sasabonsam vit tout en haut des grands arbres de la forêt. Ses longues jambes pendent comme des lianes."],
-   ["sasabonsam","Sous les arbres, il est <b>invisible</b>. Sers-toi de la forêt pour surprendre l'ennemi."],
+   ["sasabonsam","Sous les arbres, il reste <b>caché</b> même quand il frappe. Sers-toi de la forêt pour surprendre l'ennemi."],
    ["shango","Shango et Oya, les Orishas de l'orage et du vent, ont traversé le fleuve."],
    [null,"Vaincs <b>deux Légendes adverses</b>. La Crue de Tano et les Crochets de Sasabonsam t'y aideront."]],
   outro:"La forêt se tait. La Terre elle-même, Asase Yaa, a vu ta victoire."},
@@ -1114,7 +1124,7 @@ function resize(){const p=$("partie");if(p.hidden)return;const r=p.getBoundingCl
  cv.width=Math.round(r.width/ps);cv.height=Math.round(r.height/ps);BVW=cv.width/T;BVH=cv.height/T;ctx.imageSmoothingEnabled=false;if(G)clampCam()}
 addEventListener("resize",resize);
 window.__ft=()=>powTiles[0];window.__alt=()=>altars[0];window.__scr=(x,y)=>{const r=cv.getBoundingClientRect(),k=cv.width/r.width/zoom;return[r.left+((x+.5)*T-cam.x)/k,r.top+((y+.5)*T-cam.y)/k]};
-window.__fabula={get G(){return G},get ME(){return ME},get explored(){return explored},get map(){return map},get altars(){return altars},get villages(){return villages},get fog(){return fogOn},get selF(){return selF},get CAMP(){return CAMP},HEROES,ORISHAS,AKAN,STRAT,tileScore,objectives,reachOf2:u=>reachOf(u),mkUnit,freeNear,computeVis,updatePanel,drawBase,campLoad,campSave,renderSagas,stat,fall,select:u=>select(u),clearSave,get DIFF(){return DIFF},STYLES,RULES,RULES0,get SPD(){return SPD},setSpd:v=>{SPD=v},get PAUSE(){return PAUSE},setPause:v=>{PAUSE=v},step:()=>{STEP++},get fx(){return fx},gameOver,addFer,get busy(){return busy},get AUTO(){return AUTO},get WIN(){return WIN},saveGame,resumeGame,loadSave,tap:(x,y)=>onTile(x,y),reachOf,targetsFrom,get sel(){return sel},setFast:v=>{FAST=v},setAuto:v=>{AUTO=v},endTurn,aiTurn,aiUnit,live,newGame,setFog:v=>{fogOn=v},show,MISSIONS,SAGAS,startMission,checkGoal,goalState};
+window.__fabula={centerOn:(x,y)=>centerOn(x,y),seen:u=>seen(u),computeVis:()=>computeVis(),get G(){return G},get ME(){return ME},get explored(){return explored},get map(){return map},get altars(){return altars},get villages(){return villages},get fog(){return fogOn},get selF(){return selF},get CAMP(){return CAMP},HEROES,ORISHAS,AKAN,STRAT,tileScore,objectives,reachOf2:u=>reachOf(u),mkUnit,freeNear,computeVis,updatePanel,drawBase,campLoad,campSave,renderSagas,stat,fall,select:u=>select(u),clearSave,get DIFF(){return DIFF},STYLES,RULES,RULES0,get SPD(){return SPD},setSpd:v=>{SPD=v},get PAUSE(){return PAUSE},setPause:v=>{PAUSE=v},step:()=>{STEP++},get fx(){return fx},gameOver,addFer,get busy(){return busy},get AUTO(){return AUTO},get WIN(){return WIN},saveGame,resumeGame,loadSave,tap:(x,y)=>onTile(x,y),reachOf,targetsFrom,get sel(){return sel},setFast:v=>{FAST=v},setAuto:v=>{AUTO=v},endTurn,aiTurn,aiUnit,live,newGame,setFog:v=>{fogOn=v},show,MISSIONS,SAGAS,startMission,checkGoal,goalState};
 titreMaj();
 // mode développeur : ?dev dans l'adresse (ou 7 touches sur le logo) ; ?dev=0 pour le couper
 {let on=false;try{const q=new URLSearchParams(location.search);if(q.has("dev"))localStorage.setItem("fabula-dev",q.get("dev")==="0"?"0":"1");on=localStorage.getItem("fabula-dev")==="1"}catch(e){}

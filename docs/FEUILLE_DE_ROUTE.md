@@ -38,8 +38,8 @@ Pistes pour plus tard : illustration découpée en plans pour un vrai effet de p
 But : que le terrain compte vraiment dans les choix tactiques.
 
 - ⏳ Fiche « Terrain v3 » à valider ensemble avant de coder (terrains, effets, Légendes concernées, exemples de cartes).
-- ⏳ Coût de déplacement par terrain (piste : plaine 1, forêt/colline/gué 2, rivière arrête, mer profonde et montagne infranchissables).
-- ⏳ Forêt qui cache (vu seulement par un ennemi collé), colline (+1 vision, +1 portée à distance).
+- ✅ (2a) Coût de déplacement par terrain (piste : plaine 1, forêt/colline/gué 2, rivière arrête, mer profonde et montagne infranchissables).
+- ✅ (2a) Forêt qui cache (vu seulement par un ennemi collé), colline (+1 vision, +1 portée à distance).
 - ⏳ Facultés de terrain des Légendes (pistes : Yemoja et Mami Wata sur l'eau peu profonde, Ochosi à l'aise en forêt, Ogun abat la forêt, Asase Yaa et le relief ; plus tard le désert et le Nil pour l'Égypte).
 - ⏳ Génération logique : chaînes de montagnes, rivières des montagnes vers la mer, grandes forêts près de l'eau, gués et cols comme passages obligés.
 - ⏳ Carte équitable (moitié rouge en miroir de la moitié verte, avec variations), indispensable pour le mode 2 joueurs.
@@ -51,7 +51,7 @@ Décisions de l'étape :
 - ✅ Règles communes : forêt qui cache, cols et gués. Les autres avantages de terrain (protection en forêt, colline…) deviennent des facultés données à certaines Légendes (catalogue réutilisable, prévu pour une centaine de Légendes).
 - ✅ Facultés seulement pour les Légendes dont le mythe s'y prête.
 - ✅ Taille de carte au choix au lancement (Petite par défaut).
-- ⏳ Détail dans `docs/TERRAIN_V3.md`, à valider : effet commun de la colline, répartition des facultés.
+- ✅ Détail validé dans `docs/TERRAIN_V3.md` : la colline garde +1 vision pour tous ; répartition des facultés validée.
 - 🕒 Points d'intérêt (ruines, bois sacré…) : plus tard.
 
 ## Étape 3 · Portraits des Légendes de face ⏳
