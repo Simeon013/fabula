@@ -17,7 +17,7 @@ const mini=$("minimap"),mctx=mini.getContext("2d");mini.width=W*M;mini.height=H*
 const base=document.createElement("canvas");base.width=W*T;base.height=H*T;const b=base.getContext("2d");
 const REDUIT_OS=matchMedia("(prefers-reduced-motion: reduce)").matches;
 // ---------- paramètres du joueur ----------
-const REG0={vitesse:1,confirmFin:true,brouillard:true,reduit:false,vol:80};
+const REG0={vitesse:1,confirmFin:true,reduit:false,vol:80};
 const REG=Object.assign({},REG0);try{Object.assign(REG,JSON.parse(localStorage.getItem("fabula-reglages"))||{})}catch(e){}
 let reduce=REDUIT_OS||REG.reduit;document.body.classList.toggle("reduit",reduce);
 const D4=[[1,0],[-1,0],[0,1],[0,-1]],D8=[[1,0],[-1,0],[0,1],[0,-1],[1,1],[-1,1],[1,-1],[-1,-1]];
@@ -145,7 +145,7 @@ function genMap(s){seed=s;rnd=mulberry(s);map=[];
  if(![B,vA,vB,...al].every(p=>seen.has(key(...p))))return null;
  return{A,B,vA,vB,al}}
 
-function newGame(team,opts={}){ME="af";if(!AUTO){fogOn=REG.brouillard;const mb=document.getElementById("mBrouillard");if(mb)mb.textContent=fogOn?"Brouillard : activé":"Brouillard : désactivé"}{const r=document.getElementById("relais");if(r)r.hidden=true}WIN=opts.win||RULES.win;MAXT=opts.maxt||RULES.maxt;const aiT=opts.ai||AKAN,nA=opts.startN??3,nB=opts.aiStartN??3;let g=null,s=Math.floor(Math.random()*99999);for(let i=0;i<60&&!g;i++)g=genMap(s+i*7919);
+function newGame(team,opts={}){ME="af";if(!AUTO)fogOn=true;{const r=document.getElementById("relais");if(r)r.hidden=true}WIN=opts.win||RULES.win;MAXT=opts.maxt||RULES.maxt;const aiT=opts.ai||AKAN,nA=opts.startN??3,nB=opts.aiStartN??3;let g=null,s=Math.floor(Math.random()*99999);for(let i=0;i<60&&!g;i++)g=genMap(s+i*7919);
  altars=g.al.map(([x,y],i)=>({x,y,team:null,v:i===0?2:1}));villages=[{x:g.vA[0],y:g.vA[1],team:"af"},{x:g.vB[0],y:g.vB[1],team:"ak"}];uid=0;parts=[];
  G={turn:1,cur:"af",over:null,units:[],forests:[],opts,diff:opts.diff||DIFF,kills:{af:0,ak:0},teams:{
   af:{off:opts.off??RULES.offDep,fer:0,foyer:{x:g.A[0],y:g.A[1],str:RULES.foyer,max:RULES.foyer,lvl:0},roster:team.slice(nA),nInv:1,recit:false},
@@ -939,8 +939,7 @@ function regRender(){const c=$("regCorps");c.innerHTML="";const el=(t,a={},...k)
  c.append(el("h3",{textContent:"Partie"}),
   ligne("Difficulté par défaut","Modifiable au lancement de chaque partie",seg(Object.entries(DIFFS),diffDef(),v=>{try{localStorage.setItem("fabula-diff",v)}catch(e){}DIFF=v;cloud()})),
   ligne("Vitesse de l'adversaire","Pendant le tour de l'ordinateur",seg([[1,"Normale"],[1.8,"Rapide"],[3,"Très rapide"]],REG.vitesse,v=>{REG.vitesse=v;regSave()})),
-  ligne("Confirmer la fin du tour","Si des unités peuvent encore agir",seg([[true,"Oui"],[false,"Non"]],REG.confirmFin,v=>{REG.confirmFin=v;regSave()})),
-  ligne("Brouillard","On ne voit que ce que ses unités voient",seg([[true,"Activé"],[false,"Désactivé"]],REG.brouillard,v=>{REG.brouillard=v;regSave()})));
+  ligne("Confirmer la fin du tour","Si des unités peuvent encore agir",seg([[true,"Oui"],[false,"Non"]],REG.confirmFin,v=>{REG.confirmFin=v;regSave()})));
  c.append(el("h3",{textContent:"Affichage"}),ligne("Réduire les animations",REDUIT_OS?"Déjà demandé par ton appareil":"Moins de mouvements à l'écran",seg([[false,"Non"],[true,"Oui"]],REG.reduit,v=>{REG.reduit=v;regSave()})));
  const u=window.FabulaCompte&&FabulaCompte.user;
  const bc=el("button",{type:"button",className:"btn2 t-k",textContent:u?"Gérer mon compte":"Se connecter"});bc.onclick=()=>{if(window.FabulaCompte)FabulaCompte.ouvrir()};
@@ -969,7 +968,7 @@ const aideOpen=()=>{$("aide").hidden=false;$("aFerme").focus()};
 $("bAide1").addEventListener("click",aideOpen);$("mAide").addEventListener("click",()=>{$("menu").hidden=true;aideOpen()});
 $("aFerme").addEventListener("click",()=>{$("aide").hidden=true;try{localStorage.setItem("fabula-aide","vue")}catch(e){}});
 $("bMenu").addEventListener("click",()=>{$("menu").hidden=false});$("mReprendre").addEventListener("click",()=>{$("menu").hidden=true});
-$("mBrouillard").addEventListener("click",e=>{fogOn=!fogOn;e.currentTarget.textContent=fogOn?"Brouillard : activé":"Brouillard : désactivé"});
+
 $("mQuitter").addEventListener("click",()=>{$("menu").hidden=true;G=null;if(CAMP){SAGA=CAMP.saga;show("campagne");renderCamp()}else show("titre")});
 $("rejouer").addEventListener("click",()=>{$("fin").hidden=true;const d=!!(G&&G.opts.duo);G=null;if(CAMP)startMission(CAMP);else equipe(d)});
 $("finTitre").addEventListener("click",()=>{$("fin").hidden=true;G=null;show("titre")});
