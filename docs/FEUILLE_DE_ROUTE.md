@@ -38,8 +38,8 @@ Pistes pour plus tard : illustration découpée en plans pour un vrai effet de p
 But : que le terrain compte vraiment dans les choix tactiques.
 
 - ⏳ Fiche « Terrain v3 » à valider ensemble avant de coder (terrains, effets, Légendes concernées, exemples de cartes).
-- ✅ (2a) Coût de déplacement par terrain (piste : plaine 1, forêt/colline/gué 2, rivière arrête, mer profonde et montagne infranchissables).
-- ✅ (2a) Forêt qui cache (vu seulement par un ennemi collé), colline (+1 vision, +1 portée à distance).
+- ✅ (2a) Coût de déplacement par terrain : plaine et savane 1 ; forêt, colline, sable et col 2 ; la rivière arrête l'unité, sauf au gué (1) ; eau, mer et montagne infranchissables.
+- ✅ (2a) Forêt qui cache (vu seulement par un ennemi collé, jusqu'à ce qu'on attaque) ; colline +1 vision pour tous ; gués sur les rivières (les cols viendront surtout avec la 2b).
 - ⏳ Facultés de terrain des Légendes (pistes : Yemoja et Mami Wata sur l'eau peu profonde, Ochosi à l'aise en forêt, Ogun abat la forêt, Asase Yaa et le relief ; plus tard le désert et le Nil pour l'Égypte).
 - ⏳ Génération logique : chaînes de montagnes, rivières des montagnes vers la mer, grandes forêts près de l'eau, gués et cols comme passages obligés.
 - ⏳ Carte équitable (moitié rouge en miroir de la moitié verte, avec variations), indispensable pour le mode 2 joueurs.
