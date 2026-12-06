@@ -52,7 +52,7 @@ let tRes=null,tRun=false;
 const RK="fabula-dev-rules";try{const r=JSON.parse(localStorage.getItem(RK)||"null");if(r)Object.assign(F.RULES,r)}catch(e){}
 const rulesChanged=()=>Object.keys(F.RULES0).some(k=>F.RULES[k]!==F.RULES0[k]);
 const saveRules=()=>{try{rulesChanged()?localStorage.setItem(RK,JSON.stringify(F.RULES)):localStorage.removeItem(RK)}catch(e){}};
-const RDEF=[["win","Ferveur pour gagner",10,99],["maxt","Nombre de tours",5,40],["offDep","Offrandes au départ",0,40],["foyer","Solidité du Foyer",5,60],["foyerUp","Solidité gagnée par renforcement",0,10],["foyerInc","Offrandes du Foyer par tour",0,10],["village","Offrandes par village et par tour",0,6],["soldat","Coût d'un soldat",1,12],["oubli","Tours d'oubli d'une Légende vaincue",1,6],["kill","Ferveur par Légende vaincue",0,6]];
+const RDEF=[["win","Ferveur pour gagner",10,99],["maxt","Nombre de tours",5,40],["offDep","Offrandes au départ",0,40],["foyer","Solidité du Foyer",5,60],["foyerUp","Solidité gagnée par renforcement",0,10],["foyerInc","Offrandes du Foyer par tour",0,10],["village","Offrandes par village et par tour",0,6],["soldat","Coût d'un soldat",1,12],["oubli","Tours d'oubli d'une Légende vaincue",1,6],["kill","Ferveur par Légende vaincue",0,6],["villFer","Villages pour +1 Ferveur par tour (0 = coupé)",0,10]];
 function tRegles(bd){
  bd.append(el("p",{cls:"mut"},"Ces réglages valent pour les prochaines parties lancées dans ce navigateur (parties normales, parties regardées et tests). Les joueurs en ligne ne sont pas concernés."));
  for(const[k,lab,mn,mx]of RDEF){const i=el("input",{type:"number",min:mn,max:mx,value:F.RULES[k]});i.onchange=()=>{const v=Math.max(mn,Math.min(mx,+i.value||0));F.RULES[k]=v;saveRules();render()};

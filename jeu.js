@@ -3,7 +3,7 @@
 "use strict";
 const T=32,S=16,W=26,H=18,M=4;
 // règles réglables (testées en simulation) : sanct = un défenseur sur son autel subit 1 dégât de moins ; kill = Ferveur par Légende vaincue ; offr = Offrande au récit (Offrandes → Ferveur)
-const RULES={sanct:false,kill:2,offr:false,win:40,maxt:15,foyer:15,foyerUp:3,foyerInc:3,village:2,soldat:4,oubli:2,offDep:8};
+const RULES={sanct:false,kill:2,offr:false,win:40,maxt:15,foyer:15,foyerUp:3,foyerInc:3,village:2,soldat:4,oubli:2,offDep:8,villFer:0};
 const RULES0=Object.assign({},RULES);let WIN=40,MAXT=15;let BVW=15,BVH=8.5;
 let zoom=1;const ZOOMS=[0.75,1,1.5,2];
 const P={deep:"#1f3a5f",water:"#2f5d8a",shallow:"#4b86b4",foam:"#9cc3dd",sand:"#d9b56a",sav:"#c89b3c",savD:"#a87b2a",
@@ -278,7 +278,7 @@ function canFound(u){if(u.k||u.acted||G.teams[u.team].off<6)return false;const t
  return!villages.some(v=>cheb(v,u)<=2)&&!["af","ak"].some(t2=>cheb(G.teams[t2].foyer,u)<=2)}
 
 // ---------- effets sur l'état ----------
-const incOf=t=>RULES.foyerInc+G.teams[t].foyer.lvl+RULES.village*villages.filter(v=>v.team===t).length+(t==="ak"&&G.diff==="difficile"?2:0),ferOf=t=>altars.filter(a=>a.team===t).reduce((s0,a)=>s0+a.v,0);
+const incOf=t=>RULES.foyerInc+G.teams[t].foyer.lvl+RULES.village*villages.filter(v=>v.team===t).length+(t==="ak"&&G.diff==="difficile"?2:0),ferOf=t=>altars.filter(a=>a.team===t).reduce((s0,a)=>s0+a.v,0)+(RULES.villFer&&villages.filter(v=>v.team===t).length>=RULES.villFer?1:0);
 function addFer(t,n){if(!n||G.over)return;G.teams[t].fer+=n;if(t==="af")setTimeout(checkGoal,0);if(G.teams[t].fer>=WIN)gameOver(t,t==="af"?`Ta Ferveur atteint ${WIN} : ton récit l'emporte.`:`La Ferveur adverse atteint ${WIN} : le récit adverse l'emporte.`)}
 // ---------- objectifs de mission ----------
 function goalState(){const g=G&&G.opts&&G.opts.goal;if(!g)return null;const na=altars.filter(a=>a.team==="af").length;
