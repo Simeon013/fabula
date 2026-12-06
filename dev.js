@@ -28,7 +28,7 @@ const css=`
 #dv-bar button{font:12px monospace;background:#2a201b;color:#f6ebdc;border:1px solid #6b5444;padding:4px 7px;cursor:pointer}
 #dv-bar button.on{background:#f08a3c;color:#0d0907}
 `;
-document.head.append(el("style",{},css));
+document.head.append(el("style",{},css+"#dv .dv-slots{display:grid;grid-template-columns:1fr 1fr;gap:4px 8px;margin:4px 0 6px}#dv .dv-slots label{display:flex;flex-direction:column;gap:2px;font-size:11px;text-align:left}#dv .dv-slots select{width:100%}"));
 const tab=el("div",{id:"dv-tab",title:"Mode développeur"},"DEV");document.body.append(tab);
 const box=el("div",{id:"dv",hidden:""});document.body.append(box);
 const TABS=["Partie","Regarder","Règles","IA","Stats","Journal","Sagas","Tests"];let cur=localStorage.getItem("fabula-dev-tab")||"Partie",overlay=false;
@@ -71,15 +71,23 @@ let barK="";setInterval(()=>{const on=!!(F.G&&!F.G.over&&(F.AUTO||F.PAUSE)&&!tRu
 // ---------- Regarder une partie IA contre IA ----------
 const PANTH={Orishas:["shango","oya","yemoja","esu","ochosi"],"Orishas (autres)":["ogun","oshun","shango","oya","yemoja"],Akan:["tano","yaa","sasabonsam","anansi","asase"]};
 const styleSel=v=>{const s=el("select");s.append(el("option",{value:""},"équilibrée"));for(const k in F.STYLES)s.append(el("option",{value:k},k+" — "+F.STYLES[k].txt));s.value=v||"";return s};
-const panSel=v=>{const s=el("select");for(const k in PANTH)s.append(el("option",{},k));s.value=v;return s};
+const SUR="Sur mesure";
+function teamPick(st,key){const ps=el("select");for(const k of [...Object.keys(PANTH),SUR])ps.append(el("option",{},k));ps.value=st[key];const slots=el("div",{cls:"dv-slots"});
+ const draw=()=>{slots.innerHTML="";if(ps.value!==SUR)return;const L=st[key+"L"];const ss=[];
+  for(let i=0;i<5;i++){const s=el("select");s.append(el("option",{value:""},i===0?"(choisir)":"(aucune)"));for(const k in F.HEROES)s.append(el("option",{value:k},F.HEROES[k].name));s.value=L[i]||"";
+   s.onchange=()=>{L[i]=s.value;dis()};ss.push(s);slots.append(el("label",{},el("span",{cls:"mut"},i<3?"Carte "+(i+1):"Invoc. "+(i-2)),s))}
+  const dis=()=>{for(const s of ss)for(const o of s.options)o.disabled=!!o.value&&o.value!==s.value&&ss.some(t=>t!==s&&t.value===o.value)};dis()};
+ ps.onchange=()=>{if(ps.value===SUR&&!st[key+"L"])st[key+"L"]=PANTH[st[key]]?PANTH[st[key]].slice():PANTH.Orishas.slice();st[key]=ps.value;draw()};draw();
+ return{node:el("div",{},ps,slots),get:()=>ps.value===SUR?st[key+"L"].filter(Boolean):PANTH[ps.value].slice()}}
+const T={pa:"Orishas",pb:"Akan"};
 let W={pa:"Orishas",pb:"Akan",sa:"",sb:"",diff:"normal",fog:false,spd:1};
-function watch(){F.STRAT.af=W.sa||null;F.STRAT.ak=W.sb||null;F.setFast(false);F.setPause(false);F.setSpd(W.spd);F.setAuto(true);F.setFog(W.fog);box.hidden=true;F.show("partie");F.newGame(PANTH[W.pa].slice(),{ai:PANTH[W.pb].slice(),diff:W.diff})}
+function watch(){F.STRAT.af=W.sa||null;F.STRAT.ak=W.sb||null;F.setFast(false);F.setPause(false);F.setSpd(W.spd);F.setAuto(true);F.setFog(W.fog);box.hidden=true;F.show("partie");F.newGame(W.A.slice(),{ai:W.B.slice(),diff:W.diff})}
 function tRegarder(bd){
  bd.append(el("p",{cls:"mut"},"Lance une partie où l'IA joue les deux camps, à la vitesse que tu veux. Une barre de contrôle apparaît au-dessus du panneau du bas : pause, pas à pas (une action à la fois), vitesse, brouillard, reprendre la main pour jouer le camp vert."));
- const pa=panSel(W.pa),pb=panSel(W.pb),sa=styleSel(W.sa),sb=styleSel(W.sb),df=el("select");for(const k of ["facile","normal","difficile"])df.append(el("option",{},k));df.value=W.diff;
+ const pa=teamPick(W,"pa"),pb=teamPick(W,"pb"),sa=styleSel(W.sa),sb=styleSel(W.sb),df=el("select");for(const k of ["facile","normal","difficile"])df.append(el("option",{},k));df.value=W.diff;
  const fg=el("input",{type:"checkbox"});fg.checked=W.fog;const sp=el("select");for(const v of SPEEDS)sp.append(el("option",{value:v},"×"+v));sp.value=String(W.spd);
- bd.append(el("h4",{},"Camp vert (joue en premier)"),row(pa),row(sa),el("h4",{},"Camp rouge"),row(pb),row(sb),el("h4",{},"Réglages"),row(el("span",{},"Difficulté du camp rouge"),df),row(el("label",{},fg,"Brouillard (vu du camp vert)")),row(el("span",{},"Vitesse"),sp));
- bd.append(row(btn("▶ Lancer la partie",()=>{W={pa:pa.value,pb:pb.value,sa:sa.value,sb:sb.value,diff:df.value,fog:fg.checked,spd:+sp.value};
+ bd.append(el("h4",{},"Camp vert (joue en premier)"),pa.node,row(sa),el("h4",{},"Camp rouge"),pb.node,row(sb),el("h4",{},"Réglages"),row(el("span",{},"Difficulté du camp rouge"),df),row(el("label",{},fg,"Brouillard (vu du camp vert)")),row(el("span",{},"Vitesse"),sp));
+ bd.append(row(btn("▶ Lancer la partie",()=>{const A=pa.get(),B=pb.get();if(!A.length||!B.length)return alert("Choisis au moins une Légende par camp.");Object.assign(W,{A,B,sa:sa.value,sb:sb.value,diff:df.value,fog:fg.checked,spd:+sp.value});
   watch()})));
  if(F.G&&F.AUTO&&!F.G.over)bd.append(el("p",{cls:"ok"},"Une partie IA contre IA est en cours."));}
 
@@ -153,14 +161,14 @@ function tSagas(bd){const d=F.campLoad();
 
 // ---------- Tests ----------
 function tTests(bd){
- const pa=el("select"),pb=el("select");for(const k in PANTH){pa.append(el("option",{},k));pb.append(el("option",{},k))}pb.value="Akan";
+ const pa=teamPick(T,"pa"),pb=teamPick(T,"pb");
  const sa=styleSel(""),sb=styleSel("");
  const df=el("select");for(const k of ["facile","normal","difficile"])df.append(el("option",{},k));df.value="normal";
  const nn=el("select");for(const k of [10,20,50,100])nn.append(el("option",{},String(k)));
  bd.append(el("p",{cls:"mut"},"Fait jouer l'IA contre elle-même. Le camp A joue en premier. La difficulté ne change que le camp B."));
- bd.append(row(el("span",{},"A"),pa,sa),row(el("span",{},"B"),pb,sb),row(el("span",{},"Difficulté"),df,el("span",{},"Parties"),nn));
- const go=btn(tRun?"En cours…":"Lancer",async()=>{if(tRun)return;tRun=true;render();tRes=await runTests(PANTH[pa.value],PANTH[pb.value],df.value,+nn.value,sa.value,sb.value,p=>{const e=$("#dv-prog");if(e)e.textContent=p});tRun=false;render()},tRun);
- bd.append(row(go,tRun?btn("Arrêter",()=>{tStop=true}):null,btn("👁 Regarder une partie",()=>{W=Object.assign({},W,{pa:pa.value,pb:pb.value,sa:sa.value,sb:sb.value,diff:df.value});watch()},tRun),el("span",{id:"dv-prog",cls:"mut"},"")));
+ bd.append(el("h4",{},"Camp A"),pa.node,row(sa),el("h4",{},"Camp B"),pb.node,row(sb),row(el("span",{},"Difficulté"),df,el("span",{},"Parties"),nn));
+ const go=btn(tRun?"En cours…":"Lancer",async()=>{if(tRun)return;tRun=true;render();const A=pa.get(),B=pb.get();if(!A.length||!B.length){tRun=false;render();return alert("Choisis au moins une Légende par camp.")}tRes=await runTests(A,B,df.value,+nn.value,sa.value,sb.value,p=>{const e=$("#dv-prog");if(e)e.textContent=p});tRun=false;render()},tRun);
+ bd.append(row(go,tRun?btn("Arrêter",()=>{tStop=true}):null,btn("👁 Regarder une partie",()=>{const A=pa.get(),B=pb.get();if(!A.length||!B.length)return alert("Choisis au moins une Légende par camp.");Object.assign(W,{A,B,sa:sa.value,sb:sb.value,diff:df.value});watch()},tRun),el("span",{id:"dv-prog",cls:"mut"},"")));
  bd.append(el("p",{cls:"mut"},"« Lancer » joue les parties en accéléré et donne un résumé. « Regarder » lance une seule partie avec ces réglages, à suivre tour par tour (vitesse, pause, pas à pas dans la barre du bas ; plus de réglages dans l'onglet Regarder)."));
  if(tRes)bd.append(resume(tRes));
  bd.append(el("h4",{},"Tournoi des personnalités"),el("p",{cls:"mut"},"Chaque personnalité cochée affronte toutes les autres, avec chaque panthéon et dans chaque ordre (4 configurations par duel). Utilise les règles de l'onglet Règles."));
