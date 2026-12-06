@@ -73,13 +73,14 @@ const PANTH={Orishas:["shango","oya","yemoja","esu","ochosi"],"Orishas (autres)"
 const styleSel=v=>{const s=el("select");s.append(el("option",{value:""},"équilibrée"));for(const k in F.STYLES)s.append(el("option",{value:k},k+" — "+F.STYLES[k].txt));s.value=v||"";return s};
 const panSel=v=>{const s=el("select");for(const k in PANTH)s.append(el("option",{},k));s.value=v;return s};
 let W={pa:"Orishas",pb:"Akan",sa:"",sb:"",diff:"normal",fog:false,spd:1};
+function watch(){F.STRAT.af=W.sa||null;F.STRAT.ak=W.sb||null;F.setFast(false);F.setPause(false);F.setSpd(W.spd);F.setAuto(true);F.setFog(W.fog);box.hidden=true;F.show("partie");F.newGame(PANTH[W.pa].slice(),{ai:PANTH[W.pb].slice(),diff:W.diff})}
 function tRegarder(bd){
  bd.append(el("p",{cls:"mut"},"Lance une partie où l'IA joue les deux camps, à la vitesse que tu veux. Une barre de contrôle apparaît au-dessus du panneau du bas : pause, pas à pas (une action à la fois), vitesse, brouillard, reprendre la main pour jouer le camp vert."));
  const pa=panSel(W.pa),pb=panSel(W.pb),sa=styleSel(W.sa),sb=styleSel(W.sb),df=el("select");for(const k of ["facile","normal","difficile"])df.append(el("option",{},k));df.value=W.diff;
  const fg=el("input",{type:"checkbox"});fg.checked=W.fog;const sp=el("select");for(const v of SPEEDS)sp.append(el("option",{value:v},"×"+v));sp.value=String(W.spd);
  bd.append(el("h4",{},"Camp vert (joue en premier)"),row(pa),row(sa),el("h4",{},"Camp rouge"),row(pb),row(sb),el("h4",{},"Réglages"),row(el("span",{},"Difficulté du camp rouge"),df),row(el("label",{},fg,"Brouillard (vu du camp vert)")),row(el("span",{},"Vitesse"),sp));
  bd.append(row(btn("▶ Lancer la partie",()=>{W={pa:pa.value,pb:pb.value,sa:sa.value,sb:sb.value,diff:df.value,fog:fg.checked,spd:+sp.value};
-  F.STRAT.af=W.sa||null;F.STRAT.ak=W.sb||null;F.setFast(false);F.setPause(false);F.setSpd(W.spd);F.setAuto(true);F.setFog(W.fog);box.hidden=true;F.show("partie");F.newGame(PANTH[W.pa].slice(),{ai:PANTH[W.pb].slice(),diff:W.diff})})));
+  watch()})));
  if(F.G&&F.AUTO&&!F.G.over)bd.append(el("p",{cls:"ok"},"Une partie IA contre IA est en cours."));}
 
 
@@ -156,10 +157,11 @@ function tTests(bd){
  const sa=styleSel(""),sb=styleSel("");
  const df=el("select");for(const k of ["facile","normal","difficile"])df.append(el("option",{},k));df.value="normal";
  const nn=el("select");for(const k of [10,20,50,100])nn.append(el("option",{},String(k)));
- bd.append(el("p",{cls:"mut"},"Fait jouer l'IA contre elle-même, en accéléré, puis résume les parties. Le camp A joue en premier. La difficulté ne change que le camp B."));
+ bd.append(el("p",{cls:"mut"},"Fait jouer l'IA contre elle-même. Le camp A joue en premier. La difficulté ne change que le camp B."));
  bd.append(row(el("span",{},"A"),pa,sa),row(el("span",{},"B"),pb,sb),row(el("span",{},"Difficulté"),df,el("span",{},"Parties"),nn));
  const go=btn(tRun?"En cours…":"Lancer",async()=>{if(tRun)return;tRun=true;render();tRes=await runTests(PANTH[pa.value],PANTH[pb.value],df.value,+nn.value,sa.value,sb.value,p=>{const e=$("#dv-prog");if(e)e.textContent=p});tRun=false;render()},tRun);
- bd.append(row(go,tRun?btn("Arrêter",()=>{tStop=true}):null,el("span",{id:"dv-prog",cls:"mut"},"")));
+ bd.append(row(go,tRun?btn("Arrêter",()=>{tStop=true}):null,btn("👁 Regarder une partie",()=>{W=Object.assign({},W,{pa:pa.value,pb:pb.value,sa:sa.value,sb:sb.value,diff:df.value});watch()},tRun),el("span",{id:"dv-prog",cls:"mut"},"")));
+ bd.append(el("p",{cls:"mut"},"« Lancer » joue les parties en accéléré et donne un résumé. « Regarder » lance une seule partie avec ces réglages, à suivre tour par tour (vitesse, pause, pas à pas dans la barre du bas ; plus de réglages dans l'onglet Regarder)."));
  if(tRes)bd.append(resume(tRes));
  bd.append(el("h4",{},"Tournoi des personnalités"),el("p",{cls:"mut"},"Chaque personnalité cochée affronte toutes les autres, avec chaque panthéon et dans chaque ordre (4 configurations par duel). Utilise les règles de l'onglet Règles."));
  const box2=el("div",{cls:"row"}),cks={};for(const k of ["",...Object.keys(F.STYLES)]){const c=el("input",{type:"checkbox"});c.checked=true;cks[k]=c;box2.append(el("label",{},c,k||"équilibrée"))}bd.append(box2);
