@@ -15,7 +15,11 @@ const $=id=>document.getElementById(id);
 const cv=$("jeu"),ctx=cv.getContext("2d");ctx.imageSmoothingEnabled=false;
 const mini=$("minimap"),mctx=mini.getContext("2d");mini.width=W*M;mini.height=H*M;
 const base=document.createElement("canvas");base.width=W*T;base.height=H*T;const b=base.getContext("2d");
-const reduce=matchMedia("(prefers-reduced-motion: reduce)").matches;
+const REDUIT_OS=matchMedia("(prefers-reduced-motion: reduce)").matches;
+// ---------- paramètres du joueur ----------
+const REG0={vitesse:1,confirmFin:true,brouillard:true,reduit:false,vol:80};
+const REG=Object.assign({},REG0);try{Object.assign(REG,JSON.parse(localStorage.getItem("fabula-reglages"))||{})}catch(e){}
+let reduce=REDUIT_OS||REG.reduit;document.body.classList.toggle("reduit",reduce);
 const D4=[[1,0],[-1,0],[0,1],[0,-1]],D8=[[1,0],[-1,0],[0,1],[0,-1],[1,1],[-1,1],[1,-1],[-1,-1]];
 const key=(x,y)=>x+","+y,man=(a,b2)=>Math.abs(a.x-b2.x)+Math.abs(a.y-b2.y),cheb=(a,b2)=>Math.max(Math.abs(a.x-b2.x),Math.abs(a.y-b2.y));
 let FAST=false,AUTO=false,SPD=1,PAUSE=false,STEP=0;
@@ -141,7 +145,7 @@ function genMap(s){seed=s;rnd=mulberry(s);map=[];
  if(![B,vA,vB,...al].every(p=>seen.has(key(...p))))return null;
  return{A,B,vA,vB,al}}
 
-function newGame(team,opts={}){ME="af";{const r=document.getElementById("relais");if(r)r.hidden=true}WIN=opts.win||RULES.win;MAXT=opts.maxt||RULES.maxt;const aiT=opts.ai||AKAN,nA=opts.startN??3,nB=opts.aiStartN??3;let g=null,s=Math.floor(Math.random()*99999);for(let i=0;i<60&&!g;i++)g=genMap(s+i*7919);
+function newGame(team,opts={}){ME="af";if(!AUTO){fogOn=REG.brouillard;const mb=document.getElementById("mBrouillard");if(mb)mb.textContent=fogOn?"Brouillard : activé":"Brouillard : désactivé"}{const r=document.getElementById("relais");if(r)r.hidden=true}WIN=opts.win||RULES.win;MAXT=opts.maxt||RULES.maxt;const aiT=opts.ai||AKAN,nA=opts.startN??3,nB=opts.aiStartN??3;let g=null,s=Math.floor(Math.random()*99999);for(let i=0;i<60&&!g;i++)g=genMap(s+i*7919);
  altars=g.al.map(([x,y],i)=>({x,y,team:null,v:i===0?2:1}));villages=[{x:g.vA[0],y:g.vA[1],team:"af"},{x:g.vB[0],y:g.vB[1],team:"ak"}];uid=0;parts=[];
  G={turn:1,cur:"af",over:null,units:[],forests:[],opts,diff:opts.diff||DIFF,kills:{af:0,ak:0},teams:{
   af:{off:opts.off??RULES.offDep,fer:0,foyer:{x:g.A[0],y:g.A[1],str:RULES.foyer,max:RULES.foyer,lvl:0},roster:team.slice(nA),nInv:1,recit:false},
@@ -323,7 +327,7 @@ function resumeGame(){const d=loadSave();if(!d)return false;try{genMap(d.seed);W
  computeVis();log("Partie reprise là où tu l'avais laissée.","ok");if(DUO()){updatePanel();relais(ME,()=>debutTour(ME,"Partie reprise"))}else debutTour(ME,"Partie reprise");return true}
  catch(e){console.error(e);clearSave();G=null;return false}}
 function explInit(){const e=[...Array(H)].map(()=>Array(W).fill(0));for(const a of altars)for(const[dx,dy]of[[0,0],...D8])if(inB(a.x+dx,a.y+dy))e[a.y+dy][a.x+dx]=1;return e}
-function startTurn(team){if(G.over)return;G.cur=team;if(human(team)){if(DUO()&&ME!==team){G.expl=G.expl||{};G.expl[ME]=explored;explored=G.expl[team]||explInit()}ME=team}const me=G.teams[team],first=G.turn===1;
+function startTurn(team){if(G.over)return;G.cur=team;if(!AUTO)SPD=human(team)?1:REG.vitesse;if(human(team)){if(DUO()&&ME!==team){G.expl=G.expl||{};G.expl[ME]=explored;explored=G.expl[team]||explInit()}ME=team}const me=G.teams[team],first=G.turn===1;
  for(const u of G.units)u.charme=false;
  for(const f of G.forests)if(f.team===team&&--f.t<=0){map[f.y][f.x].t=f.orig;redraw(f.x,f.y)}G.forests=G.forests.filter(f=>f.t>0);
  for(const u of G.units.filter(u=>u.team===team)){
@@ -679,7 +683,10 @@ function updatePanel(){if(!G)return;const me=G.teams[ME],foe=G.teams[FOE()],my=G
  OBJ=objectif();const hc=hint();const gs=goalState();$("conseil").innerHTML=(gs?`<span class="mis"><b>Mission</b> · ${gs.txt} <i>(${gs.prog})</i></span>`:"")+(OBJ?`<span class="obj" role="button" tabindex="0"><b>Objectif</b> · ${OBJ.t}</span>`:"")+(hc&&(!OBJ||!hc.includes("Fin du tour")||!OBJ.t.includes("Fin du tour"))?`<span class="hc">${hc}</span>`:"");
  const ob=$("conseil").querySelector(".obj");if(ob)ob.onclick=()=>{if(!OBJ)return;if(OBJ.u&&!locked())select(OBJ.u);if(OBJ.foyer&&!locked())selectFoyer(ME);if(OBJ.x!=null)panTo(OBJ.x,OBJ.y)};
  requestAnimationFrame(()=>{const b=$("bas");if(b)$("partie").style.setProperty("--basH",(b.offsetHeight+14)+"px")})}
-$("bFin").addEventListener("click",()=>{if(locked())return;sel=null;selF=null;mode=null;closeInvoc();endTurn(ME)});
+$("bFin").addEventListener("click",()=>{if(locked())return;const fin=()=>{if(locked())return;sel=null;selF=null;mode=null;closeInvoc();endTurn(ME)};
+ const n=live().filter(u=>u.team===ME&&canAct(u)).length;if(REG.confirmFin&&n)demander(`${n===1?"Une unité peut":n+" unités peuvent"} encore agir. Finir le tour quand même ?`,fin,"Finir le tour");else fin()});
+function demander(txt,oui,lOui){const d=$("demande");$("demT").textContent=txt;$("demOui").textContent=lOui||"Oui";d.hidden=false;S_("select");
+ $("demOui").onclick=()=>{d.hidden=true;oui()};$("demNon").onclick=()=>{d.hidden=true};setTimeout(()=>$("demOui").focus(),30)}
 // tiroir d'invocation
 function openInvoc(){const me=G.teams[ME],c=invokeCost(ME);$("invP").innerHTML=`Coût : <b>${c} Offrandes</b> (tu en as ${me.off}). Les suivantes coûteront plus cher. La Légende arrive à côté du Foyer et agit au prochain tour.`;
  const L=$("invList");L.innerHTML="";for(const k of me.roster){const h=HEROES[k],b=document.createElement("button");b.type="button";b.className="inv";b.disabled=me.off<c||!freeNear(me.foyer.x,me.foyer.y);
@@ -911,13 +918,45 @@ const show=id=>{for(const s of ["titre","equipe","partie","campagne","veillee","
 let DIFF="normal";try{DIFF=localStorage.getItem("fabula-diff")||"normal"}catch(e){}
 const DIFFS={facile:"Facile",normal:"Normale",difficile:"Difficile"};
 function titreMaj(){const d=loadSave(),b=$("bReprendre");b.hidden=!d;if(d){const m=d.G.opts.mission&&MISSIONS.find(m=>m.id===d.G.opts.mission);$("bReprendre").querySelector("small").textContent=(m?m.titre:d.G.opts.duo?"2 joueurs":"Partie rapide")+` · tour ${d.G.turn}`}
- $("bDiff1").textContent="Difficulté : "+DIFFS[DIFF]}
+}
 $("bReprendre").addEventListener("click",()=>{S_("select");if(!resumeGame())titreMaj()});
-$("bDiff1").addEventListener("click",()=>{const L=Object.keys(DIFFS);DIFF=L[(L.indexOf(DIFF)+1)%L.length];try{localStorage.setItem("fabula-diff",DIFF)}catch(e){}cloud();S_("select");titreMaj()});
+const diffDef=()=>{try{return localStorage.getItem("fabula-diff")||"normal"}catch(e){return"normal"}};
+function diffMaj(){for(const id of ["eqDiff","camDiff"])$(id).textContent="Difficulté : "+DIFFS[DIFF]}
+for(const id of ["eqDiff","camDiff"])$(id).addEventListener("click",()=>{const L=Object.keys(DIFFS);DIFF=L[(L.indexOf(DIFF)+1)%L.length];S_("select");diffMaj()});
+// menu « Jouer »
+const menuJ=on=>{$("gMain").hidden=on;$("gJouer").hidden=!on;S_("select");setTimeout(()=>$(on?"bCamp":"bMenuJouer").focus(),20)};
+$("bMenuJouer").addEventListener("click",()=>menuJ(true));$("bJRetour").addEventListener("click",()=>menuJ(false));
+// ---------- écran Paramètres ----------
+function regSave(){try{localStorage.setItem("fabula-reglages",JSON.stringify(REG))}catch(e){}reduce=REDUIT_OS||REG.reduit;document.body.classList.toggle("reduit",reduce);if(window.SFX&&SFX.setVol)SFX.setVol(REG.vol/100)}
+function regOuvrir(){$("reglages").hidden=false;regRender();S_("select")}
+function regRender(){const c=$("regCorps");c.innerHTML="";const el=(t,a={},...k)=>{const e=document.createElement(t);for(const[x,v]of Object.entries(a))e[x]=v;for(const q of k)if(q!=null)e.append(q);return e};
+ const seg=(opts,val,set)=>{const d=el("div",{className:"seg"});for(const[v,l]of opts){const b=el("button",{type:"button",textContent:l});b.setAttribute("aria-pressed",String(v===val));b.onclick=()=>{set(v);S_("select");regRender()};d.append(b)}return d};
+ const ligne=(lab,sub,ctl)=>el("div",{className:"reg-l"},el("span",{},lab,sub?el("small",{textContent:sub}):null),ctl);
+ const son=!window.SFX||SFX.on;
+ c.append(el("h3",{textContent:"Son"}),ligne("Effets sonores",null,seg([[true,"Activés"],[false,"Coupés"]],son,v=>{if(window.SFX)SFX.on=v;sonTxt()})));
+ const rg=el("input",{type:"range",min:0,max:100,step:5,value:REG.vol});rg.setAttribute("aria-label","Volume");rg.oninput=()=>{REG.vol=+rg.value;regSave()};rg.onchange=()=>S_("select");
+ c.append(ligne("Volume",null,rg));
+ c.append(el("h3",{textContent:"Partie"}),
+  ligne("Difficulté par défaut","Modifiable au lancement de chaque partie",seg(Object.entries(DIFFS),diffDef(),v=>{try{localStorage.setItem("fabula-diff",v)}catch(e){}DIFF=v;cloud()})),
+  ligne("Vitesse de l'adversaire","Pendant le tour de l'ordinateur",seg([[1,"Normale"],[1.8,"Rapide"],[3,"Très rapide"]],REG.vitesse,v=>{REG.vitesse=v;regSave()})),
+  ligne("Confirmer la fin du tour","Si des unités peuvent encore agir",seg([[true,"Oui"],[false,"Non"]],REG.confirmFin,v=>{REG.confirmFin=v;regSave()})),
+  ligne("Brouillard","On ne voit que ce que ses unités voient",seg([[true,"Activé"],[false,"Désactivé"]],REG.brouillard,v=>{REG.brouillard=v;regSave()})));
+ c.append(el("h3",{textContent:"Affichage"}),ligne("Réduire les animations",REDUIT_OS?"Déjà demandé par ton appareil":"Moins de mouvements à l'écran",seg([[false,"Non"],[true,"Oui"]],REG.reduit,v=>{REG.reduit=v;regSave()})));
+ const u=window.FabulaCompte&&FabulaCompte.user;
+ const bc=el("button",{type:"button",className:"btn2 t-k",textContent:u?"Gérer mon compte":"Se connecter"});bc.onclick=()=>{if(window.FabulaCompte)FabulaCompte.ouvrir()};
+ c.append(el("h3",{textContent:"Compte"}),ligne(u?"Connecté : "+(u.email||u.displayName||"joueur"):"Pas connecté",u?"Ta progression est sauvegardée en ligne":"Facultatif : garde ta progression sur tous tes appareils",bc));
+ const b1=el("button",{type:"button",className:"btn2 t-k",textContent:"Effacer la partie en cours"});b1.disabled=!loadSave();b1.onclick=()=>demander("Effacer la partie en cours ? Elle ne pourra pas être reprise.",()=>{clearSave();titreMaj();regOuvrir()},"Effacer");
+ const b2=el("button",{type:"button",className:"btn2 t-k",textContent:"Remettre les sagas à zéro"});b2.onclick=()=>demander("Remettre toute la progression des sagas à zéro (étoiles et sagas débloquées) ? C'est définitif.",()=>{campSave({});regOuvrir()},"Tout effacer");
+ c.append(el("h3",{textContent:"Données"}),el("div",{className:"reg-act"},b1,b2))}
+$("bRegl").addEventListener("click",regOuvrir);
+$("regFermer").addEventListener("click",()=>{$("reglages").hidden=true;S_("select")});
+$("reglages").addEventListener("click",e=>{if(e.target.id==="reglages")$("reglages").hidden=true});
+window.addEventListener("fabula-compte",()=>{if(!$("reglages").hidden)regRender()});
+addEventListener("keydown",e=>{if(e.key==="Escape"){if(!$("demande").hidden)$("demande").hidden=true;else if(!$("reglages").hidden)$("reglages").hidden=true}});
 window.addEventListener("fabula-synchro",()=>{try{DIFF=localStorage.getItem("fabula-diff")||DIFF}catch(e){}titreMaj();if(!$("sagas").hidden)renderSagas()});
-const sonTxt=()=>{const on=!window.SFX||SFX.on;$("bSon1").textContent=$("mSon").textContent=on?"Son : activé":"Son : coupé"};sonTxt();
-for(const id of ["bSon1","mSon"])$(id).addEventListener("click",()=>{if(window.SFX)SFX.toggle();sonTxt()});
-let DUOP=false;function equipe(duo){DUOP=duo;const q=s=>document.querySelector("#equipe "+s);
+const sonTxt=()=>{const on=!window.SFX||SFX.on;$("mSon").textContent=on?"Son : activé":"Son : coupé"};sonTxt();
+$("mSon").addEventListener("click",()=>{if(window.SFX)SFX.toggle();sonTxt()});
+let DUOP=false;function equipe(duo){DUOP=duo;DIFF=diffDef();diffMaj();$("eqDiff").hidden=duo;const q=s=>document.querySelector("#equipe "+s);
  q("h2").textContent=duo?"Joueur vert : choisis tes 5 Légendes":"Choisis tes 5 Légendes";
  q("p").textContent=duo?"Mode 2 joueurs sur le même appareil. Le joueur vert joue les Orishas et commence. Les 3 premières Légendes choisies entrent en jeu, les 2 autres attendent au Foyer.":"Les 3 premières choisies entrent en jeu avec toi. Les 2 autres attendent au Foyer : tu les invoqueras avec des Offrandes.";
  q(".vs").textContent=duo?`En face, le joueur rouge : les Akan (Tano, Yaa Asantewaa, Sasabonsam, Anansi, Asase Yaa). Il joue en second, alors il commence avec +${DUO_BONUS} Offrandes.`:"En face, l'ordinateur : Tano, Yaa Asantewaa, Sasabonsam, Anansi, Asase Yaa (Akan)";
@@ -1065,7 +1104,7 @@ function campFin(win){const m=CAMP,d=campLoad(),before=SAGAS.filter(sg=>sagaOpen
   if(i<m.chap.missions.length-1){campNext=m.chap.missions[i+1];$("finCamp").textContent="Mission suivante"}else $("finCamp").textContent=nouv.length?"Voir les sagas":"Retour à la saga"}
  else{$("finT").textContent="Mission échouée";$("finCamp").textContent="Retour à la saga"}}
 $("finCamp").addEventListener("click",()=>{$("fin").hidden=true;G=null;if(campNext)startVeillee(campNext);else if($("finCamp").textContent==="Voir les sagas"){show("sagas");renderSagas()}else{show("campagne");renderCamp()}});
-$("bCamp").addEventListener("click",()=>{S_("select");show("sagas");renderSagas()});
+$("bCamp").addEventListener("click",()=>{S_("select");DIFF=diffDef();diffMaj();show("sagas");renderSagas()});
 $("camRetour").addEventListener("click",()=>{show("sagas");renderSagas()});
 $("sagaRetour").addEventListener("click",()=>show("titre"));
 picks=["shango","oya","yemoja","esu","ochosi"];

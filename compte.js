@@ -55,8 +55,10 @@ const bouton = (txt, f, cls = "btn2 t-k") => h("button", { type: "button", cls, 
 const nomDe = u => (u.displayName || u.email || "joueur").split(/[ @]/)[0];
 
 function majBouton() {
-  const b = $("bCompte"); if (!b) return;
-  b.textContent = etat === "indispo" ? "Compte : hors ligne" : user ? "Compte : " + nomDe(user) + " ✓" : "Compte : se connecter";
+  const txt = etat === "indispo" ? "Compte : hors ligne" : user ? "Compte : " + nomDe(user) + " ✓" : "Compte : se connecter";
+  const b = $("bCompte"); if (b) b.textContent = txt;
+  const ic = $("bCompteIco"); if (ic) { ic.classList.toggle("on", !!user); ic.title = ic.ariaLabel = txt; ic.setAttribute("aria-label", txt) }
+  window.dispatchEvent(new Event("fabula-compte"));
 }
 function ouvrir() { box.hidden = false; dessiner() }
 function fermer() { box.hidden = true; msg = "" }
@@ -179,7 +181,7 @@ function change() { if (!user) return; clearTimeout(timer); timer = setTimeout(e
 document.addEventListener("visibilitychange", () => { if (document.hidden && timer) envoyer() });
 
 window.FabulaCompte = { change, ouvrir, get user() { return user } };
-const b0 = $("bCompte"); if (b0) b0.addEventListener("click", ouvrir);
+for (const id of ["bCompte", "bCompteIco"]) { const b0 = $(id); if (b0) b0.addEventListener("click", ouvrir) }
 majBouton();
 
 // ---------- démarrage ----------

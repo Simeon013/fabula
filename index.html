@@ -52,7 +52,7 @@ canvas{image-rendering:pixelated}
 #bReprendre{flex-direction:column;gap:0}#bReprendre small{font-size:.72rem;font-weight:400;opacity:.85}
 .btn2.big{font-size:1.35rem;min-height:56px}
 @media (max-height:520px) and (orientation:landscape){.titre-box{grid-template-columns:repeat(2,auto);gap:8px 12px;align-self:center;margin:0}
- .titre-box #logo,.titre-box .sous{grid-column:1/-1}#logo{width:min(48vw,340px)}.sous{margin:0 0 4px}.titre-box .btn2{min-width:210px}.titre-box .btn2.big{font-size:1rem}.credit{display:none}}
+ .titre-box #logo,.titre-box .sous{grid-column:1/-1}#bReprendre[hidden]+#bMenuJouer{grid-column:1/-1}#logo{width:min(48vw,340px)}.sous{margin:0 0 4px}.titre-box .btn2{min-width:210px}.titre-box .btn2.big{font-size:1rem}.credit{display:none}}
 .credit{position:absolute;bottom:max(10px,env(safe-area-inset-bottom));left:0;right:0;text-align:center;margin:0;font-size:.8rem;color:var(--doux)}
 /* ---------- choix d'équipe ---------- */
 #equipe{display:grid;place-items:center;padding:16px;background:radial-gradient(ellipse at 50% 120%,#3a1d10,var(--fond) 60%)}
@@ -258,6 +258,27 @@ img.griot{width:clamp(110px,22vw,190px);height:auto;aspect-ratio:1;image-renderi
 #relais .rel-box{max-width:420px;width:100%;text-align:center;padding:22px 20px}
 #relais h2{margin:0;font-size:clamp(1.6rem,6vw,2.2rem)}#relais.t-af h2{color:#7fe0b8}#relais.t-ak h2{color:#ff9b80}
 #relais .rel-p{margin:2px 0 14px;opacity:.8}#relais p{line-height:1.5}#relais .btn2{margin-top:10px;min-width:0;width:100%}
+#titreFx{position:absolute;inset:0;width:100%;height:100%;display:block}
+#titre.anim{background:#0d0907}#titre.anim::before{display:none}
+.grp{display:contents}.grp[hidden]{display:none}
+.titre-box .btn2 small{display:block;font-size:.68rem;font-weight:400;opacity:.8}
+#gJouer .btn2{flex-direction:column;gap:0}
+#logo{animation:flotte 6s ease-in-out infinite}@keyframes flotte{50%{transform:translateY(-5px)}}
+body.reduit #logo{animation:none}
+.cpt-ico{position:absolute;top:max(12px,env(safe-area-inset-top));right:max(12px,env(safe-area-inset-right));min-width:0!important;width:52px;height:48px;padding:0!important;display:grid;place-items:center;z-index:2}
+.cpt-ico.on::after{content:"";position:absolute;right:7px;bottom:8px;width:9px;height:9px;background:#5fd38a;box-shadow:0 0 0 2px #0d0907}
+#reglages,#demande{position:fixed;z-index:40}
+.regbox{width:min(520px,100%);max-height:calc(100vh - 32px)}
+.regbox h3{margin:14px 0 6px;font-size:1rem;color:var(--or)}.regbox h3:first-child{margin-top:0}
+.reg-l{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin:6px 0}
+.reg-l>span{flex:1 1 140px}.reg-l small{display:block;opacity:.7;font-size:.75rem}
+.seg{display:flex;gap:4px;flex-wrap:wrap}.seg button{font:inherit;font-size:.82rem;padding:6px 10px;border-radius:4px;border:2px solid #6b5038;background:#1a110c;color:var(--texte);cursor:pointer}
+.seg button[aria-pressed="true"]{background:var(--or);border-color:var(--or);color:#1a110c;font-weight:700}
+.reg-l input[type=range]{flex:1 1 160px;accent-color:#f08a3c}
+.reg-act{display:flex;gap:8px;flex-wrap:wrap}.reg-act .btn2{min-width:0;flex:1 1 200px;font-size:.85rem}
+.regbox>.btn2{justify-self:end;min-width:0}
+.dembox{width:min(420px,100%);text-align:center}.dem-b{display:flex;gap:8px;justify-content:center;flex-wrap:wrap}.dem-b .btn2{min-width:0;flex:1 1 140px}
+.eq-diff{min-width:0!important}
 </style>
 </head>
 <body>
@@ -266,15 +287,20 @@ img.griot{width:clamp(110px,22vw,190px);height:auto;aspect-ratio:1;image-renderi
   <div class="titre-box">
    <canvas id="logo" aria-label="Fabula"></canvas>
    <p class="sous">Mythes et Légendes</p>
-   <button type="button" class="btn2 t-a big" id="bReprendre" hidden>Reprendre<small></small></button>
-   <button type="button" class="btn2 t-a big" id="bCamp">Les sagas</button>
-   <button type="button" class="btn2 t-o" id="bJouer">Partie rapide</button>
-   <button type="button" class="btn2 t-o" id="bDuo">2 joueurs</button>
-   <button type="button" class="btn2 t-k" id="bAide1">Comment jouer</button>
-   <button type="button" class="btn2 t-k" id="bDiff1">Difficulté : Normale</button>
-   <button type="button" class="btn2 t-k" id="bSon1">Son : activé</button>
-   <button type="button" class="btn2 t-k" id="bCompte">Compte : se connecter</button>
+   <div class="grp" id="gMain">
+    <button type="button" class="btn2 t-a big" id="bReprendre" hidden>Reprendre<small></small></button>
+    <button type="button" class="btn2 t-a big" id="bMenuJouer">Jouer</button>
+    <button type="button" class="btn2 t-k" id="bRegl">Paramètres</button>
+    <button type="button" class="btn2 t-k" id="bAide1">Comment jouer</button>
+   </div>
+   <div class="grp" id="gJouer" hidden>
+    <button type="button" class="btn2 t-a big" id="bCamp">Les sagas<small>L'histoire de chaque panthéon</small></button>
+    <button type="button" class="btn2 t-o" id="bJouer">Partie rapide<small>Contre l'ordinateur</small></button>
+    <button type="button" class="btn2 t-o" id="bDuo">2 joueurs<small>Sur le même appareil</small></button>
+    <button type="button" class="btn2 t-k" id="bJRetour">Retour</button>
+   </div>
   </div>
+  <button type="button" class="btn2 t-k cpt-ico" id="bCompteIco" aria-label="Compte" title="Compte"><svg viewBox="0 0 12 12" width="22" height="22" shape-rendering="crispEdges" aria-hidden="true"><rect x="4" y="1" width="4" height="4" fill="currentColor"/><rect x="3" y="2" width="6" height="2" fill="currentColor"/><rect x="2" y="7" width="8" height="1" fill="currentColor"/><rect x="1" y="8" width="10" height="3" fill="currentColor"/></svg></button>
   <p class="credit">Prototype · Sagas des Orishas et des Akan · <a href="confidentialite.html">Confidentialité</a></p>
  </section>
 
@@ -291,7 +317,7 @@ img.griot{width:clamp(110px,22vw,190px);height:auto;aspect-ratio:1;image-renderi
    <img id="camBan" alt="">
    <div class="cam-head"><div><h2 id="camNom">Saga</h2><p id="camIntro"></p></div><span id="camEt" class="ban2">0 ★</span></div>
    <div id="camList" class="cam-list"></div>
-   <div class="cam-foot"><span class="cercle-l">Ton cercle</span><span id="camCercle" class="cercle"></span><button type="button" class="btn2 t-k" id="camRetour">Retour</button></div>
+   <div class="cam-foot"><span class="cercle-l">Ton cercle</span><span id="camCercle" class="cercle"></span><button type="button" class="btn2 t-k eq-diff" id="camDiff" title="Difficulté des missions">Normale</button><button type="button" class="btn2 t-k" id="camRetour">Retour</button></div>
   </div>
  </section>
 
@@ -312,7 +338,7 @@ img.griot{width:clamp(110px,22vw,190px);height:auto;aspect-ratio:1;image-renderi
    <div id="pickInfo" class="pick-info"></div>
    <div class="eq-row">
     <span class="vs">En face, l'ordinateur : Tano, Yaa Asantewaa, Sasabonsam, Anansi, Asase Yaa (Akan)</span>
-    <span style="display:flex;gap:8px"><button type="button" class="btn2 t-k" id="bRetour">Retour</button><button type="button" class="btn2 t-a" id="commencer">Au combat</button></span>
+    <span style="display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end"><button type="button" class="btn2 t-k eq-diff" id="eqDiff" title="Difficulté de cette partie">Normale</button><button type="button" class="btn2 t-k" id="bRetour">Retour</button><button type="button" class="btn2 t-a" id="commencer">Au combat</button></span>
    </div>
   </div>
  </section>
@@ -370,6 +396,9 @@ img.griot{width:clamp(110px,22vw,190px);height:auto;aspect-ratio:1;image-renderi
 </div>
 <script src="v2.js"></script>
 <script src="sfx.js"></script>
+<div id="reglages" class="voile" hidden><div class="panel2 vbox regbox" role="dialog" aria-labelledby="regT"><h2 id="regT">Paramètres</h2><div id="regCorps"></div><button type="button" class="btn2 t-a" id="regFermer">Fermer</button></div></div>
+<div id="demande" class="voile" hidden><div class="panel2 vbox dembox" role="alertdialog"><p id="demT"></p><div class="dem-b"><button type="button" class="btn2 t-k" id="demNon">Annuler</button><button type="button" class="btn2 t-a" id="demOui">Oui</button></div></div></div>
+<script src="titre.js"></script>
 <script src="jeu.js"></script>
 <script type="module" src="compte.js"></script>
 </body>

@@ -21,19 +21,17 @@ Légende : ✅ fait · 🔨 en cours · ⏳ à faire · ❓ décision à prendre
 
 ---
 
-## Étape 1 · Écran titre et menus 🔨
+## Étape 1 · Écran titre et menus ✅ (à valider en jouant)
 
 But : un écran titre vivant et un menu simple, avec des Paramètres.
 
-- ⏳ Animer l'écran titre en code : braises qui montent, lueur du feu, étoiles qui scintillent, constellations qui se dessinent, fumée.
-- ⏳ Regrouper les boutons : Reprendre · Jouer (Sagas / Partie rapide / 2 joueurs) · Paramètres · Comment jouer · Compte (petit, dans un coin).
-- ⏳ Écran Paramètres : son, difficulté par défaut, vitesse des animations de l'adversaire, confirmation de fin de tour, brouillard, réduire les animations, effacer les données.
-- ⏳ Choix de la difficulté au lancement de chaque partie (pré-réglée sur celle des Paramètres).
+- ✅ Écran titre animé en code (titre.js) : braises et lueur du feu, fumée, étoiles qui scintillent, étoiles filantes, constellations qui se dessinent tour à tour, léger mouvement de caméra, logo qui flotte.
+- ✅ Menu : Reprendre · Jouer (Les sagas / Partie rapide / 2 joueurs) · Paramètres · Comment jouer ; icône Compte dans le coin (point vert si connecté).
+- ✅ Paramètres : effets sonores et volume ; difficulté par défaut, vitesse de l'adversaire, confirmation de fin de tour, brouillard ; réduire les animations ; compte ; effacer la partie en cours, remettre les sagas à zéro.
+- ✅ Difficulté choisie au lancement (écran de choix des Légendes et écran d'une saga), pré-réglée sur la difficulté par défaut.
 
-Décisions de l'étape :
-- ❓ Quels effets d'animation garder (et jusqu'où aller : effets en code seulement, ou illustration découpée en plans plus tard).
-- ❓ Organisation exacte du menu (sous-menu « Jouer » ou boutons séparés).
-- ❓ Liste finale des paramètres.
+Décisions prises : tous les effets d'animation ; sous-menu « Jouer » ; compte dans le coin ET dans les Paramètres ; difficulté au lancement + défaut dans les Paramètres.
+Pistes pour plus tard : illustration découpée en plans pour un vrai effet de profondeur ; musique d'ambiance (étape 5) avec son volume.
 
 ## Étape 2 · Terrain v3 et nouvelle génération de carte ⏳
 

@@ -3,7 +3,8 @@
 (function(){
 let ac=null,master=null,on=true,noiseBuf=null;
 try{on=localStorage.getItem("fabula-son")!=="off"}catch(e){}
-function ctx(){if(!ac){const C=window.AudioContext||window.webkitAudioContext;if(!C)return null;ac=new C();master=ac.createGain();master.gain.value=.55;
+let vol=1;try{const v=JSON.parse(localStorage.getItem("fabula-reglages")||"{}").vol;if(v!=null)vol=v/100}catch(e){}
+function ctx(){if(!ac){const C=window.AudioContext||window.webkitAudioContext;if(!C)return null;ac=new C();master=ac.createGain();master.gain.value=.55*vol;
   const comp=ac.createDynamicsCompressor();master.connect(comp);comp.connect(ac.destination);
   noiseBuf=ac.createBuffer(1,ac.sampleRate*2,ac.sampleRate);const d=noiseBuf.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1}
  if(ac.state==="suspended")ac.resume();return ac}
@@ -68,7 +69,8 @@ const UI={
 function at(d){return ac.currentTime+(d||0)/1000}
 const run=(fn,d)=>{if(!on||!ctx()||!fn)return;try{fn(at(d))}catch(e){}};
 window.SFX={
- get on(){return on},
+ get on(){return on},set on(v){on=!!v;try{localStorage.setItem("fabula-son",on?"on":"off")}catch(e){}},
+ setVol(v){vol=v;if(master)master.gain.value=.55*vol},
  toggle(){on=!on;try{localStorage.setItem("fabula-son",on?"on":"off")}catch(e){}if(on)run(UI.select);return on},
  attaque(k,ranged){const a=ARME[(L[k]||{}).arme||"lourd"];if(ranged){run(a,380);run(t=>flecheVol(t,.4),400)}else run(a,300)},
  touche(k,d){const v=(L[k]||{}).voix||{f:140,vowel:"a"};run(t=>impact(t,true),d||0);run(t=>voice(t,v),(d||0)+40)},
