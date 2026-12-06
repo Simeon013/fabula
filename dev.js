@@ -20,11 +20,18 @@ const css=`
 #dv .log div{border-bottom:1px solid #2e2520;padding:2px 0}#dv .log .ak{color:#ff9b80}
 #dv canvas{width:100%;background:#0d0907;border:1px solid #4a3a30}
 #dv .ok{color:#8fe08a}#dv .ko{color:#ff9b80}
+#dv label{display:flex;gap:6px;align-items:center}#dv input[type=number]{width:64px}
+#dv .warn{background:#5a2a1a;border:1px solid #d4553a;padding:5px 7px;margin-bottom:8px}
+#dv-bar{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(var(--basH,150px) + 8px);z-index:8999;display:flex;gap:4px;align-items:center;flex-wrap:wrap;justify-content:center;max-width:96vw;background:#1a1412ee;border:2px solid #f08a3c;padding:5px 7px;font:12px monospace;color:#f6ebdc}
+#dv-bar[hidden]{display:none}
+@media (max-width:600px){#dv-bar{flex-wrap:nowrap;overflow-x:auto;justify-content:flex-start;padding:4px;gap:3px}#dv-bar b{display:none}#dv-bar button{padding:4px 5px;flex:none}}
+#dv-bar button{font:12px monospace;background:#2a201b;color:#f6ebdc;border:1px solid #6b5444;padding:4px 7px;cursor:pointer}
+#dv-bar button.on{background:#f08a3c;color:#0d0907}
 `;
 document.head.append(el("style",{},css));
 const tab=el("div",{id:"dv-tab",title:"Mode développeur"},"DEV");document.body.append(tab);
 const box=el("div",{id:"dv",hidden:""});document.body.append(box);
-const TABS=["Partie","IA","Stats","Journal","Sagas","Tests"];let cur=localStorage.getItem("fabula-dev-tab")||"Partie",overlay=false;
+const TABS=["Partie","Regarder","Règles","IA","Stats","Journal","Sagas","Tests"];let cur=localStorage.getItem("fabula-dev-tab")||"Partie",overlay=false;
 tab.onclick=()=>{box.hidden=!box.hidden;if(!box.hidden)render()};
 const need=()=>{if(!F.G){return el("p",{cls:"mut"},"Lance une partie pour utiliser cet onglet.")}return null};
 const upd=()=>{try{F.computeVis();F.updatePanel()}catch(e){}render()};
@@ -37,7 +44,44 @@ function render(){
  box.append(el("header",{},el("b",{},"Mode développeur"),btn("Couper le mode dev",()=>{try{localStorage.setItem("fabula-dev","0")}catch(e){}location.href=location.pathname}),btn("✕",()=>{box.hidden=true})));
  const nav=el("nav");for(const t of TABS){const b=btn(t,()=>{cur=t;try{localStorage.setItem("fabula-dev-tab",t)}catch(e){}render()});if(t===cur)b.className="on";nav.append(b)}box.append(nav);
  const bd=el("div",{cls:"bd"});box.append(bd);
- ({Partie:tPartie,IA:tIA,Stats:tStats,Journal:tJournal,Sagas:tSagas,Tests:tTests})[cur](bd)}
+ if(rulesChanged())bd.append(el("div",{cls:"warn"},"Règles modifiées (onglet Règles) : elles s'appliquent aux nouvelles parties dans ce navigateur."));
+ ({Partie:tPartie,Regarder:tRegarder,"Règles":tRegles,IA:tIA,Stats:tStats,Journal:tJournal,Sagas:tSagas,Tests:tTests}[cur]||tPartie)(bd)}
+
+let tRes=null,tRun=false;
+// ---------- règles réglables (gardées dans ce navigateur) ----------
+const RK="fabula-dev-rules";try{const r=JSON.parse(localStorage.getItem(RK)||"null");if(r)Object.assign(F.RULES,r)}catch(e){}
+const rulesChanged=()=>Object.keys(F.RULES0).some(k=>F.RULES[k]!==F.RULES0[k]);
+const saveRules=()=>{try{rulesChanged()?localStorage.setItem(RK,JSON.stringify(F.RULES)):localStorage.removeItem(RK)}catch(e){}};
+const RDEF=[["win","Ferveur pour gagner",10,99],["maxt","Nombre de tours",5,40],["offDep","Offrandes au départ",0,40],["foyer","Solidité du Foyer",5,60],["foyerUp","Solidité gagnée par renforcement",0,10],["foyerInc","Offrandes du Foyer par tour",0,10],["village","Offrandes par village et par tour",0,6],["soldat","Coût d'un soldat",1,12],["oubli","Tours d'oubli d'une Légende vaincue",1,6],["kill","Ferveur par Légende vaincue",0,6]];
+function tRegles(bd){
+ bd.append(el("p",{cls:"mut"},"Ces réglages valent pour les prochaines parties lancées dans ce navigateur (parties normales, parties regardées et tests). Les joueurs en ligne ne sont pas concernés."));
+ for(const[k,lab,mn,mx]of RDEF){const i=el("input",{type:"number",min:mn,max:mx,value:F.RULES[k]});i.onchange=()=>{const v=Math.max(mn,Math.min(mx,+i.value||0));F.RULES[k]=v;saveRules();render()};
+  bd.append(row(el("label",{},i,lab+(F.RULES[k]!==F.RULES0[k]?` (normal : ${F.RULES0[k]})`:""))))}
+ for(const[k,lab]of [["sanct","Sanctuaire : une unité sur son propre autel subit 1 dégât de moins"],["offr","Offrande au récit : 8 Offrandes → +2 Ferveur, 1 fois par tour"]]){const c=el("input",{type:"checkbox"});c.checked=!!F.RULES[k];c.onchange=()=>{F.RULES[k]=c.checked;saveRules();render()};bd.append(row(el("label",{},c,lab)))}
+ bd.append(row(btn("Revenir aux règles normales",()=>{Object.assign(F.RULES,F.RULES0);saveRules();render()})));}
+
+// ---------- barre de contrôle (vitesse, pause, pas à pas) ----------
+const bar=el("div",{id:"dv-bar",hidden:""});document.body.append(bar);
+const SPEEDS=[.25,.5,1,2,4,8];
+function drawBar(){bar.innerHTML="";bar.append(el("b",{},"IA contre IA"),btn(F.PAUSE?"▶ Reprendre":"⏸ Pause",()=>{F.setPause(!F.PAUSE);drawBar()}),btn("⏭ Pas",()=>{F.setPause(true);F.step();drawBar()}));
+ for(const v of SPEEDS){const b=btn("×"+v,()=>{F.setSpd(v);drawBar()});if(F.SPD===v)b.className="on";bar.append(b)}
+ bar.append(btn(F.fog?"Brouillard ✓":"Brouillard ✗",()=>{F.setFog(!F.fog);try{F.computeVis()}catch(e){}drawBar()}),btn("Prendre la main",()=>{F.setAuto(false);F.setPause(false);drawBar()}),btn("Arrêter",()=>{F.setAuto(false);F.setPause(false);if(F.G&&!F.G.over)F.gameOver(null,"Partie arrêtée (mode développeur).")}))}
+let barK="";setInterval(()=>{const on=!!(F.G&&!F.G.over&&(F.AUTO||F.PAUSE)&&!tRun);bar.hidden=!on;const k=[on,F.PAUSE,F.SPD,F.fog,F.AUTO].join();if(on&&k!==barK)drawBar();barK=k},300);
+
+// ---------- Regarder une partie IA contre IA ----------
+const PANTH={Orishas:["shango","oya","yemoja","esu","ochosi"],"Orishas (autres)":["ogun","oshun","shango","oya","yemoja"],Akan:["tano","yaa","sasabonsam","anansi","asase"]};
+const styleSel=v=>{const s=el("select");s.append(el("option",{value:""},"équilibrée"));for(const k in F.STYLES)s.append(el("option",{value:k},k+" — "+F.STYLES[k].txt));s.value=v||"";return s};
+const panSel=v=>{const s=el("select");for(const k in PANTH)s.append(el("option",{},k));s.value=v;return s};
+let W={pa:"Orishas",pb:"Akan",sa:"",sb:"",diff:"normal",fog:false,spd:1};
+function tRegarder(bd){
+ bd.append(el("p",{cls:"mut"},"Lance une partie où l'IA joue les deux camps, à la vitesse que tu veux. Une barre de contrôle apparaît au-dessus du panneau du bas : pause, pas à pas (une action à la fois), vitesse, brouillard, reprendre la main pour jouer le camp vert."));
+ const pa=panSel(W.pa),pb=panSel(W.pb),sa=styleSel(W.sa),sb=styleSel(W.sb),df=el("select");for(const k of ["facile","normal","difficile"])df.append(el("option",{},k));df.value=W.diff;
+ const fg=el("input",{type:"checkbox"});fg.checked=W.fog;const sp=el("select");for(const v of SPEEDS)sp.append(el("option",{value:v},"×"+v));sp.value=String(W.spd);
+ bd.append(el("h4",{},"Camp vert (joue en premier)"),row(pa),row(sa),el("h4",{},"Camp rouge"),row(pb),row(sb),el("h4",{},"Réglages"),row(el("span",{},"Difficulté du camp rouge"),df),row(el("label",{},fg,"Brouillard (vu du camp vert)")),row(el("span",{},"Vitesse"),sp));
+ bd.append(row(btn("▶ Lancer la partie",()=>{W={pa:pa.value,pb:pb.value,sa:sa.value,sb:sb.value,diff:df.value,fog:fg.checked,spd:+sp.value};
+  F.STRAT.af=W.sa||null;F.STRAT.ak=W.sb||null;F.setFast(false);F.setPause(false);F.setSpd(W.spd);F.setAuto(true);F.setFog(W.fog);box.hidden=true;F.show("partie");F.newGame(PANTH[W.pa].slice(),{ai:PANTH[W.pb].slice(),diff:W.diff})})));
+ if(F.G&&F.AUTO&&!F.G.over)bd.append(el("p",{cls:"ok"},"Une partie IA contre IA est en cours."));}
+
 
 // ---------- Partie ----------
 function tPartie(bd){const n=need();if(n)return bd.append(n);const G=F.G,A=G.teams.af,K=G.teams.ak;
@@ -107,21 +151,41 @@ function tSagas(bd){const d=F.campLoad();
  for(const sg of F.SAGAS){bd.append(el("h4",{},sg.nom+(sg.soon?" (bientôt)":"")));for(const ch of sg.chapitres||[])for(const m of ch.missions)bd.append(row(el("span",{},`${m.id} · ${m.titre} ${d[m.id]?"★".repeat(d[m.id]):"—"}`),btn("Jouer",()=>{box.hidden=true;F.startMission(m)})))}}
 
 // ---------- Tests ----------
-let tRes=null,tRun=false;
 function tTests(bd){
- const PANTH={Orishas:["shango","oya","yemoja","esu","ochosi"],"Orishas (autres)":["ogun","oshun","shango","oya","yemoja"],Akan:F.AKAN.slice()};
  const pa=el("select"),pb=el("select");for(const k in PANTH){pa.append(el("option",{},k));pb.append(el("option",{},k))}pb.value="Akan";
- const sa=el("select"),sb=el("select");for(const k of ["équilibré",...Object.keys(F.STYLES||{})]){sa.append(el("option",{},k));sb.append(el("option",{},k))}
+ const sa=styleSel(""),sb=styleSel("");
  const df=el("select");for(const k of ["facile","normal","difficile"])df.append(el("option",{},k));df.value="normal";
  const nn=el("select");for(const k of [10,20,50,100])nn.append(el("option",{},String(k)));
  bd.append(el("p",{cls:"mut"},"Fait jouer l'IA contre elle-même, en accéléré, puis résume les parties. Le camp A joue en premier. La difficulté ne change que le camp B."));
  bd.append(row(el("span",{},"A"),pa,sa),row(el("span",{},"B"),pb,sb),row(el("span",{},"Difficulté"),df,el("span",{},"Parties"),nn));
  const go=btn(tRun?"En cours…":"Lancer",async()=>{if(tRun)return;tRun=true;render();tRes=await runTests(PANTH[pa.value],PANTH[pb.value],df.value,+nn.value,sa.value,sb.value,p=>{const e=$("#dv-prog");if(e)e.textContent=p});tRun=false;render()},tRun);
  bd.append(row(go,tRun?btn("Arrêter",()=>{tStop=true}):null,el("span",{id:"dv-prog",cls:"mut"},"")));
- if(tRes)bd.append(resume(tRes));}
+ if(tRes)bd.append(resume(tRes));
+ bd.append(el("h4",{},"Tournoi des personnalités"),el("p",{cls:"mut"},"Chaque personnalité cochée affronte toutes les autres, avec chaque panthéon et dans chaque ordre (4 configurations par duel). Utilise les règles de l'onglet Règles."));
+ const box2=el("div",{cls:"row"}),cks={};for(const k of ["",...Object.keys(F.STYLES)]){const c=el("input",{type:"checkbox"});c.checked=true;cks[k]=c;box2.append(el("label",{},c,k||"équilibrée"))}bd.append(box2);
+ const per=el("select");for(const v of [1,2,3,5])per.append(el("option",{},String(v)));per.value="2";
+ bd.append(row(el("span",{},"Parties par configuration"),per,btn(tRun?"En cours…":"Lancer le tournoi",async()=>{if(tRun)return;const L=Object.keys(cks).filter(k=>cks[k].checked);if(L.length<2)return;tRun=true;render();tTour=await runTour(L,+per.value,p=>{const e=$("#dv-prog2");if(e)e.textContent=p});tRun=false;render()},tRun),el("span",{id:"dv-prog2",cls:"mut"},"")));
+ if(tTour)bd.append(resumeTour(tTour));}
+let tTour=null;
+async function oneGame(A,B,diff){F.newGame(A.slice(),{ai:B.slice(),diff});const t0=performance.now();while(!F.G.over&&performance.now()-t0<120000)await new Promise(r=>setTimeout(r,25));
+ const G=F.G,H=(G.hist||[]).concat([{t:G.turn+1,fa:G.teams.af.fer,fk:G.teams.ak.fer}]),f=fun(H),h6=H.find(h=>h.t===6);
+ return{win:G.over?G.over.win:null,why:G.over?G.over.why:"bloquée",turn:G.turn,fa:G.teams.af.fer,fk:G.teams.ak.fer,ka:G.kills.af,kk:G.kills.ak,swaps:f.swaps,early:h6?Math.sign(h6.fa-h6.fk):0,oa:G.teams.af.off,ok:G.teams.ak.off}}
+async function runTour(L,per,prog){tStop=false;F.setFast(true);F.setAuto(true);F.setPause(false);F.show("partie");const jobs=[];
+ for(const a of L)for(const b of L)if(a!==b)for(const pan of [0,1])jobs.push([a,b,pan]);const out=[];let i=0;
+ for(const[a,b,pan]of jobs)for(let g=0;g<per&&!tStop;g++){prog(`partie ${++i}/${jobs.length*per}`);F.STRAT.af=a||null;F.STRAT.ak=b||null;const r=await oneGame(pan?PANTH.Akan:PANTH.Orishas,pan?PANTH.Orishas:PANTH.Akan,"normal");r.sa=a||"équilibrée";r.sb=b||"équilibrée";out.push(r)}
+ F.STRAT.af=F.STRAT.ak=null;F.setAuto(false);F.setFast(false);F.clearSave();prog("terminé");return out}
+function resumeTour(o){const n=o.length;if(!n)return el("p",{},"Aucune partie.");const S={};
+ for(const r of o)for(const[me,w]of [[r.sa,"af"],[r.sb,"ak"]]){const x=S[me]||(S[me]={g:0,w:0,k:0});x.g++;if(r.win===w)x.w++;x.k+=w==="af"?r.ka:r.kk}
+ const t=el("table");t.append(el("tr",{},el("th",{},"personnalité"),el("th",{},"victoires"),el("th",{},"Légendes vaincues / partie")));
+ for(const k of Object.keys(S).sort((a,b)=>S[b].w/S[b].g-S[a].w/S[a].g))t.append(el("tr",{},el("td",{},k),el("td",{},`${Math.round(100*S[k].w/S[k].g)} % (${S[k].w}/${S[k].g})`),el("td",{},(S[k].k/S[k].g).toFixed(1))));
+ const pc=x=>Math.round(100*x/n)+" %",avg=f=>(o.reduce((s,r)=>s+f(r),0)/n).toFixed(1),why={};for(const r of o){const k=/Ferveur.*atteint/.test(r.why)?"Ferveur":/Foyer/.test(r.why)?"prise du Foyer":/Fin du tour/.test(r.why)?"fin des tours":r.why;why[k]=(why[k]||0)+1}
+ const t2=el("table"),tr=(a,b)=>t2.append(el("tr",{},el("td",{},a),el("td",{},b)));
+ tr("Parties",String(n));tr("Fin de partie",Object.entries(why).map(([k,v])=>`${k} ${v}`).join(" · "));tr("Tours en moyenne",avg(r=>r.turn));tr("Changements de tête",avg(r=>r.swaps)+" par partie");
+ tr("Parties serrées (écart ≤ 5)",pc(o.filter(r=>Math.abs(r.fa-r.fk)<=5).length));tr("Remontées (mené au tour 6, gagne)",pc(o.filter(r=>r.early&&r.win&&((r.early>0)!==(r.win==="af"))).length));
+ return el("div",{},el("h4",{},"Résultats du tournoi"),t,el("p",{}),t2)}
 let tStop=false;
 async function runTests(A,B,diff,n,sa,sb,prog){tStop=false;const out=[];F.setFast(true);F.setAuto(true);F.show("partie");
- const S=F.STYLES||{};F.STRAT.af=S[sa]?sa:null;F.STRAT.ak=S[sb]?sb:null;
+ F.STRAT.af=sa||null;F.STRAT.ak=sb||null;F.setPause(false);
  for(let i=0;i<n&&!tStop;i++){prog(`partie ${i+1}/${n}`);F.newGame(A.slice(),{ai:B.slice(),diff});const t0=performance.now();
   while(!F.G.over&&performance.now()-t0<120000)await new Promise(r=>setTimeout(r,25));
   const G=F.G,H=(G.hist||[]).concat([{fa:G.teams.af.fer,fk:G.teams.ak.fer}]),f=fun(H);
@@ -133,7 +197,7 @@ function resume(R){const o=R.out,n=o.length;if(!n)return el("p",{},"Aucune parti
  const avg=f=>(o.reduce((s,r)=>s+f(r),0)/n).toFixed(1);
  const close=o.filter(r=>Math.abs(r.fa-r.fk)<=5).length,comeback=o.filter(r=>r.early&&r.win&&((r.early>0)!==(r.win==="af"))).length;
  const t=el("table");const tr=(a,b)=>t.append(el("tr",{},el("td",{},a),el("td",{},b)));
- tr("A (joue en premier)",`${R.A} — ${R.sa}`);tr("B",`${R.B} — ${R.sb} · ${R.diff}`);tr("Victoires A / B",`${wa} (${pc(wa)}) / ${wb} (${pc(wb)})`);
+ tr("A (joue en premier)",`${R.A} — ${R.sa||"équilibrée"}`);tr("B",`${R.B} — ${R.sb||"équilibrée"} · ${R.diff}`);tr("Victoires A / B",`${wa} (${pc(wa)}) / ${wb} (${pc(wb)})`);
  tr("Fin de partie",Object.entries(why).map(([k,v])=>`${k} ${v}`).join(" · "));tr("Tours en moyenne",avg(r=>r.turn));tr("Légendes vaincues (A / B)",`${avg(r=>r.ka)} / ${avg(r=>r.kk)}`);
  tr("Changements de tête",avg(r=>r.swaps)+" par partie");tr("Parties serrées (écart ≤ 5)",`${close} (${pc(close)})`);tr("Remontées (mené au tour 6, gagne)",`${comeback} (${pc(comeback)})`);tr("Offrandes non dépensées (A / B)",`${avg(r=>r.oa)} / ${avg(r=>r.ok)}`);
  return el("div",{},el("h4",{},"Résultats"),t)}
