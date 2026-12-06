@@ -1,0 +1,107 @@
+# Fabula · feuille de route
+
+Tout ce qui reste à faire, dans l'ordre prévu, avec les décisions à prendre à chaque étape.
+On avance étape par étape : avant de coder une étape, on fait le point sur ses questions ouvertes.
+Dernière mise à jour : 6 décembre 2026.
+
+Légende : ✅ fait · 🔨 en cours · ⏳ à faire · ❓ décision à prendre
+
+---
+
+## Déjà fait (rappel)
+
+- ✅ Jeu jouable contre l'IA : partie rapide, sagas des Orishas et des Akan (9 missions).
+- ✅ Sauvegarde automatique et bouton « Reprendre » ; 3 difficultés.
+- ✅ Règles v2 (40 Ferveur, Foyer 15, dépenses du Foyer), équilibrage Orishas/Akan (~56 %).
+- ✅ Personnalités d'IA (équilibrée, fonceur, économe, prudent, chasseur).
+- ✅ Mode développeur : IA contre IA à regarder, règles modifiables, tests et tournois, équipes « sur mesure ».
+- ✅ Comptes facultatifs (Firebase) : Google ou lien e-mail, sauvegarde en ligne, page de confidentialité.
+- ✅ Mode 2 joueurs sur le même appareil (écran de passage, brouillard séparé, +3 Offrandes au second).
+- ✅ Test « villages plus utiles » : rejeté, les règles restent telles quelles (le réglage reste dans le mode dev).
+
+---
+
+## Étape 1 · Écran titre et menus 🔨
+
+But : un écran titre vivant et un menu simple, avec des Paramètres.
+
+- ⏳ Animer l'écran titre en code : braises qui montent, lueur du feu, étoiles qui scintillent, constellations qui se dessinent, fumée.
+- ⏳ Regrouper les boutons : Reprendre · Jouer (Sagas / Partie rapide / 2 joueurs) · Paramètres · Comment jouer · Compte (petit, dans un coin).
+- ⏳ Écran Paramètres : son, difficulté par défaut, vitesse des animations de l'adversaire, confirmation de fin de tour, brouillard, réduire les animations, effacer les données.
+- ⏳ Choix de la difficulté au lancement de chaque partie (pré-réglée sur celle des Paramètres).
+
+Décisions de l'étape :
+- ❓ Quels effets d'animation garder (et jusqu'où aller : effets en code seulement, ou illustration découpée en plans plus tard).
+- ❓ Organisation exacte du menu (sous-menu « Jouer » ou boutons séparés).
+- ❓ Liste finale des paramètres.
+
+## Étape 2 · Terrain v3 et nouvelle génération de carte ⏳
+
+But : que le terrain compte vraiment dans les choix tactiques.
+
+- ⏳ Fiche « Terrain v3 » à valider ensemble avant de coder (terrains, effets, Légendes concernées, exemples de cartes).
+- ⏳ Coût de déplacement par terrain (piste : plaine 1, forêt/colline/gué 2, rivière arrête, mer profonde et montagne infranchissables).
+- ⏳ Forêt qui cache (vu seulement par un ennemi collé), colline (+1 vision, +1 portée à distance).
+- ⏳ Facultés de terrain des Légendes (pistes : Yemoja et Mami Wata sur l'eau peu profonde, Ochosi à l'aise en forêt, Ogun abat la forêt, Asase Yaa et le relief ; plus tard le désert et le Nil pour l'Égypte).
+- ⏳ Génération logique : chaînes de montagnes, rivières des montagnes vers la mer, grandes forêts près de l'eau, gués et cols comme passages obligés.
+- ⏳ Carte équitable (moitié rouge en miroir de la moitié verte, avec variations), indispensable pour le mode 2 joueurs.
+- ⏳ Tailles de carte au choix (pistes : 26×18, 32×22, 40×26), durée vérifiée par tournois IA (~30 min par partie).
+- ⏳ L'IA doit comprendre les nouveaux terrains ; rééquilibrer avec les tournois.
+
+Décisions de l'étape :
+- ❓ Liste des terrains et leurs effets exacts.
+- ❓ Quelles Légendes reçoivent quelle faculté de terrain.
+- ❓ Agrandir ou non la carte par défaut ; tailles proposées.
+- ❓ Points d'intérêt sur la carte (ruines, bois sacré…) : maintenant ou plus tard.
+
+## Étape 3 · Portraits des Légendes de face ⏳
+
+- ⏳ Portraits pour l'écran de choix, le panneau et les gros plans de pouvoir (les sprites de profil restent sur la carte).
+
+Décisions de l'étape :
+- ❓ Portraits illustrés (Hugging Face, gratuit) ou vue de face PixelLab (générations du jour), ou les deux.
+- ❓ Cadrage : buste de face, de trois quarts, en pied.
+
+## Étape 4 · Appli installable sur téléphone ⏳
+
+- ⏳ Icône sur l'écran d'accueil, plein écran, jeu jouable hors ligne (manifeste + service worker).
+
+Décisions de l'étape :
+- ❓ Nom court sous l'icône, couleur de la barre d'état.
+
+## Étape 5 · Son ⏳
+
+- ⏳ Sons par type d'arme, son unique pour chaque pouvoir (fiches dans la bible, bible/sons.js), musique d'ambiance.
+
+Décisions de l'étape :
+- ❓ Source des sons (banques gratuites, génération) et style de musique.
+- ❓ Musique différente par saga ou une seule.
+
+## Étape 6 · Contenu ⏳
+
+- ⏳ Saga du Mandé (Soundiata Keita…) et saga d'Égypte : Légendes en PixelLab, puis missions.
+- ⏳ Plus de Légendes par panthéon (les Akan n'en ont que 5) pour de vrais choix en partie rapide.
+- ⏳ Refaire Shango, Ogun et Oshun dans le style PixelLab ; finir Èṣù « touché », Ochosi « pouvoir » et « touché » (à vérifier).
+
+Décisions de l'étape :
+- ❓ Ordre des sagas, nombre de missions, Légendes à ajouter en premier.
+- ❓ Le joueur rouge en mode 2 joueurs : toujours les Akan, ou choix libre du panthéon quand il y en aura plus.
+
+## Étape 7 · Multijoueur en ligne ⏳
+
+- ⏳ Partie par code à partager, actions envoyées en direct (Firebase Realtime Database), jeu « par correspondance » possible.
+- ⏳ Prérequis dans le jeu : hasard identique sur les deux écrans (graine commune), toutes les actions par un seul point d'entrée, gestion des déconnexions.
+
+Décisions de l'étape :
+- ❓ En direct seulement ou aussi par correspondance.
+- ❓ Vérification anti-triche côté serveur (demanderait l'offre Firebase à l'usage, carte bancaire) ou règles de sécurité seulement.
+
+---
+
+## À reprendre au fil de l'eau
+
+- ⏳ Le soldat attaque avec le poing au lieu de la lance (gardé ainsi pour l'instant).
+- ⏳ IA « économe » trop faible ; victoires par prise de Foyer rares.
+- ⏳ Valider le bonus du second joueur (+3 Offrandes) avec de vraies parties à 2 ; passer à +5 si le rouge perd trop.
+- ⏳ Mettre à jour les fiches de la bible avec les valeurs des règles v2.
+- ⏳ Plus tard : un nom de domaine à toi à la place de github.io ; éventuellement des mentions légales.
