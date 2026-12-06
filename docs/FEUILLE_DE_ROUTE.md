@@ -47,10 +47,12 @@ But : que le terrain compte vraiment dans les choix tactiques.
 - ⏳ L'IA doit comprendre les nouveaux terrains ; rééquilibrer avec les tournois.
 
 Décisions de l'étape :
-- ❓ Liste des terrains et leurs effets exacts.
-- ❓ Quelles Légendes reçoivent quelle faculté de terrain.
-- ❓ Agrandir ou non la carte par défaut ; tailles proposées.
-- ❓ Points d'intérêt sur la carte (ruines, bois sacré…) : maintenant ou plus tard.
+- ✅ Coût de déplacement par terrain.
+- ✅ Règles communes : forêt qui cache, cols et gués. Les autres avantages de terrain (protection en forêt, colline…) deviennent des facultés données à certaines Légendes (catalogue réutilisable, prévu pour une centaine de Légendes).
+- ✅ Facultés seulement pour les Légendes dont le mythe s'y prête.
+- ✅ Taille de carte au choix au lancement (Petite par défaut).
+- ⏳ Détail dans `docs/TERRAIN_V3.md`, à valider : effet commun de la colline, répartition des facultés.
+- 🕒 Points d'intérêt (ruines, bois sacré…) : plus tard.
 
 ## Étape 3 · Portraits des Légendes de face ⏳
 
