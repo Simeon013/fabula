@@ -27,7 +27,7 @@ But : un écran titre vivant et un menu simple, avec des Paramètres.
 
 - ✅ Écran titre animé en code (titre.js) : braises et lueur du feu, fumée, étoiles qui scintillent, étoiles filantes, constellations qui se dessinent tour à tour, léger mouvement de caméra, logo qui flotte.
 - ✅ Menu : Reprendre · Jouer (Les sagas / Partie rapide / 2 joueurs) · Paramètres · Comment jouer ; icône Compte dans le coin (point vert si connecté).
-- ✅ Paramètres : effets sonores et volume ; difficulté par défaut, vitesse de l'adversaire, confirmation de fin de tour (le brouillard n'est plus réglable : c'est une règle du jeu, il reste coupable en mode dev) ; réduire les animations ; compte ; effacer la partie en cours, remettre les sagas à zéro.
+- ✅ Paramètres : effets sonores et volume ; difficulté par défaut, vitesse de l'adversaire, confirmation de fin de tour (le brouillard n'est plus réglable : c'est une règle du jeu, on peut toujours le couper en mode dev) ; réduire les animations ; compte ; effacer la partie en cours, remettre les sagas à zéro.
 - ✅ Difficulté choisie au lancement (écran de choix des Légendes et écran d'une saga), pré-réglée sur la difficulté par défaut.
 
 Décisions prises : tous les effets d'animation ; sous-menu « Jouer » ; compte dans le coin ET dans les Paramètres ; difficulté au lancement + défaut dans les Paramètres.
