@@ -1,7 +1,10 @@
 // Fabula · prototype n° 1 : une partie complète contre l'ordinateur (règles v1 de la bible).
 (function(){
 "use strict";
-const T=32,S=16,W=27,H=19,M=4;
+const T=32,S=16,M=4;let W=27,H=19;
+// tailles de carte (impaires : une vraie case centrale pour le grand autel)
+const TAILLES={petite:{w:27,h:19,nom:"Petite",win:0,tours:0,paires:2,chaines:[1,2],rivieres:2},moyenne:{w:33,h:23,nom:"Moyenne",win:10,tours:3,paires:3,chaines:[2,3],rivieres:3},grande:{w:41,h:27,nom:"Grande",win:20,tours:5,paires:4,chaines:[2,4],rivieres:4}};
+let TAILLE="petite";
 // règles réglables (testées en simulation) : sanct = un défenseur sur son autel subit 1 dégât de moins ; kill = Ferveur par Légende vaincue ; offr = Offrande au récit (Offrandes → Ferveur)
 const RULES={sanct:false,kill:2,offr:false,win:40,maxt:15,foyer:15,foyerUp:3,foyerInc:3,village:2,soldat:4,oubli:2,offDep:8,villFer:0};
 const RULES0=Object.assign({},RULES);let WIN=40,MAXT=15;let BVW=15,BVH=8.5;
@@ -15,9 +18,10 @@ const $=id=>document.getElementById(id);
 const cv=$("jeu"),ctx=cv.getContext("2d");ctx.imageSmoothingEnabled=false;
 const mini=$("minimap"),mctx=mini.getContext("2d");mini.width=W*M;mini.height=H*M;
 const base=document.createElement("canvas");base.width=W*T;base.height=H*T;const b=base.getContext("2d");
+function setTaille(k){TAILLE=TAILLES[k]?k:"petite";const t=TAILLES[TAILLE];W=t.w;H=t.h;mini.width=W*M;mini.height=H*M;base.width=W*T;base.height=H*T;if(typeof dcache!=="undefined")dcache.clear();if(typeof resize==="function")resize()}
 const REDUIT_OS=matchMedia("(prefers-reduced-motion: reduce)").matches;
 // ---------- paramètres du joueur ----------
-const REG0={vitesse:1,confirmFin:true,reduit:false,vol:80};
+const REG0={vitesse:1,confirmFin:true,reduit:false,vol:80,taille:"petite"};
 const REG=Object.assign({},REG0);try{Object.assign(REG,JSON.parse(localStorage.getItem("fabula-reglages"))||{})}catch(e){}
 let reduce=REDUIT_OS||REG.reduit;document.body.classList.toggle("reduit",reduce);
 const D4=[[1,0],[-1,0],[0,1],[0,-1]],D8=[[1,0],[-1,0],[0,1],[0,-1],[1,1],[-1,1],[1,-1],[-1,-1]];
@@ -149,9 +153,9 @@ function genMap(s){seed=s;rnd=mulberry(s);const CX=(W-1)/2,CY=(H-1)/2,R=()=>rnd(
  const T0=[];for(let y=0;y<H;y++){T0.push([]);for(let x=0;x<W;x++){const e=E[y][x];T0[y].push(e<.28?"deep":e<.34?"water":e<.38?"sand":"land")}}
  const sol=(x,y)=>inb(x,y)&&T0[y][x]!=="deep"&&T0[y][x]!=="water";
  // 2. chaînes de montagnes (dans la moitié source) avec un ou deux cols
- const chaines=[];const nC=1+(R()<.6?1:0);
- for(let c=0;c<nC;c++){const haut=R()<.5,centrale=c===1;let x=centrale?CX-1-Math.floor(R()*2):5+Math.floor(R()*5),y=haut?0:H-1;const L=centrale?4+Math.floor(R()*2):6+Math.floor(R()*4),ch=[];
-  for(let k=0;k<L;k++){if(sol(x,y)&&src(x,y))ch.push([x,y]);y+=haut?1:-1;if(R()<.35)x+=R()<.5?-1:1;x=Math.max(2,Math.min(CX-1,x))}
+ const TP=TAILLES[TAILLE],chaines=[];const nC=TP.chaines[0]+Math.floor(R()*(TP.chaines[1]-TP.chaines[0]+1));
+ for(let c=0;c<nC;c++){const haut=R()<.5,centrale=c===1;const haut2=c>=2?!chaines.length||R()<.5:haut;let x=centrale?CX-1-Math.floor(R()*2):Math.round(W*.19)+Math.floor(R()*Math.round(W*.19)),y=haut2?0:H-1;const L=Math.round((centrale?4+Math.floor(R()*2):6+Math.floor(R()*4))*H/19),ch=[];
+  for(let k=0;k<L;k++){if(sol(x,y)&&src(x,y))ch.push([x,y]);y+=haut2?1:-1;if(R()<.35)x+=R()<.5?-1:1;x=Math.max(2,Math.min(CX-1,x))}
   if(ch.length>=3)chaines.push(ch)}
  for(const ch of chaines){for(const[x,y]of ch){T0[y][x]="mount";for(const[dx,dy]of D4){const X=x+dx,Y=y+dy;if(sol(X,Y)&&T0[Y][X]==="land"&&src(X,Y)&&R()<.55)T0[Y][X]="hill"}}
   const nCol=ch.length>=7?2:1;for(let i=0;i<nCol;i++){const k=Math.floor(ch.length*(i+1)/(nCol+1)),[x,y]=ch[k];T0[y][x]="col";for(const dx of[-1,1])if(sol(x+dx,y)&&T0[y][x+dx]==="mount")T0[y][x+dx]="hill"}}
@@ -161,10 +165,10 @@ function genMap(s){seed=s;rnd=mulberry(s);const CX=(W-1)/2,CY=(H-1)/2,R=()=>rnd(
  const dEau=[...Array(H)].map(()=>Array(W).fill(99)),q=[];for(let y=0;y<H;y++)for(let x=0;x<W;x++)if(!sol(x,y)&&src(x,y)){dEau[y][x]=0;q.push([x,y])}
  while(q.length){const[x,y]=q.shift();for(const[dx,dy]of D4){const X=x+dx,Y=y+dy;if(!inb(X,Y)||!src(X,Y)||dEau[Y][X]<99||T0[Y][X]==="mount"||T0[Y][X]==="col")continue;dEau[Y][X]=dEau[y][x]+1;q.push([X,Y])}}
  const departs=[];for(const ch of chaines){const[x,y]=ch[ch.length-1];for(const[dx,dy]of D4)if(inb(x+dx,y+dy)&&dEau[y+dy][x+dx]<99&&dEau[y+dy][x+dx]>=4)departs.push([x+dx,y+dy])}
- for(let i=0;i<40&&departs.length<3;i++){const x=1+Math.floor(R()*(CX-1)),y=1+Math.floor(R()*(H-2));if(T0[y][x]==="hill"&&dEau[y][x]>=4&&dEau[y][x]<99)departs.push([x,y])}
+ for(let i=0;i<60&&departs.length<TP.rivieres+1;i++){const x=1+Math.floor(R()*(CX-1)),y=1+Math.floor(R()*(H-2));if(T0[y][x]==="hill"&&dEau[y][x]>=4&&dEau[y][x]<99)departs.push([x,y])}
  const riv=new Set();let nR=0;
- for(const d of departs){if(nR>=2)break;let[x,y]=d;if(riv.has(key(x,y)))continue;const ch=[];
-  while(dEau[y][x]>0&&ch.length<30){ch.push([x,y]);let best=null;for(const[dx,dy]of D4){const X=x+dx,Y=y+dy;if(!inb(X,Y)||!src(X,Y))continue;if(dEau[Y][X]<dEau[y][x]&&(!best||R()<.5))best=[X,Y]}if(!best)break;[x,y]=best}
+ for(const d of departs){if(nR>=TP.rivieres)break;let[x,y]=d;if(riv.has(key(x,y)))continue;const ch=[];
+  while(dEau[y][x]>0&&ch.length<W+3){ch.push([x,y]);let best=null;for(const[dx,dy]of D4){const X=x+dx,Y=y+dy;if(!inb(X,Y)||!src(X,Y))continue;if(dEau[Y][X]<dEau[y][x]&&(!best||R()<.5))best=[X,Y]}if(!best)break;[x,y]=best}
   if(ch.length<4)continue;nR++;ch.forEach(([x,y],k)=>{riv.add(key(x,y));T0[y][x]=k%5===2?"gue":"river"})}
  // 4. végétation : humide près de l'eau et au pied des montagnes
  for(let y=0;y<H;y++)for(let x=0;x<W;x++){if(T0[y][x]!=="land")continue;let m=Mo[y][x],pe=9,pm=9;
@@ -179,14 +183,15 @@ function genMap(s){seed=s;rnd=mulberry(s);const CX=(W-1)/2,CY=(H-1)/2,R=()=>rnd(
   if(best){used.push(best,mir(...best))}return best};
  const A=pick(W*.12,H*(R()<.5?.3:.7));if(!A)return null;
  for(const[dx,dy]of D8)for(const[x,y]of[[A[0]+dx,A[1]+dy],mir(A[0]+dx,A[1]+dy)]){const c=map[y][x];if(!["grass","sav","forest","hill"].includes(c.t))c.t="grass"}
- used.push(C);const vA=pick(A[0]+3,A[1]+(A[1]<CY?3:-3)),p1=pick(W*.3,H*.84),p2=pick(W*.1,H*.8);if(!vA||!p1||!p2)return null;
- const B=mir(...A),vB=mir(...vA),al=[C,p1,mir(...p1),p2,mir(...p2)];
+ used.push(C);const vA=pick(A[0]+3,A[1]+(A[1]<CY?3:-3));if(!vA)return null;
+ const PA=[[.3,.84],[.1,.8],[.4,.12],[.24,.5]].slice(0,TP.paires).map(([fx,fy])=>pick(W*fx,H*fy));if(PA.some(p=>!p))return null;
+ const B=mir(...A),vB=mir(...vA),al=[C];for(const p of PA)al.push(p,mir(...p));
  // 7. contrôles : tout est relié par la terre, assez de terre, Foyers pas trop près de l'eau
  const seen=new Set([key(...A)]),qq=[A];while(qq.length){const[x,y]=qq.pop();for(const[dx,dy]of D4){const X=x+dx,Y=y+dy;if(passable(X,Y)&&!seen.has(key(X,Y))){seen.add(key(X,Y));qq.push([X,Y])}}}
  if(![B,vA,vB,...al].every(p=>seen.has(key(...p))))return null;if(seen.size<W*H*.5)return null;
  return{A,B,vA,vB,al}}
 
-function newGame(team,opts={}){ME="af";if(!AUTO)fogOn=true;{const r=document.getElementById("relais");if(r)r.hidden=true}WIN=opts.win||RULES.win;MAXT=opts.maxt||RULES.maxt;const aiT=opts.ai||AKAN,nA=opts.startN??3,nB=opts.aiStartN??3;let g=null,s=Math.floor(Math.random()*99999);for(let i=0;i<60&&!g;i++)g=genMap(s+i*7919);
+function newGame(team,opts={}){ME="af";if(!AUTO)fogOn=true;{const r=document.getElementById("relais");if(r)r.hidden=true}setTaille(opts.taille||"petite");WIN=opts.win||RULES.win+TAILLES[TAILLE].win;MAXT=opts.maxt||RULES.maxt+TAILLES[TAILLE].tours;const aiT=opts.ai||AKAN,nA=opts.startN??3,nB=opts.aiStartN??3;let g=null,s=Math.floor(Math.random()*99999);for(let i=0;i<60&&!g;i++)g=genMap(s+i*7919);
  altars=g.al.map(([x,y],i)=>({x,y,team:null,v:i===0?2:1}));villages=[{x:g.vA[0],y:g.vA[1],team:"af"},{x:g.vB[0],y:g.vB[1],team:"ak"}];uid=0;parts=[];
  G={turn:1,cur:"af",over:null,units:[],forests:[],opts,diff:opts.diff||DIFF,kills:{af:0,ak:0},teams:{
   af:{off:opts.off??RULES.offDep,fer:0,foyer:{x:g.A[0],y:g.A[1],str:RULES.foyer,max:RULES.foyer,lvl:0},roster:team.slice(nA),nInv:1,recit:false},
@@ -363,7 +368,7 @@ function saveGame(){if(!G||G.over||AUTO)return;try{const o=Object.assign({},G.op
 function clearSave(){try{localStorage.removeItem(SAVE_K);localStorage.setItem("fabula-partie-fin",String(Date.now()))}catch(e){}cloud()}
 function cloud(){try{window.FabulaCompte&&FabulaCompte.change()}catch(e){}}
 function loadSave(){try{const d=JSON.parse(localStorage.getItem(SAVE_K));return d&&d.v===2&&d.G?d:null}catch(e){return null}}
-function resumeGame(){const d=loadSave();if(!d)return false;try{genMap(d.seed);WIN=d.WIN;MAXT=d.MAXT;altars=d.altars;villages=d.villages;uid=d.uid;explored=d.explored;
+function resumeGame(){const d=loadSave();if(!d)return false;try{setTaille(d.G.opts.taille||"petite");genMap(d.seed);WIN=d.WIN;MAXT=d.MAXT;altars=d.altars;villages=d.villages;uid=d.uid;explored=d.explored;
  const g=d.G;if(g.opts.mission){const m=MISSIONS.find(m=>m.id===g.opts.mission);if(!m)throw 0;g.opts.mission=m;CAMP=m;SAGA=m.saga}else CAMP=null;
  for(const u of g.units){u.px=u.x;u.py=u.y}for(const[x,y]of g.defr||[])map[y][x].t="grass";for(const f of g.forests)map[f.y][f.x].t="forest";G=g;ME=g.opts.duo?g.cur:"af";parts=[];fx=null;busy=false;
  $("journal").innerHTML="";show("partie");drawBase();sel=null;selF=null;mode=null;const f=G.teams[ME].foyer;centerOn(f.x+2,f.y+1);
@@ -970,6 +975,8 @@ function titreMaj(){const d=loadSave(),b=$("bReprendre");b.hidden=!d;if(d){const
 }
 $("bReprendre").addEventListener("click",()=>{S_("select");if(!resumeGame())titreMaj()});
 const diffDef=()=>{try{return localStorage.getItem("fabula-diff")||"normal"}catch(e){return"normal"}};
+let TCH="petite";function tailleMaj(){$("eqTaille").textContent="Carte : "+TAILLES[TCH].nom}
+$("eqTaille").addEventListener("click",()=>{const L=Object.keys(TAILLES);TCH=L[(L.indexOf(TCH)+1)%L.length];S_("select");tailleMaj()});
 function diffMaj(){for(const id of ["eqDiff","camDiff"])$(id).textContent="Difficulté : "+DIFFS[DIFF]}
 for(const id of ["eqDiff","camDiff"])$(id).addEventListener("click",()=>{const L=Object.keys(DIFFS);DIFF=L[(L.indexOf(DIFF)+1)%L.length];S_("select");diffMaj()});
 // menu « Jouer »
@@ -987,6 +994,7 @@ function regRender(){const c=$("regCorps");c.innerHTML="";const el=(t,a={},...k)
  c.append(ligne("Volume",null,rg));
  c.append(el("h3",{textContent:"Partie"}),
   ligne("Difficulté par défaut","Modifiable au lancement de chaque partie",seg(Object.entries(DIFFS),diffDef(),v=>{try{localStorage.setItem("fabula-diff",v)}catch(e){}DIFF=v;cloud()})),
+  ligne("Taille de carte par défaut","Petite ~20 min · Moyenne ~30 min · Grande ~40 min",seg(Object.entries(TAILLES).map(([k,t])=>[k,t.nom]),REG.taille,v=>{REG.taille=v;regSave()})),
   ligne("Vitesse de l'adversaire","Pendant le tour de l'ordinateur",seg([[1,"Normale"],[1.8,"Rapide"],[3,"Très rapide"]],REG.vitesse,v=>{REG.vitesse=v;regSave()})),
   ligne("Confirmer la fin du tour","Si des unités peuvent encore agir",seg([[true,"Oui"],[false,"Non"]],REG.confirmFin,v=>{REG.confirmFin=v;regSave()})));
  c.append(el("h3",{textContent:"Affichage"}),ligne("Réduire les animations",REDUIT_OS?"Déjà demandé par ton appareil":"Moins de mouvements à l'écran",seg([[false,"Non"],[true,"Oui"]],REG.reduit,v=>{REG.reduit=v;regSave()})));
@@ -1004,7 +1012,7 @@ addEventListener("keydown",e=>{if(e.key==="Escape"){if(!$("demande").hidden)$("d
 window.addEventListener("fabula-synchro",()=>{try{DIFF=localStorage.getItem("fabula-diff")||DIFF}catch(e){}titreMaj();if(!$("sagas").hidden)renderSagas()});
 const sonTxt=()=>{const on=!window.SFX||SFX.on;$("mSon").textContent=on?"Son : activé":"Son : coupé"};sonTxt();
 $("mSon").addEventListener("click",()=>{if(window.SFX)SFX.toggle();sonTxt()});
-let DUOP=false;function equipe(duo){DUOP=duo;DIFF=diffDef();diffMaj();$("eqDiff").hidden=duo;const q=s=>document.querySelector("#equipe "+s);
+let DUOP=false;function equipe(duo){DUOP=duo;DIFF=diffDef();diffMaj();TCH=TAILLES[REG.taille]?REG.taille:"petite";tailleMaj();$("eqDiff").hidden=duo;const q=s=>document.querySelector("#equipe "+s);
  q("h2").textContent=duo?"Joueur vert : choisis tes 5 Légendes":"Choisis tes 5 Légendes";
  q("p").textContent=duo?"Mode 2 joueurs sur le même appareil. Le joueur vert joue les Orishas et commence. Les 3 premières Légendes choisies entrent en jeu, les 2 autres attendent au Foyer.":"Les 3 premières choisies entrent en jeu avec toi. Les 2 autres attendent au Foyer : tu les invoqueras avec des Offrandes.";
  q(".vs").textContent=duo?`En face, le joueur rouge : les Akan (Tano, Yaa Asantewaa, Sasabonsam, Anansi, Asase Yaa). Il joue en second, alors il commence avec +${DUO_BONUS} Offrandes.`:"En face, l'ordinateur : Tano, Yaa Asantewaa, Sasabonsam, Anansi, Asase Yaa (Akan)";
@@ -1156,14 +1164,14 @@ $("bCamp").addEventListener("click",()=>{S_("select");DIFF=diffDef();diffMaj();s
 $("camRetour").addEventListener("click",()=>{show("sagas");renderSagas()});
 $("sagaRetour").addEventListener("click",()=>show("titre"));
 picks=["shango","oya","yemoja","esu","ochosi"];
-$("commencer").addEventListener("click",()=>{if(picks.length!==5)return;CAMP=null;$("journal").innerHTML="";show("partie");newGame(picks.slice(),DUOP?{duo:true,ai:AKAN.slice(),aiOff:RULES.offDep+DUO_BONUS,diff:"normal"}:{});
+$("commencer").addEventListener("click",()=>{if(picks.length!==5)return;CAMP=null;$("journal").innerHTML="";show("partie");newGame(picks.slice(),DUOP?{duo:true,ai:AKAN.slice(),aiOff:RULES.offDep+DUO_BONUS,diff:"normal",taille:TCH}:{taille:TCH});
  let vue=null;try{vue=localStorage.getItem("fabula-aide")}catch(e){}if(!vue)setTimeout(aideOpen,900)});
 function resize(){const p=$("partie");if(p.hidden)return;const r=p.getBoundingClientRect();if(!r.width)return;
  let ps=r.width<760?1.6:r.width<1400?2:2.5;ps=Math.max(ps,r.width/(W*T*.92),r.height/(H*T*.92));
  cv.width=Math.round(r.width/ps);cv.height=Math.round(r.height/ps);BVW=cv.width/T;BVH=cv.height/T;ctx.imageSmoothingEnabled=false;if(G)clampCam()}
 addEventListener("resize",resize);
 window.__ft=()=>powTiles[0];window.__alt=()=>altars[0];window.__scr=(x,y)=>{const r=cv.getBoundingClientRect(),k=cv.width/r.width/zoom;return[r.left+((x+.5)*T-cam.x)/k,r.top+((y+.5)*T-cam.y)/k]};
-window.__fabula={reachOf:u=>reachOf(u),rangeOf:u=>rangeOf(u),updatePanel:()=>updatePanel(),genMap:s=>genMap(s),centerOn:(x,y)=>centerOn(x,y),seen:u=>seen(u),computeVis:()=>computeVis(),get G(){return G},get ME(){return ME},get explored(){return explored},get map(){return map},get altars(){return altars},get villages(){return villages},get fog(){return fogOn},get selF(){return selF},get CAMP(){return CAMP},HEROES,ORISHAS,AKAN,STRAT,tileScore,objectives,reachOf2:u=>reachOf(u),mkUnit,freeNear,computeVis,updatePanel,drawBase,campLoad,campSave,renderSagas,stat,fall,select:u=>select(u),clearSave,get DIFF(){return DIFF},STYLES,RULES,RULES0,get SPD(){return SPD},setSpd:v=>{SPD=v},get PAUSE(){return PAUSE},setPause:v=>{PAUSE=v},step:()=>{STEP++},get fx(){return fx},gameOver,addFer,get busy(){return busy},get AUTO(){return AUTO},get WIN(){return WIN},saveGame,resumeGame,loadSave,tap:(x,y)=>onTile(x,y),reachOf,targetsFrom,get sel(){return sel},setFast:v=>{FAST=v},setAuto:v=>{AUTO=v},endTurn,aiTurn,aiUnit,live,newGame,setFog:v=>{fogOn=v},show,MISSIONS,SAGAS,startMission,checkGoal,goalState};
+window.__fabula={setTaille:k=>setTaille(k),reachOf:u=>reachOf(u),rangeOf:u=>rangeOf(u),updatePanel:()=>updatePanel(),genMap:s=>genMap(s),centerOn:(x,y)=>centerOn(x,y),seen:u=>seen(u),computeVis:()=>computeVis(),get G(){return G},get ME(){return ME},get explored(){return explored},get map(){return map},get altars(){return altars},get villages(){return villages},get fog(){return fogOn},get selF(){return selF},get CAMP(){return CAMP},HEROES,ORISHAS,AKAN,STRAT,tileScore,objectives,reachOf2:u=>reachOf(u),mkUnit,freeNear,computeVis,updatePanel,drawBase,campLoad,campSave,renderSagas,stat,fall,select:u=>select(u),clearSave,get DIFF(){return DIFF},STYLES,RULES,RULES0,get SPD(){return SPD},setSpd:v=>{SPD=v},get PAUSE(){return PAUSE},setPause:v=>{PAUSE=v},step:()=>{STEP++},get fx(){return fx},gameOver,addFer,get busy(){return busy},get AUTO(){return AUTO},get WIN(){return WIN},saveGame,resumeGame,loadSave,tap:(x,y)=>onTile(x,y),reachOf,targetsFrom,get sel(){return sel},setFast:v=>{FAST=v},setAuto:v=>{AUTO=v},endTurn,aiTurn,aiUnit,live,newGame,setFog:v=>{fogOn=v},show,MISSIONS,SAGAS,startMission,checkGoal,goalState};
 titreMaj();
 // mode développeur : ?dev dans l'adresse (ou 7 touches sur le logo) ; ?dev=0 pour le couper
 {let on=false;try{const q=new URLSearchParams(location.search);if(q.has("dev"))localStorage.setItem("fabula-dev",q.get("dev")==="0"?"0":"1");on=localStorage.getItem("fabula-dev")==="1"}catch(e){}

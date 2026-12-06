@@ -80,14 +80,15 @@ function teamPick(st,key){const ps=el("select");for(const k of [...Object.keys(P
  ps.onchange=()=>{if(ps.value===SUR&&!st[key+"L"])st[key+"L"]=PANTH[st[key]]?PANTH[st[key]].slice():PANTH.Orishas.slice();st[key]=ps.value;draw()};draw();
  return{node:el("div",{},ps,slots),get:()=>ps.value===SUR?st[key+"L"].filter(Boolean):PANTH[ps.value].slice()}}
 const T={pa:"Orishas",pb:"Akan"};
-let W={pa:"Orishas",pb:"Akan",sa:"",sb:"",diff:"normal",fog:false,spd:1};
-function watch(){F.STRAT.af=W.sa||null;F.STRAT.ak=W.sb||null;F.setFast(false);F.setPause(false);F.setSpd(W.spd);F.setAuto(true);F.setFog(W.fog);box.hidden=true;F.show("partie");F.newGame(W.A.slice(),{ai:W.B.slice(),diff:W.diff})}
+let W={pa:"Orishas",pb:"Akan",sa:"",sb:"",diff:"normal",fog:false,spd:1,taille:"petite"};
+function watch(){F.STRAT.af=W.sa||null;F.STRAT.ak=W.sb||null;F.setFast(false);F.setPause(false);F.setSpd(W.spd);F.setAuto(true);F.setFog(W.fog);box.hidden=true;F.show("partie");F.newGame(W.A.slice(),{ai:W.B.slice(),diff:W.diff,taille:W.taille})}
 function tRegarder(bd){
  bd.append(el("p",{cls:"mut"},"Lance une partie où l'IA joue les deux camps, à la vitesse que tu veux. Une barre de contrôle apparaît au-dessus du panneau du bas : pause, pas à pas (une action à la fois), vitesse, brouillard, reprendre la main pour jouer le camp vert."));
  const pa=teamPick(W,"pa"),pb=teamPick(W,"pb"),sa=styleSel(W.sa),sb=styleSel(W.sb),df=el("select");for(const k of ["facile","normal","difficile"])df.append(el("option",{},k));df.value=W.diff;
+ const tl=el("select");for(const k of ["petite","moyenne","grande"])tl.append(el("option",{},k));tl.value=W.taille;
  const fg=el("input",{type:"checkbox"});fg.checked=W.fog;const sp=el("select");for(const v of SPEEDS)sp.append(el("option",{value:v},"×"+v));sp.value=String(W.spd);
- bd.append(el("h4",{},"Camp vert (joue en premier)"),pa.node,row(sa),el("h4",{},"Camp rouge"),pb.node,row(sb),el("h4",{},"Réglages"),row(el("span",{},"Difficulté du camp rouge"),df),row(el("label",{},fg,"Brouillard (vu du camp vert)")),row(el("span",{},"Vitesse"),sp));
- bd.append(row(btn("▶ Lancer la partie",()=>{const A=pa.get(),B=pb.get();if(!A.length||!B.length)return alert("Choisis au moins une Légende par camp.");Object.assign(W,{A,B,sa:sa.value,sb:sb.value,diff:df.value,fog:fg.checked,spd:+sp.value});
+ bd.append(el("h4",{},"Camp vert (joue en premier)"),pa.node,row(sa),el("h4",{},"Camp rouge"),pb.node,row(sb),el("h4",{},"Réglages"),row(el("span",{},"Difficulté du camp rouge"),df),row(el("span",{},"Taille de carte"),tl),row(el("label",{},fg,"Brouillard (vu du camp vert)")),row(el("span",{},"Vitesse"),sp));
+ bd.append(row(btn("▶ Lancer la partie",()=>{const A=pa.get(),B=pb.get();if(!A.length||!B.length)return alert("Choisis au moins une Légende par camp.");Object.assign(W,{A,B,sa:sa.value,sb:sb.value,diff:df.value,fog:fg.checked,spd:+sp.value,taille:tl.value});
   watch()})));
  if(F.G&&F.AUTO&&!F.G.over)bd.append(el("p",{cls:"ok"},"Une partie IA contre IA est en cours."));}
 

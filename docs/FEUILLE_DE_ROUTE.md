@@ -33,7 +33,7 @@ But : un écran titre vivant et un menu simple, avec des Paramètres.
 Décisions prises : tous les effets d'animation ; sous-menu « Jouer » ; compte dans le coin ET dans les Paramètres ; difficulté au lancement + défaut dans les Paramètres.
 Pistes pour plus tard : illustration découpée en plans pour un vrai effet de profondeur ; musique d'ambiance (étape 5) avec son volume.
 
-## Étape 2 · Terrain v3 et nouvelle génération de carte ⏳
+## Étape 2 · Terrain v3 et nouvelle génération de carte ✅ (à valider en jouant)
 
 But : que le terrain compte vraiment dans les choix tactiques.
 
@@ -43,7 +43,7 @@ But : que le terrain compte vraiment dans les choix tactiques.
 - ✅ (2c) Facultés de terrain : Yemoja (eau), Oshun et Tano (rivières), Ochosi (forêt, portée sur colline), Ogun (Défricher), Oya (collines et cols), Asase Yaa (collines et sable), Sasabonsam (embuscade, couvert), Anansi et Yaa Asantewaa (forêt). Ajouts et réglages après tournois : voir `docs/TERRAIN_V3.md`.
 - ✅ (2b) Génération logique : chaînes de montagnes avec cols, rivières qui descendent vers la mer avec des gués, forêts près de l'eau et au pied des montagnes.
 - ✅ (2b) Carte équitable : la moitié rouge est le reflet exact de la moitié verte (symétrie autour du centre) ; seul le décor varie. Petite carte passée à 27×19 pour avoir une vraie case centrale (le grand autel).
-- ⏳ (2d) Tailles de carte au choix (impaires pour garder une case centrale : 27×19, 33×23, 41×27), durée vérifiée par tournois IA (~30 min par partie).
+- ✅ (2d) Tailles de carte au choix au lancement (et par défaut dans les Paramètres, aussi en mode dev) : Petite 27×19 (40 Ferveur, 15 tours, 5 autels), Moyenne 33×23 (50, 18 tours, 7 autels), Grande 41×27 (60, 20 tours, 9 autels). Tournois : ~13,4 / 15,3 / 16,6 tours en moyenne.
 - ✅ L'IA comprend les coûts de terrain et la forêt qui cache ; tournois : premier joueur 47 % sur 100 parties (équitable), durée inchangée (~13 tours).
 
 Décisions de l'étape :
@@ -104,6 +104,7 @@ Décisions de l'étape :
 - ⏳ IA « économe » trop faible ; victoires par prise de Foyer rares.
 - ⏳ Valider le bonus du second joueur (+3 Offrandes) avec de vraies parties à 2 ; passer à +5 si le rouge perd trop.
 - ⏳ Mettre à jour les fiches de la bible avec les valeurs des règles v2.
-- ⏳ Les Orishas gagnent ~60 % des parties IA contre IA (déjà le cas avant le terrain v3) : rééquilibrer les deux panthéons.
+- ⏳ Les Orishas gagnent ~58 % des parties IA contre IA en moyenne, et le premier joueur ~58 % aussi (mesures très variables d'un tournoi à l'autre : ±10 points sur 100 à 200 parties). À surveiller ; rééquilibrer si les vraies parties le confirment.
+- ⏳ L'IA n'utilise pas encore « Défricher » (Ogun).
 - ⏳ Même Légende dans les deux camps (2 joueurs, mode dev, plus tard en ligne) : l'adversaire doit avoir une autre couleur ou une autre tenue pour ne pas les confondre. À faire avec les portraits de face (étape 3) ; décision à prendre : simple changement de couleur ou vraie tenue alternative.
 - ⏳ Plus tard : un nom de domaine à toi à la place de github.io ; éventuellement des mentions légales.

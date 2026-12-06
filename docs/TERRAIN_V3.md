@@ -95,7 +95,7 @@ Des tailles impaires, pour que la carte ait une vraie case centrale (le grand au
 1. ✅ **2a · Règles** (en ligne, à tester) : coûts de déplacement, forêt qui cache, gués et cols, retrait des bonus généraux ; l'IA apprend à les utiliser ; tournoi IA pour vérifier l'équilibre.
 2. ✅ **2b · Nouvelle génération** des cartes, en miroir (en ligne, à tester).
 3. ✅ **2c · Facultés** des Légendes (en ligne, à tester), avec leur description dans la fiche de chaque Légende.
-4. **2d · Tailles** de carte et tournois de durée.
+4. ✅ **2d · Tailles** de carte et tournois de durée (en ligne, à tester).
 
 Après chaque sous-étape : mise en ligne, et tu testes avant la suivante.
 
@@ -118,6 +118,12 @@ Notes de la 2c :
 - Tournois (100 à 200 parties IA par version) : avec la liste validée, les Orishas montaient à 73 % (contre ~60 % avant le terrain). Oya « tout coûte 1 » faisait presque tout l'écart (64 % sans elle) ; Ochosi ne changeait rien.
 - Retenu : Oya allégée (collines et cols à 1) + Anansi et Yaa Asantewaa à l'aise en forêt → Orishas 59 %, premier joueur 53 % (200 parties), soit le niveau d'avant.
 - L'IA n'utilise pas encore « Défricher ».
+
+Notes de la 2d :
+- Choix « Carte : Petite / Moyenne / Grande » sur l'écran de choix des Légendes (aussi en 2 joueurs), valeur par défaut dans les Paramètres, et en mode dev (Regarder).
+- Plus la carte est grande, plus il y a de chaînes, de rivières et d'autels (5, 7 puis 9).
+- Avec autant d'autels, la Ferveur montait aussi vite partout (~13 tours quelle que soit la taille). L'objectif grandit donc avec la carte : 40 / 50 / 60 Ferveur, en 15 / 18 / 20 tours. Durée mesurée : 13,4 / 15,3 / 16,6 tours.
+- Les missions des sagas restent en taille Petite.
 
 ## 7. Plus tard (noté, pas maintenant)
 
