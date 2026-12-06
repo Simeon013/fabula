@@ -310,8 +310,9 @@ const SAVE_K="fabula-partie",TRANS=["pose","walking","animK","animT","sK","sT","
 function stat(c,k){if(!G)return;const s0=G.st||(G.st={});s0[c+":"+k]=(s0[c+":"+k]||0)+1}
 function saveGame(){if(!G||G.over||AUTO)return;try{const o=Object.assign({},G.opts);if(o.mission)o.mission=o.mission.id;
  const units=G.units.map(u=>{const c=Object.assign({},u);for(const k of TRANS)delete c[k];return c});
- localStorage.setItem(SAVE_K,JSON.stringify({v:1,date:Date.now(),seed,WIN,MAXT,altars,villages,uid,explored,G:Object.assign({},G,{opts:o,units})}))}catch(e){}}
-function clearSave(){try{localStorage.removeItem(SAVE_K)}catch(e){}}
+ localStorage.setItem(SAVE_K,JSON.stringify({v:1,date:Date.now(),seed,WIN,MAXT,altars,villages,uid,explored,G:Object.assign({},G,{opts:o,units})}));cloud()}catch(e){}}
+function clearSave(){try{localStorage.removeItem(SAVE_K);localStorage.setItem("fabula-partie-fin",String(Date.now()))}catch(e){}cloud()}
+function cloud(){try{window.FabulaCompte&&FabulaCompte.change()}catch(e){}}
 function loadSave(){try{const d=JSON.parse(localStorage.getItem(SAVE_K));return d&&d.v===1&&d.G?d:null}catch(e){return null}}
 function resumeGame(){const d=loadSave();if(!d)return false;try{genMap(d.seed);WIN=d.WIN;MAXT=d.MAXT;altars=d.altars;villages=d.villages;uid=d.uid;explored=d.explored;
  const g=d.G;if(g.opts.mission){const m=MISSIONS.find(m=>m.id===g.opts.mission);if(!m)throw 0;g.opts.mission=m;CAMP=m;SAGA=m.saga}else CAMP=null;
@@ -902,7 +903,8 @@ const DIFFS={facile:"Facile",normal:"Normale",difficile:"Difficile"};
 function titreMaj(){const d=loadSave(),b=$("bReprendre");b.hidden=!d;if(d){const m=d.G.opts.mission&&MISSIONS.find(m=>m.id===d.G.opts.mission);$("bReprendre").querySelector("small").textContent=(m?m.titre:"Partie rapide")+` · tour ${d.G.turn}`}
  $("bDiff1").textContent="Difficulté : "+DIFFS[DIFF]}
 $("bReprendre").addEventListener("click",()=>{S_("select");if(!resumeGame())titreMaj()});
-$("bDiff1").addEventListener("click",()=>{const L=Object.keys(DIFFS);DIFF=L[(L.indexOf(DIFF)+1)%L.length];try{localStorage.setItem("fabula-diff",DIFF)}catch(e){}S_("select");titreMaj()});
+$("bDiff1").addEventListener("click",()=>{const L=Object.keys(DIFFS);DIFF=L[(L.indexOf(DIFF)+1)%L.length];try{localStorage.setItem("fabula-diff",DIFF)}catch(e){}cloud();S_("select");titreMaj()});
+window.addEventListener("fabula-synchro",()=>{try{DIFF=localStorage.getItem("fabula-diff")||DIFF}catch(e){}titreMaj();if(!$("sagas").hidden)renderSagas()});
 const sonTxt=()=>{const on=!window.SFX||SFX.on;$("bSon1").textContent=$("mSon").textContent=on?"Son : activé":"Son : coupé"};sonTxt();
 for(const id of ["bSon1","mSon"])$(id).addEventListener("click",()=>{if(window.SFX)SFX.toggle();sonTxt()});
 $("bJouer").addEventListener("click",()=>{S_("select");CAMP=null;show("equipe");renderPicks()});
@@ -1001,7 +1003,7 @@ const MISSIONS=SAGAS.flatMap(sg=>(sg.chapitres||[]).flatMap(ch=>ch.missions));
 let CAMP=null,SAGA=null;
 const griotPortrait=()=>{const i=new Image();i.src="img/griot.png";i.alt="Le griot";i.className="griot";return i};
 function campLoad(){try{return JSON.parse(localStorage.getItem("fabula-campagne"))||{}}catch(e){return{}}}
-function campSave(d){try{localStorage.setItem("fabula-campagne",JSON.stringify(d))}catch(e){}}
+function campSave(d){try{localStorage.setItem("fabula-campagne",JSON.stringify(d))}catch(e){}cloud()}
 const chapDone=(ch,d)=>ch.missions.every(m=>d[m.id]),nChaps=d=>SAGAS.reduce((a,sg)=>a+(sg.chapitres||[]).filter(ch=>chapDone(ch,d)).length,0);
 const sagaOpen=(sg,d)=>!sg.soon&&nChaps(d)>=sg.needs;
 function etoilesDe(m){if(m.goal==="tenir"||m.opts.goal&&m.opts.goal.type==="tenir"){const na=altars.filter(a=>a.team==="af").length;return na>=4?3:na>=3?2:1}return G.turn<=m.etoiles[0]?3:G.turn<=m.etoiles[1]?2:1}

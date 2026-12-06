@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Confidentialité · Fabula</title>
+<style>
+:root{color-scheme:dark}
+body{margin:0;background:#1a110c;color:#f3e6cf;font:16px/1.6 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+main{max-width:720px;margin:0 auto;padding:28px 16px 48px}
+h1{color:#ffcf7a;font-size:28px;margin:0 0 4px}
+h2{color:#ffcf7a;font-size:19px;margin:28px 0 6px}
+p,li{margin:6px 0}
+.mut{opacity:.75;font-size:14px}
+a{color:#ffcf7a}
+.ret{display:inline-block;margin-bottom:18px}
+table{border-collapse:collapse;width:100%;font-size:15px}
+td,th{border:1px solid #4a3626;padding:6px 8px;text-align:left;vertical-align:top}
+th{background:#2a1c14}
+</style>
+</head>
+<body>
+<main>
+<a class="ret" href="./">← Retour au jeu</a>
+<h1>Confidentialité</h1>
+<p class="mut">Dernière mise à jour : 6 décembre 2026</p>
+
+<p>Fabula est un jeu gratuit, sans publicité et sans outil de suivi. On peut y jouer <b>sans compte</b> : dans ce cas, rien n'est envoyé sur Internet, la progression reste uniquement dans ton navigateur.</p>
+
+<h2>Si tu crées un compte</h2>
+<p>Le compte est facultatif. Il sert uniquement à retrouver ta progression sur plusieurs appareils.</p>
+<table>
+<tr><th>Donnée</th><th>Pourquoi</th></tr>
+<tr><td>Adresse e-mail</td><td>T'identifier et t'envoyer le lien de connexion.</td></tr>
+<tr><td>Nom et photo de profil Google (si tu passes par Google)</td><td>Fournis par Google à la connexion. Seul ton prénom est affiché dans le jeu.</td></tr>
+<tr><td>Identifiant technique du compte</td><td>Relier ta sauvegarde à ton compte.</td></tr>
+<tr><td>Sauvegarde du jeu : partie en cours, étoiles des sagas, niveau de difficulté, date de mise à jour</td><td>Te rendre ta progression sur un autre appareil.</td></tr>
+</table>
+<p>Rien d'autre n'est collecté : pas de position, pas de contacts, pas de statistiques de jeu, pas de revente, pas de pub.</p>
+
+<h2>Où sont les données</h2>
+<p>Elles sont stockées par <b>Firebase</b> (Google), qui gère la connexion et la base de données. La base de données est hébergée en Europe. Google agit comme sous-traitant ; voir <a href="https://firebase.google.com/support/privacy" target="_blank" rel="noopener">la confidentialité de Firebase</a>.</p>
+<p>Chaque joueur ne peut lire et modifier que sa propre sauvegarde ; personne d'autre n'y a accès depuis le jeu.</p>
+
+<h2>Combien de temps</h2>
+<p>Tant que ton compte existe. Quand tu le supprimes, ton compte et ta sauvegarde en ligne sont effacés aussitôt.</p>
+
+<h2>Tes droits</h2>
+<ul>
+<li><b>Supprimer ton compte</b> : dans le jeu, écran titre → <i>Compte</i> → <i>Supprimer mon compte</i>. Ta progression reste sur ton appareil.</li>
+<li><b>Te déconnecter</b> à tout moment : la synchronisation s'arrête.</li>
+<li>Pour toute question, ou pour accéder à tes données ou les corriger : ouvre un ticket sur <a href="https://github.com/Simeon013/fabula/issues" target="_blank" rel="noopener">la page GitHub du projet</a>.</li>
+</ul>
+<p>Tu peux aussi saisir la CNIL (<a href="https://www.cnil.fr" target="_blank" rel="noopener">cnil.fr</a>) si tu estimes que tes droits ne sont pas respectés.</p>
+
+<h2>Stockage dans le navigateur</h2>
+<p>Le jeu utilise le stockage local du navigateur (localStorage) pour ta sauvegarde, tes réglages (son, difficulté) et, si tu te connectes, ta session Firebase. Ce stockage est nécessaire au fonctionnement du jeu ; il n'y a pas de cookie publicitaire ni de mesure d'audience.</p>
+</main>
+</body>
+</html>
