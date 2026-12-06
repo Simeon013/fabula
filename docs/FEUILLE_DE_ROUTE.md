@@ -40,7 +40,7 @@ But : que le terrain compte vraiment dans les choix tactiques.
 - ✅ Fiche « Terrain v3 » validée (`docs/TERRAIN_V3.md`).
 - ✅ (2a) Coût de déplacement par terrain : plaine et savane 1 ; forêt, colline, sable et col 2 ; la rivière arrête l'unité, sauf au gué (1) ; eau, mer et montagne infranchissables.
 - ✅ (2a) Forêt qui cache (vu seulement par un ennemi collé, jusqu'à ce qu'on attaque) ; colline +1 vision pour tous ; gués sur les rivières (les cols viendront surtout avec la 2b).
-- ⏳ Facultés de terrain des Légendes (pistes : Yemoja et Mami Wata sur l'eau peu profonde, Ochosi à l'aise en forêt, Ogun abat la forêt, Asase Yaa et le relief ; plus tard le désert et le Nil pour l'Égypte).
+- ✅ (2c) Facultés de terrain : Yemoja (eau), Oshun et Tano (rivières), Ochosi (forêt, portée sur colline), Ogun (Défricher), Oya (collines et cols), Asase Yaa (collines et sable), Sasabonsam (embuscade, couvert), Anansi et Yaa Asantewaa (forêt). Ajouts et réglages après tournois : voir `docs/TERRAIN_V3.md`.
 - ✅ (2b) Génération logique : chaînes de montagnes avec cols, rivières qui descendent vers la mer avec des gués, forêts près de l'eau et au pied des montagnes.
 - ✅ (2b) Carte équitable : la moitié rouge est le reflet exact de la moitié verte (symétrie autour du centre) ; seul le décor varie. Petite carte passée à 27×19 pour avoir une vraie case centrale (le grand autel).
 - ⏳ (2d) Tailles de carte au choix (impaires pour garder une case centrale : 27×19, 33×23, 41×27), durée vérifiée par tournois IA (~30 min par partie).

@@ -43,7 +43,7 @@ const HEROES={
   pow:"Foudre",powText:"2 dégâts à chaque ennemi en ligne droite, jusqu'à 3 cases.",pas:"Grondement",pasText:"+1 attaque s'il ne s'est pas déplacé ce tour.",
   acc:r=>{r(P.trunk,19,2,1,14);r(P.mountL,17,1,5,3);r(P.mountL,17,5,5,3)}},
  ogun:{name:"Ogun",team:"af",origin:"Orisha du fer et de la forge · Yoruba",role:"Armée",pv:7,atq:2,dep:4,cd:4,col:{s:P.skin,c:"#2f5a2a",d:"#1d3d1c",h:P.mountL},
-  pow:"Forge",powText:"Les alliés à 2 cases ou moins gagnent +1 attaque pendant 2 tours.",pas:"Défricheur",pasText:"Tant qu'il est sur la carte, les soldats coûtent 3 Offrandes au lieu de 4.",
+  pow:"Forge",powText:"Les alliés à 2 cases ou moins gagnent +1 attaque pendant 2 tours.",pas:"Armurier",pasText:"Tant qu'il est sur la carte, les soldats coûtent 3 Offrandes au lieu de 4.",
   acc:r=>{r(P.mountL,17,14,6,2);r(P.trunk,16,14,2,3)}},
  oshun:{name:"Oshun",team:"af",origin:"Orisha de la rivière et de l'amour · Yoruba",role:"Soin",pv:5,atq:1,dep:4,cd:3,ranged:"souffle",range:2,col:{s:P.skinL,c:P.gold,d:P.ochre,h:P.white},
   pow:"Eaux douces",powText:"Soigne 3 PV à un allié à 3 cases ou moins.",pas:"Charme",pasText:"Le premier ennemi qui l'attaque à chaque tour inflige 1 dégât de moins.",acc:r=>{}},
@@ -118,13 +118,19 @@ const altarAt=(x,y)=>altars.find(a=>a.x===x&&a.y===y),villageAt=(x,y)=>villages.
 function blocked(x,y,team){if(!passable(x,y))return true;const f=foyerAt(x,y);if(f&&(f===team||G.teams[f].foyer.str>0))return true;return false}
 function atqOf(u){let a=kit(u).atq;for(const q of u.buf)a+=q.atq||0;if(u.k==="shango"&&!u.moved)a+=1;if(u.k==="yaa"&&u.pv*2<u.max)a+=1;return a}
 const COUT={sand:2,forest:2,hill:2,col:2};
-const coutCase=(u,x,y)=>COUT[map[y][x].t]||1;
-const arreteSur=(u,x,y)=>map[y][x].t==="river"&&u.k!=="tano";
+// facultés de terrain des Légendes (catalogue réutilisable : voir docs/TERRAIN_V3.md)
+const TER={yemoja:["Enfant des eaux","Se déplace sur l'eau peu profonde et les rivières sans s'arrêter."],oshun:["Amie des rivières","Ne s'arrête pas sur les rivières."],
+ ochosi:["Pas de la forêt · Œil des hauteurs","La forêt lui coûte 1. Sur une colline : +1 portée."],ogun:["Défricheur","Action : transforme une forêt voisine en plaine."],
+ oya:["Portée par le vent","Les collines et les cols lui coûtent 1."],asase:["Pied sûr","Collines et sable lui coûtent 1."],
+ anansi:["Fils de la forêt","La forêt lui coûte 1."],yaa:["Guerrière de la forêt","La forêt lui coûte 1."]};
+function coutCase(u,x,y){const t=map[y][x].t,k=u.k;if(k==="oya"&&(t==="hill"||t==="col"))return 1;if((k==="ochosi"||k==="anansi"||k==="yaa")&&t==="forest")return 1;if(k==="asase"&&(t==="hill"||t==="sand"))return 1;if(k==="yemoja"&&t==="water")return 1;return COUT[t]||1}
+const arreteSur=(u,x,y)=>map[y][x].t==="river"&&!["tano","oshun","yemoja"].includes(u.k);
+const bloqueU=(u,x,y)=>u.k==="yemoja"&&inB(x,y)&&map[y][x].t==="water"?false:blocked(x,y,u.team);
 // forêt qui cache : une unité en forêt n'est vue que par un ennemi collé à elle (sauf si elle vient d'attaquer)
 const cache=v=>map[v.y][v.x].t==="forest"&&!v.rev;
 const vuPar=(v,team)=>!cache(v)||live().some(o=>o.team===team&&cheb(o,v)<=1);
 function depOf(u){let d=kit(u).dep;for(const q of u.buf)d+=q.dep||0;d-=u.toile||0;return Math.max(1,d)}
-const rangeOf=u=>u.k&&HEROES[u.k].range||1;
+const rangeOf=(u,x=u.x,y=u.y)=>(u.k&&HEROES[u.k].range||1)+(u.k==="ochosi"&&map[y]&&map[y][x]&&map[y][x].t==="hill"?1:0);
 function mkUnit(team,k,x,y){return{id:++uid,team,k:k||null,x,y,px:x,py:y,pv:kit({k}).pv,max:kit({k}).pv,moved:true,acted:true,cd:0,oubli:0,buf:[],shield:null,face:team==="af"?1:-1,toile:0}}
 function freeNear(x,y){for(let r=1;r<=3;r++){const c=[];for(let dy=-r;dy<=r;dy++)for(let dx=-r;dx<=r;dx++){if(Math.max(Math.abs(dx),Math.abs(dy))!==r)continue;const X=x+dx,Y=y+dy;if(passable(X,Y)&&!foyerAt(X,Y)&&!(inB(X,Y+1)&&foyerAt(X,Y+1))&&!unitAt(X,Y)&&map[Y][X].t!=="river")c.push([X,Y])}
  if(c.length)return c.sort((a,b2)=>(Math.abs(a[0]-x)+Math.abs(a[1]-y))-(Math.abs(b2[0]-x)+Math.abs(b2[1]-y)))[0]}return null}
@@ -305,11 +311,11 @@ const S_=(f,...a)=>{if(window.SFX&&SFX[f])try{SFX[f](...a)}catch(e){}};
 // ---------- règles : déplacement, cibles ----------
 function reachOf(u){const dep=depOf(u),best=new Map([[key(u.x,u.y),dep]]),prev=new Map(),q=[[u.x,u.y,dep]];const occ=new Map(live().map(v=>[key(v.x,v.y),v]));
  while(q.length){let bi=0;for(let i=1;i<q.length;i++)if(q[i][2]>q[bi][2])bi=i;const[x,y,r]=q.splice(bi,1)[0];if(r<=0||best.get(key(x,y))>r)continue;
-  for(const[dx,dy]of D4){const X=x+dx,Y=y+dy,k=key(X,Y);if(blocked(X,Y,u.team))continue;const o=occ.get(k);if(o&&o.team!==u.team&&u.k!=="esu")continue;
+  for(const[dx,dy]of D4){const X=x+dx,Y=y+dy,k=key(X,Y);if(bloqueU(u,X,Y))continue;const o=occ.get(k);if(o&&o.team!==u.team&&u.k!=="esu")continue;
    const nr=arreteSur(u,X,Y)?0:r-coutCase(u,X,Y);if(nr<0)continue;if(!best.has(k)||best.get(k)<nr){best.set(k,nr);prev.set(k,key(x,y));q.push([X,Y,nr])}}}
  const dest=new Set();for(const k of best.keys())if(k!==key(u.x,u.y)&&!occ.has(k))dest.add(k);return{dest,prev}}
 function pathTo(u,R,tx,ty){const p=[];let k=key(tx,ty);while(k&&k!==key(u.x,u.y)){p.unshift(k.split(",").map(Number));k=R.prev.get(k)}p.unshift([u.x,u.y]);return p}
-function targetsFrom(u,x,y,forPlayer){const r=rangeOf(u),out=[];
+function targetsFrom(u,x,y,forPlayer){const r=rangeOf(u,x,y),out=[];
  for(const v of live())if(v.team!==u.team&&Math.abs(v.x-x)+Math.abs(v.y-y)<=r&&(forPlayer?seen(v):vuPar(v,u.team)))out.push({v,x:v.x,y:v.y});
  const f=G.teams[other(u.team)].foyer;if(f.str>0&&Math.abs(f.x-x)+Math.abs(f.y-y)<=r)out.push({foyer:other(u.team),x:f.x,y:f.y});return out}
 function dmgCalc(a,d,noForest){let n=atqOf(a);if(a.k==="ochosi"&&d.k&&HEROES[d.k].creature)n+=1;if(!noForest&&d.k==="sasabonsam"&&map[d.y][d.x].t==="forest")n-=1;if(d.k==="oshun"&&!d.charme)n-=1;if(RULES.sanct&&d.team){const a=altarAt(d.x,d.y);if(a&&a.team===d.team)n-=1}return Math.max(1,n)}
@@ -359,7 +365,7 @@ function cloud(){try{window.FabulaCompte&&FabulaCompte.change()}catch(e){}}
 function loadSave(){try{const d=JSON.parse(localStorage.getItem(SAVE_K));return d&&d.v===2&&d.G?d:null}catch(e){return null}}
 function resumeGame(){const d=loadSave();if(!d)return false;try{genMap(d.seed);WIN=d.WIN;MAXT=d.MAXT;altars=d.altars;villages=d.villages;uid=d.uid;explored=d.explored;
  const g=d.G;if(g.opts.mission){const m=MISSIONS.find(m=>m.id===g.opts.mission);if(!m)throw 0;g.opts.mission=m;CAMP=m;SAGA=m.saga}else CAMP=null;
- for(const u of g.units){u.px=u.x;u.py=u.y}for(const f of g.forests)map[f.y][f.x].t="forest";G=g;ME=g.opts.duo?g.cur:"af";parts=[];fx=null;busy=false;
+ for(const u of g.units){u.px=u.x;u.py=u.y}for(const[x,y]of g.defr||[])map[y][x].t="grass";for(const f of g.forests)map[f.y][f.x].t="forest";G=g;ME=g.opts.duo?g.cur:"af";parts=[];fx=null;busy=false;
  $("journal").innerHTML="";show("partie");drawBase();sel=null;selF=null;mode=null;const f=G.teams[ME].foyer;centerOn(f.x+2,f.y+1);
  computeVis();log("Partie reprise là où tu l'avais laissée.","ok");if(DUO()){updatePanel();relais(ME,()=>debutTour(ME,"Partie reprise"))}else debutTour(ME,"Partie reprise");return true}
  catch(e){console.error(e);clearSave();G=null;return false}}
@@ -416,7 +422,7 @@ async function playerMove(u,tx,ty,order){const again=u.moved;if(again)undoMove(u
  u.undo={x:o.x,y:o.y,esc};const now=seenFoes();if([...now].some(id=>!before.has(id))){u.undo=null;log("Ennemi repéré : déplacement validé.","ia")}}
 // ordres de marche : une destination lointaine, atteinte sur plusieurs tours
 function farOk(u,tx,ty){if(!u||u.team!==ME||u.acted||!inB(tx,ty)||(u.moved&&!canUndo(u)))return false;if(fogOn&&!explored[ty][tx])return false;
- if(blocked(tx,ty,u.team)||arreteSur(u,tx,ty))return false;if(live().some(v=>v.x===tx&&v.y===ty&&(v.team===ME||seen(v))))return false;
+ if(bloqueU(u,tx,ty)||arreteSur(u,tx,ty))return false;if(live().some(v=>v.x===tx&&v.y===ty&&(v.team===ME||seen(v))))return false;
  const o=u.moved?u.undo:u;return distMap(tx,ty)[o.y][o.x]<99}
 function orderStep(u){const d=distMap(u.order.x,u.order.y),R=reachOf(u);let best=null,bd=d[u.y][u.x];for(const k of R.dest){const[x,y]=k.split(",").map(Number);if(d[y][x]<bd){bd=d[y][x];best=[x,y]}}return best}
 const turnsTo=(u,x,y)=>{const o=u.moved&&u.undo?u.undo:u;return Math.max(1,Math.ceil(distMap(x,y)[o.y][o.x]/depOf(u)))};
@@ -437,6 +443,9 @@ async function doMove(u,tx,ty,R,per){const path=pathTo(u,R||reachOf(u),tx,ty),hi
  if(!hidden&&u.team!==ME)panTo(tx,ty);await play({k:"walk",u,path,per:per||(u.team===ME?190:150)},hidden);
  u.x=u.px=tx;u.y=u.py=ty;u.moved=true;computeVis();
  const f=foyerAt(tx,ty);if(f&&f!==u.team)gameOver(u.team,u.team===ME?`${name(u)} entre dans le Foyer adverse : il est à toi.`:`${name(u)} entre dans ton Foyer : la partie est perdue.`)}
+const forestsNear=u=>D4.map(([dx,dy])=>[u.x+dx,u.y+dy]).filter(([x,y])=>inB(x,y)&&map[y][x].t==="forest"&&!G.units.some(v=>!v.oubli&&v.x===x&&v.y===y));
+async function doDefr(u,x,y){if(!G.units.some(v=>!v.oubli&&v.x===x&&v.y===y)&&map[y][x].t==="forest"){G.forests=G.forests.filter(f=>f.x!==x||f.y!==y);map[y][x].t="grass";(G.defr=G.defr||[]).push([x,y]);redraw(x,y);S_("pas")}
+ log(`${name(u)} abat la forêt : le chemin est ouvert.`,u.team===ME?"ok":"ia");floatAt(x,y,"Défriché","#d9b56a");u.acted=true;u.moved=true;computeVis();await new Promise(r=>setTimeout(r,250))}
 async function doAttack(a,tg){if(map[a.y][a.x].t==="forest"&&a.k!=="sasabonsam")a.rev=true;const ranged=rangeOf(a)>1,hidden=a.team!==ME&&!vis2(a,tg);if(!hidden)panTo((a.x+tg.x)/2,(a.y+tg.y)/2);
  if(tg.foyer){const f=G.teams[tg.foyer].foyer,n=Math.max(1,atqOf(a));if(!hidden){S_("attaque",a.k||"soldat",ranged);S_("touche","soldat",ranged?800:380)}
   await play({k:"att",u:a,target:{x:f.x,y:f.y},dmgV:n},hidden);f.str=Math.max(0,f.str-n);
@@ -609,6 +618,7 @@ function onTile(tx,ty){if(!G||!inB(tx,ty))return;
  if(locked()){if(uAt&&!busy){sel=uAt;selF=null;updatePanel()}return}
  if(mode==="pow"){if(powTiles&&powTiles.some(([x,y])=>x===tx&&y===ty)){const u=sel;act(()=>doPower(u,[tx,ty]))}else{mode=null;powTiles=null;updatePanel()}return}
  if(mode==="powself"){mode=null;powTiles=null;updatePanel();return}
+ if(mode==="defr"){if(powTiles&&powTiles.some(([x,y])=>x===tx&&y===ty)){const u=sel;act(()=>doDefr(u,tx,ty))}else{mode=null;powTiles=null;updatePanel()}return}
  if(sel&&sel.team===ME&&!sel.acted){const tg=targetsFrom(sel,sel.x,sel.y,true).find(q=>q.x===tx&&q.y===ty);if(tg){const u=sel;act(()=>doAttack(u,tg));return}
   if(sel.reach&&sel.reach.dest.has(k)&&(!sel.moved||canUndo(sel))){const u=sel;act(()=>playerMove(u,tx,ty));return}
   if(!mode&&farOk(sel,tx,ty)&&!foyerAt(tx,ty)){giveOrder(sel,tx,ty);return}}
@@ -624,6 +634,7 @@ function nextUnit(){const list=live().filter(u=>u.team===ME&&canAct(u)).sort((a,
 function hint(){if(!G||G.over)return"";if(G.cur!==ME)return"L'adversaire joue son tour…";if(busy)return"";
  const me=G.teams[ME],ic=invokeCost(ME);
  if(mode==="pow")return`<b>${HEROES[sel.k].pow}</b> : touche une case dorée pour viser. Touche ailleurs pour annuler.`;
+ if(mode==="defr")return`<b>Défricher</b> : touche une forêt dorée pour l'abattre. Touche ailleurs pour annuler.`;
  if(mode==="powself")return`<b>${HEROES[sel.k].pow}</b> agit sur la zone dorée. Touche <b>Lancer</b> pour confirmer.`;
  if(selF===ME)return me.roster.length&&me.off>=ic?`Tu as <b>${me.off} Offrandes</b> : touche <b>Invoquer</b> pour appeler une Légende.`:me.roster.length?`Invoquer coûte <b>${ic} Offrandes</b> (tu en as ${me.off}, +${incOf(ME)} par tour).`:"Toutes tes Légendes sont en jeu.";
  if(selF==="ak")return"Le Foyer adverse : fais-le tomber à 0, puis entre dedans.";
@@ -684,13 +695,14 @@ function updatePanel(){if(!G)return;const me=G.teams[ME],foe=G.teams[FOE()],my=G
  if(sel&&!sel.oubli){const h=kit(sel),mine=sel.team===ME,pp=portrait(sel.k,64);pp.className="pp"+(mine?"":" ak");pan.appendChild(pp);
   const d=document.createElement("div");d.className="fi";const nm=document.createElement("b");nm.className="nm";nm.textContent=h.name;const tg=document.createElement("span");tg.className="tg"+(mine?"":" ak");tg.textContent=(mine?"à toi":"adversaire")+(sel.k?" · "+h.role:"");nm.appendChild(tg);d.appendChild(nm);
   d.appendChild(statLine(sel));const pw=document.createElement("span");pw.className="pw";
-  pw.innerHTML=sel.k?`<b>${h.pow}</b>${sel.cd?` (dans ${sel.cd} tour${sel.cd>1?"s":""})`:""} : ${h.powText}`:"Soldat : peut fonder un village sur sa case (6 Offrandes).";d.appendChild(pw);pan.appendChild(d);
+  pw.innerHTML=sel.k?`<b>${h.pow}</b>${sel.cd?` (dans ${sel.cd} tour${sel.cd>1?"s":""})`:""} : ${h.powText}`:"Soldat : peut fonder un village sur sa case (6 Offrandes).";d.appendChild(pw);if(sel.k&&TER[sel.k]){const tr=document.createElement("span");tr.className="pw ter";tr.innerHTML=`<b>${TER[sel.k][0]}</b> : ${TER[sel.k][1]}`;d.appendChild(tr)}pan.appendChild(d);
   if(mine&&my){const P0=sel.k&&POW[sel.k];
-   if(mode==="pow")btn("Annuler","t-k",()=>{mode=null;powTiles=null;updatePanel()});
+   if(mode==="pow"||mode==="defr")btn("Annuler","t-k",()=>{mode=null;powTiles=null;updatePanel()});
    else if(mode==="powself"){btn(`Lancer ${h.pow}`,"t-a",()=>{const u=sel;act(()=>doPower(u,null))},busy,"Mythe éveillé");btn("Annuler","t-k",()=>{mode=null;powTiles=null;updatePanel()})}
    else{if(sel.k)btn("Pouvoir","t-o",()=>{if(!P0.tiles){mode="powself";powTiles=POW_AREA[sel.k]?POW_AREA[sel.k](sel):[];updatePanel();return}
       powTiles=P0.tiles(sel);if(!powTiles.length){log(`${h.pow} : aucune cible possible d'ici.`);return}mode="pow";updatePanel()},busy||sel.acted||sel.cd>0,"Mythe éveillé",sel.cd?`dans ${sel.cd}`:sel.acted?"":h.pow);
     else btn("Fonder un village","t-o",()=>{const u=sel;act(()=>doFound(u))},busy||!canFound(sel),"Offrandes","6");
+    if(sel.k==="ogun"&&!sel.acted){const fo=forestsNear(sel);btn("Défricher","t-k",()=>{powTiles=forestsNear(sel);mode="defr";updatePanel()},busy||!fo.length,"Chemin",fo.length?"forêt":"aucune forêt")}
     if(sel.k&&!sel.moved&&!sel.acted){const ne=escortOf(sel).length;if(ne)btn(escorte?`Escorte : ${ne} soldat${ne>1?"s":""}`:"Escorte : non","t-k",()=>{escorte=!escorte;updatePanel()},busy,"Égide",escorte?(ne>1?"le suivent":"le suit"):"seul")}
     if(!sel.acted)btn("Attendre","t-k",()=>{sel.acted=sel.moved=true;const nx=live().find(u=>u.team===ME&&canAct(u));if(nx){select(nx);panTo(nx.x,nx.y)}else updatePanel()},busy,"Veillée");
     else if(live().some(u=>u.team===ME&&canAct(u)))btn("Unité suivante","t-k",nextUnit,busy,"Chemin")}
@@ -727,7 +739,7 @@ function demander(txt,oui,lOui){const d=$("demande");$("demT").textContent=txt;$
 // tiroir d'invocation
 function openInvoc(){const me=G.teams[ME],c=invokeCost(ME);$("invP").innerHTML=`Coût : <b>${c} Offrandes</b> (tu en as ${me.off}). Les suivantes coûteront plus cher. La Légende arrive à côté du Foyer et agit au prochain tour.`;
  const L=$("invList");L.innerHTML="";for(const k of me.roster){const h=HEROES[k],b=document.createElement("button");b.type="button";b.className="inv";b.disabled=me.off<c||!freeNear(me.foyer.x,me.foyer.y);
-  b.appendChild(portrait(k,56));const t=document.createElement("b");t.textContent=h.name;b.appendChild(t);const s=document.createElement("small");s.textContent=`${h.role} · PV ${h.pv} · ${h.pow}`;b.appendChild(s);b.title=`${h.pow} : ${h.powText}`;
+  b.appendChild(portrait(k,56));const t=document.createElement("b");t.textContent=h.name;b.appendChild(t);const s=document.createElement("small");s.textContent=`${h.role} · PV ${h.pv} · ${h.pow}`;b.appendChild(s);b.title=`${h.pow} : ${h.powText}\n${h.pas} : ${h.pasText}`+(TER[k]?`\n${TER[k][0]} : ${TER[k][1]}`:"");
   b.addEventListener("click",()=>{const u=invoke(ME,k);if(u){closeInvoc();sel=u;selF=null;panTo(u.x,u.y);floatAt(u.x,u.y,"Invoqué !",P.gold)}updatePanel()});L.appendChild(b)}
  $("invoc").hidden=false}
 function closeInvoc(){$("invoc").hidden=true}
@@ -868,7 +880,7 @@ function frameBody(t){
  // cases : déplacement, attaque, pouvoir
  const my=G.cur===ME&&!busy&&!G.over;
  if(my&&sel&&sel.team===ME&&!fx){
-  if((mode==="pow"||mode==="powself")&&powTiles){const hv=hover&&mode==="pow"&&powTiles.some(([x,y])=>x===hover[0]&&y===hover[1])?hover:null;
+  if((mode==="pow"||mode==="powself"||mode==="defr")&&powTiles){const hv=hover&&mode==="pow"&&powTiles.some(([x,y])=>x===hover[0]&&y===hover[1])?hover:null;
    if(hv){let ts=[hv];if(sel.k==="shango"||sel.k==="tano"){const[dx,dy]=dirOf(sel,hv);ts=[1,2,3].map(i=>[sel.x+dx*i,sel.y+dy*i])}for(const[x,y]of ts){ctx.fillStyle="rgba(240,138,60,.45)";ctx.fillRect(x*T+ox,y*T+oy,T,T)}}
    for(const[x,y]of powTiles){ctx.fillStyle="rgba(242,193,78,"+(.28+.1*Math.sin(t/180))+")";ctx.fillRect(x*T+ox,y*T+oy,T,T);ctx.strokeStyle="rgba(242,193,78,.9)";ctx.lineWidth=1;ctx.strokeRect(x*T+ox+1.5,y*T+oy+1.5,T-3,T-3)}}
   else{if(sel.reach)for(const k of sel.reach.dest){const[x,y]=k.split(",").map(Number);ctx.fillStyle="rgba(244,236,216,"+(.14+.05*Math.sin(t/250))+")";ctx.fillRect(x*T+ox+2,y*T+oy+2,T-4,T-4);ctx.strokeStyle="rgba(244,236,216,.35)";ctx.lineWidth=1;ctx.strokeRect(x*T+ox+2.5,y*T+oy+2.5,T-5,T-5)}
@@ -1014,7 +1026,7 @@ function renderPicks(){const box=$("picks");box.innerHTML="";
  for(const k of ORISHAS){const h=HEROES[k],e=document.createElement("button");e.type="button";e.className="pick";const i=picks.indexOf(k);e.setAttribute("aria-pressed",String(i>=0));
   if(i>=0){const n=document.createElement("span");n.className="n";n.textContent=i===0?"1 · entre en jeu":String(i+1);e.appendChild(n)}
   e.appendChild(portrait(k,72));const b2=document.createElement("b");b2.textContent=h.name;e.appendChild(b2);const r=document.createElement("small");r.textContent=`${h.role} · PV ${h.pv} · ATQ ${h.atq}`;e.appendChild(r);
-  const info=()=>{$("pickInfo").innerHTML=`<b>${h.name}</b> · ${h.origin}<br><b>${h.pow}</b> : ${h.powText}`};
+  const info=()=>{$("pickInfo").innerHTML=`<b>${h.name}</b> · ${h.origin}<br><b>${h.pow}</b> : ${h.powText}<br><b>${h.pas}</b> : ${h.pasText}`+(TER[k]?`<br><b>${TER[k][0]}</b> : ${TER[k][1]}`:"")};
   e.addEventListener("mouseenter",info);e.addEventListener("focus",info);
   e.addEventListener("click",()=>{const j=picks.indexOf(k);if(j>=0)picks.splice(j,1);else if(picks.length<5)picks.push(k);S_("select");renderPicks();info()});box.appendChild(e)}
  const c=$("commencer");c.disabled=picks.length!==5;c.textContent=picks.length===5?"Au combat":`Encore ${5-picks.length}`;
@@ -1151,7 +1163,7 @@ function resize(){const p=$("partie");if(p.hidden)return;const r=p.getBoundingCl
  cv.width=Math.round(r.width/ps);cv.height=Math.round(r.height/ps);BVW=cv.width/T;BVH=cv.height/T;ctx.imageSmoothingEnabled=false;if(G)clampCam()}
 addEventListener("resize",resize);
 window.__ft=()=>powTiles[0];window.__alt=()=>altars[0];window.__scr=(x,y)=>{const r=cv.getBoundingClientRect(),k=cv.width/r.width/zoom;return[r.left+((x+.5)*T-cam.x)/k,r.top+((y+.5)*T-cam.y)/k]};
-window.__fabula={genMap:s=>genMap(s),centerOn:(x,y)=>centerOn(x,y),seen:u=>seen(u),computeVis:()=>computeVis(),get G(){return G},get ME(){return ME},get explored(){return explored},get map(){return map},get altars(){return altars},get villages(){return villages},get fog(){return fogOn},get selF(){return selF},get CAMP(){return CAMP},HEROES,ORISHAS,AKAN,STRAT,tileScore,objectives,reachOf2:u=>reachOf(u),mkUnit,freeNear,computeVis,updatePanel,drawBase,campLoad,campSave,renderSagas,stat,fall,select:u=>select(u),clearSave,get DIFF(){return DIFF},STYLES,RULES,RULES0,get SPD(){return SPD},setSpd:v=>{SPD=v},get PAUSE(){return PAUSE},setPause:v=>{PAUSE=v},step:()=>{STEP++},get fx(){return fx},gameOver,addFer,get busy(){return busy},get AUTO(){return AUTO},get WIN(){return WIN},saveGame,resumeGame,loadSave,tap:(x,y)=>onTile(x,y),reachOf,targetsFrom,get sel(){return sel},setFast:v=>{FAST=v},setAuto:v=>{AUTO=v},endTurn,aiTurn,aiUnit,live,newGame,setFog:v=>{fogOn=v},show,MISSIONS,SAGAS,startMission,checkGoal,goalState};
+window.__fabula={reachOf:u=>reachOf(u),rangeOf:u=>rangeOf(u),updatePanel:()=>updatePanel(),genMap:s=>genMap(s),centerOn:(x,y)=>centerOn(x,y),seen:u=>seen(u),computeVis:()=>computeVis(),get G(){return G},get ME(){return ME},get explored(){return explored},get map(){return map},get altars(){return altars},get villages(){return villages},get fog(){return fogOn},get selF(){return selF},get CAMP(){return CAMP},HEROES,ORISHAS,AKAN,STRAT,tileScore,objectives,reachOf2:u=>reachOf(u),mkUnit,freeNear,computeVis,updatePanel,drawBase,campLoad,campSave,renderSagas,stat,fall,select:u=>select(u),clearSave,get DIFF(){return DIFF},STYLES,RULES,RULES0,get SPD(){return SPD},setSpd:v=>{SPD=v},get PAUSE(){return PAUSE},setPause:v=>{PAUSE=v},step:()=>{STEP++},get fx(){return fx},gameOver,addFer,get busy(){return busy},get AUTO(){return AUTO},get WIN(){return WIN},saveGame,resumeGame,loadSave,tap:(x,y)=>onTile(x,y),reachOf,targetsFrom,get sel(){return sel},setFast:v=>{FAST=v},setAuto:v=>{AUTO=v},endTurn,aiTurn,aiUnit,live,newGame,setFog:v=>{fogOn=v},show,MISSIONS,SAGAS,startMission,checkGoal,goalState};
 titreMaj();
 // mode développeur : ?dev dans l'adresse (ou 7 touches sur le logo) ; ?dev=0 pour le couper
 {let on=false;try{const q=new URLSearchParams(location.search);if(q.has("dev"))localStorage.setItem("fabula-dev",q.get("dev")==="0"?"0":"1");on=localStorage.getItem("fabula-dev")==="1"}catch(e){}

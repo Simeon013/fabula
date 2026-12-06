@@ -42,7 +42,7 @@ Un catalogue court, que chaque nouvelle Légende pourra piocher :
 | Embuscade | Peut attaquer depuis la forêt sans se dévoiler. |
 | Œil des hauteurs | Sur une colline : +1 vision et +1 portée. |
 | Pied sûr | Collines et sable coûtent 1. |
-| Porté par le vent | Tous les terrains franchissables coûtent 1. |
+| Porté par le vent | Collines et cols coûtent 1. |
 | Défricheur | Action : transforme une forêt voisine en plaine. |
 
 ## 3. Qui reçoit quoi (proposition)
@@ -54,11 +54,16 @@ Un catalogue court, que chaque nouvelle Légende pourra piocher :
 | Oshun | Ami des rivières | Orisha de la rivière |
 | Ochosi | Pas de la forêt + Œil des hauteurs | Chasseur de la brousse |
 | Ogun | Défricheur | Ouvre le chemin dans la brousse avec son coutelas |
-| Oya | Porté par le vent | Orisha des vents |
+| Oya | Portée par le vent (collines et cols à 1) | Orisha des vents |
 | Sasabonsam | Embuscade + Couvert | Monstre caché dans les arbres |
 | Asase Yaa | Pied sûr (garde aussi son pouvoir de faire pousser la forêt) | Déesse de la Terre |
 
-Shango, Èṣù, Yaa Asantewaa et Anansi n'ont pas de faculté de terrain : leur force est ailleurs.
+| Anansi | Fils de la forêt (Pas de la forêt) | L'araignée vit dans les arbres de la forêt |
+| Yaa Asantewaa | Guerrière de la forêt (Pas de la forêt) | La guerre ashanti s'est menée dans la forêt |
+
+Shango et Èṣù n'ont pas de faculté de terrain : leur force est ailleurs.
+
+Ajouts après tournoi (2c) : Anansi et Yaa Asantewaa, et Oya allégée (voir les notes de la 2c).
 Plus tard, quand l'Égypte arrivera, on ajoutera le désert, le Nil et des facultés comme « Fils du désert ».
 
 ✅ Répartition validée.
@@ -89,7 +94,7 @@ Des tailles impaires, pour que la carte ait une vraie case centrale (le grand au
 
 1. ✅ **2a · Règles** (en ligne, à tester) : coûts de déplacement, forêt qui cache, gués et cols, retrait des bonus généraux ; l'IA apprend à les utiliser ; tournoi IA pour vérifier l'équilibre.
 2. ✅ **2b · Nouvelle génération** des cartes, en miroir (en ligne, à tester).
-3. **2c · Facultés** des Légendes, avec leur description dans la fiche de chaque Légende.
+3. ✅ **2c · Facultés** des Légendes (en ligne, à tester), avec leur description dans la fiche de chaque Légende.
 4. **2d · Tailles** de carte et tournois de durée.
 
 Après chaque sous-étape : mise en ligne, et tu testes avant la suivante.
@@ -106,6 +111,13 @@ Notes de la 2b :
 - Environ 4 cols et 5 gués par carte ; 300 cartes générées sur 300 essais.
 - 100 parties IA : premier joueur 47 %, ~13 tours ; les Orishas gagnent ~60 %, comme avant (voir « À reprendre » dans la feuille de route).
 - Les parties en cours commencées avant la 2b ne peuvent pas être reprises (format de carte différent).
+
+Notes de la 2c :
+- Les fiches montrent maintenant le passif et la faculté de terrain (écran de choix, Foyer, fiche de l'unité).
+- Ogun : bouton « Défricher » (utilise son action) ; son passif « Défricheur » (soldats moins chers) s'appelle maintenant « Armurier ».
+- Tournois (100 à 200 parties IA par version) : avec la liste validée, les Orishas montaient à 73 % (contre ~60 % avant le terrain). Oya « tout coûte 1 » faisait presque tout l'écart (64 % sans elle) ; Ochosi ne changeait rien.
+- Retenu : Oya allégée (collines et cols à 1) + Anansi et Yaa Asantewaa à l'aise en forêt → Orishas 59 %, premier joueur 53 % (200 parties), soit le niveau d'avant.
+- L'IA n'utilise pas encore « Défricher ».
 
 ## 7. Plus tard (noté, pas maintenant)
 
