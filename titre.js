@@ -13,19 +13,24 @@ const reduit=()=>document.body.classList.contains("reduit")||osReduit.matches;
 let W=0,H=0,dpr=1,pret=false,dernier=performance.now(),statique=false;
 const braises=[],fumees=[],filantes=[];let acc=0;let prochaineFilante=performance.now()+4000;
 const phases=[];for(let i=0;i<CIEL.length/2;i++)phases.push([Math.random()*6.28,1800+Math.random()*2600]);
+// l'éclair peint a des bords inégaux : on l'éclaire par son contour complet, d'étoile en étoile
+{const N=[[275,156],[333,143],[289,200],[336,201],[318,235],[303,257],[267,299],[303,224],[245,233],[257,201]],P=[];
+ for(let i=0;i<N.length;i++){const a=N[i],b=N[(i+1)%N.length],n=Math.ceil(Math.hypot(b[0]-a[0],b[1]-a[1]));
+  for(let j=0;j<n;j++)P.push(Math.round(a[0]+(b[0]-a[0])*j/n),Math.round(a[1]+(b[1]-a[1])*j/n),0)}
+ CONST.eclair=P;CONST.eclair.noeuds=N}
 // constellations : l'une après l'autre, la constellation peinte s'illumine doucement puis s'éteint
 const T_MONTE=2200,T_TIENT=2600,T_DESCEND=2400,T_PAUSE=2600,T_CYCLE=T_MONTE+T_TIENT+T_DESCEND+T_PAUSE,DEBUT=performance.now()+1500;
 const lisse=x=>x*x*(3-2*x);
 function enveloppe(u){if(u<T_MONTE)return lisse(u/T_MONTE);u-=T_MONTE;if(u<T_TIENT)return 1;u-=T_TIENT;if(u<T_DESCEND)return 1-lisse(u/T_DESCEND);return 0}
 // halo précalculé (une fois) et étoiles principales (les extrémités du dessin)
-const HALO={};
+const HALO={};let cycleN=-1,cycleK="";
 for(const k of ORDRE){const P=CONST[k];let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;
  for(let i=0;i<P.length;i+=3){x0=Math.min(x0,P[i]);y0=Math.min(y0,P[i+1]);x1=Math.max(x1,P[i]);y1=Math.max(y1,P[i+1])}
  const M=14,c=document.createElement("canvas");c.width=x1-x0+2*M;c.height=y1-y0+2*M;const h=c.getContext("2d");h.globalCompositeOperation="lighter";
  for(let i=0;i<P.length;i+=3){const x=P[i]-x0+M,y=P[i+1]-y0+M,gr=h.createRadialGradient(x,y,0,x,y,9);gr.addColorStop(0,"rgba(255,200,110,.07)");gr.addColorStop(1,"rgba(255,180,90,0)");h.fillStyle=gr;h.fillRect(x-9,y-9,18,18)}
  const pts=[];for(let i=0;i<P.length;i+=3)pts.push([P[i],P[i+1]]);
  const ext=[pts.reduce((a,b)=>b[0]<a[0]?b:a),pts.reduce((a,b)=>b[1]<a[1]?b:a),pts.reduce((a,b)=>b[0]>a[0]?b:a),pts.reduce((a,b)=>b[1]>a[1]?b:a)];
- const etoiles=[];for(const e of ext)if(!etoiles.some(f=>Math.hypot(f[0]-e[0],f[1]-e[1])<18))etoiles.push(e);
+ const etoiles=P.noeuds?P.noeuds.filter((e,j)=>j%2==0):[];if(!P.noeuds)for(const e of ext)if(!etoiles.some(f=>Math.hypot(f[0]-e[0],f[1]-e[1])<18))etoiles.push(e);
  HALO[k]={c,x:x0-M,y:y0-M,etoiles}}
 function taille(){dpr=Math.min(2,window.devicePixelRatio||1);W=sec.clientWidth;H=sec.clientHeight;cv.width=Math.round(W*dpr);cv.height=Math.round(H*dpr);statique=false}
 addEventListener("resize",taille);
@@ -62,7 +67,7 @@ function dessine(t,dt){
  for(let i=filantes.length-1;i>=0;i--){const f=filantes[i];f.v+=dt;if(f.v>f.max){filantes.splice(i,1);continue}f.x+=f.vx*dt;f.y+=f.vy*dt;const a=Math.sin(Math.PI*f.v/f.max);
   const lg=g.createLinearGradient(X(f.x),Y(f.y),X(f.x-f.vx*.14),Y(f.y-f.vy*.14));lg.addColorStop(0,`rgba(255,250,230,${a})`);lg.addColorStop(1,"rgba(255,250,230,0)");g.strokeStyle=lg;g.lineWidth=Math.max(1,1.6*s);g.beginPath();g.moveTo(X(f.x),Y(f.y));g.lineTo(X(f.x-f.vx*.14),Y(f.y-f.vy*.14));g.stroke()}
  // constellation qui s'illumine
- if(t>DEBUT){const c=Math.floor((t-DEBUT)/T_CYCLE),u=(t-DEBUT)%T_CYCLE,k=ORDRE[c%ORDRE.length],e=enveloppe(u);
+ if(t>DEBUT){const c=Math.floor((t-DEBUT)/T_CYCLE),u=(t-DEBUT)%T_CYCLE;if(c!==cycleN){cycleN=c;const l=ORDRE.filter(x=>x!==cycleK);cycleK=l[Math.floor(Math.random()*l.length)]}const k=cycleK,e=enveloppe(u);
   if(e>0){const P=CONST[k],H0=HALO[k],z=Math.max(1,s);
    g.imageSmoothingEnabled=true;g.globalAlpha=e;g.drawImage(H0.c,X(H0.x),Y(H0.y),H0.c.width*s,H0.c.height*s);g.globalAlpha=1;g.imageSmoothingEnabled=false;
    g.fillStyle=`rgba(255,226,160,${.32*e})`;for(let i=0;i<P.length;i+=3)g.fillRect(X(P[i]),Y(P[i+1]),z,z);
