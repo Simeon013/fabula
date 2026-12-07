@@ -6,6 +6,9 @@ try{on=localStorage.getItem("fabula-son")!=="off"}catch(e){}
 let vol=1;try{const v=JSON.parse(localStorage.getItem("fabula-reglages")||"{}").vol;if(v!=null)vol=v/100}catch(e){}
 function ctx(){if(!ac){const C=window.AudioContext||window.webkitAudioContext;if(!C)return null;ac=new C();master=ac.createGain();master.gain.value=.55*vol;
   const comp=ac.createDynamicsCompressor();master.connect(comp);comp.connect(ac.destination);
+  // réverbération légère (réponse impulsionnelle synthétique) pour donner de la profondeur
+  const L=Math.floor(ac.sampleRate*1.1),ir=ac.createBuffer(2,L,ac.sampleRate);for(let c=0;c<2;c++){const d=ir.getChannelData(c);for(let i=0;i<L;i++)d[i]=(Math.random()*2-1)*Math.pow(1-i/L,3)}
+  const cv=ac.createConvolver(),wet=ac.createGain();cv.buffer=ir;wet.gain.value=.16;master.connect(cv);cv.connect(wet);wet.connect(comp);
   noiseBuf=ac.createBuffer(1,ac.sampleRate*2,ac.sampleRate);const d=noiseBuf.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1}
  if(ac.state==="suspended")ac.resume();return ac}
 // briques de base
@@ -25,7 +28,8 @@ const ARME={
  souffle:t=>{noise(t,{a:.06,f:500,f2:2200,q:.8,dec:.35,vol:.3});tone(t+.08,{f:1320,dec:.3,vol:.04});tone(t+.14,{f:1760,dec:.3,vol:.03})},
  griffe:t=>{for(let i=0;i<3;i++)noise(t+i*.05,{f:3000+i*500,f2:1200,q:4,dec:.07,vol:.22});tone(t+.1,{type:"sawtooth",f:90,f2:60,dec:.2,vol:.12})}
 };
-const impact=(t,heavy)=>{tone(t,{f:heavy?140:180,f2:45,dec:heavy?.25:.15,vol:.45});noise(t,{ft:"lowpass",f:2000,f2:300,dec:.1,vol:.3})};
+const impact=(t,heavy)=>{tone(t,{f:heavy?140:180,f2:45,dec:heavy?.25:.15,vol:.45});tone(t,{f:65,f2:35,dec:heavy?.35:.22,vol:heavy?.4:.25});noise(t,{ft:"lowpass",f:2000,f2:300,dec:.1,vol:.3});noise(t,{ft:"highpass",f:3000,dec:.03,vol:.15})};
+const elan=t=>noise(Math.max(t,ac.currentTime),{a:.06,f:400,f2:1800,q:1.2,dec:.1,vol:.12});
 const flecheVol=(t,d)=>noise(t,{f:4000,f2:2000,q:5,a:.02,dec:d,vol:.12});
 // ---------- par Légende : arme, voix, pouvoir ----------
 const L={
@@ -65,17 +69,23 @@ const UI={
  ordre:t=>{for(let i=0;i<3;i++)noise(t+i*.09,{ft:"lowpass",f:260,dec:.07,vol:.22});tone(t+.27,{type:"square",f:523,dec:.05,vol:.04});tone(t+.33,{type:"square",f:784,dec:.07,vol:.04})},
  mission:t=>{[523,659,784,1046,784,1046,1318].forEach((f,i)=>tone(t+i*.11,{type:i<4?"square":"triangle",f,dec:i===6?.9:.25,vol:.06}));noise(t,{ft:"lowpass",f:180,dec:.25,vol:.25});noise(t+.44,{ft:"lowpass",f:180,dec:.25,vol:.25})},
  chute:t=>{noise(t,{ft:"lowpass",f:140,dec:1.1,vol:.45});for(let i=0;i<5;i++)noise(t+.15+i*.13,{ft:"lowpass",f:320-i*30,dec:.14,vol:.25});tone(t,{type:"sawtooth",f:110,f2:40,dec:1,vol:.08});noise(t+.5,{f:2400,q:.7,dec:.9,vol:.05})},
+ invoque:t=>{noise(t,{a:.4,f:300,f2:2400,q:.8,dec:.5,vol:.18});for(let i=0;i<6;i++)tone(t+.05+i*.06,{type:"triangle",f:160+i*12,f2:120,dec:.08,vol:.12});[392,494,587,784,988].forEach((f,i)=>tone(t+.45+i*.07,{f,dec:.9,vol:.06}));tone(t+.45,{type:"sawtooth",f:98,a:.05,dec:.9,vol:.06});noise(t+.45,{ft:"lowpass",f:220,dec:.5,vol:.3})},
+ recrute:t=>{tone(t,{f:120,f2:60,dec:.15,vol:.35});tone(t+.14,{f:120,f2:60,dec:.15,vol:.3});noise(t+.28,{f:1500,q:2,dec:.05,vol:.15});[392,523].forEach((f,i)=>tone(t+.28+i*.1,{type:"square",f,dec:.12,vol:.05}))},
+ retour:t=>{[440,523,659,880].forEach((f,i)=>{tone(t+i*.09,{f,dec:.6,vol:.07});tone(t+i*.09,{f:f*5.4,dec:.06,vol:.015})});noise(t,{a:.2,f:2000,q:.6,dec:.5,vol:.05})},
+ defriche:t=>{for(let i=0;i<3;i++){noise(t+i*.16,{f:900,q:3,dec:.05,vol:.3});tone(t+i*.16,{type:"triangle",f:240,f2:160,dec:.07,vol:.18})}noise(t+.5,{a:.05,f:3000,q:.5,dec:.5,vol:.1});noise(t+.55,{ft:"lowpass",f:200,dec:.3,vol:.25})},
+ cauris:t=>{for(let i=0;i<10;i++)noise(t+i*.08+Math.random()*.03,{f:3500+Math.random()*2000,q:6,dec:.025,vol:.14})},
+ alerte:t=>{for(const d of[0,.22]){tone(t+d,{f:230,f2:140,dec:.25,vol:.3});noise(t+d,{f:900,q:1,dec:.03,vol:.1})}tone(t+.5,{type:"square",f:330,dec:.15,vol:.05});tone(t+.65,{type:"square",f:262,dec:.25,vol:.05})},
  cutin:t=>{noise(t,{a:.05,f:600,f2:3000,q:1,dec:.25,vol:.15});tone(t+.05,{type:"square",f:330,dec:.1,vol:.05});tone(t+.12,{type:"square",f:494,dec:.15,vol:.05})}
 };
 function at(d){return ac.currentTime+(d||0)/1000}
-const run=(fn,d)=>{if(!on||!ctx()||!fn)return;try{fn(at(d))}catch(e){}};
+const run=(fn,d)=>{if(!on||!ctx()||!fn)return;try{fn(at(d))}catch(e){if(window.SFX_DEBUG)console.error("SFX",e)}};
 window.SFX={
  get on(){return on},set on(v){on=!!v;try{localStorage.setItem("fabula-son",on?"on":"off")}catch(e){}},
  setVol(v){vol=v;if(master)master.gain.value=.55*vol},
  toggle(){on=!on;try{localStorage.setItem("fabula-son",on?"on":"off")}catch(e){}if(on)run(UI.select);return on},
- attaque(k,ranged){const a=ARME[(L[k]||{}).arme||"lourd"];if(ranged){run(a,380);run(t=>flecheVol(t,.4),400)}else run(a,300)},
+ attaque(k,ranged){const a=ARME[(L[k]||{}).arme||"lourd"];if(ranged){run(a,380);run(t=>flecheVol(t,.4),400)}else{run(elan,170);run(a,300)}},
  touche(k,d){const v=(L[k]||{}).voix||{f:140,vowel:"a"};run(t=>impact(t,true),d||0);run(t=>voice(t,v),(d||0)+40)},
- pouvoir(k){run(POUVOIR[k]||(t=>{[523,659,784].forEach((f,i)=>tone(t+i*.1,{f,dec:.4,vol:.08}))}))},
- cutin(){run(UI.cutin)},tour(){run(UI.tour)},fin(w){run(w?UI.gagne:UI.perdu)},achat(){run(UI.achat)},select(){run(UI.select)},pas(){run(UI.pas)},autel(mine){run(mine?UI.autel:UI.autelPerdu)},ordre(){run(UI.ordre)},mission(){run(UI.mission)},chute(){run(UI.chute)}
+ pouvoir(k){run(t=>{tone(t,{type:"sine",f:55,f2:110,a:.25,dec:.3,vol:.18});noise(t,{a:.25,f:200,f2:1200,q:.7,dec:.2,vol:.08})});run(POUVOIR[k]||(t=>{[523,659,784].forEach((f,i)=>tone(t+i*.1,{f,dec:.4,vol:.08}))}))},
+ cutin(){run(UI.cutin)},tour(){run(UI.tour)},fin(w){run(w?UI.gagne:UI.perdu)},achat(){run(UI.achat)},select(){run(UI.select)},pas(){run(UI.pas)},autel(mine){run(mine?UI.autel:UI.autelPerdu)},ordre(){run(UI.ordre)},mission(){run(UI.mission)},chute(){run(UI.chute)},invoque(){run(UI.invoque)},recrute(){run(UI.recrute)},retour(){run(UI.retour)},defriche(){run(UI.defriche)},cauris(){run(UI.cauris)},alerte(){run(UI.alerte)}
 };
 })();

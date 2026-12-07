@@ -448,7 +448,7 @@ function startTurn(team){if(G.over)return;ACTEUR=null;G.cur=team;for(const u of 
  for(const f of G.forests)if(f.team===team&&--f.t<=0){map[f.y][f.x].t=f.orig;redraw(f.x,f.y)}G.forests=G.forests.filter(f=>f.t>0);
  for(const u of G.units.filter(u=>u.team===team)){
   if(u.oubli){if(--u.oubli<=0){let p=null,where="au Foyer";for(const a of altars.filter(a=>a.team===team).sort((a,c)=>Math.hypot(a.x-(u.fx||0),a.y-(u.fy||0))-Math.hypot(c.x-(u.fx||0),c.y-(u.fy||0)))){p=freeNear(a.x,a.y);if(p){where="sur un autel";break}}
-  if(!p)p=freeNear(me.foyer.x,me.foyer.y);if(p){u.x=u.px=p[0];u.y=u.py=p[1];u.pv=u.max;u.moved=u.acted=false;u.undo=null;log(`${name(u)} revient ${where}.`,team===ME?"ok":"ia");if(team===ME)floatAt(p[0],p[1],"De retour !",P.gold,400)}else u.oubli=1}continue}
+  if(!p)p=freeNear(me.foyer.x,me.foyer.y);if(p){u.x=u.px=p[0];u.y=u.py=p[1];u.pv=u.max;u.moved=u.acted=false;u.undo=null;log(`${name(u)} revient ${where}.`,team===ME?"ok":"ia");if(team===ME)S_("retour");if(team===ME)floatAt(p[0],p[1],"De retour !",P.gold,400)}else u.oubli=1}continue}
   u.moved=u.acted=false;u.undo=null;if(u.cd>0)u.cd--;u.buf=u.buf.filter(q=>--q.t>0);if(u.shield&&--u.shield.t<=0)u.shield=null;if(u.k==="asase"&&u.pv<u.max)u.pv++;
   u.toile=live().some(o=>o.k==="anansi"&&o.team!==team&&cheb(o,u)<=1)?1:0}
  if(!first){const o=incOf(team),f=ferOf(team);me.off+=o;
@@ -471,7 +471,7 @@ function cauri(cv,ouvert,ang){const g=cv.getContext("2d");g.clearRect(0,0,cv.wid
 function tirage(duo,go){if(AUTO||REG.tirage===false){go("af");return}let r=$("tirage");if(!r){r=document.createElement("div");r.id="tirage";document.body.appendChild(r)}
   r.innerHTML=`<div class="panel2 tir-box"><h2>Qui commence ?</h2><p>On lance un cauri. <b>Ouvert</b> : ${duo?"le joueur vert commence":"tu commences"}. <b>Fermé</b> : ${duo?"le joueur rouge commence":"l'ordinateur commence"}.</p><canvas width="32" height="32" id="tirCv" aria-hidden="true"></canvas><p class="tir-r" id="tirR" aria-live="polite">&nbsp;</p><button type="button" class="btn2 t-a big" id="tirOk">Lancer le cauri</button></div>`;
  r.hidden=false;const cv=$("tirCv"),ok=$("tirOk"),res=$("tirR");cauri(cv,true,0);let fini=false,first=null;
- ok.onclick=()=>{if(fini){r.hidden=true;S_("select");go(first);return}ok.disabled=true;S_("select");const ouvert=Math.random()<.5;first=ouvert?"af":"ak";const t0=performance.now(),D=reduce?150:1100;
+ ok.onclick=()=>{if(fini){r.hidden=true;S_("select");go(first);return}ok.disabled=true;S_("cauris");const ouvert=Math.random()<.5;first=ouvert?"af":"ak";const t0=performance.now(),D=reduce?150:1100;
   const step=t=>{const e=Math.min(1,(t-t0)/D);cv.style.transform=`translateY(${-Math.sin(e*Math.PI)*46}px)`;cauri(cv,e<1?Math.floor(e*14)%2===0:ouvert,e<1?e*9:.25);
    if(e<1){requestAnimationFrame(step);return}cv.style.transform="";fini=true;S_("tour");
    res.innerHTML=ouvert?`<b>Ouvert !</b> ${duo?"Le joueur vert commence.":"Tu commences."}`:`<b>Fermé !</b> ${duo?"Le joueur rouge commence.":"L'ordinateur commence."}`+(duo?` L'autre reçoit +${DUO_BONUS} Offrandes.`:"");
@@ -532,7 +532,7 @@ async function doMove(u,tx,ty,R,per){const path=pathTo(u,R||reachOf(u),tx,ty),hi
  u.x=u.px=tx;u.y=u.py=ty;u.moved=true;computeVis();
  const f=foyerAt(tx,ty);if(f&&f!==u.team)gameOver(u.team,u.team===ME?`${name(u)} entre dans le Foyer adverse : il est à toi.`:`${name(u)} entre dans ton Foyer : la partie est perdue.`)}
 const forestsNear=u=>D4.map(([dx,dy])=>[u.x+dx,u.y+dy]).filter(([x,y])=>inB(x,y)&&map[y][x].t==="forest"&&!G.units.some(v=>!v.oubli&&v.x===x&&v.y===y));
-async function doDefr(u,x,y){if(!G.units.some(v=>!v.oubli&&v.x===x&&v.y===y)&&map[y][x].t==="forest"){G.forests=G.forests.filter(f=>f.x!==x||f.y!==y);map[y][x].t="grass";(G.defr=G.defr||[]).push([x,y]);redraw(x,y);S_("pas")}
+async function doDefr(u,x,y){if(!G.units.some(v=>!v.oubli&&v.x===x&&v.y===y)&&map[y][x].t==="forest"){G.forests=G.forests.filter(f=>f.x!==x||f.y!==y);map[y][x].t="grass";(G.defr=G.defr||[]).push([x,y]);redraw(x,y);if(u.team===ME||tileSeen(x,y))S_("defriche")}
  log(`${name(u)} abat la forêt : le chemin est ouvert.`,u.team===ME?"ok":"ia");floatAt(x,y,"Défriché","#d9b56a");u.acted=true;u.moved=true;computeVis();await new Promise(r=>setTimeout(r,250))}
 async function doAttack(a,tg){ACTEUR=a;if(map[a.y][a.x].t==="forest"&&a.k!=="sasabonsam")a.rev=true;const ranged=rangeOf(a)>1,hidden=a.team!==ME&&!vis2(a,tg);if(!hidden)panTo((a.x+tg.x)/2,(a.y+tg.y)/2);
  if(tg.foyer){const f=G.teams[tg.foyer].foyer,n=Math.max(1,atqOf(a));if(!hidden){S_("attaque",a.k||"soldat",ranged);S_("touche","soldat",ranged?800:380)}
@@ -548,7 +548,7 @@ async function doAttack(a,tg){ACTEUR=a;if(map[a.y][a.x].t==="forest"&&a.k!=="sas
  a.acted=true;a.moved=true}
 async function doFound(u){const me=G.teams[u.team];me.off-=6;villages.push({x:u.x,y:u.y,team:u.team});u.acted=u.moved=true;puff(u.x,u.y,[P.thatch,P.clay,P.white]);
  log(u.team===ME?`Nouveau village : +${RULES.village} Offrandes par tour.`:"L'adversaire fonde un village.",u.team===ME?"ok":"ia");S_("achat");computeVis()}
-function recruit(t){const me=G.teams[t],c=soldierCost(t),p=freeNear(me.foyer.x,me.foyer.y);if(me.off<c||!p)return false;me.off-=c;const nu=mkUnit(t,null,p[0],p[1]);if(me.vet){nu.pv++;nu.max++}G.units.push(nu);puff(p[0],p[1],[P[t],P.white]);if(t===ME)S_("achat");return true}
+function recruit(t){const me=G.teams[t],c=soldierCost(t),p=freeNear(me.foyer.x,me.foyer.y);if(me.off<c||!p)return false;me.off-=c;const nu=mkUnit(t,null,p[0],p[1]);if(me.vet){nu.pv++;nu.max++}G.units.push(nu);puff(p[0],p[1],[P[t],P.white]);if(t===ME)S_("recrute");return true}
 // nouvelles dépenses du Foyer
 const COST={rappel:6,soin:3,vet:8};
 const oublies=t=>G.units.filter(u=>u.team===t&&u.k&&u.oubli>0);
@@ -564,7 +564,7 @@ function aguerrir(t){const me=G.teams[t];if(me.vet||me.off<COST.vet)return false
  if(t===ME)S_("achat");log(t===ME?"Soldats aguerris : +1 PV pour tous, maintenant et à l'avenir.":"L'adversaire aguerrit ses soldats.",t===ME?"ok":"ia");return true}
 function upgrade(t){const me=G.teams[t],f=me.foyer;if(me.off<10||f.lvl>=3)return false;me.off-=10;f.lvl++;f.str+=RULES.foyerUp;f.max+=RULES.foyerUp;if(t===ME)S_("achat");log(t===ME?`Foyer renforcé : solidité ${f.str}, +1 Offrande par tour.`:"L'adversaire renforce son Foyer.",t===ME?"ok":"ia");return true}
 function invoke(t,k){const me=G.teams[t],c=invokeCost(t),p=freeNear(me.foyer.x,me.foyer.y);if(me.off<c||!p||!me.roster.includes(k))return false;
- me.off-=c;me.nInv++;me.roster=me.roster.filter(x=>x!==k);const u=mkUnit(t,k,p[0],p[1]);G.units.push(u);puff(p[0],p[1],[P.gold,P.white,P[t]]);S_("pouvoir",k);
+ me.off-=c;me.nInv++;me.roster=me.roster.filter(x=>x!==k);const u=mkUnit(t,k,p[0],p[1]);G.units.push(u);puff(p[0],p[1],[P.gold,P.white,P[t]]);if(t===ME||tileSeen(p[0],p[1]))S_("invoque");
  log(t===ME?`${HEROES[k].name} répond à ton appel !`:`L'adversaire invoque ${HEROES[k].name}.`,t===ME?"ok":"ia");computeVis();checkGoal();return u}
 function recit(t){const me=G.teams[t];if(me.recit||G.teams[other(t)].fer-me.fer<6)return false;me.recit=true;for(const u of G.units)if(u.team===t)u.cd=0;
  log(t===ME?"Dernier récit : tous tes pouvoirs sont rechargés !":"L'adversaire raconte son Dernier récit : ses pouvoirs sont rechargés.",t===ME?"ok":"ia");return true}
@@ -631,7 +631,7 @@ function guide(){if(!G)return false;if(G.opts.mission)return true;let n=0;try{n=
 // ennemis visibles qui pourront attaquer le Foyer au prochain tour
 // tension de la musique : Foyer menacé, fin de partie proche, Ferveur près du but
 function musiqueTension(){if(!window.MUSIC||!G)return;if(G.over){MUSIC.tension(0);return}const fs=[G.teams.af.fer,G.teams.ak.fer];let x=0;
- try{if(menaces(ME).length)x=1}catch(e){}if(x<1&&(G.turn>=MAXT-2||Math.max(...fs)>=WIN*.75))x=.6;if(x<.6&&G.turn>=4&&live().some(u=>u.team!==ME&&seen(u)&&live().some(v=>v.team===ME&&cheb(u,v)<=2)))x=.35;MUSIC.tension(x)}
+ try{if(menaces(ME).length)x=1}catch(e){}{const m=x===1&&G.cur===ME&&human(ME);if(m&&!G.alerteVue){G.alerteVue=true;S_("alerte")}if(!m&&G.cur===ME)G.alerteVue=false}if(x<1&&(G.turn>=MAXT-2||Math.max(...fs)>=WIN*.75))x=.6;if(x<.6&&G.turn>=4&&live().some(u=>u.team!==ME&&seen(u)&&live().some(v=>v.team===ME&&cheb(u,v)<=2)))x=.35;MUSIC.tension(x)}
 function menaces(tm,foes){const f=G.teams[tm].foyer,d=distMap(f.x,f.y);return (foes||live().filter(v=>v.team!==tm&&inB(v.x,v.y)&&seen(v))).filter(v=>inB(v.x,v.y)&&d[v.y][v.x]<=depOf(v)+rangeOf(v)).sort((a,c)=>d[a.y][a.x]-d[c.y][c.x])}
 function chemin(u,x,y){const d=distMap(x,y),out=[];let cx=u.x,cy=u.y;for(let i=0;i<40&&d[cy][cx]>0;i++){let b=null;for(const[dx,dy]of D4){const nx=cx+dx,ny=cy+dy;if(inB(nx,ny)&&d[ny][nx]<d[cy][cx]&&(!b||d[ny][nx]<d[b[1]][b[0]]))b=[nx,ny]}if(!b)break;cx=b[0];cy=b[1];out.push(b)}return out}
 function distMap(x,y){const k=key(x,y);if(dcache.has(k))return dcache.get(k);const d=[...Array(H)].map(()=>Array(W).fill(99)),q=[[x,y]];d[y][x]=0;
