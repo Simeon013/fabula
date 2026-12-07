@@ -65,7 +65,7 @@ canvas{image-rendering:pixelated}
 .pick canvas{width:72px;height:72px}
 .pick b{font-size:1rem}.pick small{color:var(--doux);font-size:.78rem}
 .pick[aria-pressed="true"]{border-color:var(--allie);background:#10241c}
-.pick .n{position:absolute;top:4px;left:6px;color:var(--or);font-weight:700;font-size:.85rem}
+.pick .n{position:absolute;top:4px;left:6px;color:var(--or);font-weight:700;font-size:.85rem;background:rgba(13,9,7,.85);padding:0 4px;z-index:1}
 .pick:focus-visible{outline:3px solid var(--or)}
 .pick-info{min-height:3.2em;font-size:.92rem;color:var(--texte);background:var(--contour);padding:8px 10px}
 .pick-info b{color:var(--or)}
@@ -428,12 +428,12 @@ body.reduit #logo{animation:none}
  <div id="fin" class="voile" hidden><div class="panel2 vbox fin-box"><h2 id="finT">Victoire</h2><p id="finP"></p><div class="stats" id="finS"></div>
   <div style="display:flex;gap:8px;flex-wrap:wrap;justify-content:center"><button type="button" class="btn2 t-a" id="finCamp" hidden>Campagne</button><button type="button" class="btn2 t-k" id="rejouer">Rejouer</button><button type="button" class="btn2 t-k" id="finTitre">Écran titre</button></div></div></div>
 </div>
-<script src="v2.js?v=202612070215"></script>
-<script src="sfx.js?v=202612070215"></script>
+<script src="v2.js?v=202612070244"></script>
+<script src="sfx.js?v=202612070244"></script>
 <div id="reglages" class="voile" hidden><div class="panel2 vbox regbox" role="dialog" aria-labelledby="regT"><h2 id="regT">Paramètres</h2><div id="regCorps"></div><button type="button" class="btn2 t-a" id="regFermer">Fermer</button></div></div>
 <div id="demande" class="voile" hidden><div class="panel2 vbox dembox" role="alertdialog"><p id="demT"></p><div class="dem-b"><button type="button" class="btn2 t-k" id="demNon">Annuler</button><button type="button" class="btn2 t-a" id="demOui">Oui</button></div></div></div>
-<script src="titre.js?v=202612070215"></script>
-<script src="jeu.js?v=202612070215"></script>
-<script type="module" src="compte.js?v=202612070215"></script>
+<script src="titre.js?v=202612070244"></script>
+<script src="jeu.js?v=202612070244"></script>
+<script type="module" src="compte.js?v=202612070244"></script>
 </body>
 </html>

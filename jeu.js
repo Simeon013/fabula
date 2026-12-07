@@ -103,6 +103,8 @@ const FACES={},ILLUS=new Set(["oya","yemoja","esu","ochosi","shango","ogun","osh
 for(const k of ["oya","yemoja","esu","ochosi"]){const im=new Image();im.onload=()=>{const c=document.createElement("canvas");c.width=im.width;c.height=im.height;const g=c.getContext("2d");g.drawImage(im,0,0);
  let d;try{d=g.getImageData(0,0,c.width,c.height).data}catch(e){d=null}let top=1;if(d)find:for(let y=0;y<c.height;y++)for(let x=0;x<c.width;x++)if(d[(y*c.width+x)*4+3]>40){top=y;break find}
  im.top=top;FACES[k]=im;if(!$("equipe").hidden)renderPicks()};im.src=`img/faces/${k}.png`}
+// bustes pixel tirés des illustrations (48×48, voir tools/bustes.py)
+const BUSTES={};for(const k of ILLUS){const im=new Image();im.onload=()=>{BUSTES[k]=im;if(!$("equipe").hidden)renderPicks()};im.src=`img/bustes/${k}.png`}
 // copie adverse d'une Légende déjà jouée en face : mêmes traits, autre palette (la peau ne bouge pas)
 const VAR=new WeakMap();
 function variante(f){if(!f||!f.width)return f;let v=VAR.get(f);if(v)return v;v=document.createElement("canvas");v.width=f.width;v.height=f.height;const g=v.getContext("2d");g.drawImage(f,0,0);
@@ -114,10 +116,12 @@ function variante(f){if(!f||!f.width)return f;let v=VAR.get(f);if(v)return v;v=d
   d[i]=(q[0]+m)*255;d[i+1]=(q[1]+m)*255;d[i+2]=(q[2]+m)*255}
  g.putImageData(im,0,0);v.footX=f.footX;v.bottom=f.bottom;v.ok=true;VAR.set(f,v);return v}
 const estVariante=u=>{if(!u||!u.k||!G)return false;const nat=HEROES[u.k].team;return u.team!==nat&&G.units.some(v=>v!==u&&v.k===u.k&&v.team===nat)};
-function portrait(k,size,tm0,vari){const h=k?HEROES[k]:null,face=k&&FACES[k],big=h&&h.big&&h.big.repos&&h.big.repos.ok?h.big.repos:null,S0=face?34:big?48:32;
+function portrait(k,size,tm0,vari){const h=k?HEROES[k]:null,bu=k&&BUSTES[k],face=k&&!bu&&FACES[k],big=h&&h.big&&h.big.repos&&h.big.repos.ok?h.big.repos:null,S0=bu?48:face?34:big?48:32;
  const c=document.createElement("canvas");c.width=c.height=S0;const g=c.getContext("2d");g.imageSmoothingEnabled=false;const tm=tm0||(h?h.team:"af");
  g.fillStyle=tm==="af"?"#14382c":"#3b1714";g.fillRect(0,0,S0,S0);g.fillStyle=tm==="af"?"#1d5a45":"#5e2219";for(let i=0;i<S0;i+=4)g.fillRect(i,0,2,S0);
  if(!h){const sp=soldierSprite("af",false,false),k0=S0/sp.height*1.05;g.drawImage(sp,Math.round((S0-sp.width*k0)/2),Math.round(S0*.04),Math.round(sp.width*k0),Math.round(sp.height*k0))}
+ else if(bu){g.drawImage(bu,0,0);if(vari){g.fillStyle=P[tm]||P.ak;g.fillRect(0,0,48,2);g.fillRect(0,46,48,2);g.fillRect(0,0,2,48);g.fillRect(46,0,2,48);
+  g.fillRect(36,2,10,9);g.fillStyle="#f6ebdc";g.fillRect(38,4,2,5);g.fillRect(42,4,2,5)}}
  else if(face){const src=vari?variante(face):face;g.drawImage(src,15,Math.max(0,face.top-3),34,34,0,1,34,34)}
  else if(big&&h.anim){const s=36,sx=Math.round(big.footX-s/2+2);g.drawImage(big,sx,8,s,s,0,2,S0,S0)}
  else if(big){const s=Math.round(big.width*.62),sx=Math.max(0,Math.min(big.width-s,Math.round(big.footX-s/2+4)));g.drawImage(big,sx,0,s,s,0,3,S0,S0)}

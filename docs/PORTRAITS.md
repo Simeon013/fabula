@@ -2,12 +2,12 @@
 
 Deux sources d'images (décision de l'étape 3) :
 
-- **Petits portraits pixel** (écran de choix, panneau d'unité, liste des fiches) : la vue de face (« south ») d'un personnage PixelLab, découpée en buste par le jeu. Fichier : `img/faces/<clé>.png` (64×64, fond transparent).
+- **Petits portraits pixel** (écran de choix, panneau d'unité, liste des fiches) : buste 48×48 pixelisé à partir de l'illustration, avec `python3 tools/bustes.py <clé> <x> <y> <côté>`. Fichier : `img/bustes/<clé>.png`. En secours seulement : la vue de face d'un personnage PixelLab (`img/faces/<clé>.png`).
 - **Grandes illustrations** (fiche de chaque Légende) : Hugging Face, Z-Image Turbo, gratuit (quota ZeroGPU : environ 8 images par jour). Fichier : `img/legendes/<clé>.webp`, recadré en 480×640.
 
 Quand un fichier manque, le jeu garde l'ancien portrait et la fiche affiche « Illustration à venir ».
 
-Pour ajouter une Légende : déposer les fichiers, puis ajouter sa clé à la liste de `FACES` (boucle de chargement) ou à `ILLUS` en haut de `jeu.js`.
+Pour ajouter une Légende : déposer l'illustration, tirer le buste, puis ajouter sa clé à `ILLUS` en haut de `jeu.js` (elle charge l'illustration et le buste).
 
 ## État
 
@@ -26,7 +26,7 @@ Pour ajouter une Légende : déposer les fichiers, puis ajouter sa clé à la li
 | Anansi | à créer | à faire |
 | Asase Yaa | à créer | à faire |
 
-## Créer un personnage sur PixelLab
+## Créer un personnage sur PixelLab (mis de côté pour l'instant)
 
 Sur pixellab.ai, « Create character », mêmes réglages que pour Oya : taille 64, modèle « mannequin », vue de côté (side), 8 directions. Coût : 2 générations par personnage. Il suffit de créer le personnage : Claude récupère ensuite la vue de face depuis ton compte, sans coût. Les animations ne sont pas nécessaires pour les portraits.
 

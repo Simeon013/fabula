@@ -57,12 +57,12 @@ Décisions de l'étape :
 
 ## Étape 3 · Portraits des Légendes de face 🔧
 
-- ✅ Petits portraits pixel de face (écran de choix, panneau d'unité, liste des fiches) : buste découpé dans la vue de face (« south ») des personnages PixelLab. Gratuit : la vue de face existe déjà pour chaque personnage créé. Fichiers : `img/faces/<clé>.png`.
+- ✅ Petits portraits pixel de face (écran de choix, panneau d'unité, liste des fiches) : buste 48×48 pixelisé à partir de l'illustration de la fiche (`tools/bustes.py`, `img/bustes/<clé>.png`). Choisi le 7 décembre pour avancer sans PixelLab ; plus homogène que le mélange avec les vues PixelLab, qui restent en secours (`img/faces/`).
 - ✅ Fiche de chaque Légende (bouton « Les Légendes » sur l'écran titre et dans le menu pause, lien « Voir la fiche » sur l'écran de choix) : grande illustration, origine, rôle, stats, pouvoir, passif, faculté de terrain.
 - ✅ Illustrations peintes (Hugging Face, Z-Image Turbo, gratuit, ~8 par jour) : `img/legendes/<clé>.webp` en 480×640. Faites : Shango, Ogun, Oshun, Oya, Yemoja, Èṣù, Ochosi, Tano.
-- ✅ Même Légende dans les deux camps : la copie du camp « étranger » (une Légende Orisha jouée par le camp akan, et inversement) change de palette, la peau et le cuir restent. Sprite sur la carte, portrait du panneau et de la barre d'unités.
+- ✅ Même Légende dans les deux camps : sur la carte, la copie du camp « étranger » change de palette (peau et cuir gardés) ; ses portraits gardent l'image et prennent un cadre aux couleurs de son camp avec une marque « II ».
 - ⏳ Illustrations restantes : Yaa Asantewaa, Sasabonsam, Anansi, Asase Yaa (quota Hugging Face du jour épuisé le 7 décembre).
-- ⏳ Personnages PixelLab à créer sur le site pour avoir leur vue de face : Shango, Ogun, Oshun (refaits) et les 5 Akan (2 générations chacun, 16 en tout). Leurs portraits restent l'ancien dessin en attendant.
+- 🕒 Personnages PixelLab (Shango, Ogun, Oshun, 5 Akan) : mis de côté, on avance sans PixelLab. Les 4 Akan sans illustration gardent l'ancien portrait jusqu'à leur illustration.
 
 Décisions de l'étape :
 - ✅ Les deux sources : PixelLab pour les petits portraits pixel, Hugging Face pour les grandes illustrations des fiches.
