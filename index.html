@@ -102,6 +102,8 @@ canvas{image-rendering:pixelated}
 .rb .bd.go{background:var(--braise);color:var(--contour);animation:pulse 1s ease-in-out infinite}
 .rb .oubt{position:absolute;top:18px;left:0;right:0;text-align:center;font-size:.72rem;color:var(--or);text-shadow:1px 1px 0 #000}
 .rb.foy{border-color:#7a5236}
+.roster.debX{-webkit-mask-image:linear-gradient(to right,#000 82%,transparent);mask-image:linear-gradient(to right,#000 82%,transparent)}
+.roster.debY{-webkit-mask-image:linear-gradient(to bottom,#000 80%,transparent);mask-image:linear-gradient(to bottom,#000 80%,transparent)}
 .rb.foy.alerte{border-color:var(--braise);box-shadow:0 0 12px rgba(240,138,60,.7)}
 @keyframes pulse{50%{transform:scale(1.12)}}
 .mini{position:absolute;right:max(8px,env(safe-area-inset-right));top:calc(max(8px,env(safe-area-inset-top)) + 56px);display:grid;gap:6px;justify-items:end}
@@ -203,6 +205,7 @@ canvas{image-rendering:pixelated}
  #conseil{top:calc(max(6px,env(safe-area-inset-top)) + 40px);font-size:.76rem;padding:3px 8px;max-width:calc(100% - 300px)}
  .roster{top:calc(max(6px,env(safe-area-inset-top)) + 42px);gap:4px}
  .rb{width:48px;font-size:.56rem;padding:2px 1px 3px}.rb canvas.p{width:36px;height:36px}.rb .hp{width:36px}
+ .roster{display:grid;grid-template-columns:repeat(2,48px);grid-auto-rows:max-content;align-content:start}
  .mini{top:calc(max(6px,env(safe-area-inset-top)) + 42px)}#minimap{width:96px}.zoom button{min-height:32px}
  .bas{border-width:12px;border-image-width:12px;grid-template-columns:auto minmax(0,1fr) auto;gap:8px}
  .fiche{min-height:0;gap:6px}.fiche canvas.pp{width:40px;height:40px}.fi .nm{font-size:.9rem}.fi .tg,.fi .pw{display:none}.fi .st{gap:6px;font-size:.8rem}.fi .st canvas{width:14px;height:14px}
@@ -428,12 +431,12 @@ body.reduit #logo{animation:none}
  <div id="fin" class="voile" hidden><div class="panel2 vbox fin-box"><h2 id="finT">Victoire</h2><p id="finP"></p><div class="stats" id="finS"></div>
   <div style="display:flex;gap:8px;flex-wrap:wrap;justify-content:center"><button type="button" class="btn2 t-a" id="finCamp" hidden>Campagne</button><button type="button" class="btn2 t-k" id="rejouer">Rejouer</button><button type="button" class="btn2 t-k" id="finTitre">Écran titre</button></div></div></div>
 </div>
-<script src="v2.js?v=202612070244"></script>
-<script src="sfx.js?v=202612070244"></script>
+<script src="v2.js?v=202612070340"></script>
+<script src="sfx.js?v=202612070340"></script>
 <div id="reglages" class="voile" hidden><div class="panel2 vbox regbox" role="dialog" aria-labelledby="regT"><h2 id="regT">Paramètres</h2><div id="regCorps"></div><button type="button" class="btn2 t-a" id="regFermer">Fermer</button></div></div>
 <div id="demande" class="voile" hidden><div class="panel2 vbox dembox" role="alertdialog"><p id="demT"></p><div class="dem-b"><button type="button" class="btn2 t-k" id="demNon">Annuler</button><button type="button" class="btn2 t-a" id="demOui">Oui</button></div></div></div>
-<script src="titre.js?v=202612070244"></script>
-<script src="jeu.js?v=202612070244"></script>
-<script type="module" src="compte.js?v=202612070244"></script>
+<script src="titre.js?v=202612070340"></script>
+<script src="jeu.js?v=202612070340"></script>
+<script type="module" src="compte.js?v=202612070340"></script>
 </body>
 </html>

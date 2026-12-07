@@ -2,7 +2,7 @@
 
 Tout ce qui reste à faire, dans l'ordre prévu, avec les décisions à prendre à chaque étape.
 On avance étape par étape : avant de coder une étape, on fait le point sur ses questions ouvertes.
-Dernière mise à jour : 6 décembre 2026.
+Dernière mise à jour : 7 décembre 2026.
 
 Légende : ✅ fait · 🔨 en cours · ⏳ à faire · ❓ décision à prendre
 
@@ -70,12 +70,13 @@ Décisions de l'étape :
 - ✅ Affichage : écran de choix, panneau d'unité, fiches. Pas de gros plan de pouvoir pour l'instant.
 - ✅ Doublon : changement de couleur maintenant, vraies tenues alternatives plus tard en bonus.
 
-## Étape 4 · Appli installable sur téléphone ⏳
+## Étape 4 · Jeu prêt et jouable 🔨
 
-- ⏳ Icône sur l'écran d'accueil, plein écran, jeu jouable hors ligne (manifeste + service worker).
-
-Décisions de l'étape :
-- ❓ Nom court sous l'icône, couleur de la barre d'état.
+Décidé le 7 décembre : avant l'appli installable, on rend le jeu lui-même solide.
+1. 🔨 Parties complètes jouées en vrai (partie rapide, 2 joueurs, missions des sagas ; ordinateur et téléphone) : noter tout ce qui accroche, puis corriger.
+2. ⏳ Équilibre et IA (Orishas et premier joueur autour de 58 %, prises de Foyer rares, IA qui n'utilise pas Défricher).
+3. ⏳ Prise en main : comprendre quoi faire dès le premier tour.
+4. ⏳ Finitions visibles (soldat qui frappe au poing, portraits akan).
 
 ## Étape 5 · Son ⏳
 
@@ -103,6 +104,14 @@ Décisions de l'étape :
 Décisions de l'étape :
 - ❓ En direct seulement ou aussi par correspondance.
 - ❓ Vérification anti-triche côté serveur (demanderait l'offre Firebase à l'usage, carte bancaire) ou règles de sécurité seulement.
+
+## Étape 8 · Appli installable sur téléphone ⏳ (repoussée)
+
+- ⏳ Icône sur l'écran d'accueil, plein écran, jeu jouable hors ligne (manifeste + service worker).
+
+Décisions de l'étape :
+- ❓ Nom court sous l'icône, couleur de la barre d'état.
+- Repoussée le 7 décembre : le jeu marche déjà dans le navigateur du téléphone, et le hors-ligne compliquerait les mises à jour tant que le jeu change souvent. À faire juste avant de montrer le jeu.
 
 ---
 

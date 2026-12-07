@@ -318,9 +318,19 @@ function soldierSprite(team,flip,flash){const key0=team+(flip?"l":"r")+(flash?"f
  let res=c;if(flip){const f=document.createElement("canvas");f.width=c.width;f.height=c.height;const fg=f.getContext("2d");fg.translate(c.width,0);fg.scale(-1,1);fg.drawImage(c,0,0);res=f}
  SOLD_C[key0]=res;return res}
 // ---------- caméra & entrées ----------
-function clampCam(){const vw=(BVW/zoom)*T,vh=(BVH/zoom)*T;cam.x=vw>=W*T?(W*T-vw)/2:Math.max(0,Math.min(W*T-vw,cam.x));cam.y=vh>=H*T?(H*T-vh)/2:Math.max(0,Math.min(H*T-vh,cam.y))}
-function centerOn(x,y){cam.x=x*T+16-(BVW/zoom)*T/2;cam.y=y*T+16-(BVH/zoom)*T/2;clampCam();camGoal=null}
-function panTo(x,y){camGoal={x:x*T+16-(BVW/zoom)*T/2,y:y*T+16-(BVH/zoom)*T/2}}
+// place prise par l'interface au-dessus de la carte (en pixels du monde) : la caméra peut dépasser le bord d'autant
+function uiPad(){const p={t:0,b:0,l:0,r:0};const R=cv.getBoundingClientRect();if(!R.width)return p;const k=cv.width/R.width/zoom;
+ const h=document.querySelector("#partie .haut");if(h){const r=h.getBoundingClientRect();if(r.height)p.t=Math.max(0,r.bottom-R.top)}
+ for(const id of ["roster","bas"]){const e=$(id);if(!e||e.hidden)continue;const r=e.getBoundingClientRect();if(!r.width||!r.height)continue;
+  if(r.width>=R.width*.6)p.b=Math.max(p.b,R.bottom-r.top);else if(r.left>R.left+R.width/2)p.r=Math.max(p.r,R.right-r.left);else if(r.height>=R.height*.6)p.l=Math.max(p.l,r.right-R.left);else p.b=Math.max(p.b,R.bottom-r.top)}
+ const mi=document.querySelector("#partie .mini");if(mi){const r=mi.getBoundingClientRect();if(r.width&&r.left>R.left+R.width/2){p.mr=R.right-r.left;p.mt=Math.max(0,r.bottom-R.top)}}
+ for(const q in p)p[q]=Math.min(p[q]*k,(q==="t"||q==="b"||q==="mt"?BVH:BVW)*T/zoom*.45);return p}
+function clampAxe(v,vue,monde,a,b){const lib=vue-a-b;if(lib>=monde)return(monde-vue)/2+(b-a)/2;return Math.max(-a,Math.min(monde-vue+b,v))}
+// la mini-carte ne réduit pas la zone visée, mais on peut faire défiler le coin qu'elle cache
+function clampCam(){const vw=(BVW/zoom)*T,vh=(BVH/zoom)*T,p=uiPad();cam.x=clampAxe(cam.x,vw,W*T,p.l,Math.max(p.r,p.mr||0));cam.y=clampAxe(cam.y,vh,H*T,Math.max(p.t,p.mt||0),p.b)}
+function visee(x,y){const vw=(BVW/zoom)*T,vh=(BVH/zoom)*T,p=uiPad();return{x:x*T+16-(p.l+(vw-p.l-p.r)/2),y:y*T+16-(p.t+(vh-p.t-p.b)/2)}}
+function centerOn(x,y){const v=visee(x,y);cam.x=v.x;cam.y=v.y;clampCam();camGoal=null}
+function panTo(x,y){camGoal=visee(x,y)}
 let drag=null,hover=null,escorte=true;
 const toTile=e=>{const r=cv.getBoundingClientRect(),k=cv.width/r.width/zoom;return[Math.floor(((e.clientX-r.left)*k+cam.x)/T),Math.floor(((e.clientY-r.top)*k+cam.y)/T)]};
 cv.addEventListener("pointerdown",e=>{let du=null;if(G&&!locked()&&!mode){const[tx,ty]=toTile(e);du=G.units.find(u=>u.team===ME&&!u.oubli&&!u.acted&&u.x===tx&&u.y===ty)||null}
@@ -715,7 +725,7 @@ function updatePanel(){if(!G)return;const me=G.teams[ME],foe=G.teams[FOE()],my=G
  const na=altars.filter(a=>a.team===ME).length,nb=altars.filter(a=>a.team===FOE()).length;$("aut").textContent=`${na}/${altars.length}`;$("autE").textContent=`adv. ${nb}`;$("pAut").title=`Autels : ${na} à toi, ${nb} à l'adversaire, ${altars.length-na-nb} libres.`;
  const tr=$("tour"),last=MAXT-G.turn;tr.textContent=G.over?"Partie terminée":`Tour ${G.turn}/${MAXT} · `+(DUO()?(G.cur==="af"?"Vert":"Rouge"):my?"À toi":"Adversaire");tr.classList.toggle("ia",!my);tr.classList.toggle("fin",!G.over&&last<3);
  // colonne : Foyer, Légendes, soldats
- const bar=$("roster");bar.innerHTML="";
+ const bar=$("roster");bar.innerHTML="";if(!bar._sc){bar._sc=1;bar.addEventListener("scroll",()=>{bar.classList.toggle("debX",bar.scrollWidth>bar.clientWidth+2&&bar.scrollLeft+bar.clientWidth<bar.scrollWidth-4);bar.classList.toggle("debY",bar.scrollHeight>bar.clientHeight+2&&bar.scrollTop+bar.clientHeight<bar.scrollHeight-4)},{passive:true})}
  const canInv=my&&me.roster.length&&me.off>=invokeCost(ME);
  const fb=document.createElement("button");fb.type="button";fb.className="rb foy"+(canInv?" alerte":"");fb.setAttribute("aria-pressed",String(selF===ME));
  const fp=foyerPortrait(ME,52);fp.className="p";fb.appendChild(fp);const fs=document.createElement("span");fs.textContent="Foyer";fb.appendChild(fs);
@@ -732,6 +742,7 @@ function updatePanel(){if(!G)return;const me=G.teams[ME],foe=G.teams[FOE()],my=G
   const p=portrait(null,52);p.className="p";e.appendChild(p);const s=document.createElement("span");s.textContent=`Soldats ${sold.length}`;e.appendChild(s);
   if(my&&fr.length){const bd=document.createElement("i");bd.className="bd";bd.textContent=fr.length;e.appendChild(bd)}e.title="Sélectionner le prochain soldat";
   e.addEventListener("click",()=>{const list=fr.length?fr:sold,i=(list.indexOf(sel)+1)%list.length;select(list[i]);centerOn(list[i].x,list[i].y)});bar.appendChild(e)}
+ requestAnimationFrame(()=>{const sx=bar.scrollWidth>bar.clientWidth+2,sy=bar.scrollHeight>bar.clientHeight+2;bar.classList.toggle("debX",sx&&bar.scrollLeft+bar.clientWidth<bar.scrollWidth-4);bar.classList.toggle("debY",sy&&bar.scrollTop+bar.clientHeight<bar.scrollHeight-4)});
  // fiche + actions
  const pan=$("fiche");pan.innerHTML="";$("btns").innerHTML="";
  if(sel&&!sel.oubli){const h=kit(sel),mine=sel.team===ME,pp=portrait(sel.k,64,sel.team,estVariante(sel));pp.className="pp"+(mine?"":" ak");pan.appendChild(pp);
@@ -898,7 +909,7 @@ function frameBody(t){
  if(camGoal){cam.x+=(camGoal.x-cam.x)*.12;cam.y+=(camGoal.y-cam.y)*.12;clampCam();if(Math.abs(camGoal.x-cam.x)+Math.abs(camGoal.y-cam.y)<2)camGoal=null}
  ctx.setTransform(zoom,0,0,zoom,0,0);ctx.imageSmoothingEnabled=false;ctx.clearRect(0,0,cv.width/zoom,cv.height/zoom);
  const vw=(BVW/zoom)*T,vh=(BVH/zoom)*T;ctx.drawImage(base,cam.x,cam.y,vw,vh,0,0,vw,vh);
- const ox=-cam.x,oy=-cam.y,x0=Math.floor(cam.x/T),y0=Math.floor(cam.y/T),x1=Math.min(W-1,x0+Math.ceil(BVW/zoom)+1),y1=Math.min(H-1,y0+Math.ceil(BVH/zoom)+1);
+ const ox=-cam.x,oy=-cam.y,x0=Math.max(0,Math.floor(cam.x/T)),y0=Math.max(0,Math.floor(cam.y/T)),x1=Math.min(W-1,x0+Math.ceil(BVW/zoom)+1),y1=Math.min(H-1,y0+Math.ceil(BVH/zoom)+1);
  for(let y=y0;y<=y1;y++)for(let x=x0;x<=x1;x++){const c=map[y][x];if(c.t==="river"){for(let k=0;k<3;k++){const ph=(t/380+hash(x,y,k))%1;ctx.fillStyle="rgba(220,240,255,"+(.75*Math.sin(Math.PI*ph))+")";ctx.fillRect(x*T+ox+Math.floor(hash(x,y,k+3)*24),y*T+oy+Math.floor(ph*30),6,1)}continue}if(!["deep","water"].includes(c.t))continue;
   for(let k=0;k<4;k++){const ph=(t/700+hash(x,y,k))%1;ctx.fillStyle=ph<.5?P.foam:P.shallow;ctx.fillRect(x*T+ox+Math.floor(hash(x,y,k+3)*27),y*T+oy+Math.floor(ph*30),4,1)}}
  // villages et Foyers
@@ -1236,7 +1247,7 @@ function resize(){const p=$("partie");if(p.hidden)return;const r=p.getBoundingCl
  cv.width=Math.round(r.width/ps);cv.height=Math.round(r.height/ps);BVW=cv.width/T;BVH=cv.height/T;ctx.imageSmoothingEnabled=false;if(G)clampCam()}
 addEventListener("resize",resize);
 window.__ft=()=>powTiles[0];window.__alt=()=>altars[0];window.__scr=(x,y)=>{const r=cv.getBoundingClientRect(),k=cv.width/r.width/zoom;return[r.left+((x+.5)*T-cam.x)/k,r.top+((y+.5)*T-cam.y)/k]};
-window.__fabula={portraitTest:(k,v)=>portrait(k,64,v?"ak":null,v),estVariante:u=>estVariante(u),setTaille:k=>setTaille(k),reachOf:u=>reachOf(u),rangeOf:u=>rangeOf(u),updatePanel:()=>updatePanel(),genMap:s=>genMap(s),centerOn:(x,y)=>centerOn(x,y),seen:u=>seen(u),computeVis:()=>computeVis(),get G(){return G},get ME(){return ME},get explored(){return explored},get map(){return map},get altars(){return altars},get villages(){return villages},get fog(){return fogOn},get selF(){return selF},get CAMP(){return CAMP},HEROES,ORISHAS,AKAN,STRAT,tileScore,objectives,reachOf2:u=>reachOf(u),mkUnit,freeNear,computeVis,updatePanel,drawBase,campLoad,campSave,renderSagas,stat,fall,select:u=>select(u),clearSave,get DIFF(){return DIFF},STYLES,RULES,RULES0,get SPD(){return SPD},setSpd:v=>{SPD=v},get PAUSE(){return PAUSE},setPause:v=>{PAUSE=v},step:()=>{STEP++},get fx(){return fx},gameOver,addFer,get busy(){return busy},get AUTO(){return AUTO},get WIN(){return WIN},saveGame,resumeGame,loadSave,tap:(x,y)=>onTile(x,y),reachOf,targetsFrom,get sel(){return sel},setFast:v=>{FAST=v},setAuto:v=>{AUTO=v},endTurn,aiTurn,aiUnit,live,newGame,setFog:v=>{fogOn=v},show,MISSIONS,SAGAS,startMission,checkGoal,goalState};
+window.__fabula={ecran:(x,y)=>{const r=cv.getBoundingClientRect(),k=cv.width/r.width/zoom;return[r.left+((x+.5)*T-cam.x)/k,r.top+((y+.5)*T-cam.y)/k]},locked:()=>locked(),targetsFrom:(u,x,y)=>targetsFrom(u,x,y,true),portraitTest:(k,v)=>portrait(k,64,v?"ak":null,v),estVariante:u=>estVariante(u),setTaille:k=>setTaille(k),reachOf:u=>reachOf(u),rangeOf:u=>rangeOf(u),updatePanel:()=>updatePanel(),genMap:s=>genMap(s),centerOn:(x,y)=>centerOn(x,y),seen:u=>seen(u),computeVis:()=>computeVis(),get G(){return G},get ME(){return ME},get explored(){return explored},get map(){return map},get altars(){return altars},get villages(){return villages},get fog(){return fogOn},get selF(){return selF},get CAMP(){return CAMP},HEROES,ORISHAS,AKAN,STRAT,tileScore,objectives,reachOf2:u=>reachOf(u),mkUnit,freeNear,computeVis,updatePanel,drawBase,campLoad,campSave,renderSagas,stat,fall,select:u=>select(u),clearSave,get DIFF(){return DIFF},STYLES,RULES,RULES0,get SPD(){return SPD},setSpd:v=>{SPD=v},get PAUSE(){return PAUSE},setPause:v=>{PAUSE=v},step:()=>{STEP++},get fx(){return fx},gameOver,addFer,get busy(){return busy},get AUTO(){return AUTO},get WIN(){return WIN},saveGame,resumeGame,loadSave,tap:(x,y)=>onTile(x,y),reachOf,targetsFrom,get sel(){return sel},setFast:v=>{FAST=v},setAuto:v=>{AUTO=v},endTurn,aiTurn,aiUnit,live,newGame,setFog:v=>{fogOn=v},show,MISSIONS,SAGAS,startMission,checkGoal,goalState};
 titreMaj();
 // mode développeur : ?dev dans l'adresse (ou 7 touches sur le logo) ; ?dev=0 pour le couper
 {let on=false;try{const q=new URLSearchParams(location.search);if(q.has("dev"))localStorage.setItem("fabula-dev",q.get("dev")==="0"?"0":"1");on=localStorage.getItem("fabula-dev")==="1"}catch(e){}
