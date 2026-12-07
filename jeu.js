@@ -875,7 +875,7 @@ function runFx(t){if(!fx)return;const e=Math.max(0,(t-fx.t0)*SPD),u=fx.u,ox=-cam
  else if(fx.k==="yemoja"){u.pose="pouvoir";const al=fx.tg,cx=u.x*T+16+ox,cy=u.y*T+20+oy;for(let j=0;j<3;j++){const r=((e/9)+j*14)%42;ctx.strokeStyle="rgba(156,195,221,"+Math.max(0,(1-r/42)*(1-e/2400))+")";ctx.lineWidth=2;ctx.beginPath();ctx.ellipse(cx,cy+6,r,r*.4,0,0,7);ctx.stroke()}
   if(al&&e>700){const k=Math.min(1,(e-700)/500),bx=al.x*T+16+ox,by=al.y*T+14+oy;if(!fx.sh){fx.sh=1;al.flash=t;burst(bx-ox,by-oy,["#9cc3dd","#f6ebdc","#4b86b4"],18)}
    ctx.fillStyle="rgba(75,134,180,"+(.28*k)+")";ctx.strokeStyle="rgba(156,195,221,"+(.9*k)+")";ctx.lineWidth=2;ctx.beginPath();ctx.arc(bx,by,15*k+3,0,7);ctx.fill();ctx.stroke();
-   if(e>900){ctx.font="bold 10px monospace";ctx.textAlign="center";ctx.fillStyle=P.ink;ctx.fillText("+3",bx+1,by-18);ctx.fillStyle="#9cc3dd";ctx.fillText("+3",bx,by-19)}}
+   if(e>900){ctx.font="10px Tiny5,monospace";ctx.textAlign="center";ctx.fillStyle=P.ink;ctx.fillText("+3",bx+1,by-18);ctx.fillStyle="#9cc3dd";ctx.fillText("+3",bx,by-19)}}
   if(e<1200&&Math.random()<.6)parts.push({x:u.x*T+16+(Math.random()-.5)*20,y:u.y*T+24,vx:(Math.random()-.5)*1.5,vy:-Math.random()*2,life:.7,c:Math.random()<.5?"#9cc3dd":"#f6ebdc"});if(e>2100)end()}
  else if(fx.k==="esu"){u.pose="pouvoir";const pf=(x,y)=>{for(let i=0;i<22;i++)parts.push({x:x*T+16+(Math.random()-.5)*14,y:y*T+18+(Math.random()-.5)*14,vx:(Math.random()-.5)*3,vy:(Math.random()-.5)*3,life:.9,c:["#c8322b","#26222e","#f6ebdc"][i%3]})};
   if(e>900&&!fx.gone){fx.gone=1;pf(u.x,u.y);u.hide=true}
@@ -981,8 +981,8 @@ function frameBody(t){
   const bw=22,bx=X+5,by=Y+31;ctx.fillStyle=P.ink;ctx.fillRect(bx-1,by-1,bw+2,4);const sh=u.shield?u.shield.v:0,tot=Math.max(u.max,u.pv+sh);
   ctx.fillStyle=u.pv*3<=u.max?"#e2724f":P[u.team];ctx.fillRect(bx,by,Math.round(bw*u.pv/tot),2);if(sh){ctx.fillStyle="#9cc3dd";ctx.fillRect(bx+Math.round(bw*u.pv/tot),by,Math.round(bw*sh/tot),2)}
   if(u.buf.some(q=>q.atq>0)){ctx.fillStyle=P.gold;ctx.fillRect(X+28,Y+24,3,3)}
-  if(u.heal&&t-u.heal<1400){ctx.font="bold 11px monospace";ctx.textAlign="center";const yy=Y-4-(t-u.heal)/80;ctx.fillStyle=P.ink;ctx.fillText("+"+(u.healV||3),X+17,yy+1);ctx.fillStyle="#8fe08a";ctx.fillText("+"+(u.healV||3),X+16,yy)}
-  if(u.dmg&&t-u.dmg<1400){ctx.font="bold 11px monospace";ctx.textAlign="center";const yy=Y-4-(t-u.dmg)/80;ctx.fillStyle=P.ink;ctx.fillText("-"+u.dmgV,X+17,yy+1);ctx.fillStyle=P.gold;ctx.fillText("-"+u.dmgV,X+16,yy)}}
+  if(u.heal&&t-u.heal<1400){ctx.font="11px Tiny5,monospace";ctx.textAlign="center";const yy=Y-4-(t-u.heal)/80;ctx.fillStyle=P.ink;ctx.fillText("+"+(u.healV||3),X+17,yy+1);ctx.fillStyle="#8fe08a";ctx.fillText("+"+(u.healV||3),X+16,yy)}
+  if(u.dmg&&t-u.dmg<1400){ctx.font="11px Tiny5,monospace";ctx.textAlign="center";const yy=Y-4-(t-u.dmg)/80;ctx.fillStyle=P.ink;ctx.fillText("-"+u.dmgV,X+17,yy+1);ctx.fillStyle=P.gold;ctx.fillText("-"+u.dmgV,X+16,yy)}}
  // dégâts sur un Foyer
  if(my&&sel&&sel.team===ME&&canUndo(sel)&&!mode&&!fx){const d=sel.undo;ctx.setLineDash([3,3]);ctx.strokeStyle="rgba(242,210,122,.9)";ctx.lineWidth=1.5;ctx.strokeRect(d.x*T+ox+3.5,d.y*T+oy+3.5,T-7,T-7);ctx.setLineDash([])}
  for(const u of live().filter(u=>u.team===ME&&u.order)){const X=u.order.x*T+ox,Y=u.order.y*T+oy;ctx.fillStyle=P.ink;ctx.fillRect(X+14,Y+6,2,20);ctx.fillStyle=P.af;const w=Math.round(Math.sin(t/200));ctx.fillRect(X+16,Y+6+w,9,6);ctx.fillStyle=P.gold;ctx.fillRect(X+16,Y+12+w,9,1);

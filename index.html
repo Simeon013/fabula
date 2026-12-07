@@ -6,7 +6,7 @@
 <title>Fabula</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="icon" href="favicon-32.png">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Pixelify+Sans:wght@400;500;600;700&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Pixelify+Sans:wght@400;500;600;700&family=Tiny5&family=Jersey+10&display=swap">
 <style>
 /* VOICE jeu : un écran de jeu complet, plein écran, sans défilement
    IDEA la veillée : la carte est le monde, l'interface est faite de tablettes de braise et de pages brûlées (identité Fabula, palette Braise)
@@ -15,7 +15,7 @@
    TYPE Pixelify Sans partout
    LAYOUT ordinateur : ressources en haut, Légendes à gauche, mini-carte à droite, barre d'action en bas ; téléphone : même ordre, en bandes */
 :root{--fond:#1a1412;--panneau:#2a201b;--contour:#0d0907;--reflet:#45362c;--braise:#f08a3c;--or:#f2d27a;--texte:#f6ebdc;--doux:#b8a48e;--allie:#2fae7e;--ennemi:#d4553a;--ferveur:#f2c14e;--pv:#e0473c;
- --f:"Pixelify Sans",ui-monospace,Menlo,monospace;color-scheme:dark}
+ --f:"Pixelify Sans",ui-monospace,Menlo,monospace;--fc:"Tiny5","Pixelify Sans",monospace;--fp:"Jersey 10","Pixelify Sans",monospace;color-scheme:dark}
 :root[data-theme="light"],:root[data-theme="dark"]{color-scheme:dark}
 @media (prefers-color-scheme: dark){:root:not([data-theme="light"]){--fond:#1a1412}}
 *{box-sizing:border-box;min-width:0}
@@ -311,6 +311,14 @@ body.reduit #logo{animation:none}
 .cx-bas{display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap}
 #pickInfo .lien{background:none;border:0;color:#f08a3c;font:inherit;text-decoration:underline;cursor:pointer;padding:0}
 @media (max-width:560px){.cx-fiche{grid-template-columns:1fr}.cx-ill{width:min(220px,70%);justify-self:center}}
+
+/* Polices : A Pixelify (titres, boutons), B Tiny5 (chiffres, étiquettes courtes), C Jersey 10 (phrases) */
+.pill2,.pill2 small,.fi .st,.fi .tg,.rb,.rb .bd,.rb .oubt,.cx-stats span{font-family:var(--fc);font-weight:400}
+#conseil,#conseil *,.fi .pw,.fi .pw *,#journal span,.cx-txt p,.cx-orig,.cx-ill small,.btn2 small,.aide-box p,.aide-box li,#pickInfo{font-family:var(--fp);font-weight:400}
+#conseil{font-size:1.02rem}.fi .pw{font-size:.98rem;line-height:1.15}#journal span{font-size:.95rem}.cx-txt p{font-size:1.08rem}.btn2 small{font-size:.92rem}
+.pill2{font-size:.9rem}.fi .st{font-size:.85rem}
+@media (max-width:760px){#conseil{font-size:.92rem}.fi .pw{font-size:.95rem}}
+@media (max-height:540px) and (orientation:landscape){#conseil{font-size:.86rem}#fiche.ouvert .fi{max-width:24vw}#fiche.ouvert .fi .pw{font-size:.85rem;line-height:1.05}#journal span{font-size:.85rem}.pill2{font-size:.78rem}}
 </style>
 </head>
 <body>
@@ -432,12 +440,12 @@ body.reduit #logo{animation:none}
  <div id="fin" class="voile" hidden><div class="panel2 vbox fin-box"><h2 id="finT">Victoire</h2><p id="finP"></p><div class="stats" id="finS"></div>
   <div style="display:flex;gap:8px;flex-wrap:wrap;justify-content:center"><button type="button" class="btn2 t-a" id="finCamp" hidden>Campagne</button><button type="button" class="btn2 t-k" id="rejouer">Rejouer</button><button type="button" class="btn2 t-k" id="finTitre">Écran titre</button></div></div></div>
 </div>
-<script src="v2.js?v=202612070401"></script>
-<script src="sfx.js?v=202612070401"></script>
+<script src="v2.js?v=202612070417"></script>
+<script src="sfx.js?v=202612070417"></script>
 <div id="reglages" class="voile" hidden><div class="panel2 vbox regbox" role="dialog" aria-labelledby="regT"><h2 id="regT">Paramètres</h2><div id="regCorps"></div><button type="button" class="btn2 t-a" id="regFermer">Fermer</button></div></div>
 <div id="demande" class="voile" hidden><div class="panel2 vbox dembox" role="alertdialog"><p id="demT"></p><div class="dem-b"><button type="button" class="btn2 t-k" id="demNon">Annuler</button><button type="button" class="btn2 t-a" id="demOui">Oui</button></div></div></div>
-<script src="titre.js?v=202612070401"></script>
-<script src="jeu.js?v=202612070401"></script>
-<script type="module" src="compte.js?v=202612070401"></script>
+<script src="titre.js?v=202612070417"></script>
+<script src="jeu.js?v=202612070417"></script>
+<script type="module" src="compte.js?v=202612070417"></script>
 </body>
 </html>
