@@ -64,6 +64,7 @@ const UI={
  autelPerdu:t=>{[330,277,220].forEach((f,i)=>tone(t+i*.12,{type:"sawtooth",f,dec:.25,vol:.05}));noise(t,{ft:"lowpass",f:150,dec:.4,vol:.2})},
  ordre:t=>{for(let i=0;i<3;i++)noise(t+i*.09,{ft:"lowpass",f:260,dec:.07,vol:.22});tone(t+.27,{type:"square",f:523,dec:.05,vol:.04});tone(t+.33,{type:"square",f:784,dec:.07,vol:.04})},
  mission:t=>{[523,659,784,1046,784,1046,1318].forEach((f,i)=>tone(t+i*.11,{type:i<4?"square":"triangle",f,dec:i===6?.9:.25,vol:.06}));noise(t,{ft:"lowpass",f:180,dec:.25,vol:.25});noise(t+.44,{ft:"lowpass",f:180,dec:.25,vol:.25})},
+ chute:t=>{noise(t,{ft:"lowpass",f:140,dec:1.1,vol:.45});for(let i=0;i<5;i++)noise(t+.15+i*.13,{ft:"lowpass",f:320-i*30,dec:.14,vol:.25});tone(t,{type:"sawtooth",f:110,f2:40,dec:1,vol:.08});noise(t+.5,{f:2400,q:.7,dec:.9,vol:.05})},
  cutin:t=>{noise(t,{a:.05,f:600,f2:3000,q:1,dec:.25,vol:.15});tone(t+.05,{type:"square",f:330,dec:.1,vol:.05});tone(t+.12,{type:"square",f:494,dec:.15,vol:.05})}
 };
 function at(d){return ac.currentTime+(d||0)/1000}
@@ -75,6 +76,6 @@ window.SFX={
  attaque(k,ranged){const a=ARME[(L[k]||{}).arme||"lourd"];if(ranged){run(a,380);run(t=>flecheVol(t,.4),400)}else run(a,300)},
  touche(k,d){const v=(L[k]||{}).voix||{f:140,vowel:"a"};run(t=>impact(t,true),d||0);run(t=>voice(t,v),(d||0)+40)},
  pouvoir(k){run(POUVOIR[k]||(t=>{[523,659,784].forEach((f,i)=>tone(t+i*.1,{f,dec:.4,vol:.08}))}))},
- cutin(){run(UI.cutin)},tour(){run(UI.tour)},fin(w){run(w?UI.gagne:UI.perdu)},achat(){run(UI.achat)},select(){run(UI.select)},pas(){run(UI.pas)},autel(mine){run(mine?UI.autel:UI.autelPerdu)},ordre(){run(UI.ordre)},mission(){run(UI.mission)}
+ cutin(){run(UI.cutin)},tour(){run(UI.tour)},fin(w){run(w?UI.gagne:UI.perdu)},achat(){run(UI.achat)},select(){run(UI.select)},pas(){run(UI.pas)},autel(mine){run(mine?UI.autel:UI.autelPerdu)},ordre(){run(UI.ordre)},mission(){run(UI.mission)},chute(){run(UI.chute)}
 };
 })();

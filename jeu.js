@@ -290,6 +290,16 @@ function drawFoyer(X,Y,tm,t,lvl){const r=(c,x,y,w,h)=>{ctx.fillStyle=c;ctx.fillR
   const h1=4+Math.round(fl*3),h2=3+Math.round((1-fl)*3);r("#d4553a",bx+1,25-h1,4,h1);r("#f08a3c",bx+2,25-h1-1,2,h1);r("#f2d27a",bx+2,25-h2+1,2,h2-1);
   if(Math.random()<.04)parts.push({x:X-ox_+bx+3,y:Y-oy_+18,vx:(Math.random()-.5)*.4,vy:-.8,life:.9,c:"#f2d27a"})}}
 let ox_=0,oy_=0;
+// Chute du Foyer : il tremble, s'enfonce dans la poussière et brûle, puis il reste des décombres
+const CHUTE=1900;
+function drawChute(X,Y,tm,e,lvl){const k=Math.min(1,e/1500),d=Math.round(k*k*30),sx=e<1300?Math.round((Math.random()-.5)*3*(1-k)):0;shake(e<900);
+ ctx.save();ctx.beginPath();ctx.rect(X-40,Y-60,112,88);ctx.clip();ctx.translate(sx,d);drawFoyer(X,Y,tm,e,lvl);ctx.restore();
+ ctx.fillStyle="rgba(20,14,20,"+(.6*k)+")";ctx.fillRect(X+4,Y+14,24,12);ctx.fillStyle=P.clayD;if(k>.6){ctx.fillRect(X+6,Y+18,6,4);ctx.fillRect(X+18,Y+20,8,3)}
+ const R=Math.random;
+ if(R()<.9)parts.push({x:X-ox_+2+R()*28,y:Y-oy_+24,vx:(R()-.5)*2.4,vy:-R()*1.4,life:1,c:R()<.5?"#b8a48e":"#8a7356"});
+ if(e>250&&R()<.8)parts.push({x:X-ox_+6+R()*20,y:Y-oy_+4+d*.5,vx:(R()-.5)*.8,vy:-1.2-R()*2,life:.9,c:R()<.4?"#f2c14e":R()<.6?"#f08a3c":"#c8322b"});
+ if(e>700&&R()<.5)parts.push({x:X-ox_+8+R()*16,y:Y-oy_+10,vx:(R()-.5)*.5,vy:-.9,life:1,c:"#5a5560"})}
+
 // Soldats : sprite propre par équipe ; une image img/soldat_af.png ou img/soldat_ak.png le remplace si elle existe
 // Mettre IMG_SOLDATS=true après avoir déposé img/soldat_af.png et img/soldat_ak.png (voir docs/IMAGES.md)
 const IMG_SOLDATS=true;
@@ -392,11 +402,11 @@ function fall(v,by){puff(v.x,v.y,v.team==="af"?[P.af,P.white,P.gold]:[P.ak,P.whi
  else{DYING.push({team:v.team,px:v.px,py:v.py,face:v.face||1,t:performance.now()});G.units.splice(G.units.indexOf(v),1);log(`Un soldat ${v.team===ME?"à toi":"adverse"} tombe.`,v.team===ME?"ia":"ok")}
  if(sel===v)sel=null}
 function puff(x,y,cols){if(!tileSeen(x,y))return;for(let i=0;i<26;i++)parts.push({x:x*T+16+(Math.random()-.5)*14,y:y*T+16+(Math.random()-.5)*14,vx:(Math.random()-.5)*3,vy:-Math.random()*3,life:1,c:cols[i%cols.length]})}
-function gameOver(t,why){if(G.over)return;G.over={win:t,why};clearSave();mode=null;setTimeout(()=>{$("finT").textContent=DUO()?(t?NOMJ[t]+" gagne !":"Égalité"):t===ME?"Victoire !":t?"Défaite":"Égalité";$("finP").textContent=why;
+function gameOver(t,why,delai=1100){if(G.over)return;G.over={win:t,why};clearSave();mode=null;setTimeout(()=>{$("finT").textContent=DUO()?(t?NOMJ[t]+" gagne !":"Égalité"):t===ME?"Victoire !":t?"Défaite":"Égalité";$("finP").textContent=why;
  $("finS").innerHTML=DUO()?`<span>${G.turn} tours</span><span>Ferveur vert : ${G.teams.af.fer}</span><span>Ferveur rouge : ${G.teams.ak.fer}</span><span>Autels : vert ${altars.filter(a=>a.team==="af").length}, rouge ${altars.filter(a=>a.team==="ak").length}</span>`:`<span>${G.turn} tours</span><span>Ta Ferveur : ${G.teams[ME].fer}</span><span>Ferveur adverse : ${G.teams[FOE()].fer}</span><span>Autels tenus : ${altars.filter(a=>a.team===ME).length}/${altars.length}</span>`;
  const rl=$("relais");if(rl)rl.hidden=true;
  if(G.opts.mission)campFin(t===ME);else{$("rejouer").textContent="Rejouer";$("finCamp").hidden=true}
- $("fin").hidden=false;$("menu").hidden=true;if(G.opts.mission&&t===ME)S_("mission");else S_("fin",DUO()?!!t:t===ME);updatePanel()},1100)}
+ $("fin").hidden=false;$("menu").hidden=true;if(G.opts.mission&&t===ME)S_("mission");else S_("fin",DUO()?!!t:t===ME);updatePanel()},delai)}
 
 // ---------- tour par tour ----------
 // ---------- sauvegarde de la partie en cours ----------
@@ -510,7 +520,8 @@ async function doAttack(a,tg){if(map[a.y][a.x].t==="forest"&&a.k!=="sasabonsam")
  if(tg.foyer){const f=G.teams[tg.foyer].foyer,n=Math.max(1,atqOf(a));if(!hidden){S_("attaque",a.k||"soldat",ranged);S_("touche","soldat",ranged?800:380)}
   await play({k:"att",u:a,target:{x:f.x,y:f.y},dmgV:n},hidden);f.str=Math.max(0,f.str-n);
   log(tg.foyer==="ak"?`Foyer adverse : −${n} (${f.str} restants).`:`Ton Foyer subit ${n} dégâts (${f.str} restants).`,tg.foyer==="ak"?"ok":"ia");
-  if(f.str===0&&RULES.chute&&!G.opts.mission){gameOver(a.team,a.team===ME?`${name(a)} fait tomber le Foyer adverse : il est à toi.`:`${name(a)} fait tomber ton Foyer : la partie est perdue.`);return}
+  if(f.str===0){f.chute=performance.now();if(!hidden||tg.foyer===ME){panTo(f.x,f.y);S_("chute")}}
+  if(f.str===0&&RULES.chute&&!G.opts.mission){gameOver(a.team,a.team===ME?`${name(a)} fait tomber le Foyer adverse : il est à toi.`:`${name(a)} fait tomber ton Foyer : la partie est perdue.`,2600);return}
   if(f.str===0)log(tg.foyer==="ak"?"Le Foyer adverse est tombé : entre dedans avec une unité pour gagner !":"Ton Foyer est tombé ! Empêche l'adversaire d'y entrer.",tg.foyer==="ak"?"ok":"ia")}
  else{const v=tg.v,n=dmgCalc(a,v);if(v.k==="oshun")v.charme=true;if(!hidden){S_("attaque",a.k||"soldat",ranged);S_("touche",v.k||"soldat",ranged?800:380)}
   await play({k:"att",u:a,target:v,dmgV:n},hidden);hurt(v,n,a.team);
@@ -975,6 +986,7 @@ function frameBody(t){
  // villages et Foyers
  for(const v of villages){hutAt(v.x*T+ox+1,v.y*T+oy+12,v.team);hutAt(v.x*T+ox+15,v.y*T+oy+4,null)}
  for(const tm of ["af","ak"]){const f=G.teams[tm].foyer,X=f.x*T+ox,Y=f.y*T+oy;if(f.str>0){ox_=ox;oy_=oy;drawFoyer(X,Y,tm,t,f.lvl)}
+  else if(f.chute&&t-f.chute>=0&&t-f.chute<CHUTE){ox_=ox;oy_=oy;drawChute(X,Y,tm,t-f.chute,f.lvl)}
   else{ctx.fillStyle="rgba(20,14,20,.6)";ctx.fillRect(X+4,Y+14,24,12);ctx.fillStyle=P.clayD;ctx.fillRect(X+6,Y+18,6,4);ctx.fillRect(X+18,Y+20,8,3);if(Math.random()<.2)parts.push({x:f.x*T+10+Math.random()*12,y:f.y*T+14,vx:0,vy:-.6,life:.8,c:"#5a5560"})}
   if(!fogOn||tm===ME||explored[f.y][f.x]){const w=28,r=f.str/f.max;ctx.fillStyle=P.ink;ctx.fillRect(X+2,Y+30,w,4);ctx.fillStyle=P[tm];ctx.fillRect(X+3,Y+31,Math.round((w-2)*r),2)}}
  // autels
