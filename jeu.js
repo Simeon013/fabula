@@ -220,7 +220,7 @@ function genMap(s){seed=s;rnd=mulberry(s);const CX=(W-1)/2,CY=(H-1)/2,R=()=>rnd(
 
 function newGame(team,opts={}){ME="af";if(!AUTO)fogOn=true;{const r=document.getElementById("relais");if(r)r.hidden=true}setTaille(opts.taille||"petite");WIN=opts.win||RULES.win+TAILLES[TAILLE].win;MAXT=opts.maxt||RULES.maxt+TAILLES[TAILLE].tours;const aiT=opts.ai||AKAN,nA=opts.startN??3,nB=opts.aiStartN??3;let g=null,s=Math.floor(Math.random()*99999);for(let i=0;i<60&&!g;i++)g=genMap(s+i*7919);
  altars=g.al.map(([x,y],i)=>({x,y,team:null,v:i===0?2:1}));villages=[{x:g.vA[0],y:g.vA[1],team:"af"},{x:g.vB[0],y:g.vB[1],team:"ak"}];uid=0;parts=[];
- const FS=opts.mission?FOYER_MISSION:RULES.foyer;
+ const FS=opts.mission?FOYER_MISSION:RULES.foyer;if(!AUTO&&!opts.mission)try{localStorage.setItem("fabula-nparties",String((+localStorage.getItem("fabula-nparties")||0)+1))}catch(e){}
  G={turn:1,cur:opts.first||"af",first:opts.first||"af",over:null,units:[],forests:[],opts,diff:opts.diff||DIFF,kills:{af:0,ak:0},teams:{
   af:{off:opts.off??RULES.offDep,fer:0,foyer:{x:g.A[0],y:g.A[1],str:FS,max:FS,lvl:0},roster:team.slice(nA),nInv:1,recit:false},
   ak:{off:(opts.aiOff??RULES.offDep)+((opts.diff||DIFF)==="difficile"?4:0),fer:0,foyer:{x:g.B[0],y:g.B[1],str:FS,max:FS,lvl:0},roster:aiT.slice(nB),nInv:1,recit:false}}};
@@ -404,7 +404,7 @@ const SAVE_K="fabula-partie",TRANS=["pose","walking","animK","animT","sK","sT","
 function stat(c,k){if(!G)return;const s0=G.st||(G.st={});s0[c+":"+k]=(s0[c+":"+k]||0)+1}
 function saveGame(){if(!G||G.over||AUTO)return;try{const o=Object.assign({},G.opts);if(o.mission)o.mission=o.mission.id;
  const units=G.units.map(u=>{const c=Object.assign({},u);for(const k of TRANS)delete c[k];return c});
- localStorage.setItem(SAVE_K,JSON.stringify({v:2,date:Date.now(),seed,WIN,MAXT,altars,villages,uid,explored,G:Object.assign({},G,{opts:o,units})}));cloud()}catch(e){}}
+ localStorage.setItem(SAVE_K,JSON.stringify({v:2,date:Date.now(),seed,WIN,MAXT,altars,villages,uid,explored,G:Object.assign({},G,{opts:o,units})}));cloud()}catch(e){console.warn("Sauvegarde impossible :",e)}}
 function clearSave(){try{localStorage.removeItem(SAVE_K);localStorage.setItem("fabula-partie-fin",String(Date.now()))}catch(e){}cloud()}
 function cloud(){try{window.FabulaCompte&&FabulaCompte.change()}catch(e){}}
 function loadSave(){try{const d=JSON.parse(localStorage.getItem(SAVE_K));return d&&d.v===2&&d.G?d:null}catch(e){return null}}
@@ -591,12 +591,17 @@ POW.yemoja.ai=u=>{let best=null;for(const v of friendsOf(u).filter(v=>man(v,u)<=
 POW.ochosi.ai=u=>{let best=null;for(const v of foesOf(u).filter(v=>man(v,u)<=5)){const sc=valKill(v,3+(v.k&&HEROES[v.k].creature?1:0));if(!best||sc>best.s)best={s:sc,t:[v.x,v.y]}}return best};
 POW.esu.ai=u=>{const ts=POW.esu.tiles(u);let best=null;for(const a of altars.filter(a=>a.team!==u.team)){if(man(a,u)<=depOf(u)+1)continue;for(const t of ts){if(cheb({x:t[0],y:t[1]},a)>1)continue;const sc=(a.v>1?5:4)-danger(u,t[0],t[1])*.5;if(!best||sc>best.s)best={s:sc,t}}}return best};
 for(const k of ["ogun","oya"])POW[k].ai=u=>({s:k==="oya"?oyaPushes(u).length*2:friendsOf(u).filter(v=>cheb(v,u)<=2).length*1.5});
-async function doPower(u,t){stat("pouvoir",u.k);const h=HEROES[u.k],hid=u.team!==ME&&!vis2(u);u.pose="pouvoir";
+async function doPower(u,t){stat("pouvoir",u.k);if(u.team===ME&&human(ME))voir("pouvoir");const h=HEROES[u.k],hid=u.team!==ME&&!vis2(u);u.pose="pouvoir";
  if(!hid){panTo(u.x,u.y);S_("cutin");await cutin(u.k);S_("pouvoir",u.k)}
  log(`${h.name} : ${h.pow}.`,u.team===ME?"ok":"ia");await POW[u.k].run(u,t,hid);u.pose=null;u.cd=h.cd;u.acted=true;u.moved=true;computeVis()}
 
 // ---------- ordinateur ----------
 const dcache=new Map();
+// guides des premières parties (3 premières parties rapides, et toujours dans les missions)
+function guide(){if(!G)return false;if(G.opts.mission)return true;let n=0;try{n=+localStorage.getItem("fabula-nparties")||0}catch(e){}return n<=3}
+// ennemis visibles qui pourront attaquer le Foyer au prochain tour
+function menaces(tm,foes){const f=G.teams[tm].foyer,d=distMap(f.x,f.y);return (foes||live().filter(v=>v.team!==tm&&inB(v.x,v.y)&&seen(v))).filter(v=>inB(v.x,v.y)&&d[v.y][v.x]<=depOf(v)+rangeOf(v)).sort((a,c)=>d[a.y][a.x]-d[c.y][c.x])}
+function chemin(u,x,y){const d=distMap(x,y),out=[];let cx=u.x,cy=u.y;for(let i=0;i<40&&d[cy][cx]>0;i++){let b=null;for(const[dx,dy]of D4){const nx=cx+dx,ny=cy+dy;if(inB(nx,ny)&&d[ny][nx]<d[cy][cx]&&(!b||d[ny][nx]<d[b[1]][b[0]]))b=[nx,ny]}if(!b)break;cx=b[0];cy=b[1];out.push(b)}return out}
 function distMap(x,y){const k=key(x,y);if(dcache.has(k))return dcache.get(k);const d=[...Array(H)].map(()=>Array(W).fill(99)),q=[[x,y]];d[y][x]=0;
  while(q.length){const[cx,cy]=q.shift();for(const[dx,dy]of D4){const X=cx+dx,Y=cy+dy;if(!passable(X,Y))continue;const t=map[Y][X].t,nd=d[cy][cx]+(t==="river"?2:COUT[t]||1);if(nd>=d[Y][X])continue;d[Y][X]=nd;q.push([X,Y])}}dcache.set(k,d);return d}
 function objectives(u){const tm=u.team,me=G.teams[tm],foe=G.teams[other(tm)],o=[],myN=live().filter(v=>v.team===tm).length;
@@ -687,7 +692,7 @@ async function act(fn){busy=true;closeInvoc();updatePanel();try{await fn()}catch
 function placeMini(){const mi=document.querySelector("#partie .mini"),co=$("conseil");if(!mi)return;mi.style.top="";if(!co.innerHTML)return;const a=co.getBoundingClientRect(),b=mi.getBoundingClientRect(),pr=$("partie").getBoundingClientRect();
  if(a.width&&a.right>b.left&&a.left<b.right&&a.bottom+4>b.top)mi.style.top=(a.bottom-pr.top+6)+"px"}
 function majConseil(){if(!G)return;
- OBJ=objectif();const hc=hint();const gs=goalState();$("conseil").innerHTML=(gs?`<span class="mis"><b>Mission</b> · ${gs.txt} <i>(${gs.prog})</i></span>`:"")+(OBJ?`<span class="obj" role="button" tabindex="0"><b>Objectif</b> · ${OBJ.t}</span>`:"")+(hc&&(!OBJ||!hc.includes("Fin du tour")||!OBJ.t.includes("Fin du tour"))?`<span class="hc">${hc}</span>`:"")+(infoCase&&inB(...infoCase)&&tileSeenOrExpl(...infoCase)?`<span class="ter-l">${terTxt(...infoCase)}</span>`:sel&&sel.reach&&sel.team===ME&&!mode?`<span class="leg"><i class="c1"></i>1 <i class="c2"></i>lent (2) <i class="c3"></i>s'arrête <i class="c4"></i>bloqué</span>`:"");
+ OBJ=objectif();const hc=hint();const gs=goalState();$("conseil").innerHTML=(gs?`<span class="mis"><b>Mission</b> · ${gs.txt} <i>(${gs.prog})</i></span>`:"")+(OBJ?`<span class="obj${OBJ.danger?" danger":""}" role="button" tabindex="0"><b>${OBJ.danger?"Danger":"Objectif"}</b> · ${OBJ.t}</span>`:"")+(hc&&(!OBJ||!hc.includes("Fin du tour")||!OBJ.t.includes("Fin du tour"))?`<span class="hc">${hc}</span>`:"")+(infoCase&&inB(...infoCase)&&tileSeenOrExpl(...infoCase)?`<span class="ter-l">${terTxt(...infoCase)}</span>`:sel&&sel.reach&&sel.team===ME&&!mode?`<span class="leg"><i class="c1"></i>1 <i class="c2"></i>lent (2) <i class="c3"></i>s'arrête <i class="c4"></i>bloqué</span>`:"");
  {const co=$("conseil");let pr=null;try{pr=localStorage.getItem("fabula-conseil")}catch(_){}co.classList.toggle("ouvert",pr==null?G.turn<=2:pr==="1");const ex=co.querySelector(".hc,.leg");if(ex){const t=document.createElement("button");t.type="button";t.className="co-t";t.setAttribute("aria-label",co.classList.contains("ouvert")?"Masquer l'aide":"Afficher l'aide");t.setAttribute("aria-expanded",co.classList.contains("ouvert"));t.textContent=co.classList.contains("ouvert")?"−":"?";t.onclick=e=>{e.stopPropagation();const o=co.classList.toggle("ouvert");try{localStorage.setItem("fabula-conseil",o?"1":"0")}catch(_){}majConseil()};co.prepend(t)}}
  const ob=$("conseil").querySelector(".obj");if(ob)ob.onclick=()=>{if(!OBJ)return;if(OBJ.u&&!locked())select(OBJ.u);if(OBJ.foyer&&!locked())selectFoyer(ME);if(OBJ.x!=null)panTo(OBJ.x,OBJ.y)};
  placeMini();
@@ -735,6 +740,7 @@ function hint(){if(!G||G.over)return"";if(G.cur!==ME)return"L'adversaire joue so
  if(G.turn===1&&!sel)return`Objectif : <b>${WIN} Ferveur</b> avant la fin du tour ${MAXT}. Prends les autels ✦ qui brillent sur la carte. Touche une de tes unités pour commencer.`;
  const n=live().filter(u=>u.team===ME&&canAct(u)).length;return n?`${n} unité${n>1?"s":""} peu${n>1?"vent":"t"} encore agir.`:"Tout le monde a joué : touche <b>Fin du tour</b>."}
 function objectif(){if(!G||G.over||G.cur!==ME||busy)return null;const me=G.teams[ME],mine=live().filter(u=>u.team===ME),foes=live().filter(v=>v.team!==ME&&seen(v));
+ {const f=me.foyer,e=menaces(ME,foes)[0];if(e)return{t:`Ton Foyer est menacé : ${name(e)} peut l'attaquer au prochain tour (solidité ${f.str}). Bloque-le, attaque-le ou renforce le Foyer.`,x:e.x,y:e.y,danger:true}}
  for(const a of altars.filter(a=>a.team===ME)){const e=foes.find(v=>cheb(v,a)<=2);if(e)return{t:`Défends ton autel : ${name(e)} approche.`,x:e.x,y:e.y}}
  {const f=me.foyer,e=foes.find(v=>cheb(v,f)<=3);if(e)return{t:`Protège ton Foyer : ${name(e)} est tout près.`,x:e.x,y:e.y}}
  for(const u of mine.filter(u=>!u.acted).sort((a,c)=>(c.k?1:0)-(a.k?1:0))){const tg=targetsFrom(u,u.x,u.y,true)[0];if(tg)return{t:`${name(u)} peut attaquer ${tg.v?name(tg.v):"le Foyer adverse"}.`,x:tg.x,y:tg.y,u}}
@@ -764,7 +770,7 @@ function updatePanel(){if(!G)return;const me=G.teams[ME],foe=G.teams[FOE()],my=G
  // colonne : Foyer, Légendes, soldats
  const bar=$("roster");bar.innerHTML="";if(!bar._sc){bar._sc=1;bar.addEventListener("scroll",()=>{bar.classList.toggle("debX",bar.scrollWidth>bar.clientWidth+2&&bar.scrollLeft+bar.clientWidth<bar.scrollWidth-4);bar.classList.toggle("debY",bar.scrollHeight>bar.clientHeight+2&&bar.scrollTop+bar.clientHeight<bar.scrollHeight-4)},{passive:true})}
  const canInv=my&&me.roster.length&&me.off>=invokeCost(ME);
- const fb=document.createElement("button");fb.type="button";fb.className="rb foy"+(canInv?" alerte":"");fb.setAttribute("aria-pressed",String(selF===ME));
+ const fb=document.createElement("button");fb.type="button";fb.className="rb foy"+(canInv?" alerte":"")+(G.cur===ME&&menaces(ME).length?" menace":"");fb.setAttribute("aria-pressed",String(selF===ME));
  const fp=foyerPortrait(ME,52);fp.className="p";fb.appendChild(fp);const fs=document.createElement("span");fs.textContent="Foyer";fb.appendChild(fs);
  if(canInv){const b=document.createElement("i");b.className="bd go";b.textContent="!";fb.appendChild(b)}
  fb.title="Ton Foyer : invoquer, recruter, renforcer";fb.addEventListener("click",()=>selectFoyer(ME));bar.appendChild(fb);
@@ -792,7 +798,7 @@ function updatePanel(){if(!G)return;const me=G.teams[ME],foe=G.teams[FOE()],my=G
    if(mode==="pow"||mode==="defr")btn("Annuler","t-k",()=>{mode=null;powTiles=null;updatePanel()});
    else if(mode==="powself"){btn(`Lancer ${h.pow}`,"t-a",()=>{const u=sel;act(()=>doPower(u,null))},busy,"Mythe éveillé");btn("Annuler","t-k",()=>{mode=null;powTiles=null;updatePanel()})}
    else{if(sel.k)btn("Pouvoir","t-o",()=>{if(!P0.tiles){mode="powself";powTiles=POW_AREA[sel.k]?POW_AREA[sel.k](sel):[];updatePanel();return}
-      powTiles=P0.tiles(sel);if(!powTiles.length){log(`${h.pow} : aucune cible possible d'ici.`);return}mode="pow";updatePanel()},busy||sel.acted||sel.cd>0,"Mythe éveillé",sel.cd?`dans ${sel.cd}`:sel.acted?"":h.pow);
+      powTiles=P0.tiles(sel);if(!powTiles.length){log(`${h.pow} : aucune cible possible d'ici.`);return}mode="pow";updatePanel()},busy||sel.acted||sel.cd>0,"Mythe éveillé",sel.cd?`dans ${sel.cd}`:sel.acted?"":h.pow).dataset.g="pouvoir";
     else btn("Fonder un village","t-o",()=>{const u=sel;act(()=>doFound(u))},busy||!canFound(sel),"Offrandes","6");
     if(sel.k==="ogun"&&!sel.acted){const fo=forestsNear(sel);btn("Défricher","t-k",()=>{powTiles=forestsNear(sel);mode="defr";updatePanel()},busy||!fo.length,"Chemin",fo.length?"forêt":"aucune forêt")}
     if(sel.k&&!sel.moved&&!sel.acted){const ne=escortOf(sel).length;if(ne)btn(escorte?`Escorte : ${ne} soldat${ne>1?"s":""}`:"Escorte : non","t-k",()=>{escorte=!escorte;updatePanel()},busy,"Égide",escorte?(ne>1?"le suivent":"le suit"):"seul")}
@@ -823,8 +829,22 @@ function updatePanel(){if(!G)return;const me=G.teams[ME],foe=G.teams[FOE()],my=G
  if(my&&!me.recit&&foe.fer-me.fer>=6)btn("Dernier récit","t-o",()=>{recit(ME);updatePanel()},busy,"Conte","1 fois");
  const fin=$("bFin");fin.disabled=!my||busy;fin.classList.toggle("pret",my&&!busy&&!live().some(u=>u.team===ME&&canAct(u))&&!(me.roster.length&&me.off>=invokeCost(ME)));
  majConseil();
- requestAnimationFrame(()=>{const b=$("bas");if(b)$("partie").style.setProperty("--basH",(b.offsetHeight+14)+"px")})}
-$("bFin").addEventListener("click",()=>{if(locked())return;const fin=()=>{if(locked())return;sel=null;selF=null;mode=null;closeInvoc();endTurn(ME)};
+ requestAnimationFrame(()=>{const b=$("bas");if(b)$("partie").style.setProperty("--basH",(b.offsetHeight+14)+"px");majBulles()})}
+// bulles d'aide des premières parties : une seule fois chacune
+const vu=k=>{try{return !!localStorage.getItem("fabula-vu-"+k)}catch(e){return true}},voir=k=>{try{localStorage.setItem("fabula-vu-"+k,"1")}catch(e){}};
+let bulleK=null;
+function majBulles(){let b=$("bulle");const cache=()=>{if(b)b.hidden=true;bulleK=null};
+ if(!G||G.over||G.cur!==ME||busy||!guide()||$("partie").hidden)return cache();
+ let k=null,el=null,txt="";const pb=document.querySelector('#btns [data-g="pouvoir"]');
+ const P1=sel&&sel.k&&POW[sel.k];
+ if(sel&&sel.team===ME&&sel.k&&!sel.acted&&sel.cd===0&&pb&&!pb.disabled&&!mode&&!vu("pouvoir")&&G.turn>=2&&(!P1||!P1.tiles||P1.tiles(sel).length)){k="pouvoir";el=pb;const h=HEROES[sel.k];txt=`Essaie le pouvoir de ${name(sel)} : <b>${h.pow}</b>. ${h.powText}`}
+ else if($("bFin").classList.contains("pret")&&!vu("fin")){k="fin";el=$("bFin");txt="Tout le monde a joué. Touche <b>Fin du tour</b> : l'adversaire joue, puis c'est de nouveau à toi."}
+ if(!k||!el||!el.offsetParent)return cache();
+ if(!b){b=document.createElement("div");b.id="bulle";b.setAttribute("role","status");$("partie").appendChild(b);b.addEventListener("click",()=>{if(bulleK)voir(bulleK);b.hidden=true;bulleK=null})}
+ bulleK=k;b.innerHTML=txt+"<small>Touche cette bulle pour la fermer.</small>";b.hidden=false;
+ const r=el.getBoundingClientRect(),pr=$("partie").getBoundingClientRect(),bw=b.offsetWidth,x=Math.max(8,Math.min(pr.width-bw-8,r.left-pr.left+r.width/2-bw/2));
+ b.style.left=x+"px";b.style.bottom=(pr.bottom-r.top+12)+"px";b.style.setProperty("--fx",(r.left-pr.left+r.width/2-x)+"px")}
+$("bFin").addEventListener("click",()=>{if(locked())return;const fin=()=>{if(locked())return;if(bulleK==="fin")voir("fin");sel=null;selF=null;mode=null;closeInvoc();endTurn(ME)};
  const n=live().filter(u=>u.team===ME&&canAct(u)).length;if(REG.confirmFin&&n)demander(`${n===1?"Une unité peut":n+" unités peuvent"} encore agir. Finir le tour quand même ?`,fin,"Finir le tour");else fin()});
 function demander(txt,oui,lOui){const d=$("demande");$("demT").textContent=txt;$("demOui").textContent=lOui||"Oui";d.hidden=false;S_("select");
  $("demOui").onclick=()=>{d.hidden=true;oui()};$("demNon").onclick=()=>{d.hidden=true};setTimeout(()=>$("demOui").focus(),30)}
@@ -968,6 +988,8 @@ function frameBody(t){
   const on=live().find(u=>u.team===ME&&u.x===a.x&&u.y===a.y);
   if(a.team!==ME){if(fI)ctx.drawImage(fI,X-8,Y-14);lab(on?"à toi en fin de tour":a.team?"autel adverse":`+${a.v} Ferveur/tour`,X,Y+12,on?"#7fe0b8":a.team?"#ff9b80":"#f2d27a")}}
  {const me=G.teams[ME],f=me.foyer;if(G.cur===ME&&!G.over&&me.roster.length&&me.off>=invokeCost(ME)){const X=f.x*T+ox+16,Y=f.y*T+oy-42+Math.round(Math.sin(t/200)*2);if(fI)ctx.drawImage(fI,X-8,Y-14);lab("Invoquer !",X,Y+10,"#f08a3c")}}
+ if(OBJ&&OBJ.u&&!OBJ.u.moved&&G.cur===ME&&!fx&&!G.over&&guide()&&G.turn<=3&&altarAt(OBJ.x,OBJ.y)){const pa=chemin(OBJ.u,OBJ.x,OBJ.y);
+  pa.forEach(([x,y],i)=>{if(i===pa.length-1)return;const a=.35+.65*Math.max(0,Math.sin(t/180-i*.7));ctx.globalAlpha=a;ctx.fillStyle=P.ink;ctx.fillRect(x*T+ox+11,y*T+oy+11,11,11);ctx.fillStyle="#f2d27a";ctx.fillRect(x*T+ox+12,y*T+oy+12,9,9);ctx.fillStyle="#fff3c4";ctx.fillRect(x*T+ox+12,y*T+oy+12,3,3)});ctx.globalAlpha=1}
  if(OBJ&&OBJ.x!=null&&G.cur===ME&&!fx&&!G.over){const X=OBJ.x*T+ox+16,Y=OBJ.y*T+oy-30+Math.round(Math.abs(Math.sin(t/220))*-5);ctx.fillStyle=P.ink;ctx.beginPath();ctx.moveTo(X-7,Y-1);ctx.lineTo(X+7,Y-1);ctx.lineTo(X,Y+9);ctx.fill();ctx.fillStyle="#f2d27a";ctx.beginPath();ctx.moveTo(X-5,Y);ctx.lineTo(X+5,Y);ctx.lineTo(X,Y+7);ctx.fill()}
  // cases : déplacement, attaque, pouvoir
  const my=G.cur===ME&&!busy&&!G.over;
@@ -1111,10 +1133,21 @@ let DUOP=false;function equipe(duo){DUOP=duo;DIFF=diffDef();diffMaj();TCH=TAILLE
  q(".vs").textContent=duo?`En face, le joueur rouge : les Akan (Tano, Yaa Asantewaa, Sasabonsam, Anansi, Asase Yaa). Celui qui joue en second reçoit +${DUO_BONUS} Offrandes.`:"En face, l'ordinateur : Tano, Yaa Asantewaa, Sasabonsam, Anansi, Asase Yaa (Akan)";
  show("equipe");renderPicks()}
 const DUO_BONUS=3;
-$("bJouer").addEventListener("click",()=>{S_("select");CAMP=null;equipe(false)});
+$("bJouer").addEventListener("click",()=>{S_("select");CAMP=null;if(premiereFois()){conseilSaga();return}equipe(false)});
+// première partie : conseiller la saga (elle apprend le jeu mission par mission)
+function premiereFois(){let v=null;try{v=localStorage.getItem("fabula-premiere")}catch(e){}return !v&&!Object.keys(campLoad()).length}
+function conseilSaga(){const m=MISSIONS[0];let r=$("premiere");if(!r){r=document.createElement("div");r.id="premiere";r.className="voile";document.getElementById("app").appendChild(r)}
+ r.innerHTML=`<div class="panel2 vbox pre-box"><h2>Première partie ?</h2><p>Commence par la saga : la mission <b>${m.titre}</b> t'apprend à jouer en quelques minutes, une chose à la fois.</p><div class="pre-b"><button type="button" class="btn2 t-a big" id="preSaga">Commencer la saga</button><button type="button" class="btn2 t-k" id="preRapide">Partie rapide quand même</button></div></div>`;
+ r.hidden=false;const vu=()=>{try{localStorage.setItem("fabula-premiere","1")}catch(e){}r.hidden=true};
+ $("preSaga").onclick=()=>{vu();S_("select");startMission(m)};$("preRapide").onclick=()=>{vu();S_("select");equipe(false)};setTimeout(()=>{try{$("preSaga").focus()}catch(e){}},50)}
 $("bDuo").addEventListener("click",()=>{S_("select");CAMP=null;equipe(true)});
 $("bRetour").addEventListener("click",()=>show("titre"));
-const aideOpen=()=>{$("aide").hidden=false;$("aFerme").focus()};
+const aideOpen=()=>{$("aide").hidden=false;$("aCartes").scrollLeft=0;aidePts();$("aFerme").focus()};
+{const ca=$("aCartes"),n=()=>ca.children.length,i=()=>Math.round(ca.scrollLeft/Math.max(1,ca.clientWidth+12));
+ window.aidePts=()=>{const k=i();$("aPts").innerHTML=[...Array(n())].map((_,j)=>`<i${j===k?' class="on"':""}></i>`).join("");$("aPrec").disabled=k===0;$("aSuiv").disabled=k>=n()-1};
+ const aller=d=>{ca.scrollTo({left:Math.max(0,Math.min(n()-1,i()+d))*(ca.clientWidth+12),behavior:reduce?"auto":"smooth"})};
+ $("aPrec").onclick=()=>aller(-1);$("aSuiv").onclick=()=>aller(1);ca.addEventListener("scroll",()=>aidePts(),{passive:true});
+ ca.addEventListener("keydown",e=>{if(e.key==="ArrowRight"){aller(1);e.preventDefault()}if(e.key==="ArrowLeft"){aller(-1);e.preventDefault()}})}
 $("bAide1").addEventListener("click",aideOpen);$("mAide").addEventListener("click",()=>{$("menu").hidden=true;aideOpen()});
 $("aFerme").addEventListener("click",()=>{$("aide").hidden=true;try{localStorage.setItem("fabula-aide","vue")}catch(e){}});
 $("bMenu").addEventListener("click",()=>{$("menu").hidden=false});$("mReprendre").addEventListener("click",()=>{$("menu").hidden=true});
@@ -1281,7 +1314,7 @@ $("camRetour").addEventListener("click",()=>{show("sagas");renderSagas()});
 $("sagaRetour").addEventListener("click",()=>show("titre"));
 picks=["shango","oya","yemoja","esu","ochosi"];
 $("commencer").addEventListener("click",()=>{if(picks.length!==5)return;const pk=picks.slice();tirage(DUOP,first=>{CAMP=null;$("journal").innerHTML="";show("partie");const bon=first==="af"?{aiOff:RULES.offDep+DUO_BONUS}:{off:RULES.offDep+DUO_BONUS};newGame(pk,DUOP?Object.assign({duo:true,ai:AKAN.slice(),diff:"normal",taille:TCH,first},bon):{taille:TCH,first});
- let vue=null;try{vue=localStorage.getItem("fabula-aide")}catch(e){}if(!vue)setTimeout(aideOpen,900)})});
+ })});
 function resize(){const p=$("partie");if(p.hidden)return;const r=p.getBoundingClientRect();if(!r.width)return;
  let ps=r.width<760?1.6:r.width<1400?2:2.5;ps=Math.max(ps,r.width/(W*T*.92),r.height/(H*T*.92));
  cv.width=Math.round(r.width/ps);cv.height=Math.round(r.height/ps);BVW=cv.width/T;BVH=cv.height/T;ctx.imageSmoothingEnabled=false;if(G)clampCam()}

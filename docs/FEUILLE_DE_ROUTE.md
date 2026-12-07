@@ -85,14 +85,19 @@ Décidé le 7 décembre : avant l'appli installable, on rend le jeu lui-même so
    - ✅ Le bouton « Invoquer » paraissait actif même sans assez d'Offrandes. Il est grisé (avec « 8/10 » sur ordinateur) mais reste touchable : la liste des Légendes s'ouvre et dit combien il manque.
    - ⏳ Premier lancement : l'aide « Comment jouer » est un long texte avant de jouer (à reprendre avec la prise en main, point 3).
    - ✅ Aucune erreur JavaScript ; partie rapide, 2 joueurs et missions jouables jusqu'au bout.
-2. 🔨 Équilibre et IA (Orishas et premier joueur autour de 58 %, prises de Foyer rares, IA qui n'utilise pas Défricher).
+2. ✅ Équilibre et IA (Orishas et premier joueur autour de 58 %, prises de Foyer rares, IA qui n'utilise pas Défricher).
    Décidé le 7 décembre : IA et équilibre à parts égales ; viser environ moitié des victoires aux autels, moitié par prise du Foyer ; un tirage au sort décide qui commence ; la nouvelle IA devient la difficulté Normale (Facile garde l'IA naïve, Difficile garde ses bonus).
    Mesure de départ (800 parties IA contre IA, carte petite) : Orishas 57 %, premier joueur 64 %, prises de Foyer 2 sur 800.
    - ✅ Qui commence : un cauri est lancé avant la partie rapide et la partie à 2 joueurs (ouvert : vert ou toi ; fermé : rouge ou l'ordinateur). À 2 joueurs, celui qui joue en second reçoit +3 Offrandes. Les missions des sagas commencent toujours par le joueur.
    - ✅ IA Normale : Ogun défriche (forêt qui barre sa route ou qui cacherait un ennemi près de ses autels) ; l'IA passe au siège du Foyer adverse quand elle perd la course à la Ferveur, que son armée est plus forte (×1,1) ou que le Foyer adverse est affaibli. L'IA Facile garde l'ancien comportement.
    - ✅ Règles du Foyer (parties rapides et 2 joueurs) : solidité 6 au lieu de 15, renforcement +2 au lieu de +3, et le Foyer tombe dès que sa solidité arrive à 0 (plus besoin d'y entrer). Les missions des sagas gardent un Foyer de 15 et l'ancienne règle.
    - Mesure après réglage (600 parties IA Normale contre IA Normale, carte petite, premier joueur alterné, 5 Orishas tirés parmi 7) : Orishas 46 %, premier joueur 63 % (d'où le tirage), victoires Foyer 49 %, Ferveur 37 %, fin du temps 15 %, ~12 tours. Carte moyenne : Orishas 45 %, Foyer 35 %. Carte grande : Orishas 63 %, Foyer 15 % (déséquilibre déjà présent avant, à reprendre).
-3. ⏳ Prise en main : comprendre quoi faire dès le premier tour.
+3. ✅ Prise en main : comprendre quoi faire dès le premier tour.
+   Décidé le 7 décembre : conseiller la saga au premier lancement ; aide en cartes courtes illustrées ; guides en jeu (chemin du 1er autel, Fin du tour, Foyer menacé, premier pouvoir).
+   - ✅ Premier « Partie rapide » (aucune mission jouée) : écran « Première partie ? » qui propose la mission « Le premier autel » ou la partie rapide quand même. Le long texte d'aide ne s'ouvre plus tout seul.
+   - ✅ « Comment jouer » : 6 cartes (Gagner, Autels, Se déplacer, Combattre, Foyer, Terrain), chacune avec une capture du jeu, à faire glisser ou avec ‹ ›. Images dans img/aide/.
+   - ✅ Guides des 3 premières parties rapides (et toujours en mission) : pointillés dorés de la Légende jusqu'à l'autel visé (tours 1 à 3) ; bulle « Fin du tour » la première fois que tout le monde a joué ; bulle « Essaie le pouvoir » (dès le tour 2, quand il a une cible). Chaque bulle ne s'affiche qu'une fois.
+   - ✅ Foyer menacé (toujours) : l'encadré passe en rouge « Danger · Ton Foyer est menacé : X peut l'attaquer au prochain tour », et le Foyer clignote en rouge dans la barre des Légendes.
 4. ⏳ Finitions visibles (soldat qui frappe au poing, portraits akan).
 
 ## Étape 5 · Son ⏳

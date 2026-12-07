@@ -331,6 +331,23 @@ body.reduit #logo{animation:none}
 #tirage canvas{width:128px;height:128px;image-rendering:pixelated;margin:18px 0 6px}#tirage .tir-r{min-height:1.4em;font-size:1.2rem}#tirage .tir-r b{color:var(--or)}
 #tirage .btn2{width:100%;min-width:0;margin-top:8px}
 @media (max-height:540px){#tirage .tir-box{padding:12px 16px;gap:2px}#tirage canvas{width:80px;height:80px;margin:8px 0 2px}}
+.pre-box{width:min(440px,100%);text-align:center}.pre-box p{font-family:var(--fp);font-size:1.08rem;line-height:1.3;margin:0}.pre-b{display:grid;gap:8px}.pre-b .btn2{min-width:0;width:100%}
+#bulle{position:absolute;z-index:8;max-width:min(300px,calc(100% - 16px));background:#f6ebdc;color:#1a110c;border:3px solid var(--contour);box-shadow:0 0 0 2px var(--or),0 6px 18px rgba(0,0,0,.5);padding:8px 10px;font-family:var(--fp);font-size:1.02rem;line-height:1.2;cursor:pointer;animation:bul .35s ease-out}
+#bulle[hidden]{display:none}#bulle b{color:#8a3a12}#bulle small{display:block;margin-top:4px;font-size:.82rem;color:#6b5038}
+#bulle::after{content:"";position:absolute;left:calc(var(--fx,50%) - 8px);bottom:-11px;border:8px solid transparent;border-top-color:var(--contour);border-bottom:0}
+@keyframes bul{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+#conseil .obj.danger{color:#ffb4a2}#conseil .obj.danger b{color:var(--ennemi)}#conseil:has(.danger){border-color:var(--ennemi)}
+.rb.foy.menace{border-color:var(--ennemi);animation:menace 1s ease-in-out infinite}@keyframes menace{50%{box-shadow:0 0 14px rgba(212,85,58,.9)}}
+@media (prefers-reduced-motion: reduce){.rb.foy.menace,#bulle{animation:none}}
+.cartes{display:flex;gap:12px;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;padding:2px}.cartes::-webkit-scrollbar{display:none}
+.carte{flex:0 0 100%;scroll-snap-align:center;display:grid;gap:8px;align-content:start;background:var(--contour);padding:10px}
+.carte img{width:100%;height:auto;aspect-ratio:400/224;object-fit:cover;image-rendering:pixelated;border:2px solid var(--reflet);display:block}
+.carte .h{display:flex;gap:8px;align-items:center;font-weight:700;color:var(--or);font-size:1.1rem}.carte canvas{width:28px;height:28px;flex:none}
+.carte p{margin:0;font-family:var(--fp);font-size:1.08rem;line-height:1.25}
+.a-nav{display:flex;align-items:center;justify-content:center;gap:12px}.a-nav .btn2{min-width:0;width:52px;font-size:1.3rem}
+.a-pts{display:flex;gap:6px}.a-pts i{width:9px;height:9px;background:var(--reflet)}.a-pts i.on{background:var(--or)}
+.aide-box{width:min(520px,100%)}
+@media (max-height:540px) and (orientation:landscape){.carte{grid-template-columns:40% 1fr;grid-template-rows:auto 1fr}.carte img{grid-row:1/3}.aide-box{width:min(760px,100%);gap:6px}.aide-box h2{font-size:1.2rem;margin:0}.a-nav .btn2{min-height:34px}}
 </style>
 </head>
 <body>
@@ -438,26 +455,26 @@ body.reduit #logo{animation:none}
   <div class="cx-bas"><button type="button" class="btn2 t-k" id="cxRetour" hidden>Toutes les Légendes</button><button type="button" class="btn2 t-a" id="cxFerme">Fermer</button></div></div></div>
 
  <div id="aide" class="voile" hidden><div class="panel2 vbox aide-box"><h2>Comment jouer</h2>
-  <div class="etapes">
-   <div class="etape"><span class="h"><canvas data-ic="Ferveur"></canvas>Gagner</span><p><b>40 Ferveur</b> et tu gagnes (50 sur une carte moyenne, 60 sur une grande). Sinon, au bout de <b>15 tours</b> (18 en moyenne, 20 en grande), le plus haut score l'emporte. Tu peux aussi faire tomber le Foyer adverse : quand sa solidité arrive à 0, tu gagnes aussitôt.</p></div>
-   <div class="etape"><span class="h"><canvas data-ic="Autel"></canvas>La Ferveur</span><p>Elle vient des <b>autels</b>, les pierres qui brillent sur la carte. Finis ton tour sur un autel : il est à toi et donne <b>+1 Ferveur à chaque tour</b> (+2 pour le grand autel du centre). Vaincre une Légende ennemie donne +2.</p></div>
-   <div class="etape"><span class="h"><canvas data-ic="Chemin"></canvas>Se déplacer</span><p>Glisse une unité (ou touche-la puis une case claire) pour la déplacer. Tu peux la <b>replacer</b> tant qu'elle n'a pas agi. Les soldats collés à une Légende la suivent. Touche une case lointaine : elle s'y rend sur plusieurs tours.</p></div>
-   <div class="etape"><span class="h"><canvas data-ic="Chemin"></canvas>Le terrain</span><p><b>Colline, sable et col</b> coûtent 2 de déplacement (cases <b>ambre</b>). Une <b>rivière</b> arrête l'unité (cases <b>bleues</b>), sauf au <b>gué</b> (les pierres). En <b>forêt</b>, une unité n'est vue que par un ennemi collé à elle, jusqu'à ce qu'elle attaque. Une <b>colline</b> donne +1 de vision. Touche une case (ou survole-la) pour voir son terrain.</p></div>
-   <div class="etape"><span class="h"><canvas data-ic="Foyer"></canvas>Le Foyer</span><p>Touche ton Foyer (en haut de la colonne de gauche) pour <b>invoquer</b> une Légende, <b>recruter</b> un soldat ou le <b>renforcer</b>. Tout se paie en Offrandes.</p></div>
-   <div class="etape"><span class="h"><canvas data-ic="Offrandes"></canvas>Les Offrandes</span><p>Ta monnaie : le Foyer en donne 3 par tour, chaque village 2. Un soldat peut fonder un village sur sa case pour 6 Offrandes.</p></div>
-   <div class="etape"><span class="h"><canvas data-ic="Mythe éveillé"></canvas>Les pouvoirs</span><p>Chaque Légende a un pouvoir. Touche <b>Pouvoir</b> : la zone dorée montre l'effet, touche une case dorée (ou <b>Lancer</b>). Il se recharge ensuite quelques tours.</p></div>
+  <div class="cartes" id="aCartes" tabindex="0" aria-label="Règles, à faire défiler">
+   <div class="carte" role="group" aria-roledescription="carte" aria-label="1 sur 6 : Gagner"><img src="img/aide/gagner.webp" alt="" width="400" height="224" loading="lazy"><span class="h"><canvas data-ic="Ferveur"></canvas>Gagner</span><p>Atteins <b>40 Ferveur</b> (50 sur carte moyenne, 60 sur grande), ou fais tomber la <b>solidité</b> du Foyer adverse à 0. Au dernier tour, le plus de Ferveur l'emporte.</p></div>
+   <div class="carte" role="group" aria-roledescription="carte" aria-label="2 sur 6 : Les autels"><img src="img/aide/autels.webp" alt="" width="400" height="224" loading="lazy"><span class="h"><canvas data-ic="Autel"></canvas>Les autels</span><p>Finis ton tour sur un <b>autel ✦</b> : il est à toi et donne <b>+1 Ferveur</b> à chaque tour (+2 pour le grand autel). Vaincre une Légende donne +2.</p></div>
+   <div class="carte" role="group" aria-roledescription="carte" aria-label="3 sur 6 : Se déplacer"><img src="img/aide/bouger.webp" alt="" width="400" height="224" loading="lazy"><span class="h"><canvas data-ic="Chemin"></canvas>Se déplacer</span><p>Glisse une unité, ou touche-la puis une case claire. Les soldats collés à une Légende la suivent. Tu peux la replacer tant qu'elle n'a pas agi.</p></div>
+   <div class="carte" role="group" aria-roledescription="carte" aria-label="4 sur 6 : Combattre"><img src="img/aide/pouvoirs.webp" alt="" width="400" height="224" loading="lazy"><span class="h"><canvas data-ic="Mythe éveillé"></canvas>Combattre</span><p>Touche un ennemi en <b>rouge</b> pour l'attaquer. Chaque Légende a un <b>pouvoir</b> : touche Pouvoir, puis une case dorée. Il se recharge ensuite.</p></div>
+   <div class="carte" role="group" aria-roledescription="carte" aria-label="5 sur 6 : Le Foyer"><img src="img/aide/foyer.webp" alt="" width="400" height="224" loading="lazy"><span class="h"><canvas data-ic="Foyer"></canvas>Le Foyer</span><p>Il donne des <b>Offrandes</b> à chaque tour. Touche-le pour invoquer une Légende ou recruter un soldat. Protège-le : s'il tombe à 0, tu perds.</p></div>
+   <div class="carte" role="group" aria-roledescription="carte" aria-label="6 sur 6 : Le terrain"><img src="img/aide/terrain.webp" alt="" width="400" height="224" loading="lazy"><span class="h"><canvas data-ic="Chemin"></canvas>Le terrain</span><p>Colline, sable et col coûtent 2 (cases ambre). Une rivière arrête l'unité, sauf au gué. En forêt, une unité reste cachée jusqu'à ce qu'elle attaque.</p></div>
   </div>
+  <div class="a-nav"><button type="button" class="btn2 t-k" id="aPrec" aria-label="Carte précédente">‹</button><span class="a-pts" id="aPts" aria-hidden="true"></span><button type="button" class="btn2 t-k" id="aSuiv" aria-label="Carte suivante">›</button></div>
   <div><button type="button" class="btn2 t-a" id="aFerme">J'ai compris</button></div></div></div>
 
  <div id="fin" class="voile" hidden><div class="panel2 vbox fin-box"><h2 id="finT">Victoire</h2><p id="finP"></p><div class="stats" id="finS"></div>
   <div style="display:flex;gap:8px;flex-wrap:wrap;justify-content:center"><button type="button" class="btn2 t-a" id="finCamp" hidden>Campagne</button><button type="button" class="btn2 t-k" id="rejouer">Rejouer</button><button type="button" class="btn2 t-k" id="finTitre">Écran titre</button></div></div></div>
 </div>
-<script src="v2.js?v=202612070623"></script>
-<script src="sfx.js?v=202612070623"></script>
+<script src="v2.js?v=202612071933"></script>
+<script src="sfx.js?v=202612071933"></script>
 <div id="reglages" class="voile" hidden><div class="panel2 vbox regbox" role="dialog" aria-labelledby="regT"><h2 id="regT">Paramètres</h2><div id="regCorps"></div><button type="button" class="btn2 t-a" id="regFermer">Fermer</button></div></div>
 <div id="demande" class="voile" hidden><div class="panel2 vbox dembox" role="alertdialog"><p id="demT"></p><div class="dem-b"><button type="button" class="btn2 t-k" id="demNon">Annuler</button><button type="button" class="btn2 t-a" id="demOui">Oui</button></div></div></div>
-<script src="titre.js?v=202612070623"></script>
-<script src="jeu.js?v=202612070623"></script>
-<script type="module" src="compte.js?v=202612070623"></script>
+<script src="titre.js?v=202612071933"></script>
+<script src="jeu.js?v=202612071933"></script>
+<script type="module" src="compte.js?v=202612071933"></script>
 </body>
 </html>
