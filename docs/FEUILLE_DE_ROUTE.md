@@ -85,7 +85,10 @@ Décidé le 7 décembre : avant l'appli installable, on rend le jeu lui-même so
    - ✅ Le bouton « Invoquer » paraissait actif même sans assez d'Offrandes. Il est grisé (avec « 8/10 » sur ordinateur) mais reste touchable : la liste des Légendes s'ouvre et dit combien il manque.
    - ⏳ Premier lancement : l'aide « Comment jouer » est un long texte avant de jouer (à reprendre avec la prise en main, point 3).
    - ✅ Aucune erreur JavaScript ; partie rapide, 2 joueurs et missions jouables jusqu'au bout.
-2. ⏳ Équilibre et IA (Orishas et premier joueur autour de 58 %, prises de Foyer rares, IA qui n'utilise pas Défricher).
+2. 🔨 Équilibre et IA (Orishas et premier joueur autour de 58 %, prises de Foyer rares, IA qui n'utilise pas Défricher).
+   Décidé le 7 décembre : IA et équilibre à parts égales ; viser environ moitié des victoires aux autels, moitié par prise du Foyer ; un tirage au sort décide qui commence ; la nouvelle IA devient la difficulté Normale (Facile garde l'IA naïve, Difficile garde ses bonus).
+   Mesure de départ (800 parties IA contre IA, carte petite) : Orishas 57 %, premier joueur 64 %, prises de Foyer 2 sur 800.
+   - ✅ Qui commence : un cauri est lancé avant la partie rapide et la partie à 2 joueurs (ouvert : vert ou toi ; fermé : rouge ou l'ordinateur). À 2 joueurs, celui qui joue en second reçoit +3 Offrandes. Les missions des sagas commencent toujours par le joueur.
 3. ⏳ Prise en main : comprendre quoi faire dès le premier tour.
 4. ⏳ Finitions visibles (soldat qui frappe au poing, portraits akan).
 

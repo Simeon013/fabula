@@ -220,12 +220,12 @@ function genMap(s){seed=s;rnd=mulberry(s);const CX=(W-1)/2,CY=(H-1)/2,R=()=>rnd(
 
 function newGame(team,opts={}){ME="af";if(!AUTO)fogOn=true;{const r=document.getElementById("relais");if(r)r.hidden=true}setTaille(opts.taille||"petite");WIN=opts.win||RULES.win+TAILLES[TAILLE].win;MAXT=opts.maxt||RULES.maxt+TAILLES[TAILLE].tours;const aiT=opts.ai||AKAN,nA=opts.startN??3,nB=opts.aiStartN??3;let g=null,s=Math.floor(Math.random()*99999);for(let i=0;i<60&&!g;i++)g=genMap(s+i*7919);
  altars=g.al.map(([x,y],i)=>({x,y,team:null,v:i===0?2:1}));villages=[{x:g.vA[0],y:g.vA[1],team:"af"},{x:g.vB[0],y:g.vB[1],team:"ak"}];uid=0;parts=[];
- G={turn:1,cur:"af",over:null,units:[],forests:[],opts,diff:opts.diff||DIFF,kills:{af:0,ak:0},teams:{
+ G={turn:1,cur:opts.first||"af",first:opts.first||"af",over:null,units:[],forests:[],opts,diff:opts.diff||DIFF,kills:{af:0,ak:0},teams:{
   af:{off:opts.off??RULES.offDep,fer:0,foyer:{x:g.A[0],y:g.A[1],str:RULES.foyer,max:RULES.foyer,lvl:0},roster:team.slice(nA),nInv:1,recit:false},
   ak:{off:(opts.aiOff??RULES.offDep)+((opts.diff||DIFF)==="difficile"?4:0),fer:0,foyer:{x:g.B[0],y:g.B[1],str:RULES.foyer,max:RULES.foyer,lvl:0},roster:aiT.slice(nB),nInv:1,recit:false}}};
  for(const[t,ks,n,ns]of[["af",team,nA,opts.sold??2],["ak",aiT,nB,opts.aiSold??2]]){const f=G.teams[t].foyer;for(const kk of [...ks.slice(0,n),...Array(ns).fill(null)]){const p=freeNear(f.x,f.y);G.units.push(mkUnit(t,kk,p[0],p[1]))}}
  explored=explInit();drawBase();sel=null;selF=null;mode=null;
- const f=G.teams.af.foyer;centerOn(f.x+2,f.y+1);startTurn("af")}
+ const f=G.teams.af.foyer;centerOn(f.x+2,f.y+1);startTurn(G.first)}
 
 // ---------- vision ----------
 function computeVis(){vis=[];const src=[];
@@ -432,6 +432,21 @@ function debutTour(team,sub){banner((DUO()?NOMJ[team]+" · ":"")+`Tour ${G.turn}
  S_("tour");const f=G.teams[team].foyer;const u=live().find(u=>u.team===team&&u.k);if(u){sel=u;panTo(u.x,u.y)}else panTo(f.x,f.y);updatePanel();if(live().some(u=>u.team===team&&u.order))setTimeout(runOrders,reduce?200:900)}
 // ---------- mode 2 joueurs : écran de passage entre les tours ----------
 const NOMJ={af:"Joueur vert",ak:"Joueur rouge"};
+// tirage au sort : un cauri décide qui commence
+function cauri(cv,ouvert,ang){const g=cv.getContext("2d");g.clearRect(0,0,cv.width,cv.height);cv.style.rotate=((ang||0)*57.3).toFixed(0)+"deg";
+ const px=(x,y,w,h,c)=>{g.fillStyle=c;g.fillRect(x+16,y+16,w,h)},R=[];for(let y=-11;y<=10;y++){const hw=Math.round(7.5*Math.sqrt(Math.max(0,1-((y+.5)/11)**2)));if(hw>0)R.push([y,hw])}
+ for(const[y,hw]of R)px(-hw-1,y,2*hw+2,1,"#2a1a10");px(-R[0][1],R[0][0]-1,2*R[0][1],1,"#2a1a10");px(-R[R.length-1][1],R[R.length-1][0]+1,2*R[R.length-1][1],1,"#2a1a10");
+ for(const[y,hw]of R)px(-hw,y,2*hw,1,ouvert?"#efe2c4":"#e9d6ae");
+ if(ouvert){px(-1,-9,2,18,"#5a3a22");for(let y=-7;y<=7;y+=2){px(-3,y,2,1,"#8a6440");px(1,y,2,1,"#8a6440")}px(-5,-7,2,3,"#fff8e6")}
+ else{px(-4,-8,5,6,"#fff6df");px(-5,-2,3,3,"#fff6df");for(const[x,y]of[[2,-5],[3,0],[1,4],[-3,5],[-1,-1]])px(x,y,2,2,"#c9a874")}}
+function tirage(duo,go){if(AUTO||REG.tirage===false){go("af");return}let r=$("tirage");if(!r){r=document.createElement("div");r.id="tirage";document.body.appendChild(r)}
+  r.innerHTML=`<div class="panel2 tir-box"><h2>Qui commence ?</h2><p>On lance un cauri. <b>Ouvert</b> : ${duo?"le joueur vert commence":"tu commences"}. <b>Fermé</b> : ${duo?"le joueur rouge commence":"l'ordinateur commence"}.</p><canvas width="32" height="32" id="tirCv" aria-hidden="true"></canvas><p class="tir-r" id="tirR" aria-live="polite">&nbsp;</p><button type="button" class="btn2 t-a big" id="tirOk">Lancer le cauri</button></div>`;
+ r.hidden=false;const cv=$("tirCv"),ok=$("tirOk"),res=$("tirR");cauri(cv,true,0);let fini=false,first=null;
+ ok.onclick=()=>{if(fini){r.hidden=true;S_("select");go(first);return}ok.disabled=true;S_("select");const ouvert=Math.random()<.5;first=ouvert?"af":"ak";const t0=performance.now(),D=reduce?150:1100;
+  const step=t=>{const e=Math.min(1,(t-t0)/D);cv.style.transform=`translateY(${-Math.sin(e*Math.PI)*46}px)`;cauri(cv,e<1?Math.floor(e*14)%2===0:ouvert,e<1?e*9:.25);
+   if(e<1){requestAnimationFrame(step);return}cv.style.transform="";fini=true;S_("tour");
+   res.innerHTML=ouvert?`<b>Ouvert !</b> ${duo?"Le joueur vert commence.":"Tu commences."}`:`<b>Fermé !</b> ${duo?"Le joueur rouge commence.":"L'ordinateur commence."}`+(duo?` L'autre reçoit +${DUO_BONUS} Offrandes.`:"");
+   ok.disabled=false;ok.textContent="Jouer";ok.focus()};requestAnimationFrame(step)};setTimeout(()=>{try{ok.focus()}catch(e){}},50)}
 function relais(team,go){let r=$("relais");if(!r){r=document.createElement("div");r.id="relais";document.body.appendChild(r)}
  const pan=team==="af"?"Orishas":"Akan",autre=NOMJ[other(team)].toLowerCase();
  r.className="t-"+team;r.innerHTML=`<div class="panel2 rel-box"><h2>${NOMJ[team]}</h2><p class="rel-p">${pan} · Tour ${G.turn}/${MAXT}</p><p>Passe l'appareil au <b>${NOMJ[team].toLowerCase()}</b>.<br>${autre[0].toUpperCase()+autre.slice(1)}, ne regarde pas : chacun a son brouillard.</p><button type="button" class="btn2 t-a big" id="relaisOk">Je suis prêt</button></div>`;
@@ -439,7 +454,7 @@ function relais(team,go){let r=$("relais");if(!r){r=document.createElement("div"
 function endTurn(team){if(G.over)return;
  for(const u of live().filter(u=>u.team===team)){const a=altarAt(u.x,u.y);if(a&&a.team!==team){stat("autel",u.k||"soldat");const was=a.team;a.team=team;if(team===ME)S_("autel",true);else if(was===ME)S_("autel",false);log(team===ME?`${name(u)} prend un autel : +${a.v} Ferveur par tour.`:`L'adversaire prend un autel.`,team===ME?"ok":"ia")}
   const v=villageAt(u.x,u.y);if(v&&v.team!==team){v.team=team;log(team===ME?`${name(u)} prend un village adverse.`:`L'adversaire prend un de tes villages.`,team===ME?"ok":"ia")}}
- if(team==="af"){checkGoal(true);if(G.over)return;startTurn("ak")}else{if(G.turn>=MAXT){timeUp();return}G.turn++;startTurn("af")}}
+ if(team==="af"){checkGoal(true);if(G.over)return}const fst=G.first||"af";if(team===fst)startTurn(other(fst));else{if(G.turn>=MAXT){timeUp();return}G.turn++;startTurn(fst)}}
 let bannerT=0;function banner(txt,ia,sub){const el=$("bandeau");el.textContent=txt;if(sub){const s0=document.createElement("small");s0.textContent=sub;el.appendChild(s0)}el.className="on"+(ia?" ia":"");clearTimeout(bannerT);bannerT=setTimeout(()=>{el.className=ia?"ia":""},1500)}
 function log(txt,cls){if(G){const L=G.dlog||(G.dlog=[]);L.push([G.turn,G.cur,txt]);if(L.length>400)L.shift()}const j=$("journal"),s=document.createElement("span");s.textContent=txt;if(cls)s.className=cls;j.appendChild(s);while(j.children.length>3)j.removeChild(j.firstChild);setTimeout(()=>{if(s.parentNode)s.remove()},9000)}
 
@@ -1077,8 +1092,8 @@ const sonTxt=()=>{const on=!window.SFX||SFX.on;$("mSon").textContent=on?"Son : a
 $("mSon").addEventListener("click",()=>{if(window.SFX)SFX.toggle();sonTxt()});
 let DUOP=false;function equipe(duo){DUOP=duo;DIFF=diffDef();diffMaj();TCH=TAILLES[REG.taille]?REG.taille:"petite";tailleMaj();$("eqDiff").hidden=duo;const q=s=>document.querySelector("#equipe "+s);
  q("h2").textContent=duo?"Joueur vert : choisis tes 5 Légendes":"Choisis tes 5 Légendes";
- q("p").textContent=duo?"Mode 2 joueurs sur le même appareil. Le joueur vert joue les Orishas et commence. Les 3 premières Légendes choisies entrent en jeu, les 2 autres attendent au Foyer.":"Les 3 premières choisies entrent en jeu avec toi. Les 2 autres attendent au Foyer : tu les invoqueras avec des Offrandes.";
- q(".vs").textContent=duo?`En face, le joueur rouge : les Akan (Tano, Yaa Asantewaa, Sasabonsam, Anansi, Asase Yaa). Il joue en second, alors il commence avec +${DUO_BONUS} Offrandes.`:"En face, l'ordinateur : Tano, Yaa Asantewaa, Sasabonsam, Anansi, Asase Yaa (Akan)";
+ q("p").textContent=duo?"Mode 2 joueurs sur le même appareil. Le joueur vert joue les Orishas. Un cauri décide qui commence. Les 3 premières Légendes choisies entrent en jeu, les 2 autres attendent au Foyer.":"Les 3 premières choisies entrent en jeu avec toi. Les 2 autres attendent au Foyer : tu les invoqueras avec des Offrandes.";
+ q(".vs").textContent=duo?`En face, le joueur rouge : les Akan (Tano, Yaa Asantewaa, Sasabonsam, Anansi, Asase Yaa). Celui qui joue en second reçoit +${DUO_BONUS} Offrandes.`:"En face, l'ordinateur : Tano, Yaa Asantewaa, Sasabonsam, Anansi, Asase Yaa (Akan)";
  show("equipe");renderPicks()}
 const DUO_BONUS=3;
 $("bJouer").addEventListener("click",()=>{S_("select");CAMP=null;equipe(false)});
@@ -1250,8 +1265,8 @@ $("bCamp").addEventListener("click",()=>{S_("select");DIFF=diffDef();diffMaj();s
 $("camRetour").addEventListener("click",()=>{show("sagas");renderSagas()});
 $("sagaRetour").addEventListener("click",()=>show("titre"));
 picks=["shango","oya","yemoja","esu","ochosi"];
-$("commencer").addEventListener("click",()=>{if(picks.length!==5)return;CAMP=null;$("journal").innerHTML="";show("partie");newGame(picks.slice(),DUOP?{duo:true,ai:AKAN.slice(),aiOff:RULES.offDep+DUO_BONUS,diff:"normal",taille:TCH}:{taille:TCH});
- let vue=null;try{vue=localStorage.getItem("fabula-aide")}catch(e){}if(!vue)setTimeout(aideOpen,900)});
+$("commencer").addEventListener("click",()=>{if(picks.length!==5)return;const pk=picks.slice();tirage(DUOP,first=>{CAMP=null;$("journal").innerHTML="";show("partie");const bon=first==="af"?{aiOff:RULES.offDep+DUO_BONUS}:{off:RULES.offDep+DUO_BONUS};newGame(pk,DUOP?Object.assign({duo:true,ai:AKAN.slice(),diff:"normal",taille:TCH,first},bon):{taille:TCH,first});
+ let vue=null;try{vue=localStorage.getItem("fabula-aide")}catch(e){}if(!vue)setTimeout(aideOpen,900)})});
 function resize(){const p=$("partie");if(p.hidden)return;const r=p.getBoundingClientRect();if(!r.width)return;
  let ps=r.width<760?1.6:r.width<1400?2:2.5;ps=Math.max(ps,r.width/(W*T*.92),r.height/(H*T*.92));
  cv.width=Math.round(r.width/ps);cv.height=Math.round(r.height/ps);BVW=cv.width/T;BVH=cv.height/T;ctx.imageSmoothingEnabled=false;if(G)clampCam()}

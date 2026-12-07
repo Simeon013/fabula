@@ -324,6 +324,13 @@ body.reduit #logo{animation:none}
  #conseil{padding-right:30px}#conseil .co-t{display:grid;place-items:center;position:absolute;top:2px;right:2px;width:24px;height:24px;padding:0;border:2px solid var(--reflet);background:var(--contour);color:var(--or);font:400 .9rem var(--fc);cursor:pointer;pointer-events:auto}
  #conseil:not(.ouvert) .hc,#conseil:not(.ouvert) .leg{display:none}
 }
+#tirage{position:fixed;inset:0;z-index:50;display:flex;align-items:center;justify-content:center;padding:16px;background:rgba(18,12,9,.94)}
+#tirage[hidden]{display:none}
+#tirage .tir-box{max-width:420px;width:100%;text-align:center;padding:22px 20px;display:grid;justify-items:center;gap:6px}
+#tirage h2{margin:0;color:var(--or);font-size:clamp(1.5rem,6vw,2rem)}#tirage p{margin:0;font-family:var(--fp);font-size:1.05rem;line-height:1.3}
+#tirage canvas{width:128px;height:128px;image-rendering:pixelated;margin:18px 0 6px}#tirage .tir-r{min-height:1.4em;font-size:1.2rem}#tirage .tir-r b{color:var(--or)}
+#tirage .btn2{width:100%;min-width:0;margin-top:8px}
+@media (max-height:540px){#tirage .tir-box{padding:12px 16px;gap:2px}#tirage canvas{width:80px;height:80px;margin:8px 0 2px}}
 </style>
 </head>
 <body>
@@ -445,12 +452,12 @@ body.reduit #logo{animation:none}
  <div id="fin" class="voile" hidden><div class="panel2 vbox fin-box"><h2 id="finT">Victoire</h2><p id="finP"></p><div class="stats" id="finS"></div>
   <div style="display:flex;gap:8px;flex-wrap:wrap;justify-content:center"><button type="button" class="btn2 t-a" id="finCamp" hidden>Campagne</button><button type="button" class="btn2 t-k" id="rejouer">Rejouer</button><button type="button" class="btn2 t-k" id="finTitre">Écran titre</button></div></div></div>
 </div>
-<script src="v2.js?v=202612070428"></script>
-<script src="sfx.js?v=202612070428"></script>
+<script src="v2.js?v=202612070454"></script>
+<script src="sfx.js?v=202612070454"></script>
 <div id="reglages" class="voile" hidden><div class="panel2 vbox regbox" role="dialog" aria-labelledby="regT"><h2 id="regT">Paramètres</h2><div id="regCorps"></div><button type="button" class="btn2 t-a" id="regFermer">Fermer</button></div></div>
 <div id="demande" class="voile" hidden><div class="panel2 vbox dembox" role="alertdialog"><p id="demT"></p><div class="dem-b"><button type="button" class="btn2 t-k" id="demNon">Annuler</button><button type="button" class="btn2 t-a" id="demOui">Oui</button></div></div></div>
-<script src="titre.js?v=202612070428"></script>
-<script src="jeu.js?v=202612070428"></script>
-<script type="module" src="compte.js?v=202612070428"></script>
+<script src="titre.js?v=202612070454"></script>
+<script src="jeu.js?v=202612070454"></script>
+<script type="module" src="compte.js?v=202612070454"></script>
 </body>
 </html>
