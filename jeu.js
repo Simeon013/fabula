@@ -6,8 +6,8 @@ const T=32,S=16,M=4;let W=27,H=19;
 const TAILLES={petite:{w:27,h:19,nom:"Petite",win:0,tours:0,paires:2,chaines:[1,2],rivieres:2},moyenne:{w:33,h:23,nom:"Moyenne",win:10,tours:3,paires:3,chaines:[2,3],rivieres:3},grande:{w:41,h:27,nom:"Grande",win:20,tours:5,paires:4,chaines:[2,4],rivieres:4}};
 let TAILLE="petite";
 // règles réglables (testées en simulation) : sanct = un défenseur sur son autel subit 1 dégât de moins ; kill = Ferveur par Légende vaincue ; offr = Offrande au récit (Offrandes → Ferveur)
-const RULES={sanct:false,kill:2,offr:false,win:40,maxt:15,foyer:15,foyerUp:3,foyerInc:3,village:2,soldat:4,oubli:2,offDep:8,villFer:0};
-const RULES0=Object.assign({},RULES);let WIN=40,MAXT=15;let BVW=15,BVH=8.5;
+const RULES={sanct:false,kill:2,offr:false,win:40,maxt:15,foyer:6,foyerUp:2,chute:true,foyerInc:3,village:2,soldat:4,oubli:2,offDep:8,villFer:0};
+const RULES0=Object.assign({},RULES),FOYER_MISSION=15;let WIN=40,MAXT=15;let BVW=15,BVH=8.5;
 let zoom=1;const ZOOMS=[0.75,1,1.5,2];
 const P={deep:"#1f3a5f",water:"#2f5d8a",shallow:"#4b86b4",foam:"#9cc3dd",sand:"#d9b56a",sav:"#c89b3c",savD:"#a87b2a",
  grass:"#6a9a3a",grassD:"#4f7a2c",forest:"#2f5a2a",forestD:"#1d3d1c",hill:"#8a6a45",hillD:"#6b4f33",mount:"#7a7480",mountL:"#a7a0ad",
@@ -220,9 +220,10 @@ function genMap(s){seed=s;rnd=mulberry(s);const CX=(W-1)/2,CY=(H-1)/2,R=()=>rnd(
 
 function newGame(team,opts={}){ME="af";if(!AUTO)fogOn=true;{const r=document.getElementById("relais");if(r)r.hidden=true}setTaille(opts.taille||"petite");WIN=opts.win||RULES.win+TAILLES[TAILLE].win;MAXT=opts.maxt||RULES.maxt+TAILLES[TAILLE].tours;const aiT=opts.ai||AKAN,nA=opts.startN??3,nB=opts.aiStartN??3;let g=null,s=Math.floor(Math.random()*99999);for(let i=0;i<60&&!g;i++)g=genMap(s+i*7919);
  altars=g.al.map(([x,y],i)=>({x,y,team:null,v:i===0?2:1}));villages=[{x:g.vA[0],y:g.vA[1],team:"af"},{x:g.vB[0],y:g.vB[1],team:"ak"}];uid=0;parts=[];
+ const FS=opts.mission?FOYER_MISSION:RULES.foyer;
  G={turn:1,cur:opts.first||"af",first:opts.first||"af",over:null,units:[],forests:[],opts,diff:opts.diff||DIFF,kills:{af:0,ak:0},teams:{
-  af:{off:opts.off??RULES.offDep,fer:0,foyer:{x:g.A[0],y:g.A[1],str:RULES.foyer,max:RULES.foyer,lvl:0},roster:team.slice(nA),nInv:1,recit:false},
-  ak:{off:(opts.aiOff??RULES.offDep)+((opts.diff||DIFF)==="difficile"?4:0),fer:0,foyer:{x:g.B[0],y:g.B[1],str:RULES.foyer,max:RULES.foyer,lvl:0},roster:aiT.slice(nB),nInv:1,recit:false}}};
+  af:{off:opts.off??RULES.offDep,fer:0,foyer:{x:g.A[0],y:g.A[1],str:FS,max:FS,lvl:0},roster:team.slice(nA),nInv:1,recit:false},
+  ak:{off:(opts.aiOff??RULES.offDep)+((opts.diff||DIFF)==="difficile"?4:0),fer:0,foyer:{x:g.B[0],y:g.B[1],str:FS,max:FS,lvl:0},roster:aiT.slice(nB),nInv:1,recit:false}}};
  for(const[t,ks,n,ns]of[["af",team,nA,opts.sold??2],["ak",aiT,nB,opts.aiSold??2]]){const f=G.teams[t].foyer;for(const kk of [...ks.slice(0,n),...Array(ns).fill(null)]){const p=freeNear(f.x,f.y);G.units.push(mkUnit(t,kk,p[0],p[1]))}}
  explored=explInit();drawBase();sel=null;selF=null;mode=null;
  const f=G.teams.af.foyer;centerOn(f.x+2,f.y+1);startTurn(G.first)}
@@ -509,6 +510,7 @@ async function doAttack(a,tg){if(map[a.y][a.x].t==="forest"&&a.k!=="sasabonsam")
  if(tg.foyer){const f=G.teams[tg.foyer].foyer,n=Math.max(1,atqOf(a));if(!hidden){S_("attaque",a.k||"soldat",ranged);S_("touche","soldat",ranged?800:380)}
   await play({k:"att",u:a,target:{x:f.x,y:f.y},dmgV:n},hidden);f.str=Math.max(0,f.str-n);
   log(tg.foyer==="ak"?`Foyer adverse : −${n} (${f.str} restants).`:`Ton Foyer subit ${n} dégâts (${f.str} restants).`,tg.foyer==="ak"?"ok":"ia");
+  if(f.str===0&&RULES.chute&&!G.opts.mission){gameOver(a.team,a.team===ME?`${name(a)} fait tomber le Foyer adverse : il est à toi.`:`${name(a)} fait tomber ton Foyer : la partie est perdue.`);return}
   if(f.str===0)log(tg.foyer==="ak"?"Le Foyer adverse est tombé : entre dedans avec une unité pour gagner !":"Ton Foyer est tombé ! Empêche l'adversaire d'y entrer.",tg.foyer==="ak"?"ok":"ia")}
  else{const v=tg.v,n=dmgCalc(a,v);if(v.k==="oshun")v.charme=true;if(!hidden){S_("attaque",a.k||"soldat",ranged);S_("touche",v.k||"soldat",ranged?800:380)}
   await play({k:"att",u:a,target:v,dmgV:n},hidden);hurt(v,n,a.team);
@@ -600,14 +602,21 @@ function distMap(x,y){const k=key(x,y);if(dcache.has(k))return dcache.get(k);con
 function objectives(u){const tm=u.team,me=G.teams[tm],foe=G.teams[other(tm)],o=[],myN=live().filter(v=>v.team===tm).length;
  for(const a of altars)if(a.team!==tm)o.push([a.x,a.y,a.team?8:7]);
  for(const v of villages)if(v.team!==tm)o.push([v.x,v.y,5]);
- o.push([foe.foyer.x,foe.foyer.y,4+(foe.foyer.str<=8?6:0)+(foe.foyer.str===0?20:0)+(myN>=6?4:0)+(G.turn>=10?3:0)+(foe.fer-me.fer>=6?5:0)]);
+ o.push([foe.foyer.x,foe.foyer.y,4+(foe.foyer.str<=8?6:0)+(foe.foyer.str===0?20:0)+(myN>=6?4:0)+(G.turn>=10?3:0)+(foe.fer-me.fer>=6?5:0)+(siege(tm)?SIEGE.obj:0)]);
  const threat=foesOf(u).filter(v=>man(v,me.foyer)<=5);for(const v of threat)o.push([v.x,v.y,9]);
  if(u.k)for(const v of foesOf(u))o.push([v.x,v.y,u.pv*2>u.max?5:2]);
  return o}
+// IA « Normale » : passer au siège du Foyer adverse quand la course à la Ferveur est perdue ou que l'armée est nettement plus forte
+const SIEGE={obj:14,force:1.1,atq:1.5};
+function naive(tm){return tm==="ak"&&G.diff==="facile"}
+function forceOf(tm){return live().filter(u=>u.team===tm).reduce((s0,u)=>s0+u.pv+2*atqOf(u)+(u.k?3:0),0)}
+function siege(tm){if(naive(tm)||G.opts.goal)return false;const c=G.siegeT;if(c&&c.t===G.turn&&c.tm===tm)return c.v;
+ const me=G.teams[tm],foe=G.teams[other(tm)],ttw=t=>{const f=ferOf(t);return f>0?(WIN-G.teams[t].fer)/f:99};
+ const v=foe.foyer.str<=8||ttw(other(tm))+1<ttw(tm)||forceOf(tm)>=forceOf(other(tm))*SIEGE.force;G.siegeT={t:G.turn,tm,v};return v}
 function objScore(x,y,obs){let s=-1e9;for(const[ox,oy,v]of obs){const d=distMap(ox,oy)[y][x];s=Math.max(s,v-.55*d)}return s}
 function danger(u,x,y){let sum=0;for(const v of foesOf(u)){const d=Math.abs(v.x-x)+Math.abs(v.y-y);if(d<=depOf(v)+rangeOf(v))sum+=atqOf(v)}return sum}
 function bestAttack(u,x,y){let best=null;for(const tg of targetsFrom(u,x,y,false)){let s;
- if(tg.foyer){const n=Math.max(1,atqOf(u)),f=G.teams[tg.foyer].foyer;s=n*1.8+(f.str<=n?14:0)}
+ if(tg.foyer){const n=Math.max(1,atqOf(u)),f=G.teams[tg.foyer].foyer;s=n*1.8*(siege(u.team)?SIEGE.atq:1)+(f.str<=n?14:0)}
  else{const v=tg.v,ox=u.x,oy=u.y;u.x=x;u.y=y;const n=dmgCalc(u,v);u.x=ox;u.y=oy;s=valKill(v,n);const dies=n>=v.pv+(v.shield?v.shield.v:0);
   if(rangeOf(u)===1&&!dies){const r=riposteOf(v);s-=r>=u.pv?(u.k?9:3):r*.6}}
  if(!best||s>best.s)best={s,tg}}return best}
@@ -655,7 +664,13 @@ async function aiUnit(u){const obs=objectives(u),P0=POW[u.k];
  if(pw&&pw.s>=(easy?5:3)&&(!at||pw.s>=at.s))await doPower(u,pw.t);
  else if(at&&at.s>0)await doAttack(u,at.tg);
  else if(canFound(u)&&villages.filter(v=>v.team===u.team).length<vMax(u.team))await doFound(u);
+ else if(u.k==="ogun"&&!naive(u.team)){const d=defrAI(u,obs);if(d){stat("defr","ogun");await doDefr(u,d[0],d[1])}}
  u.acted=true}
+// Ogun abat une forêt qui lui barre la route vers son objectif, ou qui cacherait un ennemi près de ses autels
+function defrAI(u,obs){let best=null;const goal=obs.reduce((b,o)=>!b||o[2]-.55*distMap(o[0],o[1])[u.y][u.x]>b[2]-.55*distMap(b[0],b[1])[u.y][u.x]?o:b,null);
+ for(const[x,y]of forestsNear(u)){let sc=0;if(goal){const dm=distMap(goal[0],goal[1]);if(dm[y][x]<dm[u.y][u.x])sc+=1}
+  if(altars.some(a=>a.team===u.team&&cheb(a,{x,y})<=1)||cheb(G.teams[u.team].foyer,{x,y})<=2)sc+=1.5;if(!best||sc>best.sc)best={sc,x,y}}
+ return best&&best.sc>=1?[best.x,best.y]:null}
 
 // ---------- joueur : interface de jeu ----------
 const ICO=window.FABULA_ICONS2||{},SPR=window.FABULA_SPRITE;
@@ -705,7 +720,7 @@ function hint(){if(!G||G.over)return"";if(G.cur!==ME)return"L'adversaire joue so
  if(mode==="defr")return`<b>Défricher</b> : touche une forêt dorée pour l'abattre. Touche ailleurs pour annuler.`;
  if(mode==="powself")return`<b>${HEROES[sel.k].pow}</b> agit sur la zone dorée. Touche <b>Lancer</b> pour confirmer.`;
  if(selF===ME)return me.roster.length&&me.off>=ic?`Tu as <b>${me.off} Offrandes</b> : touche <b>Invoquer</b> pour appeler une Légende.`:me.roster.length?`Invoquer coûte <b>${ic} Offrandes</b> (tu en as ${me.off}, +${incOf(ME)} par tour).`:"Toutes tes Légendes sont en jeu.";
- if(selF==="ak")return"Le Foyer adverse : fais-le tomber à 0, puis entre dedans.";
+ if(selF===FOE())return RULES.chute&&!G.opts.mission?"Le Foyer adverse : fais tomber sa solidité à 0 et tu gagnes.":"Le Foyer adverse : fais-le tomber à 0, puis entre dedans.";
  if(sel&&sel.team!==ME)return`${name(sel)} (adversaire) : PV ${sel.pv}/${sel.max}, attaque ${atqOf(sel)}.`;
  if(sel&&!sel.oubli){const a=altarAt(sel.x,sel.y);
   if(sel.acted)return a&&a.team!==ME?"Cette unité garde l'autel : il sera à toi à la fin du tour.":`${name(sel)} a fini. ${live().some(u=>u.team===ME&&canAct(u))?"Touche <b>Unité suivante</b>.":"Touche <b>Fin du tour</b>."}`;
@@ -791,7 +806,7 @@ function updatePanel(){if(!G)return;const me=G.teams[ME],foe=G.teams[FOE()],my=G
   const d=document.createElement("div");d.className="fi";d.title="Touche pour tout lire";d.addEventListener("click",()=>{ficheOuverte=!ficheOuverte;updatePanel()});d.innerHTML=`<b class="nm">${mine?"Ton Foyer":"Foyer adverse"}</b>`;const st=document.createElement("span");st.className="st";
   const e1=document.createElement("span");e1.appendChild(ico("Égide"));e1.appendChild(document.createTextNode(`solidité ${f.str}/${f.max}`));st.appendChild(e1);
   if(mine){const e2=document.createElement("span");e2.appendChild(ico("Offrandes"));e2.appendChild(document.createTextNode(`+${inc} par tour`));st.appendChild(e2)}d.appendChild(st);
-  const pw=document.createElement("span");pw.className="pw";pw.textContent=mine?`${foyerPlus?"Renforcer : +3 solidité et +1 Offrande par tour. Soigner : +3 PV à tes unités à 2 cases ou moins (1 fois par tour). Aguerrir : +1 PV à tous tes soldats, pour toujours.":"Ici, tu dépenses tes Offrandes : invoquer une Légende, rappeler une Légende oubliée, recruter un soldat…"}`:"Fais-le tomber à 0, puis entre dedans avec une unité pour gagner.";d.appendChild(pw);pan.appendChild(d);
+  const pw=document.createElement("span");pw.className="pw";pw.textContent=mine?`${foyerPlus?`Renforcer : +${RULES.foyerUp} solidité et +1 Offrande par tour. Soigner : +3 PV à tes unités à 2 cases ou moins (1 fois par tour). Aguerrir : +1 PV à tous tes soldats, pour toujours.`:"Ici, tu dépenses tes Offrandes : invoquer une Légende, rappeler une Légende oubliée, recruter un soldat…"}`:(RULES.chute&&!G.opts.mission?"Fais tomber sa solidité à 0 : tu gagnes aussitôt.":"Fais-le tomber à 0, puis entre dedans avec une unité pour gagner.");d.appendChild(pw);pan.appendChild(d);
   if(mine&&my){const c=soldierCost(ME),ic=invokeCost(ME);
    const ob=oublies(ME).sort((a,c)=>c.oubli-a.oubli)[0];
    if(!foyerPlus){const bi=btn("Invoquer","t-a",openInvoc,busy||!me.roster.length,"Offrandes",me.roster.length?(me.off<ic?`${me.off}/${ic}`:`${ic}`):"complet");if(me.roster.length&&me.off<ic){bi.classList.add("manque");bi.setAttribute("aria-label",`Invoquer : il te faut ${ic} Offrandes, tu en as ${me.off}`)}
@@ -1272,7 +1287,7 @@ function resize(){const p=$("partie");if(p.hidden)return;const r=p.getBoundingCl
  cv.width=Math.round(r.width/ps);cv.height=Math.round(r.height/ps);BVW=cv.width/T;BVH=cv.height/T;ctx.imageSmoothingEnabled=false;if(G)clampCam()}
 addEventListener("resize",resize);
 window.__ft=()=>powTiles[0];window.__alt=()=>altars[0];window.__scr=(x,y)=>{const r=cv.getBoundingClientRect(),k=cv.width/r.width/zoom;return[r.left+((x+.5)*T-cam.x)/k,r.top+((y+.5)*T-cam.y)/k]};
-window.__fabula={ecran:(x,y)=>{const r=cv.getBoundingClientRect(),k=cv.width/r.width/zoom;return[r.left+((x+.5)*T-cam.x)/k,r.top+((y+.5)*T-cam.y)/k]},locked:()=>locked(),targetsFrom:(u,x,y)=>targetsFrom(u,x,y,true),portraitTest:(k,v)=>portrait(k,64,v?"ak":null,v),estVariante:u=>estVariante(u),setTaille:k=>setTaille(k),reachOf:u=>reachOf(u),rangeOf:u=>rangeOf(u),updatePanel:()=>updatePanel(),genMap:s=>genMap(s),centerOn:(x,y)=>centerOn(x,y),seen:u=>seen(u),computeVis:()=>computeVis(),get G(){return G},get ME(){return ME},get explored(){return explored},get map(){return map},get altars(){return altars},get villages(){return villages},get fog(){return fogOn},get selF(){return selF},get CAMP(){return CAMP},HEROES,ORISHAS,AKAN,STRAT,tileScore,objectives,reachOf2:u=>reachOf(u),mkUnit,freeNear,computeVis,updatePanel,drawBase,campLoad,campSave,renderSagas,stat,fall,select:u=>select(u),clearSave,get DIFF(){return DIFF},STYLES,RULES,RULES0,get SPD(){return SPD},setSpd:v=>{SPD=v},get PAUSE(){return PAUSE},setPause:v=>{PAUSE=v},step:()=>{STEP++},get fx(){return fx},gameOver,addFer,get busy(){return busy},get AUTO(){return AUTO},get WIN(){return WIN},saveGame,resumeGame,loadSave,tap:(x,y)=>onTile(x,y),reachOf,targetsFrom,get sel(){return sel},setFast:v=>{FAST=v},setAuto:v=>{AUTO=v},endTurn,aiTurn,aiUnit,live,newGame,setFog:v=>{fogOn=v},show,MISSIONS,SAGAS,startMission,checkGoal,goalState};
+window.__fabula={SIEGE,ecran:(x,y)=>{const r=cv.getBoundingClientRect(),k=cv.width/r.width/zoom;return[r.left+((x+.5)*T-cam.x)/k,r.top+((y+.5)*T-cam.y)/k]},locked:()=>locked(),targetsFrom:(u,x,y)=>targetsFrom(u,x,y,true),portraitTest:(k,v)=>portrait(k,64,v?"ak":null,v),estVariante:u=>estVariante(u),setTaille:k=>setTaille(k),reachOf:u=>reachOf(u),rangeOf:u=>rangeOf(u),updatePanel:()=>updatePanel(),genMap:s=>genMap(s),centerOn:(x,y)=>centerOn(x,y),seen:u=>seen(u),computeVis:()=>computeVis(),get G(){return G},get ME(){return ME},get explored(){return explored},get map(){return map},get altars(){return altars},get villages(){return villages},get fog(){return fogOn},get selF(){return selF},get CAMP(){return CAMP},HEROES,ORISHAS,AKAN,STRAT,tileScore,objectives,reachOf2:u=>reachOf(u),mkUnit,freeNear,computeVis,updatePanel,drawBase,campLoad,campSave,renderSagas,stat,fall,select:u=>select(u),clearSave,get DIFF(){return DIFF},STYLES,RULES,RULES0,get SPD(){return SPD},setSpd:v=>{SPD=v},get PAUSE(){return PAUSE},setPause:v=>{PAUSE=v},step:()=>{STEP++},get fx(){return fx},gameOver,addFer,get busy(){return busy},get AUTO(){return AUTO},get WIN(){return WIN},saveGame,resumeGame,loadSave,tap:(x,y)=>onTile(x,y),reachOf,targetsFrom,get sel(){return sel},setFast:v=>{FAST=v},setAuto:v=>{AUTO=v},endTurn,aiTurn,aiUnit,live,newGame,setFog:v=>{fogOn=v},show,MISSIONS,SAGAS,startMission,checkGoal,goalState};
 titreMaj();
 // mode développeur : ?dev dans l'adresse (ou 7 touches sur le logo) ; ?dev=0 pour le couper
 {let on=false;try{const q=new URLSearchParams(location.search);if(q.has("dev"))localStorage.setItem("fabula-dev",q.get("dev")==="0"?"0":"1");on=localStorage.getItem("fabula-dev")==="1"}catch(e){}

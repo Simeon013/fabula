@@ -89,6 +89,9 @@ Décidé le 7 décembre : avant l'appli installable, on rend le jeu lui-même so
    Décidé le 7 décembre : IA et équilibre à parts égales ; viser environ moitié des victoires aux autels, moitié par prise du Foyer ; un tirage au sort décide qui commence ; la nouvelle IA devient la difficulté Normale (Facile garde l'IA naïve, Difficile garde ses bonus).
    Mesure de départ (800 parties IA contre IA, carte petite) : Orishas 57 %, premier joueur 64 %, prises de Foyer 2 sur 800.
    - ✅ Qui commence : un cauri est lancé avant la partie rapide et la partie à 2 joueurs (ouvert : vert ou toi ; fermé : rouge ou l'ordinateur). À 2 joueurs, celui qui joue en second reçoit +3 Offrandes. Les missions des sagas commencent toujours par le joueur.
+   - ✅ IA Normale : Ogun défriche (forêt qui barre sa route ou qui cacherait un ennemi près de ses autels) ; l'IA passe au siège du Foyer adverse quand elle perd la course à la Ferveur, que son armée est plus forte (×1,1) ou que le Foyer adverse est affaibli. L'IA Facile garde l'ancien comportement.
+   - ✅ Règles du Foyer (parties rapides et 2 joueurs) : solidité 6 au lieu de 15, renforcement +2 au lieu de +3, et le Foyer tombe dès que sa solidité arrive à 0 (plus besoin d'y entrer). Les missions des sagas gardent un Foyer de 15 et l'ancienne règle.
+   - Mesure après réglage (600 parties IA Normale contre IA Normale, carte petite, premier joueur alterné, 5 Orishas tirés parmi 7) : Orishas 46 %, premier joueur 63 % (d'où le tirage), victoires Foyer 49 %, Ferveur 37 %, fin du temps 15 %, ~12 tours. Carte moyenne : Orishas 45 %, Foyer 35 %. Carte grande : Orishas 63 %, Foyer 15 % (déséquilibre déjà présent avant, à reprendre).
 3. ⏳ Prise en main : comprendre quoi faire dès le premier tour.
 4. ⏳ Finitions visibles (soldat qui frappe au poing, portraits akan).
 
@@ -135,7 +138,7 @@ Décisions de l'étape :
 - ⏳ IA « économe » trop faible ; victoires par prise de Foyer rares.
 - ⏳ Valider le bonus du second joueur (+3 Offrandes) avec de vraies parties à 2 ; passer à +5 si le rouge perd trop.
 - ⏳ Mettre à jour les fiches de la bible avec les valeurs des règles v2.
-- ⏳ Les Orishas gagnent ~58 % des parties IA contre IA en moyenne, et le premier joueur ~58 % aussi (mesures très variables d'un tournoi à l'autre : ±10 points sur 100 à 200 parties). À surveiller ; rééquilibrer si les vraies parties le confirment.
-- ⏳ L'IA n'utilise pas encore « Défricher » (Ogun).
+- ✅ Les Orishas gagnaient ~58 % des parties IA contre IA, le premier joueur aussi : voir étape 4, point 2 (tirage au cauri, nouvelles règles du Foyer).
+- ✅ L'IA utilise « Défricher » (Ogun).
 - ✅ Même Légende dans les deux camps : changement de couleur fait (étape 3) ; tenues alternatives dessinées plus tard.
 - ⏳ Plus tard : un nom de domaine à toi à la place de github.io ; éventuellement des mentions légales.
