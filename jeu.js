@@ -708,6 +708,12 @@ function objectif(){if(!G||G.over||G.cur!==ME||busy)return null;const me=G.teams
  {const f=me.foyer,e=foes.find(v=>cheb(v,f)<=3);if(e)return{t:`Protège ton Foyer : ${name(e)} est tout près.`,x:e.x,y:e.y}}
  for(const u of mine.filter(u=>!u.acted).sort((a,c)=>(c.k?1:0)-(a.k?1:0))){const tg=targetsFrom(u,u.x,u.y,true)[0];if(tg)return{t:`${name(u)} peut attaquer ${tg.v?name(tg.v):"le Foyer adverse"}.`,x:tg.x,y:tg.y,u}}
  if(me.roster.length&&me.off>=invokeCost(ME))return{t:"Invoque une nouvelle Légende : touche ton Foyer.",x:me.foyer.x,y:me.foyer.y,foyer:true};
+ const gl=G.opts&&G.opts.goal;
+ // mission « vaincre » : guider vers les Légendes adverses plutôt que vers les autels
+ if(gl&&gl.type==="kills"){const hs=mine.filter(u=>u.k&&!u.acted&&(!u.moved||canUndo(u)));const fl=foes.filter(v=>v.k);let b2=null;
+  for(const u of hs){if(fl.length){for(const v of fl){const d=man(u,v);if(!b2||d<b2.d)b2={d,u,v}}}else{const f=G.teams[FOE()].foyer,d=man(u,f);if(!b2||d<b2.d)b2={d,u,f}}}
+  if(b2){if(b2.v){const n=turnsTo(b2.u,b2.v.x,b2.v.y);return{t:`Va affronter ${name(b2.v)} avec ${name(b2.u)}`+(isFinite(n)?` (${n} tour${n>1?"s":""}).`:"."),x:b2.v.x,y:b2.v.y,u:b2.u}}
+   return{t:`Pars à la recherche des Légendes adverses avec ${name(b2.u)} : elles gardent leur Foyer.`,x:b2.f.x,y:b2.f.y,u:b2.u}}}
  let best=null;for(const a of altars.filter(a=>a.team!==ME&&!mine.some(u=>u.x===a.x&&u.y===a.y)))for(const u of mine.filter(u=>u.k&&!u.acted&&(!u.moved||canUndo(u)))){const d=distMap(a.x,a.y)[u.y][u.x]-(a.v>1?3:0)-(a.team?1:0);if(!best||d<best.d)best={d,a,u}}
  if(best){const a=best.a,n=turnsTo(best.u,a.x,a.y);return{t:`Prends ${a.v>1?"le grand autel":a.team?"l'autel adverse":"l'autel"} avec ${name(best.u)} (${n} tour${n>1?"s":""}).`,x:a.x,y:a.y,u:best.u}}
  if(!mine.some(canAct))return{t:"Tout le monde a joué : touche Fin du tour."};
