@@ -108,11 +108,14 @@ Décidé le 7 décembre : avant l'appli installable, on rend le jeu lui-même so
 
 ## Étape 5 · Son ⏳
 
-- ⏳ Sons par type d'arme, son unique pour chaque pouvoir (fiches dans la bible, bible/sons.js), musique d'ambiance.
+- ✅ Sons par type d'arme et son unique par pouvoir (sfx.js, synthétisés), réverbération légère, impacts et élans retravaillés.
+- ✅ Sons ajoutés : invocation, recrutement, retour d'une Légende oubliée, défrichage, cauris du tirage, alerte « Foyer menacé ».
+- ✅ Musique composée en code (music.js) : thème de l'écran titre, boucle de partie avec couche de tension (Foyer menacé, fin proche). Paramètres : Son activé/coupé, curseurs Musique et Effets.
+- 🔨 Comparer avec des morceaux libres d'OpenGameArt (Krakatoa CC0, Tropical Loop CC0, Tribal CC0, Karibu Watu Wangu CC-BY 4.0) et choisir.
 
 Décisions de l'étape :
-- ❓ Source des sons (banques gratuites, génération) et style de musique.
-- ❓ Musique différente par saga ou une seule.
+- ✅ Source : sons synthétisés ; musique composée en code et/ou morceaux libres selon l'écoute.
+- ✅ Deux musiques : écran titre et partie (avec tension).
 
 ## Étape 6 · Contenu ⏳
 
