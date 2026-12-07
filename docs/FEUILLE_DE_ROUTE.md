@@ -83,7 +83,7 @@ Décidé le 7 décembre : avant l'appli installable, on rend le jeu lui-même so
    - ✅ Police : le F de Pixelify Sans ressemblait au P en petit (« Foudre » se lisait « Poudre »), et le 5 au S. Trois polices, chacune son rôle : Pixelify Sans (titres, boutons), Tiny5 (chiffres, étiquettes courtes), Jersey 10 (phrases).
    - ✅ Téléphone en portrait : le haut (ressources + encadré Objectif avec légende) et le bas (panneau) laissaient environ un tiers de l'écran à la carte. Sur téléphone, l'encadré Objectif n'affiche plus que l'objectif ; le bouton « ? » déplie l'astuce et la légende (dépliées aux 2 premiers tours tant que le joueur n'a pas choisi, puis son choix est retenu).
    - ✅ Le bouton « Invoquer » paraissait actif même sans assez d'Offrandes. Il est grisé (avec « 8/10 » sur ordinateur) mais reste touchable : la liste des Légendes s'ouvre et dit combien il manque.
-   - ⏳ Premier lancement : l'aide « Comment jouer » est un long texte avant de jouer (à reprendre avec la prise en main, point 3).
+   - ✅ Premier lancement : l'aide est devenue 6 cartes courtes illustrées (point 3).
    - ✅ Aucune erreur JavaScript ; partie rapide, 2 joueurs et missions jouables jusqu'au bout.
 2. ✅ Équilibre et IA (Orishas et premier joueur autour de 58 %, prises de Foyer rares, IA qui n'utilise pas Défricher).
    Décidé le 7 décembre : IA et équilibre à parts égales ; viser environ moitié des victoires aux autels, moitié par prise du Foyer ; un tirage au sort décide qui commence ; la nouvelle IA devient la difficulté Normale (Facile garde l'IA naïve, Difficile garde ses bonus).
@@ -145,8 +145,8 @@ Décisions de l'étape :
 
 ## À reprendre au fil de l'eau
 
-- ⏳ Le soldat attaque avec le poing au lieu de la lance (gardé ainsi pour l'instant).
-- ⏳ IA « économe » trop faible ; victoires par prise de Foyer rares.
+- ✅ Le soldat attaque maintenant avec la lance.
+- ✅ Victoires par chute du Foyer : environ la moitié des parties après l'équilibrage (étape 4, point 2). IA « économe » encore à vérifier.
 - ⏳ Valider le bonus du second joueur (+3 Offrandes) avec de vraies parties à 2 ; passer à +5 si le rouge perd trop.
 - ⏳ Mettre à jour les fiches de la bible avec les valeurs des règles v2.
 - ✅ Les Orishas gagnaient ~58 % des parties IA contre IA, le premier joueur aussi : voir étape 4, point 2 (tirage au cauri, nouvelles règles du Foyer).
