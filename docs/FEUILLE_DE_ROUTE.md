@@ -98,7 +98,13 @@ Décidé le 7 décembre : avant l'appli installable, on rend le jeu lui-même so
    - ✅ « Comment jouer » : 6 cartes (Gagner, Autels, Se déplacer, Combattre, Foyer, Terrain), chacune avec une capture du jeu, à faire glisser ou avec ‹ ›. Images dans img/aide/.
    - ✅ Guides des 3 premières parties rapides (et toujours en mission) : pointillés dorés de la Légende jusqu'à l'autel visé (tours 1 à 3) ; bulle « Fin du tour » la première fois que tout le monde a joué ; bulle « Essaie le pouvoir » (dès le tour 2, quand il a une cible). Chaque bulle ne s'affiche qu'une fois.
    - ✅ Foyer menacé (toujours) : l'encadré passe en rouge « Danger · Ton Foyer est menacé : X peut l'attaquer au prochain tour », et le Foyer clignote en rouge dans la barre des Légendes.
-4. ⏳ Finitions visibles (soldat qui frappe au poing, portraits akan).
+4. ⏳ Finitions visibles.
+   - ✅ Soldats : vrai coup de lance (lance levée pendant l'élan, pointée à l'horizontale pendant la poussée). Outil : tools/soldats_anim.py.
+   - ✅ Chute du Foyer animée (il tremble, s'enfonce et brûle, grondement) avant l'écran de fin.
+   - ✅ Écran de fin : Légende du match (portrait, dégâts, autels pris, Légendes oubliées), barre de Ferveur, tuiles de stats.
+   - ✅ Images de l'aide refaites (scènes placées à la main sur une carte fixe). Outil : tools/aide_images.js.
+   - ✅ Étiquettes de la carte et chiffres flottants en Tiny5 : en Pixelify 8 px, « +2 » se lisait « +8 ».
+   - ⏳ Portraits akan (Yaa, Sasabonsam, Anansi, Asase) avec Hugging Face, même style que les Orishas : quota du jour épuisé, à refaire.
 
 ## Étape 5 · Son ⏳
 
