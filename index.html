@@ -35,7 +35,7 @@ canvas{image-rendering:pixelated}
 .btn2.t-o{border-image-source:var(--t2-o);color:var(--contour)}.btn2.t-o:hover{border-image-source:var(--t2-o-h)}
 .btn2.t-k{border-image-source:var(--t2-k);color:var(--texte)}.btn2.t-k:hover{border-image-source:var(--t2-k-h)}
 .btn2:active{transform:translateY(2px)}
-.btn2:disabled{filter:grayscale(.85) brightness(.55);cursor:not-allowed;transform:none}
+.btn2.manque{filter:grayscale(.85) brightness(.55)}.btn2:disabled{filter:grayscale(.85) brightness(.55);cursor:not-allowed;transform:none}
 .btn2 small{font-weight:500;opacity:.8}
 .btn2:focus-visible{outline:3px solid var(--or);outline-offset:3px}
 .panel2{border-style:solid;border-width:24px;border-image-source:var(--p2);border-image-slice:8 fill;border-image-width:24px;image-rendering:pixelated;padding:0 4px}
@@ -445,12 +445,12 @@ body.reduit #logo{animation:none}
  <div id="fin" class="voile" hidden><div class="panel2 vbox fin-box"><h2 id="finT">Victoire</h2><p id="finP"></p><div class="stats" id="finS"></div>
   <div style="display:flex;gap:8px;flex-wrap:wrap;justify-content:center"><button type="button" class="btn2 t-a" id="finCamp" hidden>Campagne</button><button type="button" class="btn2 t-k" id="rejouer">Rejouer</button><button type="button" class="btn2 t-k" id="finTitre">Écran titre</button></div></div></div>
 </div>
-<script src="v2.js?v=202612070421"></script>
-<script src="sfx.js?v=202612070421"></script>
+<script src="v2.js?v=202612070428"></script>
+<script src="sfx.js?v=202612070428"></script>
 <div id="reglages" class="voile" hidden><div class="panel2 vbox regbox" role="dialog" aria-labelledby="regT"><h2 id="regT">Paramètres</h2><div id="regCorps"></div><button type="button" class="btn2 t-a" id="regFermer">Fermer</button></div></div>
 <div id="demande" class="voile" hidden><div class="panel2 vbox dembox" role="alertdialog"><p id="demT"></p><div class="dem-b"><button type="button" class="btn2 t-k" id="demNon">Annuler</button><button type="button" class="btn2 t-a" id="demOui">Oui</button></div></div></div>
-<script src="titre.js?v=202612070421"></script>
-<script src="jeu.js?v=202612070421"></script>
-<script type="module" src="compte.js?v=202612070421"></script>
+<script src="titre.js?v=202612070428"></script>
+<script src="jeu.js?v=202612070428"></script>
+<script type="module" src="compte.js?v=202612070428"></script>
 </body>
 </html>

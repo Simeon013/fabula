@@ -82,7 +82,7 @@ Décidé le 7 décembre : avant l'appli installable, on rend le jeu lui-même so
    - ✅ Téléphone : la description du pouvoir était coupée. Toucher le texte le déplie ; toucher le portrait ouvre la fiche.
    - ✅ Police : le F de Pixelify Sans ressemblait au P en petit (« Foudre » se lisait « Poudre »), et le 5 au S. Trois polices, chacune son rôle : Pixelify Sans (titres, boutons), Tiny5 (chiffres, étiquettes courtes), Jersey 10 (phrases).
    - ✅ Téléphone en portrait : le haut (ressources + encadré Objectif avec légende) et le bas (panneau) laissaient environ un tiers de l'écran à la carte. Sur téléphone, l'encadré Objectif n'affiche plus que l'objectif ; le bouton « ? » déplie l'astuce et la légende (dépliées aux 2 premiers tours tant que le joueur n'a pas choisi, puis son choix est retenu).
-   - ⏳ Le bouton « Invoquer » paraît actif même sans assez d'Offrandes (il ouvre la liste avec une explication).
+   - ✅ Le bouton « Invoquer » paraissait actif même sans assez d'Offrandes. Il est grisé (avec « 8/10 » sur ordinateur) mais reste touchable : la liste des Légendes s'ouvre et dit combien il manque.
    - ⏳ Premier lancement : l'aide « Comment jouer » est un long texte avant de jouer (à reprendre avec la prise en main, point 3).
    - ✅ Aucune erreur JavaScript ; partie rapide, 2 joueurs et missions jouables jusqu'au bout.
 2. ⏳ Équilibre et IA (Orishas et premier joueur autour de 58 %, prises de Foyer rares, IA qui n'utilise pas Défricher).

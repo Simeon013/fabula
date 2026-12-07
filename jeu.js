@@ -779,7 +779,7 @@ function updatePanel(){if(!G)return;const me=G.teams[ME],foe=G.teams[FOE()],my=G
   const pw=document.createElement("span");pw.className="pw";pw.textContent=mine?`${foyerPlus?"Renforcer : +3 solidité et +1 Offrande par tour. Soigner : +3 PV à tes unités à 2 cases ou moins (1 fois par tour). Aguerrir : +1 PV à tous tes soldats, pour toujours.":"Ici, tu dépenses tes Offrandes : invoquer une Légende, rappeler une Légende oubliée, recruter un soldat…"}`:"Fais-le tomber à 0, puis entre dedans avec une unité pour gagner.";d.appendChild(pw);pan.appendChild(d);
   if(mine&&my){const c=soldierCost(ME),ic=invokeCost(ME);
    const ob=oublies(ME).sort((a,c)=>c.oubli-a.oubli)[0];
-   if(!foyerPlus){const bi=btn("Invoquer","t-a",openInvoc,busy||!me.roster.length,"Offrandes",me.roster.length?`${ic}`:"complet");
+   if(!foyerPlus){const bi=btn("Invoquer","t-a",openInvoc,busy||!me.roster.length,"Offrandes",me.roster.length?(me.off<ic?`${me.off}/${ic}`:`${ic}`):"complet");if(me.roster.length&&me.off<ic){bi.classList.add("manque");bi.setAttribute("aria-label",`Invoquer : il te faut ${ic} Offrandes, tu en as ${me.off}`)}
     if(ob)btn("Rappeler "+name(ob),"t-a",()=>{if(rappel(ME))updatePanel()},busy||me.off<COST.rappel||!freeNear(f.x,f.y),"Offrandes",String(COST.rappel));
     btn("Recruter","t-o",()=>{if(recruit(ME)){log("Un soldat rejoint ton Foyer. Il agira au prochain tour.","ok");updatePanel()}},busy||me.off<c||!freeNear(f.x,f.y),"Offrandes",String(c));
     btn("Autres…","t-k",()=>{foyerPlus=true;updatePanel()},busy,"Foyer")}
@@ -799,7 +799,7 @@ $("bFin").addEventListener("click",()=>{if(locked())return;const fin=()=>{if(loc
 function demander(txt,oui,lOui){const d=$("demande");$("demT").textContent=txt;$("demOui").textContent=lOui||"Oui";d.hidden=false;S_("select");
  $("demOui").onclick=()=>{d.hidden=true;oui()};$("demNon").onclick=()=>{d.hidden=true};setTimeout(()=>$("demOui").focus(),30)}
 // tiroir d'invocation
-function openInvoc(){const me=G.teams[ME],c=invokeCost(ME);$("invP").innerHTML=`Coût : <b>${c} Offrandes</b> (tu en as ${me.off}). Les suivantes coûteront plus cher. La Légende arrive à côté du Foyer et agit au prochain tour.`;
+function openInvoc(){const me=G.teams[ME],c=invokeCost(ME);$("invP").innerHTML=(me.off<c?`<b>Il te manque ${c-me.off} Offrandes</b> (+${incOf(ME)} par tour). `:"")+`Coût : <b>${c} Offrandes</b> (tu en as ${me.off}). Les suivantes coûteront plus cher. La Légende arrive à côté du Foyer et agit au prochain tour.`;
  const L=$("invList");L.innerHTML="";for(const k of me.roster){const h=HEROES[k],b=document.createElement("button");b.type="button";b.className="inv";b.disabled=me.off<c||!freeNear(me.foyer.x,me.foyer.y);
   b.appendChild(portrait(k,56));const t=document.createElement("b");t.textContent=h.name;b.appendChild(t);const s=document.createElement("small");s.textContent=`${h.role} · PV ${h.pv} · ${h.pow}`;b.appendChild(s);b.title=`${h.pow} : ${h.powText}\n${h.pas} : ${h.pasText}`+(TER[k]?`\n${TER[k][0]} : ${TER[k][1]}`:"");
   b.addEventListener("click",()=>{const u=invoke(ME,k);if(u){closeInvoc();sel=u;selF=null;panTo(u.x,u.y);floatAt(u.x,u.y,"Invoqué !",P.gold)}updatePanel()});L.appendChild(b)}
