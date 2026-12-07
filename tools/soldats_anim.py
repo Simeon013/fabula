@@ -9,33 +9,35 @@ def ld(n,f):
     im=Image.open(f'{B}{n}/east/frame_{f:03d}.png').convert('RGBA');o=Image.new('RGBA',(100,84));o.paste(im,(0,0));return o
 idle=[ld('Idle',i) for i in range(8)];walk=[ld('Walking',i) for i in range(8)];atk=[ld('Right_Punch',i) for i in range(8)]
 SH=(0x4d,0x2e,0x23,255);SHL=(0x6b,0x44,0x33,255);K=(2,2,2,255);IR=(0x7b,0x7b,0x86,255);IRL=(0xb8,0xb8,0xbc,255);GO=(0xe0,0xa8,0x2e,255)
-def fix(im):
+def lance(im,fx,fy,arr,av):
+    # lance horizontale tenue à la main (fx,fy) : manche de fx-arr à fx+av, pointe au bout, dessinée par-dessus le corps
+    d=ImageDraw.Draw(im);x0=fx-arr;x1=fx+av
+    d.line([(x0,fy-1),(x1,fy-1)],fill=SHL);d.line([(x0,fy),(x1,fy)],fill=SH)
+    d.rectangle([x1-1,fy-2,x1,fy+1],fill=GO)
+    d.polygon([(x1+1,fy-4),(x1+9,fy-1),(x1+9,fy),(x1+1,fy+3)],fill=K)
+    d.polygon([(x1+2,fy-2),(x1+7,fy-1),(x1+7,fy),(x1+2,fy+1)],fill=IR)
+    d.line([(x1+2,fy-1),(x1+6,fy-1)],fill=IRL)
+    # la main repasse devant le manche
+    return im
+def sans_pointe(im):
     px=im.load();W,H=im.size
-    # retire le reste de pointe au-dessus de la tête
     for y in range(0,15):
         for x in range(W):px[x,y]=(0,0,0,0)
     for x in range(W):
         p=px[x,15]
         if p[3] and sum(p[:3])>90:px[x,15]=K
-    # poing : point opaque le plus à droite entre y=25 et 45
-    best=(-1,0)
+def poing(im):
+    px=im.load();W,H=im.size;best=(-1,0)
     for y in range(25,46):
         for x in range(W-1,-1,-1):
             if px[x,y][3]:
                 if x>best[0]:best=(x,y)
                 break
     fx,_=best;ys=[y for y in range(25,46) if any(px[x,y][3] for x in range(fx-2,fx+1))]
-    fy=(min(ys)+max(ys))//2
-    sp=Image.new('RGBA',im.size,(0,0,0,0));d=ImageDraw.Draw(sp)
-    x0=fx-34;x1=fx+7
-    d.rectangle([x0-1,fy-2,x1,fy+1],fill=K)          # contour du manche
-    d.line([(x0,fy-1),(x1,fy-1)],fill=SHL);d.line([(x0,fy),(x1,fy)],fill=SH)
-    d.rectangle([x1-1,fy-2,x1,fy+1],fill=GO)       # bague dorée
-    d.polygon([(x1+1,fy-4),(x1+9,fy-1),(x1+9,fy),(x1+1,fy+3)],fill=K)  # pointe
-    d.polygon([(x1+2,fy-2),(x1+7,fy-1),(x1+7,fy),(x1+2,fy+1)],fill=IR)
-    d.line([(x1+2,fy-1),(x1+6,fy-1)],fill=IRL)
-    sp.alpha_composite(im);return sp
-for i in range(4,8):atk[i]=fix(atk[i])
+    return fx,(min(ys)+max(ys))//2
+def fix(im,av):
+    sans_pointe(im);fx,fy=poing(im);sp=Image.new('RGBA',im.size,(0,0,0,0));sp.alpha_composite(im);return lance(sp,fx-2,fy,20,av)
+for i,av in zip(range(4,8),(8,13,13,6)):atk[i]=fix(atk[i],av)
 rows=[idle,walk,atk]
 bb=[im.getbbox() for r in rows for im in r]
 x0=min(b[0] for b in bb);x1=max(b[2] for b in bb);y0=min(b[1] for b in bb);y1=max(b[3] for b in bb)

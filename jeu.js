@@ -294,8 +294,8 @@ let ox_=0,oy_=0;
 // Mettre IMG_SOLDATS=true après avoir déposé img/soldat_af.png et img/soldat_ak.png (voir docs/IMAGES.md)
 const IMG_SOLDATS=true;
 const SOLD_IMG={},SOLD_C={};if(IMG_SOLDATS)for(const t0 of ["af","ak"]){const im=new Image();im.onload=()=>{SOLD_IMG[t0]=im;for(const k in SOLD_C)delete SOLD_C[k]};im.src=`img/soldat_${t0}.png`}
-// Animations PixelLab des soldats : 3 rangées (repos, marche, attaque) × 8 images de 35×31, pied à x=12.5
-const SA={fw:35,fh:31,foot:12.5},SOLD_AN={},DYING=[];
+// Animations PixelLab des soldats : 3 rangées (repos, marche, attaque) × 8 images de 37×31, pied à x=12.5
+const SA={fw:37,fh:31,foot:12.5},SOLD_AN={},DYING=[];
 for(const t0 of ["af","ak"]){const im=new Image();im.onload=()=>{const R=[];for(let r=0;r<3;r++){R.push([]);for(let i=0;i<8;i++){const c=document.createElement("canvas");c.width=SA.fw;c.height=SA.fh;c.getContext("2d").drawImage(im,i*SA.fw,r*SA.fh,SA.fw,SA.fh,0,0,SA.fw,SA.fh);c.footX=SA.foot;c.bottom=SA.fh;c.ok=true;R[r].push(c)}}SOLD_AN[t0]=R};im.src=`img/soldat_${t0}_anim.png`}
 function soldierFrame(u,t,sx){const R=SOLD_AN[u.team];if(!R)return null;const k0=u.walking?"m":u.pose==="prep"?"p":u.pose==="frappe"?"f":"r";
  if(u.sK!==k0){u.sK=k0;u.sT=t}const e=t-u.sT,j=sx>0?0:1;
