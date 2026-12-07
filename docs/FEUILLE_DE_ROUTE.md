@@ -80,8 +80,8 @@ Décidé le 7 décembre : avant l'appli installable, on rend le jeu lui-même so
    - ✅ Téléphone à l'horizontale : seules 3 entrées de la barre des Légendes étaient visibles. Deux colonnes, et un fondu quand la barre déborde.
    - ✅ Missions « vaincre » : l'encadré Objectif proposait de prendre un autel au lieu d'aller combattre.
    - ✅ Téléphone : la description du pouvoir était coupée. Toucher le texte le déplie ; toucher le portrait ouvre la fiche.
-   - ❓ Police : le F de Pixelify Sans ressemble au P en petit (« Foudre » se lit « Poudre »).
-   - ⏳ Téléphone en portrait : le haut (ressources + encadré Objectif avec légende) et le bas (panneau) laissent environ un tiers de l'écran à la carte.
+   - ✅ Police : le F de Pixelify Sans ressemblait au P en petit (« Foudre » se lisait « Poudre »), et le 5 au S. Trois polices, chacune son rôle : Pixelify Sans (titres, boutons), Tiny5 (chiffres, étiquettes courtes), Jersey 10 (phrases).
+   - ✅ Téléphone en portrait : le haut (ressources + encadré Objectif avec légende) et le bas (panneau) laissaient environ un tiers de l'écran à la carte. Sur téléphone, l'encadré Objectif n'affiche plus que l'objectif ; le bouton « ? » déplie l'astuce et la légende (dépliées aux 2 premiers tours tant que le joueur n'a pas choisi, puis son choix est retenu).
    - ⏳ Le bouton « Invoquer » paraît actif même sans assez d'Offrandes (il ouvre la liste avec une explication).
    - ⏳ Premier lancement : l'aide « Comment jouer » est un long texte avant de jouer (à reprendre avec la prise en main, point 3).
    - ✅ Aucune erreur JavaScript ; partie rapide, 2 joueurs et missions jouables jusqu'au bout.
