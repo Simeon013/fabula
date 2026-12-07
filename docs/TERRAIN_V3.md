@@ -15,7 +15,7 @@ Ce que tu as déjà décidé :
 |---|---|---|---|
 | Plaine, savane | 1 | — | pareil |
 | Sable (rivage) | 2 | — | coût 1 |
-| Forêt | 2 | **cache** l'unité (voir plus bas) | −1 aux dégâts reçus pour tous |
+| Forêt | 1 (avant : 2) | **cache** l'unité (voir plus bas) | −1 aux dégâts reçus pour tous |
 | Colline | 2 | +1 vision | +1 vision pour tous |
 | Rivière | on y entre, mais on s'y arrête | — | pareil |
 | **Gué** (nouveau) | 1 | passage sûr sur une rivière | n'existe pas |
@@ -124,6 +124,17 @@ Notes de la 2d :
 - Plus la carte est grande, plus il y a de chaînes, de rivières et d'autels (5, 7 puis 9).
 - Avec autant d'autels, la Ferveur montait aussi vite partout (~13 tours quelle que soit la taille). L'objectif grandit donc avec la carte : 40 / 50 / 60 Ferveur, en 15 / 18 / 20 tours. Durée mesurée : 13,4 / 15,3 / 16,6 tours.
 - Les missions des sagas restent en taille Petite.
+
+Retour après les premières parties (7 décembre) :
+- La forêt bloquait trop et on ne comprenait pas pourquoi. Décision : **la forêt coûte 1** ; elle garde seulement le pouvoir de cacher.
+- Les facultés « à l'aise en forêt » deviennent inutiles et sont remplacées :
+  - Ochosi : **Pisteur** (repère les unités cachées en forêt jusqu'à 2 cases), garde Œil des hauteurs ;
+  - Anansi : **Pont de soie** (ne s'arrête pas sur les rivières) ;
+  - Yaa Asantewaa : **Guerrière de la forêt** (+1 attaque quand elle attaque depuis une forêt).
+- Lisibilité : quand une unité est sélectionnée, les cases accessibles sont colorées (claires : 1 ; ambre avec deux points : terrain lent ; bleues avec une barre : rivière, l'unité s'y arrête) et les obstacles proches sont en rouge pointillé. Une légende s'affiche dans la ligne d'aide.
+- Nom et effet du terrain dans la ligne d'aide : au survol de la souris, ou en touchant une case vide sur téléphone.
+- Rivières d'un bleu plus marqué avec un courant animé ; gués avec de grosses pierres claires.
+- Tournoi (200 parties) : Orishas 51 %, premier joueur 58 %, ~13 tours.
 
 ## 7. Plus tard (noté, pas maintenant)
 

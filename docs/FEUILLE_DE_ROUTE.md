@@ -38,11 +38,12 @@ Pistes pour plus tard : illustration découpée en plans pour un vrai effet de p
 But : que le terrain compte vraiment dans les choix tactiques.
 
 - ✅ Fiche « Terrain v3 » validée (`docs/TERRAIN_V3.md`).
-- ✅ (2a) Coût de déplacement par terrain : plaine et savane 1 ; forêt, colline, sable et col 2 ; la rivière arrête l'unité, sauf au gué (1) ; eau, mer et montagne infranchissables.
+- ✅ (2a) Coût de déplacement par terrain : plaine, savane et forêt 1 ; colline, sable et col 2 ; la rivière arrête l'unité, sauf au gué (1) ; eau, mer et montagne infranchissables.
 - ✅ (2a) Forêt qui cache (vu seulement par un ennemi collé, jusqu'à ce qu'on attaque) ; colline +1 vision pour tous ; gués sur les rivières (les cols viendront surtout avec la 2b).
-- ✅ (2c) Facultés de terrain : Yemoja (eau), Oshun et Tano (rivières), Ochosi (forêt, portée sur colline), Ogun (Défricher), Oya (collines et cols), Asase Yaa (collines et sable), Sasabonsam (embuscade, couvert), Anansi et Yaa Asantewaa (forêt). Ajouts et réglages après tournois : voir `docs/TERRAIN_V3.md`.
+- ✅ (2c) Facultés de terrain : Yemoja (eau), Oshun et Tano (rivières), Ochosi (Pisteur, portée sur colline), Ogun (Défricher), Oya (collines et cols), Asase Yaa (collines et sable), Sasabonsam (embuscade, couvert), Anansi (Pont de soie, rivières), Yaa Asantewaa (+1 attaque depuis la forêt). Ajouts et réglages après tournois : voir `docs/TERRAIN_V3.md`.
 - ✅ (2b) Génération logique : chaînes de montagnes avec cols, rivières qui descendent vers la mer avec des gués, forêts près de l'eau et au pied des montagnes.
 - ✅ (2b) Carte équitable : la moitié rouge est le reflet exact de la moitié verte (symétrie autour du centre) ; seul le décor varie. Petite carte passée à 27×19 pour avoir une vraie case centrale (le grand autel).
+- ✅ Lisibilité du terrain : cases colorées selon le coût (ambre, bleu, rouge), légende, nom du terrain au survol ou au toucher, rivières et gués plus visibles.
 - ✅ (2d) Tailles de carte au choix au lancement (et par défaut dans les Paramètres, aussi en mode dev) : Petite 27×19 (40 Ferveur, 15 tours, 5 autels), Moyenne 33×23 (50, 18 tours, 7 autels), Grande 41×27 (60, 20 tours, 9 autels). Tournois : ~13,4 / 15,3 / 16,6 tours en moyenne.
 - ✅ L'IA comprend les coûts de terrain et la forêt qui cache ; tournois : premier joueur 47 % sur 100 parties (équitable), durée inchangée (~13 tours).
 

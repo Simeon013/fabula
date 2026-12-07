@@ -121,18 +121,24 @@ const foyerAt=(x,y)=>["af","ak"].find(t=>G.teams[t].foyer.x===x&&G.teams[t].foye
 const altarAt=(x,y)=>altars.find(a=>a.x===x&&a.y===y),villageAt=(x,y)=>villages.find(v=>v.x===x&&v.y===y);
 function blocked(x,y,team){if(!passable(x,y))return true;const f=foyerAt(x,y);if(f&&(f===team||G.teams[f].foyer.str>0))return true;return false}
 function atqOf(u){let a=kit(u).atq;for(const q of u.buf)a+=q.atq||0;if(u.k==="shango"&&!u.moved)a+=1;if(u.k==="yaa"&&u.pv*2<u.max)a+=1;return a}
-const COUT={sand:2,forest:2,hill:2,col:2};
+const COUT={sand:2,hill:2,col:2};
 // facultés de terrain des Légendes (catalogue réutilisable : voir docs/TERRAIN_V3.md)
 const TER={yemoja:["Enfant des eaux","Se déplace sur l'eau peu profonde et les rivières sans s'arrêter."],oshun:["Amie des rivières","Ne s'arrête pas sur les rivières."],
- ochosi:["Pas de la forêt · Œil des hauteurs","La forêt lui coûte 1. Sur une colline : +1 portée."],ogun:["Défricheur","Action : transforme une forêt voisine en plaine."],
+ ochosi:["Pisteur · Œil des hauteurs","Repère les unités cachées en forêt jusqu'à 2 cases. Sur une colline : +1 portée."],ogun:["Défricheur","Action : transforme une forêt voisine en plaine."],
  oya:["Portée par le vent","Les collines et les cols lui coûtent 1."],asase:["Pied sûr","Collines et sable lui coûtent 1."],
- anansi:["Fils de la forêt","La forêt lui coûte 1."],yaa:["Guerrière de la forêt","La forêt lui coûte 1."]};
-function coutCase(u,x,y){const t=map[y][x].t,k=u.k;if(k==="oya"&&(t==="hill"||t==="col"))return 1;if((k==="ochosi"||k==="anansi"||k==="yaa")&&t==="forest")return 1;if(k==="asase"&&(t==="hill"||t==="sand"))return 1;if(k==="yemoja"&&t==="water")return 1;return COUT[t]||1}
-const arreteSur=(u,x,y)=>map[y][x].t==="river"&&!["tano","oshun","yemoja"].includes(u.k);
+ anansi:["Pont de soie","Ne s'arrête pas sur les rivières : il y tisse un pont."],yaa:["Guerrière de la forêt","+1 attaque quand elle attaque depuis une forêt."]};
+const TNOM={grass:"Plaine",sav:"Savane",sand:"Sable",forest:"Forêt",hill:"Colline",col:"Col",river:"Rivière",gue:"Gué",water:"Eau peu profonde",deep:"Mer profonde",mount:"Montagne"};
+const TEFF={grass:"déplacement 1",sav:"déplacement 1",sand:"déplacement 2",forest:"déplacement 1 · cache les unités (vues seulement par un ennemi collé)",hill:"déplacement 2 · +1 vision",col:"déplacement 2 · seul passage dans la montagne",river:"l'unité s'y arrête · traverse au gué",gue:"déplacement 1 · traverse la rivière sans s'arrêter",water:"infranchissable",deep:"infranchissable",mount:"infranchissable · passe par un col"};
+function terTxt(x,y){const t=map[y][x].t;let s=`<b>${TNOM[t]||t}</b> · ${TEFF[t]||""}`;const u=sel&&sel.k&&!sel.oubli?sel:null;
+ if(u){const n=HEROES[u.k].name;if(["water"].includes(t)&&!bloqueU(u,x,y))s+=` · <b>${n}</b> y marche`;else if(t==="river"&&!arreteSur(u,x,y))s+=` · <b>${n}</b> ne s'y arrête pas`;else if((COUT[t]||1)>coutCase(u,x,y))s+=` · pour <b>${n}</b> : déplacement 1`}
+ return s}
+let infoCase=null;
+function coutCase(u,x,y){const t=map[y][x].t,k=u.k;if(k==="oya"&&(t==="hill"||t==="col"))return 1;if(k==="asase"&&(t==="hill"||t==="sand"))return 1;if(k==="yemoja"&&t==="water")return 1;return COUT[t]||1}
+const arreteSur=(u,x,y)=>map[y][x].t==="river"&&!["tano","oshun","yemoja","anansi"].includes(u.k);
 const bloqueU=(u,x,y)=>u.k==="yemoja"&&inB(x,y)&&map[y][x].t==="water"?false:blocked(x,y,u.team);
 // forêt qui cache : une unité en forêt n'est vue que par un ennemi collé à elle (sauf si elle vient d'attaquer)
 const cache=v=>map[v.y][v.x].t==="forest"&&!v.rev;
-const vuPar=(v,team)=>!cache(v)||live().some(o=>o.team===team&&cheb(o,v)<=1);
+const vuPar=(v,team)=>!cache(v)||live().some(o=>o.team===team&&cheb(o,v)<=(o.k==="ochosi"?2:1));
 function depOf(u){let d=kit(u).dep;for(const q of u.buf)d+=q.dep||0;d-=u.toile||0;return Math.max(1,d)}
 const rangeOf=(u,x=u.x,y=u.y)=>(u.k&&HEROES[u.k].range||1)+(u.k==="ochosi"&&map[y]&&map[y][x]&&map[y][x].t==="hill"?1:0);
 function mkUnit(team,k,x,y){return{id:++uid,team,k:k||null,x,y,px:x,py:y,pv:kit({k}).pv,max:kit({k}).pv,moved:true,acted:true,cd:0,oubli:0,buf:[],shield:null,face:team==="af"?1:-1,toile:0}}
@@ -208,6 +214,7 @@ function computeVis(){vis=[];const src=[];
 function seen(u){if(!fogOn||u.team===ME)return true;if(!vis||vis[u.y][u.x]<2)return false;
  return vuPar(u,ME)}
 const tileSeen=(x,y)=>!fogOn||(vis&&vis[y]&&vis[y][x]===2);
+const tileSeenOrExpl=(x,y)=>!fogOn||(explored&&explored[y]&&explored[y][x]);
 
 // ---------- dessin du terrain ----------
 const px=(c,x,y,w=1,h=1)=>{b.fillStyle=c;b.fillRect(x,y,w,h)};
@@ -218,9 +225,10 @@ function tile(x,y){const c=map[y][x];for(let sy=0;sy<2;sy++)for(let sx=0;sx<2;sx
 function sub(c,X,Y){const h=(i,j,k=0)=>hash(X+i,Y+j,seed+k);const fill=(a,bb,th)=>{for(let j=0;j<S;j++)for(let i=0;i<S;i++)px(h(i,j)<th?a:bb,X+i,Y+j)};
  switch(c.t){
   case"deep":fill(P.deep,P.water,.85);break;
-  case"water":case"river":fill(P.water,P.shallow,.8);break;
+  case"water":fill(P.water,P.shallow,.8);break;
+  case"river":fill("#3d7cc0","#5b9bd6",.7);break;
   case"sand":fill(P.sand,P.sav,.8);break;
-  case"gue":fill(P.shallow,P.water,.75);for(const[a,c2]of[[2,3],[9,8],[4,12]]){px("rgba(0,0,0,.25)",X+a,Y+c2+3,6,1);px(P.sand,X+a,Y+c2,6,3);px(P.foam,X+a+1,Y+c2,3,1)}break;
+  case"gue":fill("#5b9bd6","#7fb5e0",.7);for(const[a,c2]of[[1,2],[9,6],[3,11]]){px("rgba(0,0,0,.3)",X+a,Y+c2+4,7,1);px("#6b5a44",X+a,Y+c2,7,4);px("#e8d4a0",X+a,Y+c2,6,3);px("#fff4d6",X+a+1,Y+c2,3,1)}break;
   case"col":fill(P.hill,P.hillD,.65);for(let j=0;j<S;j+=2)px("#c2a274",X+6+Math.round(Math.sin((Y+j)/3)*2),Y+j,3,2);px(P.mount,X,Y,3,5);px(P.mountL,X,Y,2,3);px(P.mount,X+S-3,Y+S-5,3,5);px(P.mountL,X+S-3,Y+S-5,2,3);break;
   case"sav":fill(P.sav,P.savD,.82);if(h(1,1,7)<.18){px("rgba(0,0,0,.18)",X+3,Y+13,11,2);px(P.trunk,X+6,Y+7,4,8);px(P.trunk,X+5,Y+14,6,1);px(P.forest,X+2,Y+3,12,4);px(P.grassD,X+3,Y+2,10,2);px(P.forestD,X+2,Y+6,12,1)}
    else for(let k=0;k<4;k++)px(P.savD,X+Math.floor(h(k,2,5)*14),Y+Math.floor(h(2,k,6)*13),1,2);break;
@@ -296,11 +304,11 @@ let drag=null,hover=null,escorte=true;
 const toTile=e=>{const r=cv.getBoundingClientRect(),k=cv.width/r.width/zoom;return[Math.floor(((e.clientX-r.left)*k+cam.x)/T),Math.floor(((e.clientY-r.top)*k+cam.y)/T)]};
 cv.addEventListener("pointerdown",e=>{let du=null;if(G&&!locked()&&!mode){const[tx,ty]=toTile(e);du=G.units.find(u=>u.team===ME&&!u.oubli&&!u.acted&&u.x===tx&&u.y===ty)||null}
  drag={x:e.clientX,y:e.clientY,cx:cam.x,cy:cam.y,moved:false,unit:du};cv.setPointerCapture(e.pointerId)});
-cv.addEventListener("pointermove",e=>{hover=toTile(e);if(!drag)return;const r=cv.getBoundingClientRect(),k=cv.width/r.width/zoom;const dx=(e.clientX-drag.x)*k,dy=(e.clientY-drag.y)*k;
+cv.addEventListener("pointermove",e=>{hover=toTile(e);if(e.pointerType==="mouse"&&hover&&(!infoCase||infoCase[0]!==hover[0]||infoCase[1]!==hover[1])&&G&&!drag){infoCase=hover;majConseil()}if(!drag)return;const r=cv.getBoundingClientRect(),k=cv.width/r.width/zoom;const dx=(e.clientX-drag.x)*k,dy=(e.clientY-drag.y)*k;
  if(Math.abs(dx)+Math.abs(dy)>5&&!drag.moved){drag.moved=true;if(drag.unit&&sel!==drag.unit)select(drag.unit)}if(drag.moved&&drag.unit)return;if(drag.moved){camGoal=null;cam.x=drag.cx-dx;cam.y=drag.cy-dy;clampCam()}});
 cv.addEventListener("pointerup",e=>{const d=drag;drag=null;if(!d)return;const[tx,ty]=toTile(e);
  if(!d.moved)onTile(tx,ty);else if(d.unit&&sel===d.unit&&!(tx===d.unit.x&&ty===d.unit.y)&&!locked()){const hit=(sel.reach&&sel.reach.dest.has(key(tx,ty)))||farOk(sel,tx,ty)||targetsFrom(sel,sel.x,sel.y,true).some(q=>q.x===tx&&q.y===ty);if(hit)onTile(tx,ty);else S_("select")}});
-cv.addEventListener("pointerleave",()=>{hover=null});
+cv.addEventListener("pointerleave",e=>{hover=null;if(e.pointerType==="mouse"&&infoCase){infoCase=null;if(G)majConseil()}});
 mini.addEventListener("click",e=>{const r=mini.getBoundingClientRect();centerOn((e.clientX-r.left)/r.width*W-.5,(e.clientY-r.top)/r.height*H-.5)});
 function setZoom(z,fx0,fy0){const cx=cam.x+(fx0??BVW*T/zoom/2),cy=cam.y+(fy0??BVH*T/zoom/2),rx=(fx0??BVW*T/zoom/2)/(BVW*T/zoom),ry=(fy0??BVH*T/zoom/2)/(BVH*T/zoom);
  zoom=z;cam.x=cx-rx*BVW*T/zoom;cam.y=cy-ry*BVH*T/zoom;clampCam();camGoal=null}
@@ -323,7 +331,7 @@ function pathTo(u,R,tx,ty){const p=[];let k=key(tx,ty);while(k&&k!==key(u.x,u.y)
 function targetsFrom(u,x,y,forPlayer){const r=rangeOf(u,x,y),out=[];
  for(const v of live())if(v.team!==u.team&&Math.abs(v.x-x)+Math.abs(v.y-y)<=r&&(forPlayer?seen(v):vuPar(v,u.team)))out.push({v,x:v.x,y:v.y});
  const f=G.teams[other(u.team)].foyer;if(f.str>0&&Math.abs(f.x-x)+Math.abs(f.y-y)<=r)out.push({foyer:other(u.team),x:f.x,y:f.y});return out}
-function dmgCalc(a,d,noForest){let n=atqOf(a);if(a.k==="ochosi"&&d.k&&HEROES[d.k].creature)n+=1;if(!noForest&&d.k==="sasabonsam"&&map[d.y][d.x].t==="forest")n-=1;if(d.k==="oshun"&&!d.charme)n-=1;if(RULES.sanct&&d.team){const a=altarAt(d.x,d.y);if(a&&a.team===d.team)n-=1}return Math.max(1,n)}
+function dmgCalc(a,d,noForest){let n=atqOf(a);if(a.k==="yaa"&&map[a.y][a.x].t==="forest")n+=1;if(a.k==="ochosi"&&d.k&&HEROES[d.k].creature)n+=1;if(!noForest&&d.k==="sasabonsam"&&map[d.y][d.x].t==="forest")n-=1;if(d.k==="oshun"&&!d.charme)n-=1;if(RULES.sanct&&d.team){const a=altarAt(d.x,d.y);if(a&&a.team===d.team)n-=1}return Math.max(1,n)}
 function riposteOf(d){return 1+(live().some(y=>y.k==="yemoja"&&y.team===d.team&&y!==d&&cheb(y,d)<=1)?1:0)}
 const soldierCost=t=>RULES.soldat-(live().some(u=>u.k==="ogun"&&u.team===t)?1:0);
 const invokeCost=t=>[10,14,18,22][G.teams[t].nInv-1]||99;
@@ -614,7 +622,15 @@ function ring(u,r){const o=[];for(let dy=-r;dy<=r;dy++)for(let dx=-r;dx<=r;dx++)
 const canAct=u=>!u.oubli&&!u.acted&&(!u.moved||targetsFrom(u,u.x,u.y,true).length||(u.k&&u.cd===0)||canFound(u));
 async function act(fn){busy=true;closeInvoc();updatePanel();try{await fn()}catch(e){console.error(e)}busy=false;mode=null;powTiles=null;if(sel&&(sel.oubli||!G.units.includes(sel)))sel=null;
  if(sel&&sel.team===ME&&sel.acted&&!G.over){const nx=live().find(u=>u.team===ME&&u.k&&canAct(u));if(nx){sel=nx;panTo(nx.x,nx.y)}}updatePanel()}
-function select(u){sel=u;selF=null;mode=null;powTiles=null;closeInvoc();S_("select");updatePanel()}
+// sur téléphone, la mini-carte se décale sous le cadre d'aide s'ils se chevauchent
+function placeMini(){const mi=document.querySelector("#partie .mini"),co=$("conseil");if(!mi)return;mi.style.top="";if(!co.innerHTML)return;const a=co.getBoundingClientRect(),b=mi.getBoundingClientRect(),pr=$("partie").getBoundingClientRect();
+ if(a.width&&a.right>b.left&&a.left<b.right&&a.bottom+4>b.top)mi.style.top=(a.bottom-pr.top+6)+"px"}
+function majConseil(){if(!G)return;
+ OBJ=objectif();const hc=hint();const gs=goalState();$("conseil").innerHTML=(gs?`<span class="mis"><b>Mission</b> · ${gs.txt} <i>(${gs.prog})</i></span>`:"")+(OBJ?`<span class="obj" role="button" tabindex="0"><b>Objectif</b> · ${OBJ.t}</span>`:"")+(hc&&(!OBJ||!hc.includes("Fin du tour")||!OBJ.t.includes("Fin du tour"))?`<span class="hc">${hc}</span>`:"")+(infoCase&&inB(...infoCase)&&tileSeenOrExpl(...infoCase)?`<span class="ter-l">${terTxt(...infoCase)}</span>`:sel&&sel.reach&&sel.team===ME&&!mode?`<span class="leg"><i class="c1"></i>1 <i class="c2"></i>lent (2) <i class="c3"></i>s'arrête <i class="c4"></i>bloqué</span>`:"");
+ const ob=$("conseil").querySelector(".obj");if(ob)ob.onclick=()=>{if(!OBJ)return;if(OBJ.u&&!locked())select(OBJ.u);if(OBJ.foyer&&!locked())selectFoyer(ME);if(OBJ.x!=null)panTo(OBJ.x,OBJ.y)};
+ placeMini();
+}
+function select(u){sel=u;selF=null;infoCase=null;mode=null;powTiles=null;closeInvoc();S_("select");updatePanel()}
 function onTile(tx,ty){if(!G||!inB(tx,ty))return;
  const unitOn=(x,y)=>G.units.find(u=>!u.oubli&&u.x===x&&u.y===y&&seen(u)),foyVis=(x,y)=>{const f=foyerAt(x,y);return f&&(f===ME||!fogOn||explored[y][x])?f:null};
  if(!unitOn(tx,ty)&&!foyVis(tx,ty)&&inB(tx,ty+1)&&foyVis(tx,ty+1)&&!(sel&&sel.reach&&sel.reach.dest.has(key(tx,ty))))ty++;
@@ -630,7 +646,7 @@ function onTile(tx,ty){if(!G||!inB(tx,ty))return;
  if(uAt){select(uAt);return}
  const f=foyerAt(tx,ty);if(f&&(f===ME||!fogOn||explored[ty][tx])){selectFoyer(f);return}
  const a=altarAt(tx,ty);if(a){sel=null;selF=null;log((a.v>1?"Grand autel. ":"")+(a.team===ME?`Cet autel est à toi : +${a.v} Ferveur à chaque tour.`:a.team?"Autel adverse : finis un tour dessus pour le reprendre.":`Autel libre : finis ton tour dessus avec une unité pour le prendre (+${a.v} Ferveur par tour).`));updatePanel();return}
- sel=null;selF=null;updatePanel()}
+ sel=null;selF=null;infoCase=[tx,ty];updatePanel()}
 function selectFoyer(f){sel=null;selF=f;mode=null;foyerPlus=false;S_("select");const fo=G.teams[f].foyer;panTo(fo.x,fo.y);updatePanel()}
 function btn(txt,cls,fn,dis,icn,sub){const e=document.createElement("button");e.type="button";e.className="btn2 "+(cls||"t-k");if(icn)e.appendChild(ico(icn));
  const s=document.createElement("span");s.textContent=txt;e.appendChild(s);if(sub){const m=document.createElement("small");m.textContent=sub;e.appendChild(m)}
@@ -734,8 +750,7 @@ function updatePanel(){if(!G)return;const me=G.teams[ME],foe=G.teams[FOE()],my=G
   if(live().some(u=>u.team===ME&&canAct(u)))btn("Unité suivante","t-o",nextUnit,busy,"Chemin")}
  if(my&&!me.recit&&foe.fer-me.fer>=6)btn("Dernier récit","t-o",()=>{recit(ME);updatePanel()},busy,"Conte","1 fois");
  const fin=$("bFin");fin.disabled=!my||busy;fin.classList.toggle("pret",my&&!busy&&!live().some(u=>u.team===ME&&canAct(u))&&!(me.roster.length&&me.off>=invokeCost(ME)));
- OBJ=objectif();const hc=hint();const gs=goalState();$("conseil").innerHTML=(gs?`<span class="mis"><b>Mission</b> · ${gs.txt} <i>(${gs.prog})</i></span>`:"")+(OBJ?`<span class="obj" role="button" tabindex="0"><b>Objectif</b> · ${OBJ.t}</span>`:"")+(hc&&(!OBJ||!hc.includes("Fin du tour")||!OBJ.t.includes("Fin du tour"))?`<span class="hc">${hc}</span>`:"");
- const ob=$("conseil").querySelector(".obj");if(ob)ob.onclick=()=>{if(!OBJ)return;if(OBJ.u&&!locked())select(OBJ.u);if(OBJ.foyer&&!locked())selectFoyer(ME);if(OBJ.x!=null)panTo(OBJ.x,OBJ.y)};
+ majConseil();
  requestAnimationFrame(()=>{const b=$("bas");if(b)$("partie").style.setProperty("--basH",(b.offsetHeight+14)+"px")})}
 $("bFin").addEventListener("click",()=>{if(locked())return;const fin=()=>{if(locked())return;sel=null;selF=null;mode=null;closeInvoc();endTurn(ME)};
  const n=live().filter(u=>u.team===ME&&canAct(u)).length;if(REG.confirmFin&&n)demander(`${n===1?"Une unité peut":n+" unités peuvent"} encore agir. Finir le tour quand même ?`,fin,"Finir le tour");else fin()});
@@ -863,7 +878,7 @@ function frameBody(t){
  ctx.setTransform(zoom,0,0,zoom,0,0);ctx.imageSmoothingEnabled=false;ctx.clearRect(0,0,cv.width/zoom,cv.height/zoom);
  const vw=(BVW/zoom)*T,vh=(BVH/zoom)*T;ctx.drawImage(base,cam.x,cam.y,vw,vh,0,0,vw,vh);
  const ox=-cam.x,oy=-cam.y,x0=Math.floor(cam.x/T),y0=Math.floor(cam.y/T),x1=Math.min(W-1,x0+Math.ceil(BVW/zoom)+1),y1=Math.min(H-1,y0+Math.ceil(BVH/zoom)+1);
- for(let y=y0;y<=y1;y++)for(let x=x0;x<=x1;x++){const c=map[y][x];if(!["deep","water","river"].includes(c.t))continue;
+ for(let y=y0;y<=y1;y++)for(let x=x0;x<=x1;x++){const c=map[y][x];if(c.t==="river"){for(let k=0;k<3;k++){const ph=(t/380+hash(x,y,k))%1;ctx.fillStyle="rgba(220,240,255,"+(.75*Math.sin(Math.PI*ph))+")";ctx.fillRect(x*T+ox+Math.floor(hash(x,y,k+3)*24),y*T+oy+Math.floor(ph*30),6,1)}continue}if(!["deep","water"].includes(c.t))continue;
   for(let k=0;k<4;k++){const ph=(t/700+hash(x,y,k))%1;ctx.fillStyle=ph<.5?P.foam:P.shallow;ctx.fillRect(x*T+ox+Math.floor(hash(x,y,k+3)*27),y*T+oy+Math.floor(ph*30),4,1)}}
  // villages et Foyers
  for(const v of villages){hutAt(v.x*T+ox+1,v.y*T+oy+12,v.team);hutAt(v.x*T+ox+15,v.y*T+oy+4,null)}
@@ -888,7 +903,13 @@ function frameBody(t){
   if((mode==="pow"||mode==="powself"||mode==="defr")&&powTiles){const hv=hover&&mode==="pow"&&powTiles.some(([x,y])=>x===hover[0]&&y===hover[1])?hover:null;
    if(hv){let ts=[hv];if(sel.k==="shango"||sel.k==="tano"){const[dx,dy]=dirOf(sel,hv);ts=[1,2,3].map(i=>[sel.x+dx*i,sel.y+dy*i])}for(const[x,y]of ts){ctx.fillStyle="rgba(240,138,60,.45)";ctx.fillRect(x*T+ox,y*T+oy,T,T)}}
    for(const[x,y]of powTiles){ctx.fillStyle="rgba(242,193,78,"+(.28+.1*Math.sin(t/180))+")";ctx.fillRect(x*T+ox,y*T+oy,T,T);ctx.strokeStyle="rgba(242,193,78,.9)";ctx.lineWidth=1;ctx.strokeRect(x*T+ox+1.5,y*T+oy+1.5,T-3,T-3)}}
-  else{if(sel.reach)for(const k of sel.reach.dest){const[x,y]=k.split(",").map(Number);ctx.fillStyle="rgba(244,236,216,"+(.14+.05*Math.sin(t/250))+")";ctx.fillRect(x*T+ox+2,y*T+oy+2,T-4,T-4);ctx.strokeStyle="rgba(244,236,216,.35)";ctx.lineWidth=1;ctx.strokeRect(x*T+ox+2.5,y*T+oy+2.5,T-5,T-5)}
+  else{if(sel.reach){const R=sel.reach,pu=.05*Math.sin(t/250);
+    if(!R.bloq){R.bloq=[];const dep=depOf(sel),vu=new Set();for(const k of [...R.dest,key(sel.x,sel.y)]){const[x,y]=k.split(",").map(Number);for(const[dx,dy]of D4){const X=x+dx,Y=y+dy,kk=key(X,Y);if(vu.has(kk)||!inB(X,Y))continue;vu.add(kk);
+     const tt=map[Y][X].t;if(["mount","water","deep"].includes(tt)&&bloqueU(sel,X,Y)&&Math.abs(X-sel.x)+Math.abs(Y-sel.y)<=dep&&tileSeenOrExpl(X,Y))R.bloq.push([X,Y])}}}
+    for(const[x,y]of R.bloq){ctx.fillStyle="rgba(214,64,52,"+(.2+pu)+")";ctx.fillRect(x*T+ox+2,y*T+oy+2,T-4,T-4);ctx.strokeStyle="rgba(255,110,90,.55)";ctx.lineWidth=1;ctx.setLineDash([3,3]);ctx.strokeRect(x*T+ox+2.5,y*T+oy+2.5,T-5,T-5);ctx.setLineDash([])}
+    for(const k of R.dest){const[x,y]=k.split(",").map(Number);const stop=arreteSur(sel,x,y),lent=coutCase(sel,x,y)>1;
+     const c=stop?"90,160,235":lent?"255,150,40":"244,236,216";ctx.fillStyle="rgba("+c+","+((stop||lent?.3:.14)+pu)+")";ctx.fillRect(x*T+ox+2,y*T+oy+2,T-4,T-4);ctx.strokeStyle="rgba("+c+","+(stop||lent?.7:.35)+")";ctx.lineWidth=1;ctx.strokeRect(x*T+ox+2.5,y*T+oy+2.5,T-5,T-5);
+     if(stop){ctx.fillStyle="rgba(255,255,255,.85)";ctx.fillRect(x*T+ox+11,y*T+oy+15,10,3)}else if(lent){ctx.fillStyle="#2a1a0a";ctx.fillRect(x*T+ox+20,y*T+oy+23,9,5);ctx.fillStyle="#ffc25a";ctx.fillRect(x*T+ox+21,y*T+oy+24,3,3);ctx.fillRect(x*T+ox+25,y*T+oy+24,3,3)}}}
    if(!sel.acted)for(const tg of targetsFrom(sel,sel.x,sel.y,true)){ctx.fillStyle="rgba(212,85,58,"+(.3+.12*Math.sin(t/160))+")";ctx.fillRect(tg.x*T+ox,tg.y*T+oy,T,T);ctx.strokeStyle="rgba(255,140,110,.9)";ctx.lineWidth=2;ctx.strokeRect(tg.x*T+ox+1,tg.y*T+oy+1,T-2,T-2)}}}
  // soldats qui tombent : basculent en arrière puis s'effacent
  for(let i=DYING.length-1;i>=0;i--){const d=DYING[i],e=t-d.t,R=SOLD_AN[d.team];if(e>1100||e<-50||!R){DYING.splice(i,1);continue}let f=R[0][0];if(d.face<0)f=flipped(f);const X=Math.round(d.px*T+ox),Y=Math.round(d.py*T+oy),k=Math.min(1,e/380);
