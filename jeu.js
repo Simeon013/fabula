@@ -21,7 +21,7 @@ const base=document.createElement("canvas");base.width=W*T;base.height=H*T;const
 function setTaille(k){TAILLE=TAILLES[k]?k:"petite";const t=TAILLES[TAILLE];W=t.w;H=t.h;mini.width=W*M;mini.height=H*M;base.width=W*T;base.height=H*T;if(typeof dcache!=="undefined")dcache.clear();if(typeof resize==="function")resize()}
 const REDUIT_OS=matchMedia("(prefers-reduced-motion: reduce)").matches;
 // ---------- paramètres du joueur ----------
-const REG0={vitesse:1,confirmFin:true,reduit:false,vol:80,taille:"petite"};
+const REG0={vitesse:1,confirmFin:true,reduit:false,vol:80,musique:70,taille:"petite"};
 const REG=Object.assign({},REG0);try{Object.assign(REG,JSON.parse(localStorage.getItem("fabula-reglages"))||{})}catch(e){}
 let reduce=REDUIT_OS||REG.reduit;document.body.classList.toggle("reduit",reduce);
 const D4=[[1,0],[-1,0],[0,1],[0,-1]],D8=[[1,0],[-1,0],[0,1],[0,-1],[1,1],[-1,1],[1,-1],[-1,-1]];
@@ -420,7 +420,7 @@ function finEcran(t){const box=$("finBox");box.classList.toggle("perdu",!DUO()&&
  if(ILLUS.has(best.h)){const im=new Image();im.src=`img/legendes/${best.h}.webp`;im.alt="";fig.appendChild(im)}else fig.appendChild(portrait(best.h,72,eq));
  const pl=(n,a,b)=>n+" "+(n>1?b:a),bits=[];if(e.dmg)bits.push(pl(e.dmg,"dégât","dégâts"));if(e.aut)bits.push(pl(e.aut,"autel pris","autels pris"));if(e.ko)bits.push(pl(e.ko,"Légende oubliée","Légendes oubliées"));
  const tx=document.createElement("div");tx.className="mvp-t";tx.innerHTML=`<small>Légende du match</small><b>${h.name}</b><span>${bits.join(" · ")}</span>`;mv.append(fig,tx)}
-function gameOver(t,why,delai=1100){if(G.over)return;G.over={win:t,why};clearSave();mode=null;setTimeout(()=>{$("finT").textContent=DUO()?(t?NOMJ[t]+" gagne !":"Égalité"):t===ME?"Victoire !":t?"Défaite":"Égalité";$("finP").textContent=why;
+function gameOver(t,why,delai=1100){if(G.over)return;G.over={win:t,why};if(window.MUSIC)MUSIC.stop();clearSave();mode=null;setTimeout(()=>{$("finT").textContent=DUO()?(t?NOMJ[t]+" gagne !":"Égalité"):t===ME?"Victoire !":t?"Défaite":"Égalité";$("finP").textContent=why;
  finEcran(t);
  const rl=$("relais");if(rl)rl.hidden=true;
  if(G.opts.mission)campFin(t===ME);else{$("rejouer").textContent="Rejouer";$("finCamp").hidden=true}
@@ -629,6 +629,9 @@ const dcache=new Map();
 // guides des premières parties (3 premières parties rapides, et toujours dans les missions)
 function guide(){if(!G)return false;if(G.opts.mission)return true;let n=0;try{n=+localStorage.getItem("fabula-nparties")||0}catch(e){}return n<=3}
 // ennemis visibles qui pourront attaquer le Foyer au prochain tour
+// tension de la musique : Foyer menacé, fin de partie proche, Ferveur près du but
+function musiqueTension(){if(!window.MUSIC||!G)return;if(G.over){MUSIC.tension(0);return}const fs=[G.teams.af.fer,G.teams.ak.fer];let x=0;
+ try{if(menaces(ME).length)x=1}catch(e){}if(x<1&&(G.turn>=MAXT-2||Math.max(...fs)>=WIN*.75))x=.6;if(x<.6&&G.turn>=4&&live().some(u=>u.team!==ME&&seen(u)&&live().some(v=>v.team===ME&&cheb(u,v)<=2)))x=.35;MUSIC.tension(x)}
 function menaces(tm,foes){const f=G.teams[tm].foyer,d=distMap(f.x,f.y);return (foes||live().filter(v=>v.team!==tm&&inB(v.x,v.y)&&seen(v))).filter(v=>inB(v.x,v.y)&&d[v.y][v.x]<=depOf(v)+rangeOf(v)).sort((a,c)=>d[a.y][a.x]-d[c.y][c.x])}
 function chemin(u,x,y){const d=distMap(x,y),out=[];let cx=u.x,cy=u.y;for(let i=0;i<40&&d[cy][cx]>0;i++){let b=null;for(const[dx,dy]of D4){const nx=cx+dx,ny=cy+dy;if(inB(nx,ny)&&d[ny][nx]<d[cy][cx]&&(!b||d[ny][nx]<d[b[1]][b[0]]))b=[nx,ny]}if(!b)break;cx=b[0];cy=b[1];out.push(b)}return out}
 function distMap(x,y){const k=key(x,y);if(dcache.has(k))return dcache.get(k);const d=[...Array(H)].map(()=>Array(W).fill(99)),q=[[x,y]];d[y][x]=0;
@@ -789,7 +792,7 @@ function statLine(u){const s=document.createElement("span");s.className="st";
  const add=(icn,txt,title)=>{const e=document.createElement("span");e.title=title;e.appendChild(ico(icn));e.appendChild(document.createTextNode(txt));s.appendChild(e)};
  add("Points de vie",`${u.pv}/${u.max}${u.shield?" +"+u.shield.v:""}`,"Points de vie");add("Coup",String(atqOf(u)),"Attaque");add("Chemin",String(depOf(u)),"Déplacement");
  if(rangeOf(u)>1)add("Vision","portée "+rangeOf(u),"Attaque à distance");return s}
-function updatePanel(){if(!G)return;const me=G.teams[ME],foe=G.teams[FOE()],my=G.cur===ME&&!G.over;
+function updatePanel(){if(!G)return;musiqueTension();const me=G.teams[ME],foe=G.teams[FOE()],my=G.cur===ME&&!G.over;
  // ressources et tour
  const inc=3+me.foyer.lvl+2*villages.filter(v=>v.team===ME).length;$("off").textContent=me.off;$("offp").textContent="+"+inc+"/tour";
  $("fer").textContent=me.fer;$("ferMax").textContent=WIN>=99?"":" /"+WIN;$("ferp").textContent=ferOf(ME)?"+"+ferOf(ME)+"/tour":"";const WB=WIN>=99?30:WIN;$("barA").style.width=Math.min(100,me.fer/WB*100)+"%";$("barE").style.width=Math.min(100,foe.fer/WB*100)+"%";
@@ -1113,7 +1116,7 @@ function drawLogo(c){const txt="FABULA",gap=1,pad=4;let w=pad*2;for(const ch of 
  for(const[a,b2,yy]of mask)if(yy===0&&!set.has(a+","+(b2-1)))px("#ffffff",a,b2)}
 drawLogo($("logo"));
 paintIco($("icOff"),"Offrandes");paintIco($("icFer"),"Ferveur");paintIco($("icAut"),"Autel");paintIco($("icMenu"),"Réglages");document.querySelectorAll("canvas[data-ic]").forEach(c=>paintIco(c,c.dataset.ic));
-const show=id=>{for(const s of ["titre","equipe","partie","campagne","veillee","sagas"])$(s).hidden=s!==id;if(id==="partie")resize();if(id==="titre")titreMaj()};
+const show=id=>{for(const s of ["titre","equipe","partie","campagne","veillee","sagas"])$(s).hidden=s!==id;if(window.MUSIC)MUSIC.play(id==="partie"?"partie":"titre");if(id==="partie")resize();if(id==="titre")titreMaj()};
 let DIFF="normal";try{DIFF=localStorage.getItem("fabula-diff")||"normal"}catch(e){}
 const DIFFS={facile:"Facile",normal:"Normale",difficile:"Difficile"};
 function titreMaj(){const d=loadSave(),b=$("bReprendre");b.hidden=!d;if(d){const m=d.G.opts.mission&&MISSIONS.find(m=>m.id===d.G.opts.mission);$("bReprendre").querySelector("small").textContent=(m?m.titre:d.G.opts.duo?"2 joueurs":"Partie rapide")+` · tour ${d.G.turn}`}
@@ -1128,15 +1131,16 @@ for(const id of ["eqDiff","camDiff"])$(id).addEventListener("click",()=>{const L
 const menuJ=on=>{$("gMain").hidden=on;$("gJouer").hidden=!on;S_("select");setTimeout(()=>$(on?"bCamp":"bMenuJouer").focus(),20)};
 $("bMenuJouer").addEventListener("click",()=>menuJ(true));$("bJRetour").addEventListener("click",()=>menuJ(false));
 // ---------- écran Paramètres ----------
-function regSave(){try{localStorage.setItem("fabula-reglages",JSON.stringify(REG))}catch(e){}reduce=REDUIT_OS||REG.reduit;document.body.classList.toggle("reduit",reduce);if(window.SFX&&SFX.setVol)SFX.setVol(REG.vol/100)}
+function regSave(){try{localStorage.setItem("fabula-reglages",JSON.stringify(REG))}catch(e){}reduce=REDUIT_OS||REG.reduit;document.body.classList.toggle("reduit",reduce);if(window.SFX&&SFX.setVol)SFX.setVol(REG.vol/100);if(window.MUSIC)MUSIC.setVol(REG.musique/100)}
 function regOuvrir(){$("reglages").hidden=false;regRender();S_("select")}
 function regRender(){const c=$("regCorps");c.innerHTML="";const el=(t,a={},...k)=>{const e=document.createElement(t);for(const[x,v]of Object.entries(a))e[x]=v;for(const q of k)if(q!=null)e.append(q);return e};
  const seg=(opts,val,set)=>{const d=el("div",{className:"seg"});for(const[v,l]of opts){const b=el("button",{type:"button",textContent:l});b.setAttribute("aria-pressed",String(v===val));b.onclick=()=>{set(v);S_("select");regRender()};d.append(b)}return d};
  const ligne=(lab,sub,ctl)=>el("div",{className:"reg-l"},el("span",{},lab,sub?el("small",{textContent:sub}):null),ctl);
  const son=!window.SFX||SFX.on;
- c.append(el("h3",{textContent:"Son"}),ligne("Effets sonores",null,seg([[true,"Activés"],[false,"Coupés"]],son,v=>{if(window.SFX)SFX.on=v;sonTxt()})));
- const rg=el("input",{type:"range",min:0,max:100,step:5,value:REG.vol});rg.setAttribute("aria-label","Volume");rg.oninput=()=>{REG.vol=+rg.value;regSave()};rg.onchange=()=>S_("select");
- c.append(ligne("Volume",null,rg));
+ c.append(el("h3",{textContent:"Son"}),ligne("Son du jeu","Musique et effets",seg([[true,"Activé"],[false,"Coupé"]],son,v=>{if(window.SFX)SFX.on=v;sonTxt()})));
+ const rg=el("input",{type:"range",min:0,max:100,step:5,value:REG.vol});rg.setAttribute("aria-label","Volume des effets");rg.oninput=()=>{REG.vol=+rg.value;regSave()};rg.onchange=()=>S_("select");
+ const rm=el("input",{type:"range",min:0,max:100,step:5,value:REG.musique});rm.setAttribute("aria-label","Volume de la musique");rm.oninput=()=>{REG.musique=+rm.value;regSave()};
+ c.append(ligne("Musique",null,rm),ligne("Effets",null,rg));
  c.append(el("h3",{textContent:"Partie"}),
   ligne("Difficulté par défaut","Modifiable au lancement de chaque partie",seg(Object.entries(DIFFS),diffDef(),v=>{try{localStorage.setItem("fabula-diff",v)}catch(e){}DIFF=v;cloud()})),
   ligne("Taille de carte par défaut","Petite ~20 min · Moyenne ~30 min · Grande ~40 min",seg(Object.entries(TAILLES).map(([k,t])=>[k,t.nom]),REG.taille,v=>{REG.taille=v;regSave()})),
@@ -1155,7 +1159,7 @@ $("reglages").addEventListener("click",e=>{if(e.target.id==="reglages")$("reglag
 window.addEventListener("fabula-compte",()=>{if(!$("reglages").hidden)regRender()});
 addEventListener("keydown",e=>{if(e.key==="Escape"){if(!$("demande").hidden)$("demande").hidden=true;else if(!$("reglages").hidden)$("reglages").hidden=true}});
 window.addEventListener("fabula-synchro",()=>{try{DIFF=localStorage.getItem("fabula-diff")||DIFF}catch(e){}titreMaj();if(!$("sagas").hidden)renderSagas()});
-const sonTxt=()=>{const on=!window.SFX||SFX.on;$("mSon").textContent=on?"Son : activé":"Son : coupé"};sonTxt();
+const sonTxt=()=>{if(window.MUSIC)MUSIC.maj();const on=!window.SFX||SFX.on;$("mSon").textContent=on?"Son : activé":"Son : coupé"};sonTxt();
 $("mSon").addEventListener("click",()=>{if(window.SFX)SFX.toggle();sonTxt()});
 let DUOP=false;function equipe(duo){DUOP=duo;DIFF=diffDef();diffMaj();TCH=TAILLES[REG.taille]?REG.taille:"petite";tailleMaj();$("eqDiff").hidden=duo;const q=s=>document.querySelector("#equipe "+s);
  q("h2").textContent=duo?"Joueur vert : choisis tes 5 Légendes":"Choisis tes 5 Légendes";
@@ -1356,5 +1360,5 @@ titreMaj();
 {let on=false;try{const q=new URLSearchParams(location.search);if(q.has("dev"))localStorage.setItem("fabula-dev",q.get("dev")==="0"?"0":"1");on=localStorage.getItem("fabula-dev")==="1"}catch(e){}
  const load=()=>{if(window.__devOn)return;window.__devOn=true;const sc=document.createElement("script");sc.src="dev.js";document.body.appendChild(sc)};if(on)load();
  let taps=0,tt=0;$("logo").addEventListener("click",()=>{clearTimeout(tt);tt=setTimeout(()=>taps=0,1500);if(++taps>=7){taps=0;try{localStorage.setItem("fabula-dev","1")}catch(e){}load()}})}
-requestAnimationFrame(frame);
+requestAnimationFrame(frame);if(window.MUSIC&&!$("titre").hidden)MUSIC.play("titre");
 })();
