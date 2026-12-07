@@ -1,0 +1,65 @@
+# Portraits de face des Légendes
+
+Deux sources d'images (décision de l'étape 3) :
+
+- **Petits portraits pixel** (écran de choix, panneau d'unité, liste des fiches) : la vue de face (« south ») d'un personnage PixelLab, découpée en buste par le jeu. Fichier : `img/faces/<clé>.png` (64×64, fond transparent).
+- **Grandes illustrations** (fiche de chaque Légende) : Hugging Face, Z-Image Turbo, gratuit (quota ZeroGPU : environ 8 images par jour). Fichier : `img/legendes/<clé>.webp`, recadré en 480×640.
+
+Quand un fichier manque, le jeu garde l'ancien portrait et la fiche affiche « Illustration à venir ».
+
+Pour ajouter une Légende : déposer les fichiers, puis ajouter sa clé à la liste de `FACES` (boucle de chargement) ou à `ILLUS` en haut de `jeu.js`.
+
+## État
+
+| Légende | Vue de face PixelLab | Illustration |
+|---|---|---|
+| Shango | à créer | ✅ |
+| Ogun | à créer | ✅ |
+| Oshun | à créer | ✅ |
+| Oya | ✅ | ✅ |
+| Yemoja | ✅ | ✅ |
+| Èṣù | ✅ | ✅ |
+| Ochosi | ✅ | ✅ |
+| Tano | à créer | ✅ |
+| Yaa Asantewaa | à créer | à faire |
+| Sasabonsam | à créer | à faire |
+| Anansi | à créer | à faire |
+| Asase Yaa | à créer | à faire |
+
+## Créer un personnage sur PixelLab
+
+Sur pixellab.ai, « Create character », mêmes réglages que pour Oya : taille 64, modèle « mannequin », vue de côté (side), 8 directions. Coût : 2 générations par personnage. Il suffit de créer le personnage : Claude récupère ensuite la vue de face depuis ton compte, sans coût. Les animations ne sont pas nécessaires pour les portraits.
+
+Copier-coller une description par personnage :
+
+**Shango**
+> Shango, powerful Yoruba god of thunder and lightning, dark brown skin, strong bearded king, red and white beaded crown, red and white bead necklaces, red cloth over one shoulder, bare feet. Exactly ONE object: a wooden thunder axe held in his right hand, head of the axe up. His left hand is empty. No other weapon. Heroic pixel art, warm palette.
+
+**Ogun**
+> Ogun, Yoruba god of iron and the forge, dark brown skin, broad muscular blacksmith warrior, short beard, green palm-frond fringe on his shoulders, iron chain necklace, leather strap across the chest, dark wrap trousers, bare feet. Exactly ONE object: a heavy iron machete held in his right hand, blade down. His left hand is empty. No other weapon. Heroic pixel art, warm palette.
+
+**Oshun**
+> Oshun, Yoruba goddess of the river and of love, dark brown skin, graceful young woman, golden yellow wrap dress, golden head wrap, many thin gold bracelets, amber bead necklaces, bare feet. Exactly ONE object: a small round golden hand mirror held in her right hand. Her left hand is empty. No weapon. Heroic pixel art, warm palette.
+
+**Tano**
+> Tano, Akan god of the Tano river, dark brown skin, strong young warrior god, crown of green river reeds with white cowrie shells, blue and white kente cloth over one shoulder, gold armlets, bare feet. Exactly ONE object: a short spear held upright in his right hand. His left hand is empty. No shield, no other weapon. Heroic pixel art, warm palette.
+
+**Yaa Asantewaa**
+> Yaa Asantewaa, Ashanti queen mother and war leader, dark brown skin, mature determined woman, gold and red kente cloth wrapped as a dress, gold headband, heavy gold necklaces and bracelets, sandals. Exactly ONE object: a short curved sword held in her right hand, blade down. Her left hand is empty. No gun, no shield. Heroic pixel art, warm palette.
+
+**Sasabonsam**
+> Sasabonsam, monster of the Akan forest folklore, tall thin creature with very long legs ending in hooked feet, dark green-black leathery skin, red glowing eyes, small horns, ragged bat-like wings folded on its back, long clawed hands, hunched pose. No clothes, no weapon. Creature, not human. Heroic pixel art, warm palette.
+
+**Anansi**
+> Anansi, the clever spider storyteller of Akan folklore, shown as a slender African man, dark brown skin, sly smile, purple and gold kente cloth, small gold spider pendant, four thin extra spider legs rising from his back behind the shoulders, bare feet. Exactly ONE object: a thin walking stick held in his right hand. His left hand is empty. No weapon. Heroic pixel art, warm palette.
+
+**Asase Yaa**
+> Asase Yaa, Akan goddess of the Earth and fertility, dark brown skin, strong motherly woman, green and ochre cloth wrapped as a dress with leaf patterns, head wrap with small leaves, wooden bead necklaces, bare feet. Exactly ONE object: a carved wooden staff topped with green leaves, held in her right hand. Her left hand is empty. No weapon. Heroic pixel art, warm palette.
+
+## Illustrations Hugging Face
+
+Modèle de prompt (format 864×1152, puis recadrage) :
+
+> Digital painting filling the entire canvas edge to edge, no frame, no border, no text. Front-facing bust portrait of *[Légende, description reprise du personnage]*, *[décor lié au mythe]* behind *[him/her]*, warm ember and gold rim light, rich painterly brushwork, stylized game character art, centered, head and shoulders
+
+Le modèle ajoute parfois un cadre ou une marge blanche malgré le prompt : on recadre à la main avant l'export en 480×640.

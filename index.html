@@ -288,6 +288,25 @@ body.reduit #logo{animation:none}
 .regbox>.btn2{justify-self:end;min-width:0}
 .dembox{width:min(420px,100%);text-align:center}.dem-b{display:flex;gap:8px;justify-content:center;flex-wrap:wrap}.dem-b .btn2{min-width:0;flex:1 1 140px}
 .eq-diff{min-width:0!important}
+
+.codex-box{width:min(820px,100%)}
+.cx-liste h3{margin:6px 0 4px;font-size:1rem;color:#f2d27a}
+.cx-grille{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:8px}
+.cx-grille button{display:grid;justify-items:center;gap:4px;padding:6px 4px;background:#2a201b;border:2px solid #0d0907;color:inherit;font:inherit;cursor:pointer}
+.cx-grille button:hover,.cx-grille button:focus-visible{border-color:#f08a3c}
+.cx-grille b{font-size:.85rem}
+.cx-fiche{display:grid;grid-template-columns:minmax(0,240px) 1fr;gap:16px;align-items:start}
+.cx-ill{position:relative;aspect-ratio:3/4;background:#14100e;border:3px solid #0d0907;outline:2px solid #f08a3c55;display:grid;place-items:center;overflow:hidden}
+.cx-ill img{width:100%;height:100%;object-fit:cover;display:block}
+.cx-ill canvas{width:70%!important;height:auto!important}
+.cx-ill small{position:absolute;bottom:6px;left:0;right:0;text-align:center;opacity:.7;font-size:.75rem}
+.cx-txt p{margin:0 0 8px;line-height:1.35}
+.cx-stats{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0 10px}
+.cx-stats span{background:#2a201b;border:2px solid #0d0907;padding:2px 8px;font-size:.85rem}
+.cx-orig{opacity:.8;font-size:.9rem}
+.cx-bas{display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap}
+#pickInfo .lien{background:none;border:0;color:#f08a3c;font:inherit;text-decoration:underline;cursor:pointer;padding:0}
+@media (max-width:560px){.cx-fiche{grid-template-columns:1fr}.cx-ill{width:min(220px,70%);justify-self:center}}
 </style>
 </head>
 <body>
@@ -300,6 +319,7 @@ body.reduit #logo{animation:none}
     <button type="button" class="btn2 t-a big" id="bReprendre" hidden>Reprendre<small></small></button>
     <button type="button" class="btn2 t-a big" id="bMenuJouer">Jouer</button>
     <button type="button" class="btn2 t-k" id="bRegl">Paramètres</button>
+    <button type="button" class="btn2 t-k" id="bLegendes">Les Légendes</button>
     <button type="button" class="btn2 t-k" id="bAide1">Comment jouer</button>
    </div>
    <div class="grp" id="gJouer" hidden>
@@ -386,7 +406,12 @@ body.reduit #logo{animation:none}
   <button type="button" class="btn2 t-a" id="mReprendre">Reprendre</button>
   <button type="button" class="btn2 t-k" id="mSon">Son : activé</button>
   <button type="button" class="btn2 t-k" id="mAide">Comment jouer</button>
+  <button type="button" class="btn2 t-k" id="mLegendes">Les Légendes</button>
   <button type="button" class="btn2 t-k" id="mQuitter">Abandonner la partie</button></div></div></div>
+
+ <div id="codex" class="voile" hidden><div class="panel2 vbox codex-box"><h2 id="cxTitre">Les Légendes</h2>
+  <div id="cxListe" class="cx-liste"></div><div id="cxFiche" class="cx-fiche" hidden></div>
+  <div class="cx-bas"><button type="button" class="btn2 t-k" id="cxRetour" hidden>Toutes les Légendes</button><button type="button" class="btn2 t-a" id="cxFerme">Fermer</button></div></div></div>
 
  <div id="aide" class="voile" hidden><div class="panel2 vbox aide-box"><h2>Comment jouer</h2>
   <div class="etapes">
@@ -403,12 +428,12 @@ body.reduit #logo{animation:none}
  <div id="fin" class="voile" hidden><div class="panel2 vbox fin-box"><h2 id="finT">Victoire</h2><p id="finP"></p><div class="stats" id="finS"></div>
   <div style="display:flex;gap:8px;flex-wrap:wrap;justify-content:center"><button type="button" class="btn2 t-a" id="finCamp" hidden>Campagne</button><button type="button" class="btn2 t-k" id="rejouer">Rejouer</button><button type="button" class="btn2 t-k" id="finTitre">Écran titre</button></div></div></div>
 </div>
-<script src="v2.js?v=202612070159"></script>
-<script src="sfx.js?v=202612070159"></script>
+<script src="v2.js?v=202612070215"></script>
+<script src="sfx.js?v=202612070215"></script>
 <div id="reglages" class="voile" hidden><div class="panel2 vbox regbox" role="dialog" aria-labelledby="regT"><h2 id="regT">Paramètres</h2><div id="regCorps"></div><button type="button" class="btn2 t-a" id="regFermer">Fermer</button></div></div>
 <div id="demande" class="voile" hidden><div class="panel2 vbox dembox" role="alertdialog"><p id="demT"></p><div class="dem-b"><button type="button" class="btn2 t-k" id="demNon">Annuler</button><button type="button" class="btn2 t-a" id="demOui">Oui</button></div></div></div>
-<script src="titre.js?v=202612070159"></script>
-<script src="jeu.js?v=202612070159"></script>
-<script type="module" src="compte.js?v=202612070159"></script>
+<script src="titre.js?v=202612070215"></script>
+<script src="jeu.js?v=202612070215"></script>
+<script type="module" src="compte.js?v=202612070215"></script>
 </body>
 </html>

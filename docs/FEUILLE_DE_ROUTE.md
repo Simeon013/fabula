@@ -55,13 +55,20 @@ Décisions de l'étape :
 - ✅ Détail validé dans `docs/TERRAIN_V3.md` : la colline garde +1 vision pour tous ; répartition des facultés validée.
 - 🕒 Points d'intérêt (ruines, bois sacré…) : plus tard.
 
-## Étape 3 · Portraits des Légendes de face ⏳
+## Étape 3 · Portraits des Légendes de face 🔧
 
-- ⏳ Portraits pour l'écran de choix, le panneau et les gros plans de pouvoir (les sprites de profil restent sur la carte).
+- ✅ Petits portraits pixel de face (écran de choix, panneau d'unité, liste des fiches) : buste découpé dans la vue de face (« south ») des personnages PixelLab. Gratuit : la vue de face existe déjà pour chaque personnage créé. Fichiers : `img/faces/<clé>.png`.
+- ✅ Fiche de chaque Légende (bouton « Les Légendes » sur l'écran titre et dans le menu pause, lien « Voir la fiche » sur l'écran de choix) : grande illustration, origine, rôle, stats, pouvoir, passif, faculté de terrain.
+- ✅ Illustrations peintes (Hugging Face, Z-Image Turbo, gratuit, ~8 par jour) : `img/legendes/<clé>.webp` en 480×640. Faites : Shango, Ogun, Oshun, Oya, Yemoja, Èṣù, Ochosi, Tano.
+- ✅ Même Légende dans les deux camps : la copie du camp « étranger » (une Légende Orisha jouée par le camp akan, et inversement) change de palette, la peau et le cuir restent. Sprite sur la carte, portrait du panneau et de la barre d'unités.
+- ⏳ Illustrations restantes : Yaa Asantewaa, Sasabonsam, Anansi, Asase Yaa (quota Hugging Face du jour épuisé le 7 décembre).
+- ⏳ Personnages PixelLab à créer sur le site pour avoir leur vue de face : Shango, Ogun, Oshun (refaits) et les 5 Akan (2 générations chacun, 16 en tout). Leurs portraits restent l'ancien dessin en attendant.
 
 Décisions de l'étape :
-- ❓ Portraits illustrés (Hugging Face, gratuit) ou vue de face PixelLab (générations du jour), ou les deux.
-- ❓ Cadrage : buste de face, de trois quarts, en pied.
+- ✅ Les deux sources : PixelLab pour les petits portraits pixel, Hugging Face pour les grandes illustrations des fiches.
+- ✅ Cadrage : buste de face.
+- ✅ Affichage : écran de choix, panneau d'unité, fiches. Pas de gros plan de pouvoir pour l'instant.
+- ✅ Doublon : changement de couleur maintenant, vraies tenues alternatives plus tard en bonus.
 
 ## Étape 4 · Appli installable sur téléphone ⏳
 
@@ -107,5 +114,5 @@ Décisions de l'étape :
 - ⏳ Mettre à jour les fiches de la bible avec les valeurs des règles v2.
 - ⏳ Les Orishas gagnent ~58 % des parties IA contre IA en moyenne, et le premier joueur ~58 % aussi (mesures très variables d'un tournoi à l'autre : ±10 points sur 100 à 200 parties). À surveiller ; rééquilibrer si les vraies parties le confirment.
 - ⏳ L'IA n'utilise pas encore « Défricher » (Ogun).
-- ⏳ Même Légende dans les deux camps (2 joueurs, mode dev, plus tard en ligne) : l'adversaire doit avoir une autre couleur ou une autre tenue pour ne pas les confondre. À faire avec les portraits de face (étape 3) ; décision à prendre : simple changement de couleur ou vraie tenue alternative.
+- ✅ Même Légende dans les deux camps : changement de couleur fait (étape 3) ; tenues alternatives dessinées plus tard.
 - ⏳ Plus tard : un nom de domaine à toi à la place de github.io ; éventuellement des mentions légales.

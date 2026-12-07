@@ -98,10 +98,27 @@ function animFrame(u,H0,t){const key0=u.walking?"marche":(u.pose==="prep"||u.pos
  if(key0==="repos"){const q=ANIM[u.k].idle;i=q?q[Math.floor((t+u.id*170)/150)%q.length]:Math.floor((t+u.id*170)/140)%9}else if(key0==="marche")i=1+Math.floor(t/95)%8;
  else if(key0==="pouvoir")i=Math.floor(e/85)%9;else i=Math.min(8,Math.floor(e/(key0==="attaque"?92:70)));return L[i]}
 function flipped(f){if(!f._m){const c=document.createElement("canvas");c.width=f.width;c.height=f.height;const g=c.getContext("2d");g.translate(c.width,0);g.scale(-1,1);g.drawImage(f,0,0);c.footX=f.width-(f.footX||12);c.bottom=f.bottom;c.ok=true;f._m=c}return f._m}
-function portrait(k,size){const h=k?HEROES[k]:null,big=h&&h.big&&h.big.repos&&h.big.repos.ok?h.big.repos:null,S0=big?48:32;
- const c=document.createElement("canvas");c.width=c.height=S0;const g=c.getContext("2d");g.imageSmoothingEnabled=false;const tm=h?h.team:"af";
+// ---------- vues de face (PixelLab) et illustrations des fiches (Hugging Face) ----------
+const FACES={},ILLUS=new Set(["oya","yemoja","esu","ochosi","shango","ogun","oshun","tano"]);
+for(const k of ["oya","yemoja","esu","ochosi"]){const im=new Image();im.onload=()=>{const c=document.createElement("canvas");c.width=im.width;c.height=im.height;const g=c.getContext("2d");g.drawImage(im,0,0);
+ let d;try{d=g.getImageData(0,0,c.width,c.height).data}catch(e){d=null}let top=1;if(d)find:for(let y=0;y<c.height;y++)for(let x=0;x<c.width;x++)if(d[(y*c.width+x)*4+3]>40){top=y;break find}
+ im.top=top;FACES[k]=im;if(!$("equipe").hidden)renderPicks()};im.src=`img/faces/${k}.png`}
+// copie adverse d'une Légende déjà jouée en face : mêmes traits, autre palette (la peau ne bouge pas)
+const VAR=new WeakMap();
+function variante(f){if(!f||!f.width)return f;let v=VAR.get(f);if(v)return v;v=document.createElement("canvas");v.width=f.width;v.height=f.height;const g=v.getContext("2d");g.drawImage(f,0,0);
+ let im;try{im=g.getImageData(0,0,v.width,v.height)}catch(e){VAR.set(f,f);return f}const d=im.data;
+ for(let i=0;i<d.length;i+=4){if(!d[i+3])continue;const r=d[i]/255,gg=d[i+1]/255,b=d[i+2]/255,mx=Math.max(r,gg,b),mn=Math.min(r,gg,b),l=(mx+mn)/2,dd=mx-mn;if(dd<.08)continue;
+  const sa=dd/(1-Math.abs(2*l-1)||1);let hh=mx===r?((gg-b)/dd)%6:mx===gg?(b-r)/dd+2:(r-gg)/dd+4;hh*=60;if(hh<0)hh+=360;
+  if((hh>=4&&hh<=50)||((hh>=325||hh<4)&&sa<.56))continue; // peau, cuir, bois : tons bruns gardés
+  hh=(hh+150)%360;const C=(1-Math.abs(2*l-1))*sa,X=C*(1-Math.abs((hh/60)%2-1)),m=l-C/2;const q=[[C,X,0],[X,C,0],[0,C,X],[0,X,C],[X,0,C],[C,0,X]][Math.floor(hh/60)%6];
+  d[i]=(q[0]+m)*255;d[i+1]=(q[1]+m)*255;d[i+2]=(q[2]+m)*255}
+ g.putImageData(im,0,0);v.footX=f.footX;v.bottom=f.bottom;v.ok=true;VAR.set(f,v);return v}
+const estVariante=u=>{if(!u||!u.k||!G)return false;const nat=HEROES[u.k].team;return u.team!==nat&&G.units.some(v=>v!==u&&v.k===u.k&&v.team===nat)};
+function portrait(k,size,tm0,vari){const h=k?HEROES[k]:null,face=k&&FACES[k],big=h&&h.big&&h.big.repos&&h.big.repos.ok?h.big.repos:null,S0=face?34:big?48:32;
+ const c=document.createElement("canvas");c.width=c.height=S0;const g=c.getContext("2d");g.imageSmoothingEnabled=false;const tm=tm0||(h?h.team:"af");
  g.fillStyle=tm==="af"?"#14382c":"#3b1714";g.fillRect(0,0,S0,S0);g.fillStyle=tm==="af"?"#1d5a45":"#5e2219";for(let i=0;i<S0;i+=4)g.fillRect(i,0,2,S0);
  if(!h){const sp=soldierSprite("af",false,false),k0=S0/sp.height*1.05;g.drawImage(sp,Math.round((S0-sp.width*k0)/2),Math.round(S0*.04),Math.round(sp.width*k0),Math.round(sp.height*k0))}
+ else if(face){const src=vari?variante(face):face;g.drawImage(src,15,Math.max(0,face.top-3),34,34,0,1,34,34)}
  else if(big&&h.anim){const s=36,sx=Math.round(big.footX-s/2+2);g.drawImage(big,sx,8,s,s,0,2,S0,S0)}
  else if(big){const s=Math.round(big.width*.62),sx=Math.max(0,Math.min(big.width-s,Math.round(big.footX-s/2+4)));g.drawImage(big,sx,0,s,s,0,3,S0,S0)}
  else g.drawImage(h.sprite,0,4,24,22,-4,2,48,44);
@@ -701,7 +718,7 @@ function updatePanel(){if(!G)return;const me=G.teams[ME],foe=G.teams[FOE()],my=G
  if(canInv){const b=document.createElement("i");b.className="bd go";b.textContent="!";fb.appendChild(b)}
  fb.title="Ton Foyer : invoquer, recruter, renforcer";fb.addEventListener("click",()=>selectFoyer(ME));bar.appendChild(fb);
  for(const u of G.units.filter(u=>u.team===ME&&u.k)){const e=document.createElement("button");e.type="button";e.className="rb"+(u.oubli?" oub":"")+(!u.oubli&&my&&!canAct(u)?" done":"");e.setAttribute("aria-pressed",String(u===sel));
-  const p=portrait(u.k,52);p.className="p";e.appendChild(p);const hp=document.createElement("span");hp.className="hp";const hi=document.createElement("i");hi.style.width=(u.oubli?0:u.pv/u.max*100)+"%";hp.appendChild(hi);e.appendChild(hp);
+  const p=portrait(u.k,52,u.team,estVariante(u));p.className="p";e.appendChild(p);const hp=document.createElement("span");hp.className="hp";const hi=document.createElement("i");hi.style.width=(u.oubli?0:u.pv/u.max*100)+"%";hp.appendChild(hi);e.appendChild(hp);
   const s=document.createElement("span");s.textContent=HEROES[u.k].name;e.appendChild(s);
   const bd=document.createElement("i");bd.className="bd"+(!u.oubli&&!u.cd?" go":"");bd.textContent=u.oubli?"":u.cd?String(u.cd):"★";if(!u.oubli)e.appendChild(bd);
   if(u.oubli){const o=document.createElement("span");o.className="oubt";o.textContent=`↺ ${u.oubli}`;e.appendChild(o)}
@@ -713,7 +730,7 @@ function updatePanel(){if(!G)return;const me=G.teams[ME],foe=G.teams[FOE()],my=G
   e.addEventListener("click",()=>{const list=fr.length?fr:sold,i=(list.indexOf(sel)+1)%list.length;select(list[i]);centerOn(list[i].x,list[i].y)});bar.appendChild(e)}
  // fiche + actions
  const pan=$("fiche");pan.innerHTML="";$("btns").innerHTML="";
- if(sel&&!sel.oubli){const h=kit(sel),mine=sel.team===ME,pp=portrait(sel.k,64);pp.className="pp"+(mine?"":" ak");pan.appendChild(pp);
+ if(sel&&!sel.oubli){const h=kit(sel),mine=sel.team===ME,pp=portrait(sel.k,64,sel.team,estVariante(sel));pp.className="pp"+(mine?"":" ak");pan.appendChild(pp);
   const d=document.createElement("div");d.className="fi";const nm=document.createElement("b");nm.className="nm";nm.textContent=h.name;const tg=document.createElement("span");tg.className="tg"+(mine?"":" ak");tg.textContent=(mine?"à toi":"adversaire")+(sel.k?" · "+h.role:"");nm.appendChild(tg);d.appendChild(nm);
   d.appendChild(statLine(sel));const pw=document.createElement("span");pw.className="pw";
   pw.innerHTML=sel.k?`<b>${h.pow}</b>${sel.cd?` (dans ${sel.cd} tour${sel.cd>1?"s":""})`:""} : ${h.powText}`:"Soldat : peut fonder un village sur sa case (6 Offrandes).";d.appendChild(pw);if(sel.k&&TER[sel.k]){const tr=document.createElement("span");tr.className="pw ter";tr.innerHTML=`<b>${TER[sel.k][0]}</b> : ${TER[sel.k][1]}`;d.appendChild(tr)}pan.appendChild(d);
@@ -920,13 +937,13 @@ function frameBody(t){
   if(u.k){ctx.fillStyle="rgba(0,0,0,.3)";ctx.beginPath();ctx.ellipse(X+16,Y+28,10,3.5,0,0,7);ctx.fill();
    ctx.strokeStyle=P[u.team];ctx.lineWidth=1.5;ctx.beginPath();ctx.ellipse(X+16,Y+28,12,4.5,0,0,7);ctx.stroke();
    const H0=HEROES[u.k],hop=u.walking?-Math.round(Math.abs(Math.sin(t/55))*2):0,WALK=["marche1","marche2","repos","marche2"];
-   let f=H0.anim?animFrame(u,H0,t):H0.frames&&(H0.frames[u.walking?WALK[Math.floor(t/150)%4]:(u.pose||"repos")]||H0.frames.repos);const real=f&&f.ok;if(real&&u.face<0)f=flipped(f);
+   let f=H0.anim?animFrame(u,H0,t):H0.frames&&(H0.frames[u.walking?WALK[Math.floor(t/150)%4]:(u.pose||"repos")]||H0.frames.repos);const real=f&&f.ok;if(real&&estVariante(u))f=variante(f);if(real&&u.face<0)f=flipped(f);
    const top=real?Y+28-f.bottom:Y+2;
    if(u===sel&&!fx){ctx.fillStyle=P.gold;const k=Math.sin(t/150)>0?1:0;ctx.fillRect(X+15,top-9-k,3,3);ctx.fillRect(X+16,top-6-k,1,2)}
    if(real){const fx0=Math.round(X+16-f.footX),fy0=Math.round(Y+28-f.bottom+hop),cut=Math.floor(f.bottom*.55),br=u.pose||u.walking?0:(bob>0?1:0);
     ctx.drawImage(f,0,cut,f.width,f.height-cut,fx0,fy0+cut,f.width,f.height-cut);ctx.drawImage(f,0,0,f.width,cut,fx0,fy0+br,f.width,cut);
     if(fl){ctx.globalAlpha=.6;ctx.globalCompositeOperation="lighter";ctx.drawImage(f,fx0,fy0);ctx.globalCompositeOperation="source-over";ctx.globalAlpha=tired?.62:1}}
-   else{if(fl)ctx.globalCompositeOperation="lighter";ctx.drawImage(u.face<0?flipped(H0.sprite):H0.sprite,X+4,Y+(u.walking?2+hop:2+bob*(u.pose?0:1)));ctx.globalCompositeOperation="source-over"}}
+   else{if(fl)ctx.globalCompositeOperation="lighter";{const sp0=estVariante(u)?variante(H0.sprite):H0.sprite;ctx.drawImage(u.face<0?flipped(sp0):sp0,X+4,Y+(u.walking?2+hop:2+bob*(u.pose?0:1)))};ctx.globalCompositeOperation="source-over"}}
   else{const dir=u.face||1;if(u===sel&&!fx){ctx.fillStyle=P.gold;const k=Math.sin(t/150)>0?1:0;ctx.fillRect(X+15,Y-6-k,3,3)}
    const sp=soldierSprite(u.team,dir<0,fl),hurtT=u.pose==="touche"||(u.flash&&t-u.flash<420);
    for(const[sx,sy,a]of[[-1,-3,.85],[9,1,1]]){let f=soldierFrame(u,t,sx);ctx.fillStyle="rgba(0,0,0,.28)";ctx.beginPath();ctx.ellipse(X+sx+10,Y+sy+29,7,2.2,0,0,7);ctx.fill();ctx.globalAlpha=(tired?.62:1)*a;
@@ -1050,12 +1067,35 @@ $("bMenu").addEventListener("click",()=>{$("menu").hidden=false});$("mReprendre"
 $("mQuitter").addEventListener("click",()=>{$("menu").hidden=true;G=null;if(CAMP){SAGA=CAMP.saga;show("campagne");renderCamp()}else show("titre")});
 $("rejouer").addEventListener("click",()=>{$("fin").hidden=true;const d=!!(G&&G.opts.duo);G=null;if(CAMP)startMission(CAMP);else equipe(d)});
 $("finTitre").addEventListener("click",()=>{$("fin").hidden=true;G=null;show("titre")});
-document.addEventListener("keydown",e=>{if(e.key==="Escape"){if(!$("aide").hidden)$("aide").hidden=true;else if(!$("menu").hidden)$("menu").hidden=true;else if(mode){mode=null;powTiles=null;updatePanel()}else if(!$("invoc").hidden)closeInvoc();else if(G&&!$("partie").hidden)$("menu").hidden=false}});
+document.addEventListener("keydown",e=>{if(e.key==="Escape"){if(!$("codex").hidden)$("codex").hidden=true;else if(!$("aide").hidden)$("aide").hidden=true;else if(!$("menu").hidden)$("menu").hidden=true;else if(mode){mode=null;powTiles=null;updatePanel()}else if(!$("invoc").hidden)closeInvoc();else if(G&&!$("partie").hidden)$("menu").hidden=false}});
+// ---------- fiches des Légendes ----------
+const PANTHEONS=[["Orishas · Yoruba",ORISHAS],["Akan",AKAN]];
+function codex(k){const L=$("cxListe"),F=$("cxFiche");$("codex").hidden=false;
+ if(!k){L.hidden=false;F.hidden=true;$("cxRetour").hidden=true;$("cxTitre").textContent="Les Légendes";L.innerHTML="";
+  for(const[nom,ks]of PANTHEONS){const h3=document.createElement("h3");h3.textContent=nom;L.appendChild(h3);const gr=document.createElement("div");gr.className="cx-grille";
+   for(const k0 of ks){const b=document.createElement("button");b.type="button";b.appendChild(portrait(k0,64));const n=document.createElement("b");n.textContent=HEROES[k0].name;b.appendChild(n);
+    const r=document.createElement("small");r.textContent=HEROES[k0].role;b.appendChild(r);b.addEventListener("click",()=>{S_("select");codex(k0)});gr.appendChild(b)}
+   L.appendChild(gr)}
+  $("cxFerme").focus();return}
+ const h=HEROES[k];L.hidden=true;F.hidden=false;$("cxRetour").hidden=false;$("cxTitre").textContent=h.name;F.innerHTML="";
+ const ill=document.createElement("div");ill.className="cx-ill";
+ if(ILLUS.has(k)){const im=new Image();im.src=`img/legendes/${k}.webp`;im.alt=`Illustration de ${h.name}`;ill.appendChild(im)}
+ else{ill.appendChild(portrait(k,160));const sm=document.createElement("small");sm.textContent="Illustration à venir";ill.appendChild(sm)}
+ const tx=document.createElement("div");tx.className="cx-txt";
+ const esc=t=>String(t).replace(/[&<>]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;"})[c]);
+ tx.innerHTML=`<p class="cx-orig">${esc(h.origin)}</p><div class="cx-stats"><span>${esc(h.role)}</span><span>PV ${h.pv}</span><span>Attaque ${h.atq}</span><span>Déplacement ${h.dep}</span>`+
+  (h.range?`<span>Portée ${h.range}</span>`:"")+`<span>Pouvoir : recharge ${h.cd} tours</span></div>`+
+  `<p><b>${esc(h.pow)}</b> (pouvoir) : ${esc(h.powText)}</p><p><b>${esc(h.pas)}</b> (passif) : ${esc(h.pasText)}</p>`+(TER[k]?`<p><b>${esc(TER[k][0])}</b> (terrain) : ${esc(TER[k][1])}</p>`:"");
+ F.append(ill,tx);$("cxRetour").focus()}
+$("bLegendes").addEventListener("click",()=>{S_("select");codex()});
+$("mLegendes").addEventListener("click",()=>{$("menu").hidden=true;codex()});
+$("cxRetour").addEventListener("click",()=>{S_("select");codex()});
+$("cxFerme").addEventListener("click",()=>{$("codex").hidden=true});
 function renderPicks(){const box=$("picks");box.innerHTML="";
  for(const k of ORISHAS){const h=HEROES[k],e=document.createElement("button");e.type="button";e.className="pick";const i=picks.indexOf(k);e.setAttribute("aria-pressed",String(i>=0));
   if(i>=0){const n=document.createElement("span");n.className="n";n.textContent=i===0?"1 · entre en jeu":String(i+1);e.appendChild(n)}
   e.appendChild(portrait(k,72));const b2=document.createElement("b");b2.textContent=h.name;e.appendChild(b2);const r=document.createElement("small");r.textContent=`${h.role} · PV ${h.pv} · ATQ ${h.atq}`;e.appendChild(r);
-  const info=()=>{$("pickInfo").innerHTML=`<b>${h.name}</b> · ${h.origin}<br><b>${h.pow}</b> : ${h.powText}<br><b>${h.pas}</b> : ${h.pasText}`+(TER[k]?`<br><b>${TER[k][0]}</b> : ${TER[k][1]}`:"")};
+  const info=()=>{$("pickInfo").innerHTML=`<b>${h.name}</b> · ${h.origin}<br><b>${h.pow}</b> : ${h.powText}<br><b>${h.pas}</b> : ${h.pasText}`+(TER[k]?`<br><b>${TER[k][0]}</b> : ${TER[k][1]}`:"")+`<br><button type="button" class="lien">Voir la fiche</button>`;$("pickInfo").querySelector(".lien").addEventListener("click",()=>codex(k))};
   e.addEventListener("mouseenter",info);e.addEventListener("focus",info);
   e.addEventListener("click",()=>{const j=picks.indexOf(k);if(j>=0)picks.splice(j,1);else if(picks.length<5)picks.push(k);S_("select");renderPicks();info()});box.appendChild(e)}
  const c=$("commencer");c.disabled=picks.length!==5;c.textContent=picks.length===5?"Au combat":`Encore ${5-picks.length}`;
@@ -1192,7 +1232,7 @@ function resize(){const p=$("partie");if(p.hidden)return;const r=p.getBoundingCl
  cv.width=Math.round(r.width/ps);cv.height=Math.round(r.height/ps);BVW=cv.width/T;BVH=cv.height/T;ctx.imageSmoothingEnabled=false;if(G)clampCam()}
 addEventListener("resize",resize);
 window.__ft=()=>powTiles[0];window.__alt=()=>altars[0];window.__scr=(x,y)=>{const r=cv.getBoundingClientRect(),k=cv.width/r.width/zoom;return[r.left+((x+.5)*T-cam.x)/k,r.top+((y+.5)*T-cam.y)/k]};
-window.__fabula={setTaille:k=>setTaille(k),reachOf:u=>reachOf(u),rangeOf:u=>rangeOf(u),updatePanel:()=>updatePanel(),genMap:s=>genMap(s),centerOn:(x,y)=>centerOn(x,y),seen:u=>seen(u),computeVis:()=>computeVis(),get G(){return G},get ME(){return ME},get explored(){return explored},get map(){return map},get altars(){return altars},get villages(){return villages},get fog(){return fogOn},get selF(){return selF},get CAMP(){return CAMP},HEROES,ORISHAS,AKAN,STRAT,tileScore,objectives,reachOf2:u=>reachOf(u),mkUnit,freeNear,computeVis,updatePanel,drawBase,campLoad,campSave,renderSagas,stat,fall,select:u=>select(u),clearSave,get DIFF(){return DIFF},STYLES,RULES,RULES0,get SPD(){return SPD},setSpd:v=>{SPD=v},get PAUSE(){return PAUSE},setPause:v=>{PAUSE=v},step:()=>{STEP++},get fx(){return fx},gameOver,addFer,get busy(){return busy},get AUTO(){return AUTO},get WIN(){return WIN},saveGame,resumeGame,loadSave,tap:(x,y)=>onTile(x,y),reachOf,targetsFrom,get sel(){return sel},setFast:v=>{FAST=v},setAuto:v=>{AUTO=v},endTurn,aiTurn,aiUnit,live,newGame,setFog:v=>{fogOn=v},show,MISSIONS,SAGAS,startMission,checkGoal,goalState};
+window.__fabula={portraitTest:(k,v)=>portrait(k,64,v?"ak":null,v),estVariante:u=>estVariante(u),setTaille:k=>setTaille(k),reachOf:u=>reachOf(u),rangeOf:u=>rangeOf(u),updatePanel:()=>updatePanel(),genMap:s=>genMap(s),centerOn:(x,y)=>centerOn(x,y),seen:u=>seen(u),computeVis:()=>computeVis(),get G(){return G},get ME(){return ME},get explored(){return explored},get map(){return map},get altars(){return altars},get villages(){return villages},get fog(){return fogOn},get selF(){return selF},get CAMP(){return CAMP},HEROES,ORISHAS,AKAN,STRAT,tileScore,objectives,reachOf2:u=>reachOf(u),mkUnit,freeNear,computeVis,updatePanel,drawBase,campLoad,campSave,renderSagas,stat,fall,select:u=>select(u),clearSave,get DIFF(){return DIFF},STYLES,RULES,RULES0,get SPD(){return SPD},setSpd:v=>{SPD=v},get PAUSE(){return PAUSE},setPause:v=>{PAUSE=v},step:()=>{STEP++},get fx(){return fx},gameOver,addFer,get busy(){return busy},get AUTO(){return AUTO},get WIN(){return WIN},saveGame,resumeGame,loadSave,tap:(x,y)=>onTile(x,y),reachOf,targetsFrom,get sel(){return sel},setFast:v=>{FAST=v},setAuto:v=>{AUTO=v},endTurn,aiTurn,aiUnit,live,newGame,setFog:v=>{fogOn=v},show,MISSIONS,SAGAS,startMission,checkGoal,goalState};
 titreMaj();
 // mode développeur : ?dev dans l'adresse (ou 7 touches sur le logo) ; ?dev=0 pour le couper
 {let on=false;try{const q=new URLSearchParams(location.search);if(q.has("dev"))localStorage.setItem("fabula-dev",q.get("dev")==="0"?"0":"1");on=localStorage.getItem("fabula-dev")==="1"}catch(e){}
