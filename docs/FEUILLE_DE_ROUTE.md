@@ -74,6 +74,17 @@ Décisions de l'étape :
 
 Décidé le 7 décembre : avant l'appli installable, on rend le jeu lui-même solide.
 1. 🔨 Parties complètes jouées en vrai (partie rapide, 2 joueurs, missions des sagas ; ordinateur et téléphone) : noter tout ce qui accroche, puis corriger.
+   Constats du 7 décembre (parties pilotées par de vrais clics à 390×844, 844×390 et 1280×800) :
+   - ✅ Téléphone : les unités près du bas de la carte restaient cachées sous le panneau, impossibles à toucher. La caméra tient maintenant compte de l'interface.
+   - ✅ Le coin de la carte caché par la mini-carte (souvent le Foyer adverse) peut défiler.
+   - ✅ Téléphone à l'horizontale : seules 3 entrées de la barre des Légendes étaient visibles. Deux colonnes, et un fondu quand la barre déborde.
+   - ✅ Missions « vaincre » : l'encadré Objectif proposait de prendre un autel au lieu d'aller combattre.
+   - ✅ Téléphone : la description du pouvoir était coupée. Toucher le texte le déplie ; toucher le portrait ouvre la fiche.
+   - ❓ Police : le F de Pixelify Sans ressemble au P en petit (« Foudre » se lit « Poudre »).
+   - ⏳ Téléphone en portrait : le haut (ressources + encadré Objectif avec légende) et le bas (panneau) laissent environ un tiers de l'écran à la carte.
+   - ⏳ Le bouton « Invoquer » paraît actif même sans assez d'Offrandes (il ouvre la liste avec une explication).
+   - ⏳ Premier lancement : l'aide « Comment jouer » est un long texte avant de jouer (à reprendre avec la prise en main, point 3).
+   - ✅ Aucune erreur JavaScript ; partie rapide, 2 joueurs et missions jouables jusqu'au bout.
 2. ⏳ Équilibre et IA (Orishas et premier joueur autour de 58 %, prises de Foyer rares, IA qui n'utilise pas Défricher).
 3. ⏳ Prise en main : comprendre quoi faire dès le premier tour.
 4. ⏳ Finitions visibles (soldat qui frappe au poing, portraits akan).
