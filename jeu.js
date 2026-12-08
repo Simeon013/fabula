@@ -21,7 +21,7 @@ const base=document.createElement("canvas");base.width=W*T;base.height=H*T;const
 function setTaille(k){TAILLE=TAILLES[k]?k:"petite";const t=TAILLES[TAILLE];W=t.w;H=t.h;mini.width=W*M;mini.height=H*M;base.width=W*T;base.height=H*T;if(typeof dcache!=="undefined")dcache.clear();if(typeof resize==="function")resize()}
 const REDUIT_OS=matchMedia("(prefers-reduced-motion: reduce)").matches;
 // ---------- paramètres du joueur ----------
-const REG0={vitesse:1,confirmFin:true,reduit:false,vol:80,musique:70,taille:"petite"};
+const REG0={vitesse:1,confirmFin:true,reduit:false,vol:80,musique:70,taille:"petite",pleinEcran:true};
 const REG=Object.assign({},REG0);try{Object.assign(REG,JSON.parse(localStorage.getItem("fabula-reglages"))||{})}catch(e){}
 let reduce=REDUIT_OS||REG.reduit;document.body.classList.toggle("reduit",reduce);
 const D4=[[1,0],[-1,0],[0,1],[0,-1]],D8=[[1,0],[-1,0],[0,1],[0,-1],[1,1],[-1,1],[1,-1],[-1,-1]];
@@ -30,7 +30,7 @@ let FAST=false,AUTO=false,SPD=1,PAUSE=false,STEP=0;
 // attente entre deux actions : vitesse réglable, pause et coup par coup (mode développeur)
 const sleep=async ms=>{if(!FAST)await new Promise(r=>setTimeout(r,ms/SPD));while(PAUSE&&!FAST){if(STEP>0){STEP--;break}await new Promise(r=>setTimeout(r,60))}};
 const other=t=>t==="af"?"ak":"af";
-let ME="af";const FOE=()=>other(ME),DUO=()=>!!(G&&G.opts&&G.opts.duo),ONL=()=>!!(G&&G.opts&&G.opts.online),human=t=>!AUTO&&(ONL()?t===ME:(t==="af"||DUO()));
+const TACTILE=matchMedia("(pointer:coarse)").matches;let ME="af";const FOE=()=>other(ME),DUO=()=>!!(G&&G.opts&&G.opts.duo),ONL=()=>!!(G&&G.opts&&G.opts.online),human=t=>!AUTO&&(ONL()?t===ME:(t==="af"||DUO()));
 
 function mulberry(a){return function(){a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
 function hash(x,y,s){let h=x*374761393+y*668265263+s*982451653;h=(h^(h>>>13))*1274126177;return((h^(h>>>16))>>>0)/4294967296}
@@ -519,9 +519,10 @@ function netFinTour(auto){if(!G||G.over||G.cur!==ME||busy)return false;closeInvo
  if(auto){R0[ME]=(R0[ME]||0)+1;if(R0[ME]>=RATES_MAX){gameOver(other(ME),"Temps écoulé deux tours de suite : la partie est perdue.",300);G.over.k="temps";updatePanel();return true}
   log("Temps écoulé : ton tour se termine. Encore une fois et la partie est perdue.","ia")}else R0[ME]=0;endTurn(ME);return true}
 function netDemarrer(pk,opts){CAMP=null;$("journal").innerHTML="";$("fin").hidden=true;$("menu").hidden=true;show("partie");newGame(pk,Object.assign({online:true,diff:"normal",ai:AKAN.slice()},opts))}
-function netEquipe(cb){equipe(false);ONLP=cb;const q=s=>document.querySelector("#equipe "+s);$("eqDiff").hidden=true;q("h2").textContent="Partie en ligne : choisis tes 5 Légendes";
- q("p").textContent="Si tu crées la partie, tu joues les Orishas (joueur vert) avec ces Légendes. Si tu rejoins la partie d'un autre joueur, tu joues les Akan (joueur rouge). Les 3 premières entrent en jeu, les 2 autres attendent au Foyer.";
- q(".vs").textContent=`En face : un autre joueur. Un cauri décide qui commence ; celui qui joue en second reçoit +${DUO_BONUS} Offrandes.`}
+function netEquipe(cb,info={}){equipe(false);ONLP=cb;const q=s=>document.querySelector("#equipe "+s);$("eqDiff").hidden=true;$("eqTaille").hidden=true;
+ q("h2").textContent=info.hote?`Partie de ${info.hote} : choisis tes 5 Légendes`:"Partie en ligne : choisis tes 5 Légendes";
+ q("p").textContent="Prends tes Légendes dans tous les panthéons. Les 3 premières entrent en jeu, les 2 autres attendent au Foyer.";
+ q(".vs").textContent=`En face : ${info.hote||"un autre joueur"}. Un cauri décide qui commence ; celui qui joue en second reçoit +${DUO_BONUS} Offrandes.`;ONLT=info.hote?"Rejoindre":"Continuer";renderPicks()}
 
 // ---------- actions (communes au joueur et à l'ordinateur) ----------
 function play(o,hidden){if(hidden||FAST)return Promise.resolve();return new Promise(res=>{fx=Object.assign({t0:performance.now(),parts},o);fxDone=res})}
@@ -761,7 +762,7 @@ function placeMini(){const mi=document.querySelector("#partie .mini"),co=$("cons
  if(a.width&&a.right>b.left&&a.left<b.right&&a.bottom+4>b.top)mi.style.top=(a.bottom-pr.top+6)+"px"}
 function majConseil(){if(!G)return;
  OBJ=objectif();const hc=hint();const gs=goalState();$("conseil").innerHTML=(gs?`<span class="mis"><b>Mission</b> · ${gs.txt} <i>(${gs.prog})</i></span>`:"")+(OBJ?`<span class="obj${OBJ.danger?" danger":""}" role="button" tabindex="0"><b>${OBJ.danger?"Danger":"Objectif"}</b> · ${OBJ.t}</span>`:"")+(hc&&(!OBJ||!hc.includes("Fin du tour")||!OBJ.t.includes("Fin du tour"))?`<span class="hc">${hc}</span>`:"")+(infoCase&&inB(...infoCase)&&tileSeenOrExpl(...infoCase)?`<span class="ter-l">${terTxt(...infoCase)}</span>`:sel&&sel.reach&&sel.team===ME&&!mode?`<span class="leg"><i class="c1"></i>1 <i class="c2"></i>lent (2) <i class="c3"></i>s'arrête <i class="c4"></i>bloqué</span>`:"");
- {const co=$("conseil");let pr=null;try{pr=localStorage.getItem("fabula-conseil")}catch(_){}co.classList.toggle("ouvert",pr==null?G.turn<=2:pr==="1");const ex=co.querySelector(".hc,.leg");if(ex){const t=document.createElement("button");t.type="button";t.className="co-t";t.setAttribute("aria-label",co.classList.contains("ouvert")?"Masquer l'aide":"Afficher l'aide");t.setAttribute("aria-expanded",co.classList.contains("ouvert"));t.textContent=co.classList.contains("ouvert")?"−":"?";t.onclick=e=>{e.stopPropagation();const o=co.classList.toggle("ouvert");try{localStorage.setItem("fabula-conseil",o?"1":"0")}catch(_){}majConseil()};co.prepend(t)}}
+ {const co=$("conseil");let pr=null;try{pr=localStorage.getItem("fabula-conseil")}catch(_){}co.classList.toggle("ouvert",pr==="1");const ex=co.querySelector(".hc,.leg");if(ex){const t=document.createElement("button");t.type="button";t.className="co-t";t.setAttribute("aria-label",co.classList.contains("ouvert")?"Masquer l'aide":"Afficher l'aide");t.setAttribute("aria-expanded",co.classList.contains("ouvert"));t.textContent=co.classList.contains("ouvert")?"−":"?";t.onclick=e=>{e.stopPropagation();const o=co.classList.toggle("ouvert");try{localStorage.setItem("fabula-conseil",o?"1":"0")}catch(_){}majConseil()};co.prepend(t)}}
  const ob=$("conseil").querySelector(".obj");if(ob)ob.onclick=()=>{if(!OBJ)return;if(OBJ.u&&!locked())select(OBJ.u);if(OBJ.foyer&&!locked())selectFoyer(ME);if(OBJ.x!=null)panTo(OBJ.x,OBJ.y)};
  placeMini();
 }
@@ -828,7 +829,7 @@ function statLine(u){const s=document.createElement("span");s.className="st";
  const add=(icn,txt,title)=>{const e=document.createElement("span");e.title=title;e.appendChild(ico(icn));e.appendChild(document.createTextNode(txt));s.appendChild(e)};
  add("Points de vie",`${u.pv}/${u.max}${u.shield?" +"+u.shield.v:""}`,"Points de vie");add("Coup",String(atqOf(u)),"Attaque");add("Chemin",String(depOf(u)),"Déplacement");
  if(rangeOf(u)>1)add("Vision","portée "+rangeOf(u),"Attaque à distance");return s}
-function updatePanel(){if(!G)return;if(ONL()&&window.FabulaEnLigne)FabulaEnLigne.change();musiqueTension();const me=G.teams[ME],foe=G.teams[FOE()],my=G.cur===ME&&!G.over;
+function updatePanel(){if(!G)return;if(ONL()&&window.FabulaEnLigne)FabulaEnLigne.change();musiqueTension();const me=G.teams[ME],foe=G.teams[FOE()],my=G.cur===ME&&!G.over;$("partie").classList.toggle("tour-adv",!my&&!G.over);
  // ressources et tour
  const inc=3+me.foyer.lvl+2*villages.filter(v=>v.team===ME).length;$("off").textContent=me.off;$("offp").textContent="+"+inc+"/tour";
  $("fer").textContent=me.fer;$("ferMax").textContent=WIN>=99?"":" /"+WIN;$("ferp").textContent=ferOf(ME)?"+"+ferOf(ME)+"/tour":"";const WB=WIN>=99?30:WIN;$("barA").style.width=Math.min(100,me.fer/WB*100)+"%";$("barE").style.width=Math.min(100,foe.fer/WB*100)+"%";
@@ -914,7 +915,7 @@ function majBulles(){let b=$("bulle");const cache=()=>{if(b)b.hidden=true;bulleK
  b.style.left=x+"px";b.style.bottom=(pr.bottom-r.top+12)+"px";b.style.setProperty("--fx",(r.left-pr.left+r.width/2-x)+"px")}
 $("bFin").addEventListener("click",()=>{if(locked())return;const fin=()=>{if(locked())return;if(bulleK==="fin")voir("fin");sel=null;selF=null;mode=null;closeInvoc();if(ONL())(G.rates||(G.rates={}))[ME]=0;endTurn(ME)};
  const n=live().filter(u=>u.team===ME&&canAct(u)).length;if(REG.confirmFin&&n)demander(`${n===1?"Une unité peut":n+" unités peuvent"} encore agir. Finir le tour quand même ?`,fin,"Finir le tour");else fin()});
-function demander(txt,oui,lOui){const d=$("demande");$("demT").textContent=txt;$("demOui").textContent=lOui||"Oui";d.hidden=false;S_("select");
+function demander(txt,oui,lOui,lNon){const d=$("demande");$("demT").textContent=txt;$("demOui").textContent=lOui||"Oui";$("demNon").textContent=lNon||"Annuler";d.hidden=false;S_("select");
  $("demOui").onclick=()=>{d.hidden=true;oui()};$("demNon").onclick=()=>{d.hidden=true};setTimeout(()=>$("demOui").focus(),30)}
 // tiroir d'invocation
 function openInvoc(){const me=G.teams[ME],c=invokeCost(ME);$("invP").innerHTML=(me.off<c?`<b>Il te manque ${c-me.off} Offrandes</b> (+${incOf(ME)} par tour). `:"")+`Coût : <b>${c} Offrandes</b> (tu en as ${me.off}). Les suivantes coûteront plus cher. La Légende arrive à côté du Foyer et agit au prochain tour.`;
@@ -1155,9 +1156,10 @@ paintIco($("icOff"),"Offrandes");paintIco($("icFer"),"Ferveur");paintIco($("icAu
 const show=id=>{for(const s of ["titre","equipe","partie","campagne","veillee","sagas"])$(s).hidden=s!==id;if(window.MUSIC)MUSIC.play(id==="partie"?"partie":"titre");if(id==="partie")resize();if(id==="titre")titreMaj()};
 let DIFF="normal";try{DIFF=localStorage.getItem("fabula-diff")||"normal"}catch(e){}
 const DIFFS={facile:"Facile",normal:"Normale",difficile:"Difficile"};
-function titreMaj(){const d=loadSave(),b=$("bReprendre");b.hidden=!d;if(d){const m=d.G.opts.mission&&MISSIONS.find(m=>m.id===d.G.opts.mission);$("bReprendre").querySelector("small").textContent=(m?m.titre:d.G.opts.duo?"2 joueurs":"Partie rapide")+` · tour ${d.G.turn}`}
+const enLigneCode=()=>{try{return localStorage.getItem("fabula-enligne")}catch(e){return null}};
+function titreMaj(){const d=loadSave(),b=$("bReprendre"),on=enLigneCode();b.hidden=!d&&!on;if(on){b.querySelector("small").textContent="Partie en ligne · "+on;return}if(d){const m=d.G.opts.mission&&MISSIONS.find(m=>m.id===d.G.opts.mission);$("bReprendre").querySelector("small").textContent=(m?m.titre:d.G.opts.duo?"2 joueurs":"Partie rapide")+` · tour ${d.G.turn}`}
 }
-$("bReprendre").addEventListener("click",()=>{S_("select");if(!resumeGame())titreMaj()});
+$("bReprendre").addEventListener("click",()=>{S_("select");const on=enLigneCode();if(on&&window.FabulaEnLigne){FabulaEnLigne.reprendre(on);return}if(!resumeGame())titreMaj()});
 const diffDef=()=>{try{return localStorage.getItem("fabula-diff")||"normal"}catch(e){return"normal"}};
 let TCH="petite";function tailleMaj(){$("eqTaille").textContent="Carte : "+TAILLES[TCH].nom}
 $("eqTaille").addEventListener("click",()=>{const L=Object.keys(TAILLES);TCH=L[(L.indexOf(TCH)+1)%L.length];S_("select");tailleMaj()});
@@ -1183,6 +1185,7 @@ function regRender(){const c=$("regCorps");c.innerHTML="";const el=(t,a={},...k)
   ligne("Vitesse de l'adversaire","Pendant le tour de l'ordinateur",seg([[1,"Normale"],[1.8,"Rapide"],[3,"Très rapide"]],REG.vitesse,v=>{REG.vitesse=v;regSave()})),
   ligne("Confirmer la fin du tour","Si des unités peuvent encore agir",seg([[true,"Oui"],[false,"Non"]],REG.confirmFin,v=>{REG.confirmFin=v;regSave()})));
  c.append(el("h3",{textContent:"Affichage"}),ligne("Réduire les animations",REDUIT_OS?"Déjà demandé par ton appareil":"Moins de mouvements à l'écran",seg([[false,"Non"],[true,"Oui"]],REG.reduit,v=>{REG.reduit=v;regSave()})));
+ if(TACTILE)c.append(ligne("Plein écran","Cache les barres du navigateur sur téléphone (pas possible sur iPhone)",seg([[true,"Oui"],[false,"Non"]],REG.pleinEcran!==false,v=>{REG.pleinEcran=v;regSave();if(v)pleinEcran();else if(document.fullscreenElement)document.exitFullscreen().catch(()=>{})})));
  const u=window.FabulaCompte&&FabulaCompte.user;
  const bc=el("button",{type:"button",className:"btn2 t-k",textContent:u?"Gérer mon compte":"Se connecter"});bc.onclick=()=>{if(window.FabulaCompte)FabulaCompte.ouvrir()};
  c.append(el("h3",{textContent:"Compte"}),ligne(u?"Connecté : "+(u.email||u.displayName||"joueur"):"Pas connecté",u?"Ta progression est sauvegardée en ligne":"Facultatif : garde ta progression sur tous tes appareils",bc));
@@ -1197,7 +1200,7 @@ addEventListener("keydown",e=>{if(e.key==="Escape"){if(!$("demande").hidden)$("d
 window.addEventListener("fabula-synchro",()=>{try{DIFF=localStorage.getItem("fabula-diff")||DIFF}catch(e){}titreMaj();if(!$("sagas").hidden)renderSagas()});
 const sonTxt=()=>{if(window.MUSIC)MUSIC.maj();const on=!window.SFX||SFX.on;$("mSon").textContent=on?"Son : activé":"Son : coupé"};sonTxt();
 $("mSon").addEventListener("click",()=>{if(window.SFX)SFX.toggle();sonTxt()});
-let DUOP=false,ONLP=null;function equipe(duo){DUOP=duo;ONLP=null;DIFF=diffDef();diffMaj();TCH=TAILLES[REG.taille]?REG.taille:"petite";tailleMaj();$("eqDiff").hidden=duo;const q=s=>document.querySelector("#equipe "+s);
+let DUOP=false,ONLP=null,ONLT="Rejoindre";function equipe(duo){DUOP=duo;ONLP=null;$("eqTaille").hidden=false;$("commencer").textContent="Au combat";DIFF=diffDef();diffMaj();TCH=TAILLES[REG.taille]?REG.taille:"petite";tailleMaj();$("eqDiff").hidden=duo;const q=s=>document.querySelector("#equipe "+s);
  q("h2").textContent=duo?"Joueur vert : choisis tes 5 Légendes":"Choisis tes 5 Légendes";
  q("p").textContent=duo?"Mode 2 joueurs sur le même appareil. Le joueur vert joue les Orishas. Un cauri décide qui commence. Les 3 premières Légendes choisies entrent en jeu, les 2 autres attendent au Foyer.":"Les 3 premières choisies entrent en jeu avec toi. Les 2 autres attendent au Foyer : tu les invoqueras avec des Offrandes.";
  q(".vs").textContent=duo?`En face, le joueur rouge : les Akan (Tano, Yaa Asantewaa, Sasabonsam, Anansi, Asase Yaa). Celui qui joue en second reçoit +${DUO_BONUS} Offrandes.`:"En face, l'ordinateur : Tano, Yaa Asantewaa, Sasabonsam, Anansi, Asase Yaa (Akan)";
@@ -1250,13 +1253,13 @@ $("mLegendes").addEventListener("click",()=>{$("menu").hidden=true;codex()});
 $("cxRetour").addEventListener("click",()=>{S_("select");codex()});
 $("cxFerme").addEventListener("click",()=>{$("codex").hidden=true});
 function renderPicks(){const box=$("picks");box.innerHTML="";
- for(const k of ORISHAS){const h=HEROES[k],e=document.createElement("button");e.type="button";e.className="pick";const i=picks.indexOf(k);e.setAttribute("aria-pressed",String(i>=0));
+ for(const k of (ONLP?[...ORISHAS,...AKAN]:ORISHAS)){const h=HEROES[k],e=document.createElement("button");e.type="button";e.className="pick";const i=picks.indexOf(k);e.setAttribute("aria-pressed",String(i>=0));
   if(i>=0){const n=document.createElement("span");n.className="n";n.textContent=i===0?"1 · entre en jeu":String(i+1);e.appendChild(n)}
   e.appendChild(portrait(k,72));const b2=document.createElement("b");b2.textContent=h.name;e.appendChild(b2);const r=document.createElement("small");r.textContent=`${h.role} · PV ${h.pv} · ATQ ${h.atq}`;e.appendChild(r);
   const info=()=>{$("pickInfo").innerHTML=`<b>${h.name}</b> · ${h.origin}<br><b>${h.pow}</b> : ${h.powText}<br><b>${h.pas}</b> : ${h.pasText}`+(TER[k]?`<br><b>${TER[k][0]}</b> : ${TER[k][1]}`:"")+`<br><button type="button" class="lien">Voir la fiche</button>`;$("pickInfo").querySelector(".lien").addEventListener("click",()=>codex(k))};
   e.addEventListener("mouseenter",info);e.addEventListener("focus",info);
   e.addEventListener("click",()=>{const j=picks.indexOf(k);if(j>=0)picks.splice(j,1);else if(picks.length<5)picks.push(k);S_("select");renderPicks();info()});box.appendChild(e)}
- const c=$("commencer");c.disabled=picks.length!==5;c.textContent=picks.length===5?"Au combat":`Encore ${5-picks.length}`;
+ const c=$("commencer");c.disabled=picks.length!==5;c.textContent=picks.length===5?(ONLP?ONLT:"Au combat"):`Encore ${5-picks.length}`;
  if(!$("pickInfo").textContent)$("pickInfo").textContent="Survole ou touche une Légende pour voir son pouvoir.";}
 // ---------- Sagas : une par panthéon, chacune avec ses chapitres et ses missions ----------
 const SAGAS=[
@@ -1397,4 +1400,10 @@ titreMaj();
  const load=()=>{if(window.__devOn)return;window.__devOn=true;const sc=document.createElement("script");sc.src="dev.js";document.body.appendChild(sc)};if(on)load();
  let taps=0,tt=0;$("logo").addEventListener("click",()=>{clearTimeout(tt);tt=setTimeout(()=>taps=0,1500);if(++taps>=7){taps=0;try{localStorage.setItem("fabula-dev","1")}catch(e){}load()}})}
 requestAnimationFrame(frame);if(window.MUSIC&&!$("titre").hidden)MUSIC.play("titre");
+// plein écran sur téléphone : demandé au premier toucher d'un bouton (le navigateur exige un geste)
+function pleinEcran(){const d=document.documentElement;if(document.fullscreenElement||!d.requestFullscreen)return;d.requestFullscreen({navigationUI:"hide"}).catch(()=>{})}
+document.addEventListener("click",e=>{if(TACTILE&&REG.pleinEcran!==false&&e.target.closest&&e.target.closest("button"))pleinEcran()},true);
+// page rechargée en pleine partie : proposer de la reprendre tout de suite
+setTimeout(()=>{if(G||$("titre").hidden||/[?&]partie=/.test(location.search))return;const on=enLigneCode(),d=loadSave();if(!on&&!d)return;
+ demander(on?`Ta partie en ligne (${on}) est en cours. La reprendre ?`:`Tu as une partie en cours (${$("bReprendre").querySelector("small").textContent}). La reprendre ?`,()=>$("bReprendre").click(),"Reprendre","Plus tard")},400);
 })();

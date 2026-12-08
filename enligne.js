@@ -30,8 +30,7 @@ document.head.append(Object.assign(document.createElement("style"), { textConten
 #enl .sep{display:flex;align-items:center;gap:8px;opacity:.7;font-size:.8rem}#enl .sep:before,#enl .sep:after{content:"";flex:1;border-top:1px solid #6b5038}
 #enl .pts:after{content:"";animation:enlpts 1.4s steps(4) infinite}@keyframes enlpts{0%{content:""}25%{content:"."}50%{content:".."}75%{content:"..."}}
 #enl .col .btn2{flex-direction:column}#enl .col .btn2 small{display:block!important;font-size:.68rem;font-weight:400;opacity:.8;margin-top:2px}@media (max-width:520px){#enl .opts{grid-template-columns:1fr}}
-#chrono{font:12px Tiny5,'Pixelify Sans',monospace;padding:3px 8px;white-space:nowrap}#chrono.vite{color:#ff9b80;animation:enlclig .8s steps(2) infinite}@keyframes enlclig{50%{opacity:.45}}
-#chrono[hidden]{display:none}` }));
+#tour[data-chrono]:after{content:attr(data-chrono);font-family:var(--fp);font-weight:400}#tour.vite:after{color:#fff;animation:enlclig .8s steps(2) infinite}@keyframes enlclig{50%{opacity:.35}}` }));
 const box = Object.assign(document.createElement("div"), { id: "enl", className: "voile", hidden: true });
 (document.getElementById("app") || document.body).append(box);
 function h(tag, props, ...kids) { const e = document.createElement(tag); for (const [k, v] of Object.entries(props || {})) { if (k === "on") for (const [ev, f] of Object.entries(v)) e.addEventListener(ev, f); else if (k === "cls") e.className = v; else e[k] = v } for (const c of kids) if (c != null && c !== false) e.append(c); return e }
@@ -102,8 +101,9 @@ const msDe = t => t && t.toMillis ? t.toMillis() : 0;
 
 function choisirEquipe(public_) { son(); fermer(); N.equipe(pk => creer(pk, public_)) }
 
+let monPk = null;
 async function creer(pk, public_) {
-  F.show("titre"); ouvrir("connexion"); if (!(await pret())) return;
+  monPk = pk; F.show("titre"); ouvrir("connexion"); if (!(await pret())) return;
   if (public_) { msg = "Recherche d'un joueur"; dessiner(); if (await chercher()) return }
   const opts = { pk, seed: Math.floor(Math.random() * 99999), first: Math.random() < .5 ? "af" : "ak", taille: taille(), duree: duree() };
   for (let i = 0; i < 4; i++) {
@@ -119,7 +119,7 @@ async function chercher(avant) {
     const q = D().query(D().collection(fb.db, "parties"), D().where("pub", "==", "attente"), D().limit(20));
     const snap = await D().getDocs(q), now = Date.now();
     const liste = snap.docs.map(d => d.data()).filter(d => d.hote !== uid && !d.invite && now - msDe(d.cree) < 15 * 60000 && (!avant || msDe(d.cree) < avant)).sort((a, b) => msDe(a.cree) - msDe(b.cree));
-    for (const d of liste) if (await rejoindre(d.code, true)) return true;
+    for (const d of liste) if (await rejoindre(d.code, true, monPk)) return true;
   } catch (e) { console.warn("[en ligne] recherche", e) }
   return false;
 }
@@ -138,9 +138,19 @@ async function rejoindreCode(v) {
   const code = String(v || "").toUpperCase().replace(/[^A-Z0-9]/g, "");
   if (code.length !== 6) { msg = "Le code a 6 caractères."; return dessiner() }
   ouvrir("connexion", "Connexion à la partie " + code); if (!(await pret())) return;
+  // partie d'un autre joueur, encore libre : on choisit d'abord ses Légendes
+  try {
+    const s = await D().getDoc(docRef(code)), d = s.exists() ? s.data() : null;
+    if (!d) return ouvrir("menu", "Aucune partie avec ce code.");
+    if (d.hote !== uid && d.invite !== uid) {
+      if (d.etat !== "attente" || d.invite) return ouvrir("menu", d.etat === "finie" ? "Cette partie est terminée." : "Cette partie a déjà commencé.");
+      fermer(); N.equipe(pk => { F.show("titre"); ouvrir("connexion", "Connexion à la partie " + code); rejoindre(code, false, pk).then(ok => { if (!ok && ecran === "connexion") ouvrir("menu", msg || "Impossible de rejoindre cette partie.") }) }, { hote: (d.noms || {}).af || "un joueur" });
+      return;
+    }
+  } catch (e) { console.warn("[en ligne] lecture", e) }
   if (!(await rejoindre(code, false))) { if (ecran === "connexion") ouvrir("menu", msg || "Partie introuvable.") }
 }
-async function rejoindre(code, silencieux) {
+async function rejoindre(code, silencieux, pk) {
   const ref2 = docRef(code);
   try {
     let d0 = null;
@@ -149,7 +159,8 @@ async function rejoindre(code, silencieux) {
       const d = s.data(); d0 = d;
       if (d.hote === uid || d.invite === uid) return d.etat !== "finie" ? "moi" : (msg = "Cette partie est terminée.", false);
       if (d.etat !== "attente" || d.invite) { msg = "Cette partie a déjà commencé."; return false }
-      tx.update(ref2, { invite: uid, etat: "en_cours", pub: null, "noms.ak": pseudo(), limite: D().Timestamp.fromMillis(Date.now() + d.opts.duree * 1000 + BONUS_TEMPS), maj: D().serverTimestamp() });
+      if (!pk) { msg = "Choisis d'abord tes Légendes."; return false }
+      tx.update(ref2, { invite: uid, pk2: pk, etat: "en_cours", pub: null, "noms.ak": pseudo(), limite: D().Timestamp.fromMillis(Date.now() + d.opts.duree * 1000 + BONUS_TEMPS), maj: D().serverTimestamp() });
       return "nouveau";
     });
     if (!ok) { if (!silencieux) dessiner(); return false }
@@ -166,19 +177,36 @@ function ecouter() {
   if (stop) stop();
   stop = D().onSnapshot(ref, s => {
     if (!s.exists()) { if (ecran === "attente" || ecran === "recherche") { detacher(); ouvrir("menu", "La partie a été annulée.") } return }
-    const d = s.data(), avant = R; R = d;
+    // une écriture pas encore acceptée par le serveur ne compte pas (elle peut être refusée)
+    if (s.metadata.hasPendingWrites) return;
+    recu(s.data());
+  }, e => console.warn("[en ligne] écoute", e));
+}
+function recu(d) {
+  {
+    const avant = R; R = d;
     if (d.etat === "attente") return;
     if (!moi) { demarrer(d); return }
     if (d.seq > seq && d.par !== uid) { file.push({ seq: d.seq, acts: d.acts || [], snap: d.snap }); seq = d.seq; roomCur = d.cur; suivant() }
     else if (d.seq >= seq) { seq = d.seq; roomCur = d.cur }
     if (d.etat === "finie" && d.raison && (!avant || avant.etat !== "finie")) finExterne(d);
-  }, e => console.warn("[en ligne] écoute", e));
+  }
 }
+// retour sur la page (téléphone sorti de veille, onglet revenu) : on relit la partie sur le serveur avant de juger le temps
+let reveil = 0;
+async function resynchro() {
+  if (!ref) return; reveil = Date.now();
+  try { const s = await D().getDocFromServer(ref); if (s.exists()) recu(s.data()) } catch (e) { console.warn("[en ligne] resynchro", e) }
+  reveil = Date.now();
+}
+let cache = false;
+document.addEventListener("visibilitychange", () => { cache = document.hidden; if (!cache) resynchro() });
+addEventListener("online", resynchro);
 function demarrer(d) {
   clearInterval(tRecherche); fermer(); termine = false;
   moi = d.hote === uid ? "af" : "ak"; seq = d.seq; roomCur = d.cur; dernier = "";
   const o = d.opts, bonus = o.first === "af" ? { aiOff: F.RULES.offDep + 3 } : { off: F.RULES.offDep + 3 };
-  N.demarrer(o.pk, Object.assign({ moi, seed: o.seed, first: o.first, taille: o.taille, code: d.code }, bonus));
+  N.demarrer(o.pk, Object.assign({ moi, seed: o.seed, first: o.first, taille: o.taille, code: d.code }, d.pk2 ? { ai: d.pk2.slice() } : {}, bonus));
   if (d.snap) N.charger(d.snap); else dernier = N.etat();
   const adv = (d.noms || {})[moi === "af" ? "ak" : "af"] || "ton adversaire";
   annonce(`Partie contre ${adv}. ` + (d.seq ? "" : d.opts.first === moi ? "Le cauri t'a choisi : tu commences." : `Le cauri a choisi ${adv} : tu reçois +3 Offrandes.`));
@@ -218,10 +246,11 @@ async function envoyer() {
 }
 
 // ---------- chrono ----------
+// le temps restant s'affiche dans la bannière du tour (« Tour 3/15 · À toi · 1:34 »)
 function chrono(txt, vite) {
-  let c = $("chrono");
-  if (!c) { const t = $("tour"); if (!t) return; c = h("span", { id: "chrono", cls: "ban2" }); t.after(c) }
-  c.hidden = !txt; if (txt) c.textContent = txt; c.classList.toggle("vite", !!vite);
+  const t = $("tour"); if (!t) return;
+  if (txt) t.dataset.chrono = " · " + txt; else delete t.dataset.chrono;
+  t.classList.toggle("vite", !!vite);
 }
 function tic() {
   const G = F.G; if (!G || !N.on || !R || !moi) { chrono(null); return }
@@ -229,15 +258,21 @@ function tic() {
   const lim = msDe(R.limite), reste = lim - Date.now(), monTour = roomCur === moi;
   const s = Math.max(0, Math.ceil(reste / 1000)), txt = Math.floor(s / 60) + ":" + String(s % 60).padStart(2, "0");
   const adv = (R.noms || {})[moi === "af" ? "ak" : "af"] || "Adversaire";
-  chrono(lim ? (monTour ? "⏳ " + txt : adv + " · " + txt) : null, monTour && s <= 20);
-  if (!lim) return;
+  chrono(lim ? txt : null, monTour && s <= 20);
+  if (!lim || Date.now() - reveil < 4000) return;
   if (monTour && G.cur === moi && reste <= 0 && !N.busy && !traite) N.finTour(true);
-  if (!monTour && reste < -GRACE && !traite) gagnerAbsent();
+  if (!monTour && reste < -GRACE && !traite && !cache) gagnerAbsent();
 }
 let reclame = false;
 async function gagnerAbsent() {
   if (reclame || !ref) return; reclame = true;
-  try { await D().updateDoc(ref, { etat: "finie", gagnant: moi, raison: "absent", maj: D().serverTimestamp() }) } catch (e) { console.warn("[en ligne] absent", e); reclame = false }
+  try {
+    // vérifier sur le serveur que l'adversaire n'a vraiment pas joué
+    const s = await D().getDocFromServer(ref), d = s.data();
+    if (!d || d.etat !== "en_cours" || d.cur === moi || Date.now() - msDe(d.limite) < GRACE) { if (d) recu(d); reclame = false; return }
+    await D().updateDoc(ref, { etat: "finie", gagnant: moi, raison: "absent", maj: D().serverTimestamp() });
+    recu(Object.assign({}, d, { etat: "finie", gagnant: moi, raison: "absent" }));
+  } catch (e) { console.warn("[en ligne] absent", e); setTimeout(() => reclame = false, 10000) }
 }
 async function abandon() {
   const ok = await demander("Abandonner la partie en ligne ? Ton adversaire gagne.");
@@ -252,7 +287,7 @@ function demander(txt) {
 }
 
 // ---------- branchements ----------
-window.FabulaEnLigne = { change, ouvrir: () => { if (termine || !F.G || !N.on) detacher(); ouvrir("menu") }, abandon, get code() { return R && R.code }, get moi() { return moi } };
+window.FabulaEnLigne = { change, reprendre: c => reprendre(c), get enCours() { return ls.get(K.code) }, ouvrir: () => { if (termine || !F.G || !N.on) detacher(); ouvrir("menu") }, abandon, get code() { return R && R.code }, get moi() { return moi } };
 { const grp = $("gJouer"), retour = $("bJRetour");
   if (grp && retour) { const b = h("button", { type: "button", id: "bEnLigne", cls: "btn2 t-o" }, "En ligne", h("small", {}, "Contre un autre joueur")); b.addEventListener("click", () => { son(); ouvrir("menu") }); grp.insertBefore(b, retour) } }
 // lien d'invitation : ?partie=CODE

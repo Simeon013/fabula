@@ -32,11 +32,11 @@ service cloud.firestore {
         // Rejoindre une partie en attente
         (resource.data.etat == 'attente' && resource.data.invite == null && resource.data.hote != moi()
           && request.resource.data.invite == moi() && request.resource.data.etat == 'en_cours'
-          && touche().hasOnly(['invite', 'etat', 'pub', 'noms', 'limite', 'maj']))
+          && touche().hasOnly(['invite', 'pk2', 'etat', 'pub', 'noms', 'limite', 'maj']))
         // Jouer : seulement le joueur dont c'est le tour, un envoi à la fois
         || (resource.data.etat == 'en_cours' && role(resource.data) == resource.data.cur
           && request.resource.data.seq == resource.data.seq + 1
-          && !touche().hasAny(['hote', 'invite', 'code', 'opts', 'cree', 'noms'])
+          && !touche().hasAny(['hote', 'invite', 'pk2', 'code', 'opts', 'cree', 'noms'])
           && request.resource.data.etat in ['en_cours', 'finie'])
         // Abandonner : l'adversaire gagne
         || (resource.data.etat == 'en_cours' && role(resource.data) != 'aucun'

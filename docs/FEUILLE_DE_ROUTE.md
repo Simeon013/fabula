@@ -134,13 +134,20 @@ Décidé le 8 décembre : partie en direct avec un temps par tour ; règles de s
 - ✅ Bouton **En ligne** (menu Jouer) : ton nom, taille de carte, temps par tour (1, 2 ou 3 min).
 - ✅ **Inviter un ami** : un code de 6 lettres et un lien (`?partie=CODE`) à envoyer ; la partie commence dès qu'il arrive. **Rejoindre avec un code** depuis le même écran.
 - ✅ **Trouver un adversaire** : rejoint la plus ancienne partie en attente, sinon propose la sienne aux prochains joueurs (si deux joueurs cherchent en même temps, le plus récent rejoint l'autre).
-- ✅ Comme le mode 2 joueurs : celui qui crée la partie joue les Orishas (il choisit ses 5 Légendes), celui qui rejoint joue les Akan ; un cauri décide qui commence, le second reçoit +3 Offrandes. Chacun garde son brouillard.
+- ✅ Comme le mode 2 joueurs : celui qui crée la partie joue les Orishas (il choisit ses 5 Légendes), celui qui rejoint joue en rouge ; un cauri décide qui commence, le second reçoit +3 Offrandes. Chacun garde son brouillard.
 - ✅ L'écran de l'adversaire rejoue chaque action (déplacements, attaques, pouvoirs) puis se cale sur l'état exact envoyé : pas de décalage possible entre les deux écrans.
 - ✅ Temps par tour affiché en haut. Temps écoulé : le tour se termine tout seul ; deux fois de suite : partie perdue. Écran fermé : l'adversaire gagne 30 secondes après la fin du temps.
 - ✅ Abandon (menu Pause), reprise après un rechargement de la page (« Reprendre la partie en ligne »).
 - ✅ Règles de sécurité (`firestore.rules`) : seul le joueur dont c'est le tour peut écrire, personne ne peut changer les réglages de la partie, ni se déclarer vainqueur sans raison. Testées sur l'émulateur Firebase.
-- ⏳ À faire dans la console Firebase (une fois) : activer la connexion **Anonyme**, coller `firestore.rules` dans Firestore > Règles.
-- ⏳ Plus tard : choix libre du panthéon pour le joueur qui rejoint (quand il y aura plus de Légendes), parties « par correspondance » sur plusieurs jours, liste de ses parties en cours.
+- ✅ Console Firebase : connexion **Anonyme** activée, règles publiées (à republier après chaque changement de `firestore.rules`).
+- ✅ Retours du premier essai PC ↔ téléphone (8 déc.) :
+  - le joueur qui rejoint choisit ses 5 Légendes **après** avoir ouvert le lien, parmi tous les panthéons (Orishas et Akan) ;
+  - lisibilité : phrases, sous-titres et nombres en Jersey 10, chiffres des titres redessinés (le 5 ressemblait à un 8, le 2 à un 8) ;
+  - téléphone : panneau du bas compact, boutons sur une ligne qui défile, panneau masqué pendant le tour adverse ; plus de reflet bleu au toucher ;
+  - plein écran au premier toucher sur Android (réglable dans Paramètres > Affichage ; impossible sur iPhone avant l'étape 8) ;
+  - après une mise en veille, l'écran vérifie l'état réel de la partie avant de déclarer une victoire ;
+  - en rechargeant la page en pleine partie (en ligne ou non), le jeu propose de la reprendre.
+- ⏳ Plus tard : parties « par correspondance » sur plusieurs jours, liste de ses parties en cours.
 
 Technique : Firestore (pas de Realtime Database) : un document `parties/{CODE}` par partie, réécrit après chaque action du joueur actif (actions + état complet). Tests locaux : émulateurs Firebase (`localStorage fabula-emu=1` sur localhost).
 
