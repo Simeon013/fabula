@@ -20,6 +20,7 @@ const ls = {
 };
 const $ = id => document.getElementById(id);
 let A = null, D = null, auth = null, db = null, user = null, etat = "chargement", msg = "", timer = null, enCours = false;
+let pret; const pretP = new Promise(r => pret = r);
 
 // ---------- interface ----------
 const css = `
@@ -180,7 +181,10 @@ async function envoyer() {
 function change() { if (!user) return; clearTimeout(timer); timer = setTimeout(envoyer, 2500) }
 document.addEventListener("visibilitychange", () => { if (document.hidden && timer) envoyer() });
 
-window.FabulaCompte = { change, ouvrir, get user() { return user } };
+// Pour le jeu en ligne (enligne.js) : Firebase prêt, et un identifiant même sans compte (connexion invité).
+async function firebase() { await pretP; if (etat === "indispo") throw new Error("indispo"); return { A, D, auth, db } }
+async function uid() { await firebase(); await auth.authStateReady(); if (!auth.currentUser) await A.signInAnonymously(auth); return auth.currentUser.uid }
+window.FabulaCompte = { change, ouvrir, get user() { return user }, firebase, uid, nom: () => user ? nomDe(user) : null };
 for (const id of ["bCompte", "bCompteIco"]) { const b0 = $(id); if (b0) b0.addEventListener("click", ouvrir) }
 majBouton();
 
@@ -192,7 +196,10 @@ majBouton();
     const app = F.initializeApp(CONFIG);
     auth = A.getAuth(app); auth.languageCode = "fr";
     db = D.getFirestore(app);
-  } catch (e) { console.warn("[compte] indisponible", e); etat = "indispo"; majBouton(); dessiner(); return }
+    // tests en local avec les émulateurs Firebase
+    if (location.hostname === "localhost" && ls.get("fabula-emu") === "1") { A.connectAuthEmulator(auth, "http://localhost:9099", { disableWarnings: true }); D.connectFirestoreEmulator(db, "localhost", 8085) }
+  } catch (e) { console.warn("[compte] indisponible", e); etat = "indispo"; majBouton(); dessiner(); pret(); return }
+  pret();
 
   // Retour depuis le lien reçu par e-mail.
   if (A.isSignInWithEmailLink(auth, location.href)) {
@@ -205,7 +212,7 @@ majBouton();
     }
   }
   A.onAuthStateChanged(auth, async u => {
-    user = u; etat = "pret"; majBouton(); dessiner();
-    if (u) { await synchro(false); dessiner() }
+    user = u && !u.isAnonymous ? u : null; etat = "pret"; majBouton(); dessiner();
+    if (user) { await synchro(false); dessiner() }
   });
 })();

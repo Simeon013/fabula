@@ -30,7 +30,7 @@ let FAST=false,AUTO=false,SPD=1,PAUSE=false,STEP=0;
 // attente entre deux actions : vitesse réglable, pause et coup par coup (mode développeur)
 const sleep=async ms=>{if(!FAST)await new Promise(r=>setTimeout(r,ms/SPD));while(PAUSE&&!FAST){if(STEP>0){STEP--;break}await new Promise(r=>setTimeout(r,60))}};
 const other=t=>t==="af"?"ak":"af";
-let ME="af";const FOE=()=>other(ME),DUO=()=>!!(G&&G.opts&&G.opts.duo),human=t=>!AUTO&&(t==="af"||DUO());
+let ME="af";const FOE=()=>other(ME),DUO=()=>!!(G&&G.opts&&G.opts.duo),ONL=()=>!!(G&&G.opts&&G.opts.online),human=t=>!AUTO&&(ONL()?t===ME:(t==="af"||DUO()));
 
 function mulberry(a){return function(){a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
 function hash(x,y,s){let h=x*374761393+y*668265263+s*982451653;h=(h^(h>>>13))*1274126177;return((h^(h>>>16))>>>0)/4294967296}
@@ -218,7 +218,7 @@ function genMap(s){seed=s;rnd=mulberry(s);const CX=(W-1)/2,CY=(H-1)/2,R=()=>rnd(
  if(![B,vA,vB,...al].every(p=>seen.has(key(...p))))return null;if(seen.size<W*H*.5)return null;
  return{A,B,vA,vB,al}}
 
-function newGame(team,opts={}){ME="af";if(!AUTO)fogOn=true;{const r=document.getElementById("relais");if(r)r.hidden=true}setTaille(opts.taille||"petite");WIN=opts.win||RULES.win+TAILLES[TAILLE].win;MAXT=opts.maxt||RULES.maxt+TAILLES[TAILLE].tours;const aiT=opts.ai||AKAN,nA=opts.startN??3,nB=opts.aiStartN??3;let g=null,s=Math.floor(Math.random()*99999);for(let i=0;i<60&&!g;i++)g=genMap(s+i*7919);
+function newGame(team,opts={}){ME=opts.moi||"af";if(!AUTO)fogOn=true;{const r=document.getElementById("relais");if(r)r.hidden=true}setTaille(opts.taille||"petite");WIN=opts.win||RULES.win+TAILLES[TAILLE].win;MAXT=opts.maxt||RULES.maxt+TAILLES[TAILLE].tours;const aiT=opts.ai||AKAN,nA=opts.startN??3,nB=opts.aiStartN??3;let g=null,s=opts.seed??Math.floor(Math.random()*99999);for(let i=0;i<60&&!g;i++)g=genMap(s+i*7919);
  altars=g.al.map(([x,y],i)=>({x,y,team:null,v:i===0?2:1}));villages=[{x:g.vA[0],y:g.vA[1],team:"af"},{x:g.vB[0],y:g.vB[1],team:"ak"}];uid=0;parts=[];
  const FS=opts.mission?FOYER_MISSION:RULES.foyer;if(!AUTO&&!opts.mission)try{localStorage.setItem("fabula-nparties",String((+localStorage.getItem("fabula-nparties")||0)+1))}catch(e){}
  G={turn:1,cur:opts.first||"af",first:opts.first||"af",over:null,units:[],forests:[],opts,diff:opts.diff||DIFF,kills:{af:0,ak:0},teams:{
@@ -226,7 +226,7 @@ function newGame(team,opts={}){ME="af";if(!AUTO)fogOn=true;{const r=document.get
   ak:{off:(opts.aiOff??RULES.offDep)+((opts.diff||DIFF)==="difficile"?4:0),fer:0,foyer:{x:g.B[0],y:g.B[1],str:FS,max:FS,lvl:0},roster:aiT.slice(nB),nInv:1,recit:false}}};
  for(const[t,ks,n,ns]of[["af",team,nA,opts.sold??2],["ak",aiT,nB,opts.aiSold??2]]){const f=G.teams[t].foyer;for(const kk of [...ks.slice(0,n),...Array(ns).fill(null)]){const p=freeNear(f.x,f.y);G.units.push(mkUnit(t,kk,p[0],p[1]))}}
  explored=explInit();drawBase();sel=null;selF=null;mode=null;
- const f=G.teams.af.foyer;centerOn(f.x+2,f.y+1);startTurn(G.first)}
+ const f=G.teams[ME].foyer;centerOn(f.x+2,f.y+1);startTurn(G.first)}
 
 // ---------- vision ----------
 function computeVis(){vis=[];const src=[];
@@ -394,7 +394,7 @@ function checkGoal(endAf){const g=G&&G.opts&&G.opts.goal;if(!g||G.over)return;co
  if(st.done||(endAf&&g.type==="autels"&&na>=g.n)||(endAf&&g.type==="tenir"&&G.turn>=g.turn&&na>=g.n&&G.teams.af.foyer.str>0))gameOver("af",G.opts.mission.outro)}
 function timeUp(){if(G.opts&&G.opts.goal){gameOver("ak",`Fin du tour ${MAXT} : l'objectif n'est pas atteint. Réessaie, la veillée n'est pas finie.`);return}const a=G.teams.af.fer,b=G.teams.ak.fer,na=altars.filter(x=>x.team==="af").length,nb=altars.filter(x=>x.team==="ak").length;
  const w=a!==b?(a>b?"af":"ak"):na!==nb?(na>nb?"af":"ak"):null;
- gameOver(w,DUO()?`Fin du tour ${MAXT}. Ferveur : vert ${a}, rouge ${b}.`:`Fin du tour ${MAXT}. Ferveur : toi ${a}, adversaire ${b}.`+(a===b?(w?` Égalité départagée par les autels (${na} contre ${nb}).`:" Égalité parfaite."):""))}
+ gameOver(w,DUO()?`Fin du tour ${MAXT}. Ferveur : vert ${a}, rouge ${b}.`:`Fin du tour ${MAXT}. Ferveur : toi ${G.teams[ME].fer}, adversaire ${G.teams[FOE()].fer}.`+(a===b?(w?` Égalité départagée par les autels (${na} contre ${nb}).`:" Égalité parfaite."):""))}
 // Exploits des Légendes pour l'écran de fin (dégâts, autels pris, Légendes oubliées)
 let ACTEUR=null;
 function exploit(u,c,n){if(!G||!u||!u.k)return;const ex=G.ex||(G.ex={}),k=u.team+":"+u.k,e=ex[k]||(ex[k]={dmg:0,aut:0,ko:0});e[c]+=n}
@@ -420,17 +420,17 @@ function finEcran(t){const box=$("finBox");box.classList.toggle("perdu",!DUO()&&
  if(ILLUS.has(best.h)){const im=new Image();im.src=`img/legendes/${best.h}.webp`;im.alt="";fig.appendChild(im)}else fig.appendChild(portrait(best.h,72,eq));
  const pl=(n,a,b)=>n+" "+(n>1?b:a),bits=[];if(e.dmg)bits.push(pl(e.dmg,"dégât","dégâts"));if(e.aut)bits.push(pl(e.aut,"autel pris","autels pris"));if(e.ko)bits.push(pl(e.ko,"Légende oubliée","Légendes oubliées"));
  const tx=document.createElement("div");tx.className="mvp-t";tx.innerHTML=`<small>Légende du match</small><b>${h.name}</b><span>${bits.join(" · ")}</span>`;mv.append(fig,tx)}
-function gameOver(t,why,delai=1100){if(G.over)return;G.over={win:t,why};if(window.MUSIC)MUSIC.stop();clearSave();mode=null;setTimeout(()=>{$("finT").textContent=DUO()?(t?NOMJ[t]+" gagne !":"Égalité"):t===ME?"Victoire !":t?"Défaite":"Égalité";$("finP").textContent=why;
+function gameOver(t,why,delai=1100){if(G.over)return;G.over={win:t,why};if(window.MUSIC)MUSIC.stop();if(!ONL())clearSave();mode=null;setTimeout(()=>{if(!G)return;$("finT").textContent=DUO()?(t?NOMJ[t]+" gagne !":"Égalité"):t===ME?"Victoire !":t?"Défaite":"Égalité";$("finP").textContent=why;
  finEcran(t);
  const rl=$("relais");if(rl)rl.hidden=true;
- if(G.opts.mission)campFin(t===ME);else{$("rejouer").textContent="Rejouer";$("finCamp").hidden=true}
+ if(G.opts.mission)campFin(t===ME);else{$("rejouer").textContent=ONL()?"Nouvelle partie":"Rejouer";$("finCamp").hidden=true}
  $("fin").hidden=false;$("menu").hidden=true;if(G.opts.mission&&t===ME)S_("mission");else S_("fin",DUO()?!!t:t===ME);updatePanel()},delai)}
 
 // ---------- tour par tour ----------
 // ---------- sauvegarde de la partie en cours ----------
 const SAVE_K="fabula-partie",TRANS=["pose","walking","animK","animT","sK","sT","flash","dmg","dmgV","heal","healV","hit","reach","undo"];
 function stat(c,k){if(!G)return;const s0=G.st||(G.st={});s0[c+":"+k]=(s0[c+":"+k]||0)+1}
-function saveGame(){if(!G||G.over||AUTO)return;try{const o=Object.assign({},G.opts);if(o.mission)o.mission=o.mission.id;
+function saveGame(){if(!G||G.over||AUTO||ONL())return;try{const o=Object.assign({},G.opts);if(o.mission)o.mission=o.mission.id;
  const units=G.units.map(u=>{const c=Object.assign({},u);for(const k of TRANS)delete c[k];return c});
  localStorage.setItem(SAVE_K,JSON.stringify({v:2,date:Date.now(),seed,WIN,MAXT,altars,villages,uid,explored,G:Object.assign({},G,{opts:o,units})}));cloud()}catch(e){console.warn("Sauvegarde impossible :",e)}}
 function clearSave(){try{localStorage.removeItem(SAVE_K);localStorage.setItem("fabula-partie-fin",String(Date.now()))}catch(e){}cloud()}
@@ -456,6 +456,7 @@ function startTurn(team){if(G.over)return;ACTEUR=null;G.cur=team;for(const u of 
    for(const v of villages.filter(v=>v.team===ME))floatAt(v.x,v.y,"+"+RULES.village,"#e8b25c",500);for(const a of altars.filter(a=>a.team===ME))floatAt(a.x,a.y,`+${a.v} Ferveur`,"#f2c14e",700)}addFer(team,f)}
  if(G.over)return;if(team==="af"){(G.hist||(G.hist=[])).push({t:G.turn,fa:G.teams.af.fer,fk:G.teams.ak.fer,oa:G.teams.af.off,ok:G.teams.ak.off,aa:altars.filter(a=>a.team==="af").length,ak:altars.filter(a=>a.team==="ak").length,ua:live().filter(u=>u.team==="af").length,uk:live().filter(u=>u.team==="ak").length})}computeVis();sel=null;selF=null;mode=null;
  if(human(team)){saveGame();if(DUO()){updatePanel();relais(team,()=>debutTour(team))}else debutTour(team)}
+ else if(ONL()){banner("Tour de l'adversaire",true,"");updatePanel()}
  else{banner("Tour de l'adversaire",true,"");updatePanel();aiTurn(team).catch(err=>{console.error(err);if(!G.over)endTurn(team)})}}
 function debutTour(team,sub){banner((DUO()?NOMJ[team]+" · ":"")+`Tour ${G.turn}/${MAXT}`,false,sub||(G.turn===MAXT?"Dernier tour !":MAXT-G.turn<3?`Plus que ${MAXT-G.turn+1} tours`:"À toi de jouer"));
  S_("tour");const f=G.teams[team].foyer;const u=live().find(u=>u.team===team&&u.k);if(u){sel=u;panTo(u.x,u.y)}else panTo(f.x,f.y);updatePanel();if(live().some(u=>u.team===team&&u.order))setTimeout(runOrders,reduce?200:900)}
@@ -486,6 +487,41 @@ function endTurn(team){if(G.over)return;
  if(team==="af"){checkGoal(true);if(G.over)return}const fst=G.first||"af";if(team===fst)startTurn(other(fst));else{if(G.turn>=MAXT){timeUp();return}G.turn++;startTurn(fst)}}
 let bannerT=0;function banner(txt,ia,sub){const el=$("bandeau");el.textContent=txt;if(sub){const s0=document.createElement("small");s0.textContent=sub;el.appendChild(s0)}el.className="on"+(ia?" ia":"");clearTimeout(bannerT);bannerT=setTimeout(()=>{el.className=ia?"ia":""},1500)}
 function log(txt,cls){if(G){const L=G.dlog||(G.dlog=[]);L.push([G.turn,G.cur,txt]);if(L.length>400)L.shift()}const j=$("journal"),s=document.createElement("span");s.textContent=txt;if(cls)s.className=cls;j.appendChild(s);while(j.children.length>3)j.removeChild(j.firstChild);setTimeout(()=>{if(s.parentNode)s.remove()},9000)}
+
+// ---------- partie en ligne (enligne.js s'occupe de Firebase) ----------
+// Le joueur dont c'est le tour envoie ses actions et l'état complet après chacune ;
+// l'autre écran rejoue les actions (pour voir les animations) puis charge l'état envoyé.
+let REPLAY=false,NETQ=[];const RATES_MAX=2;
+function rec(a,u){if(ONL()&&!REPLAY&&u&&u.team===ME&&G.cur===ME)NETQ.push(JSON.parse(JSON.stringify(a)))}
+function netEtat(){const units=G.units.map(u=>{const c=Object.assign({},u);for(const k of TRANS)delete c[k];delete c.px;delete c.py;delete c.order;return c});
+ const g=Object.assign({},G,{units});delete g.dlog;delete g.expl;return JSON.stringify({WIN,MAXT,altars,villages,uid,G:g})}
+function netTexte(ov){const t=ov.win,moi=G.teams[ME],lui=G.teams[FOE()],fe=`Ferveur : toi ${moi.fer}, adversaire ${lui.fer}.`;
+ if(ov.k==="temps")return t===ME?"L'adversaire n'a pas joué à temps deux tours de suite : la partie est à toi.":"Temps écoulé deux tours de suite : la partie est perdue.";
+ if(G.teams[FOE()].foyer.str<=0&&t===ME)return "Le Foyer adverse est tombé : il est à toi.";if(moi.foyer.str<=0&&t!==ME)return "Ton Foyer est tombé : la partie est perdue.";
+ if(t&&G.teams[t].fer>=WIN)return (t===ME?"Tu atteins ":"L'adversaire atteint ")+WIN+" Ferveur. "+fe;return `Fin du tour ${MAXT}. `+fe}
+function netCharger(str){if(!G||G.over)return;const d=JSON.parse(str),g=d.G,avant=G.cur,ov=g.over;g.over=null;
+ genMap(seed);for(const[x,y]of g.defr||[])map[y][x].t="grass";for(const f of g.forests||[])map[f.y][f.x].t="forest";
+ altars=d.altars;villages=d.villages;uid=d.uid;WIN=d.WIN;MAXT=d.MAXT;for(const u of g.units){u.px=u.x;u.py=u.y}
+ g.opts=G.opts;g.dlog=G.dlog;const sid=sel&&sel.id;G=g;fx=null;busy=false;sel=sid?G.units.find(u=>u.id===sid&&u.team===ME)||null:null;selF=null;mode=null;powTiles=null;
+ drawBase();computeVis();
+ if(ov){gameOver(ov.win,netTexte(ov),ov.k==="temps"?300:1100);return}
+ if(G.cur===ME&&avant!==ME){const me=G.teams[ME];if(G.turn>1||G.first!==ME){const o=incOf(ME),f=ferOf(ME);log(`Revenus : +${o} Offrandes${f?`, +${f} Ferveur`:""}.`,"ok");floatAt(me.foyer.x,me.foyer.y,"+"+(RULES.foyerInc+me.foyer.lvl),"#e8b25c",300);
+  for(const a of altars.filter(a=>a.team===ME))floatAt(a.x,a.y,`+${a.v} Ferveur`,"#f2c14e",700)}debutTour(ME)}else updatePanel()}
+async function netRejouer(acts){if(!G||G.over||!acts||!acts.length)return;REPLAY=true;busy=true;
+ for(const a of acts){if(!G||G.over)break;const u=G.units.find(v=>v.id===a.id);if(!u||u.oubli)continue;
+  try{await Promise.race([netUne(u,a),new Promise(r=>setTimeout(r,9000))])}catch(e){console.warn("[en ligne] rejeu",a,e)}}
+ REPLAY=false;if(G)busy=false}
+async function netUne(u,a){if(a.a==="m"){if(u.x!==a.x||u.y!==a.y)await doMove(u,a.x,a.y,reachOf(u),a.per)}
+   else if(a.a==="a"){const tg=targetsFrom(u,u.x,u.y,false).find(q=>q.x===a.x&&q.y===a.y);if(tg)await doAttack(u,tg)}
+   else if(a.a==="p")await doPower(u,a.t);else if(a.a==="d")await doDefr(u,a.x,a.y);else if(a.a==="f")await doFound(u)}
+// fin du tour : bouton du joueur, ou temps écoulé (auto). Deux temps écoulés de suite : partie perdue.
+function netFinTour(auto){if(!G||G.over||G.cur!==ME||busy)return false;closeInvoc();sel=null;selF=null;mode=null;powTiles=null;const R0=G.rates||(G.rates={});
+ if(auto){R0[ME]=(R0[ME]||0)+1;if(R0[ME]>=RATES_MAX){gameOver(other(ME),"Temps écoulé deux tours de suite : la partie est perdue.",300);G.over.k="temps";updatePanel();return true}
+  log("Temps écoulé : ton tour se termine. Encore une fois et la partie est perdue.","ia")}else R0[ME]=0;endTurn(ME);return true}
+function netDemarrer(pk,opts){CAMP=null;$("journal").innerHTML="";$("fin").hidden=true;$("menu").hidden=true;show("partie");newGame(pk,Object.assign({online:true,diff:"normal",ai:AKAN.slice()},opts))}
+function netEquipe(cb){equipe(false);ONLP=cb;const q=s=>document.querySelector("#equipe "+s);$("eqDiff").hidden=true;q("h2").textContent="Partie en ligne : choisis tes 5 Légendes";
+ q("p").textContent="Si tu crées la partie, tu joues les Orishas (joueur vert) avec ces Légendes. Si tu rejoins la partie d'un autre joueur, tu joues les Akan (joueur rouge). Les 3 premières entrent en jeu, les 2 autres attendent au Foyer.";
+ q(".vs").textContent=`En face : un autre joueur. Un cauri décide qui commence ; celui qui joue en second reçoit +${DUO_BONUS} Offrandes.`}
 
 // ---------- actions (communes au joueur et à l'ordinateur) ----------
 function play(o,hidden){if(hidden||FAST)return Promise.resolve();return new Promise(res=>{fx=Object.assign({t0:performance.now(),parts},o);fxDone=res})}
@@ -527,26 +563,26 @@ async function escortMove(u,o){const n0=escortOf(u,o).sort((a,c)=>man(a,u)-man(c
  for(const s of n0){if(G.over)break;const R=reachOf(s);let best=null,bs=1e9;for(const kk of R.dest){const[x,y]=kk.split(",").map(Number);if(map[y][x].t==="river")continue;const sc=cheb({x,y},u)*10+man({x,y},u);if(sc<bs){bs=sc;best=[x,y]}}
   if(best&&cheb({x:best[0],y:best[1]},u)<cheb(s,u)+1){await doMove(s,best[0],best[1],R,110);n++}}
  if(n)log(`${n} soldat${n>1?"s suivent":" suit"} ${name(u)}.`,"ok")}
-async function doMove(u,tx,ty,R,per){const path=pathTo(u,R||reachOf(u),tx,ty),hidden=u.team!==ME&&!path.some(([x,y])=>tileSeen(x,y));
+async function doMove(u,tx,ty,R,per){rec({a:"m",id:u.id,x:tx,y:ty,per},u);const path=pathTo(u,R||reachOf(u),tx,ty),hidden=u.team!==ME&&!path.some(([x,y])=>tileSeen(x,y));
  if(!hidden&&u.team!==ME)panTo(tx,ty);await play({k:"walk",u,path,per:per||(u.team===ME?190:150)},hidden);
  u.x=u.px=tx;u.y=u.py=ty;u.moved=true;computeVis();
  const f=foyerAt(tx,ty);if(f&&f!==u.team)gameOver(u.team,u.team===ME?`${name(u)} entre dans le Foyer adverse : il est à toi.`:`${name(u)} entre dans ton Foyer : la partie est perdue.`)}
 const forestsNear=u=>D4.map(([dx,dy])=>[u.x+dx,u.y+dy]).filter(([x,y])=>inB(x,y)&&map[y][x].t==="forest"&&!G.units.some(v=>!v.oubli&&v.x===x&&v.y===y));
-async function doDefr(u,x,y){if(!G.units.some(v=>!v.oubli&&v.x===x&&v.y===y)&&map[y][x].t==="forest"){G.forests=G.forests.filter(f=>f.x!==x||f.y!==y);map[y][x].t="grass";(G.defr=G.defr||[]).push([x,y]);redraw(x,y);if(u.team===ME||tileSeen(x,y))S_("defriche")}
+async function doDefr(u,x,y){rec({a:"d",id:u.id,x,y},u);if(!G.units.some(v=>!v.oubli&&v.x===x&&v.y===y)&&map[y][x].t==="forest"){G.forests=G.forests.filter(f=>f.x!==x||f.y!==y);map[y][x].t="grass";(G.defr=G.defr||[]).push([x,y]);redraw(x,y);if(u.team===ME||tileSeen(x,y))S_("defriche")}
  log(`${name(u)} abat la forêt : le chemin est ouvert.`,u.team===ME?"ok":"ia");floatAt(x,y,"Défriché","#d9b56a");u.acted=true;u.moved=true;computeVis();await new Promise(r=>setTimeout(r,250))}
-async function doAttack(a,tg){ACTEUR=a;if(map[a.y][a.x].t==="forest"&&a.k!=="sasabonsam")a.rev=true;const ranged=rangeOf(a)>1,hidden=a.team!==ME&&!vis2(a,tg);if(!hidden)panTo((a.x+tg.x)/2,(a.y+tg.y)/2);
+async function doAttack(a,tg){rec({a:"a",id:a.id,x:tg.x,y:tg.y},a);ACTEUR=a;if(map[a.y][a.x].t==="forest"&&a.k!=="sasabonsam")a.rev=true;const ranged=rangeOf(a)>1,hidden=a.team!==ME&&!vis2(a,tg);if(!hidden)panTo((a.x+tg.x)/2,(a.y+tg.y)/2);
  if(tg.foyer){const f=G.teams[tg.foyer].foyer,n=Math.max(1,atqOf(a));if(!hidden){S_("attaque",a.k||"soldat",ranged);S_("touche","soldat",ranged?800:380)}
   await play({k:"att",u:a,target:{x:f.x,y:f.y},dmgV:n},hidden);exploit(a,"dmg",Math.min(n,f.str));f.str=Math.max(0,f.str-n);
-  log(tg.foyer==="ak"?`Foyer adverse : −${n} (${f.str} restants).`:`Ton Foyer subit ${n} dégâts (${f.str} restants).`,tg.foyer==="ak"?"ok":"ia");
+  log(tg.foyer!==ME?`Foyer adverse : −${n} (${f.str} restants).`:`Ton Foyer subit ${n} dégâts (${f.str} restants).`,tg.foyer!==ME?"ok":"ia");
   if(f.str===0){f.chute=performance.now();if(!hidden||tg.foyer===ME){panTo(f.x,f.y);S_("chute")}}
   if(f.str===0&&RULES.chute&&!G.opts.mission){gameOver(a.team,a.team===ME?`${name(a)} fait tomber le Foyer adverse : il est à toi.`:`${name(a)} fait tomber ton Foyer : la partie est perdue.`,2600);return}
-  if(f.str===0)log(tg.foyer==="ak"?"Le Foyer adverse est tombé : entre dedans avec une unité pour gagner !":"Ton Foyer est tombé ! Empêche l'adversaire d'y entrer.",tg.foyer==="ak"?"ok":"ia")}
+  if(f.str===0)log(tg.foyer!==ME?"Le Foyer adverse est tombé : entre dedans avec une unité pour gagner !":"Ton Foyer est tombé ! Empêche l'adversaire d'y entrer.",tg.foyer!==ME?"ok":"ia")}
  else{const v=tg.v,n=dmgCalc(a,v);if(v.k==="oshun")v.charme=true;if(!hidden){S_("attaque",a.k||"soldat",ranged);S_("touche",v.k||"soldat",ranged?800:380)}
   await play({k:"att",u:a,target:v,dmgV:n},hidden);hurt(v,n,a.team);
   if(!ranged&&!v.oubli&&G.units.includes(v)&&!G.over){const r=riposteOf(v);if(!hidden){S_("attaque",v.k||"soldat",false);S_("touche",a.k||"soldat",260)}
    await play({k:"hit",u:a,att:v,dmgV:r},hidden);hurt(a,r,v.team)}}
  a.acted=true;a.moved=true}
-async function doFound(u){const me=G.teams[u.team];me.off-=6;villages.push({x:u.x,y:u.y,team:u.team});u.acted=u.moved=true;puff(u.x,u.y,[P.thatch,P.clay,P.white]);
+async function doFound(u){rec({a:"f",id:u.id},u);const me=G.teams[u.team];me.off-=6;villages.push({x:u.x,y:u.y,team:u.team});u.acted=u.moved=true;puff(u.x,u.y,[P.thatch,P.clay,P.white]);
  log(u.team===ME?`Nouveau village : +${RULES.village} Offrandes par tour.`:"L'adversaire fonde un village.",u.team===ME?"ok":"ia");S_("achat");computeVis()}
 function recruit(t){const me=G.teams[t],c=soldierCost(t),p=freeNear(me.foyer.x,me.foyer.y);if(me.off<c||!p)return false;me.off-=c;const nu=mkUnit(t,null,p[0],p[1]);if(me.vet){nu.pv++;nu.max++}G.units.push(nu);puff(p[0],p[1],[P[t],P.white]);if(t===ME)S_("recrute");return true}
 // nouvelles dépenses du Foyer
@@ -620,7 +656,7 @@ POW.yemoja.ai=u=>{let best=null;for(const v of friendsOf(u).filter(v=>man(v,u)<=
 POW.ochosi.ai=u=>{let best=null;for(const v of foesOf(u).filter(v=>man(v,u)<=5)){const sc=valKill(v,3+(v.k&&HEROES[v.k].creature?1:0));if(!best||sc>best.s)best={s:sc,t:[v.x,v.y]}}return best};
 POW.esu.ai=u=>{const ts=POW.esu.tiles(u);let best=null;for(const a of altars.filter(a=>a.team!==u.team)){if(man(a,u)<=depOf(u)+1)continue;for(const t of ts){if(cheb({x:t[0],y:t[1]},a)>1)continue;const sc=(a.v>1?5:4)-danger(u,t[0],t[1])*.5;if(!best||sc>best.s)best={s:sc,t}}}return best};
 for(const k of ["ogun","oya"])POW[k].ai=u=>({s:k==="oya"?oyaPushes(u).length*2:friendsOf(u).filter(v=>cheb(v,u)<=2).length*1.5});
-async function doPower(u,t){ACTEUR=u;stat("pouvoir",u.k);if(u.team===ME&&human(ME))voir("pouvoir");const h=HEROES[u.k],hid=u.team!==ME&&!vis2(u);u.pose="pouvoir";
+async function doPower(u,t){rec({a:"p",id:u.id,t:t||null},u);ACTEUR=u;stat("pouvoir",u.k);if(u.team===ME&&human(ME))voir("pouvoir");const h=HEROES[u.k],hid=u.team!==ME&&!vis2(u);u.pose="pouvoir";
  if(!hid){panTo(u.x,u.y);S_("cutin");await cutin(u.k);S_("pouvoir",u.k)}
  log(`${h.name} : ${h.pow}.`,u.team===ME?"ok":"ia");await POW[u.k].run(u,t,hid);u.pose=null;u.cd=h.cd;u.acted=true;u.moved=true;computeVis()}
 
@@ -792,7 +828,7 @@ function statLine(u){const s=document.createElement("span");s.className="st";
  const add=(icn,txt,title)=>{const e=document.createElement("span");e.title=title;e.appendChild(ico(icn));e.appendChild(document.createTextNode(txt));s.appendChild(e)};
  add("Points de vie",`${u.pv}/${u.max}${u.shield?" +"+u.shield.v:""}`,"Points de vie");add("Coup",String(atqOf(u)),"Attaque");add("Chemin",String(depOf(u)),"Déplacement");
  if(rangeOf(u)>1)add("Vision","portée "+rangeOf(u),"Attaque à distance");return s}
-function updatePanel(){if(!G)return;musiqueTension();const me=G.teams[ME],foe=G.teams[FOE()],my=G.cur===ME&&!G.over;
+function updatePanel(){if(!G)return;if(ONL()&&window.FabulaEnLigne)FabulaEnLigne.change();musiqueTension();const me=G.teams[ME],foe=G.teams[FOE()],my=G.cur===ME&&!G.over;
  // ressources et tour
  const inc=3+me.foyer.lvl+2*villages.filter(v=>v.team===ME).length;$("off").textContent=me.off;$("offp").textContent="+"+inc+"/tour";
  $("fer").textContent=me.fer;$("ferMax").textContent=WIN>=99?"":" /"+WIN;$("ferp").textContent=ferOf(ME)?"+"+ferOf(ME)+"/tour":"";const WB=WIN>=99?30:WIN;$("barA").style.width=Math.min(100,me.fer/WB*100)+"%";$("barE").style.width=Math.min(100,foe.fer/WB*100)+"%";
@@ -876,7 +912,7 @@ function majBulles(){let b=$("bulle");const cache=()=>{if(b)b.hidden=true;bulleK
  bulleK=k;b.innerHTML=txt+"<small>Touche cette bulle pour la fermer.</small>";b.hidden=false;
  const r=el.getBoundingClientRect(),pr=$("partie").getBoundingClientRect(),bw=b.offsetWidth,x=Math.max(8,Math.min(pr.width-bw-8,r.left-pr.left+r.width/2-bw/2));
  b.style.left=x+"px";b.style.bottom=(pr.bottom-r.top+12)+"px";b.style.setProperty("--fx",(r.left-pr.left+r.width/2-x)+"px")}
-$("bFin").addEventListener("click",()=>{if(locked())return;const fin=()=>{if(locked())return;if(bulleK==="fin")voir("fin");sel=null;selF=null;mode=null;closeInvoc();endTurn(ME)};
+$("bFin").addEventListener("click",()=>{if(locked())return;const fin=()=>{if(locked())return;if(bulleK==="fin")voir("fin");sel=null;selF=null;mode=null;closeInvoc();if(ONL())(G.rates||(G.rates={}))[ME]=0;endTurn(ME)};
  const n=live().filter(u=>u.team===ME&&canAct(u)).length;if(REG.confirmFin&&n)demander(`${n===1?"Une unité peut":n+" unités peuvent"} encore agir. Finir le tour quand même ?`,fin,"Finir le tour");else fin()});
 function demander(txt,oui,lOui){const d=$("demande");$("demT").textContent=txt;$("demOui").textContent=lOui||"Oui";d.hidden=false;S_("select");
  $("demOui").onclick=()=>{d.hidden=true;oui()};$("demNon").onclick=()=>{d.hidden=true};setTimeout(()=>$("demOui").focus(),30)}
@@ -1161,7 +1197,7 @@ addEventListener("keydown",e=>{if(e.key==="Escape"){if(!$("demande").hidden)$("d
 window.addEventListener("fabula-synchro",()=>{try{DIFF=localStorage.getItem("fabula-diff")||DIFF}catch(e){}titreMaj();if(!$("sagas").hidden)renderSagas()});
 const sonTxt=()=>{if(window.MUSIC)MUSIC.maj();const on=!window.SFX||SFX.on;$("mSon").textContent=on?"Son : activé":"Son : coupé"};sonTxt();
 $("mSon").addEventListener("click",()=>{if(window.SFX)SFX.toggle();sonTxt()});
-let DUOP=false;function equipe(duo){DUOP=duo;DIFF=diffDef();diffMaj();TCH=TAILLES[REG.taille]?REG.taille:"petite";tailleMaj();$("eqDiff").hidden=duo;const q=s=>document.querySelector("#equipe "+s);
+let DUOP=false,ONLP=null;function equipe(duo){DUOP=duo;ONLP=null;DIFF=diffDef();diffMaj();TCH=TAILLES[REG.taille]?REG.taille:"petite";tailleMaj();$("eqDiff").hidden=duo;const q=s=>document.querySelector("#equipe "+s);
  q("h2").textContent=duo?"Joueur vert : choisis tes 5 Légendes":"Choisis tes 5 Légendes";
  q("p").textContent=duo?"Mode 2 joueurs sur le même appareil. Le joueur vert joue les Orishas. Un cauri décide qui commence. Les 3 premières Légendes choisies entrent en jeu, les 2 autres attendent au Foyer.":"Les 3 premières choisies entrent en jeu avec toi. Les 2 autres attendent au Foyer : tu les invoqueras avec des Offrandes.";
  q(".vs").textContent=duo?`En face, le joueur rouge : les Akan (Tano, Yaa Asantewaa, Sasabonsam, Anansi, Asase Yaa). Celui qui joue en second reçoit +${DUO_BONUS} Offrandes.`:"En face, l'ordinateur : Tano, Yaa Asantewaa, Sasabonsam, Anansi, Asase Yaa (Akan)";
@@ -1175,7 +1211,7 @@ function conseilSaga(){const m=MISSIONS[0];let r=$("premiere");if(!r){r=document
  r.hidden=false;const vu=()=>{try{localStorage.setItem("fabula-premiere","1")}catch(e){}r.hidden=true};
  $("preSaga").onclick=()=>{vu();S_("select");startMission(m)};$("preRapide").onclick=()=>{vu();S_("select");equipe(false)};setTimeout(()=>{try{$("preSaga").focus()}catch(e){}},50)}
 $("bDuo").addEventListener("click",()=>{S_("select");CAMP=null;equipe(true)});
-$("bRetour").addEventListener("click",()=>show("titre"));
+$("bRetour").addEventListener("click",()=>{if(ONLP){ONLP=null;show("titre");if(window.FabulaEnLigne)FabulaEnLigne.ouvrir();return}show("titre")});
 const aideOpen=()=>{$("aide").hidden=false;$("aCartes").scrollLeft=0;aidePts();$("aFerme").focus()};
 {const ca=$("aCartes"),n=()=>ca.children.length,i=()=>Math.round(ca.scrollLeft/Math.max(1,ca.clientWidth+12));
  window.aidePts=()=>{const k=i();$("aPts").innerHTML=[...Array(n())].map((_,j)=>`<i${j===k?' class="on"':""}></i>`).join("");$("aPrec").disabled=k===0;$("aSuiv").disabled=k>=n()-1};
@@ -1186,8 +1222,8 @@ $("bAide1").addEventListener("click",aideOpen);$("mAide").addEventListener("clic
 $("aFerme").addEventListener("click",()=>{$("aide").hidden=true;try{localStorage.setItem("fabula-aide","vue")}catch(e){}});
 $("bMenu").addEventListener("click",()=>{$("menu").hidden=false});$("mReprendre").addEventListener("click",()=>{$("menu").hidden=true});
 
-$("mQuitter").addEventListener("click",()=>{$("menu").hidden=true;G=null;if(CAMP){SAGA=CAMP.saga;show("campagne");renderCamp()}else show("titre")});
-$("rejouer").addEventListener("click",()=>{$("fin").hidden=true;const d=!!(G&&G.opts.duo);G=null;if(CAMP)startMission(CAMP);else equipe(d)});
+$("mQuitter").addEventListener("click",()=>{$("menu").hidden=true;if(ONL()&&window.FabulaEnLigne){FabulaEnLigne.abandon();return}G=null;if(CAMP){SAGA=CAMP.saga;show("campagne");renderCamp()}else show("titre")});
+$("rejouer").addEventListener("click",()=>{$("fin").hidden=true;if(ONL()&&window.FabulaEnLigne){G=null;show("titre");FabulaEnLigne.ouvrir();return}const d=!!(G&&G.opts.duo);G=null;if(CAMP)startMission(CAMP);else equipe(d)});
 $("finTitre").addEventListener("click",()=>{$("fin").hidden=true;G=null;show("titre")});
 document.addEventListener("keydown",e=>{if(e.key==="Escape"){if(!$("codex").hidden)$("codex").hidden=true;else if(!$("aide").hidden)$("aide").hidden=true;else if(!$("menu").hidden)$("menu").hidden=true;else if(mode){mode=null;powTiles=null;updatePanel()}else if(!$("invoc").hidden)closeInvoc();else if(G&&!$("partie").hidden)$("menu").hidden=false}});
 // ---------- fiches des Légendes ----------
@@ -1347,14 +1383,14 @@ $("bCamp").addEventListener("click",()=>{S_("select");DIFF=diffDef();diffMaj();s
 $("camRetour").addEventListener("click",()=>{show("sagas");renderSagas()});
 $("sagaRetour").addEventListener("click",()=>show("titre"));
 picks=["shango","oya","yemoja","esu","ochosi"];
-$("commencer").addEventListener("click",()=>{if(picks.length!==5)return;const pk=picks.slice();tirage(DUOP,first=>{CAMP=null;$("journal").innerHTML="";show("partie");const bon=first==="af"?{aiOff:RULES.offDep+DUO_BONUS}:{off:RULES.offDep+DUO_BONUS};newGame(pk,DUOP?Object.assign({duo:true,ai:AKAN.slice(),diff:"normal",taille:TCH,first},bon):{taille:TCH,first});
+$("commencer").addEventListener("click",()=>{if(picks.length!==5)return;const pk=picks.slice();if(ONLP){const cb=ONLP;ONLP=null;cb(pk);return}tirage(DUOP,first=>{CAMP=null;$("journal").innerHTML="";show("partie");const bon=first==="af"?{aiOff:RULES.offDep+DUO_BONUS}:{off:RULES.offDep+DUO_BONUS};newGame(pk,DUOP?Object.assign({duo:true,ai:AKAN.slice(),diff:"normal",taille:TCH,first},bon):{taille:TCH,first});
  })});
 function resize(){const p=$("partie");if(p.hidden)return;const r=p.getBoundingClientRect();if(!r.width)return;
  let ps=r.width<760?1.6:r.width<1400?2:2.5;ps=Math.max(ps,r.width/(W*T*.92),r.height/(H*T*.92));
  cv.width=Math.round(r.width/ps);cv.height=Math.round(r.height/ps);BVW=cv.width/T;BVH=cv.height/T;ctx.imageSmoothingEnabled=false;if(G)clampCam()}
 addEventListener("resize",resize);
 window.__ft=()=>powTiles[0];window.__alt=()=>altars[0];window.__scr=(x,y)=>{const r=cv.getBoundingClientRect(),k=cv.width/r.width/zoom;return[r.left+((x+.5)*T-cam.x)/k,r.top+((y+.5)*T-cam.y)/k]};
-window.__fabula={SIEGE,zoomTest:z=>setZoom(z),finTest:(t,w)=>gameOver(t,w,0),ecran:(x,y)=>{const r=cv.getBoundingClientRect(),k=cv.width/r.width/zoom;return[r.left+((x+.5)*T-cam.x)/k,r.top+((y+.5)*T-cam.y)/k]},locked:()=>locked(),targetsFrom:(u,x,y)=>targetsFrom(u,x,y,true),portraitTest:(k,v)=>portrait(k,64,v?"ak":null,v),estVariante:u=>estVariante(u),setTaille:k=>setTaille(k),reachOf:u=>reachOf(u),rangeOf:u=>rangeOf(u),updatePanel:()=>updatePanel(),genMap:s=>genMap(s),centerOn:(x,y)=>centerOn(x,y),seen:u=>seen(u),computeVis:()=>computeVis(),get G(){return G},get ME(){return ME},get explored(){return explored},get map(){return map},get altars(){return altars},get villages(){return villages},get fog(){return fogOn},get selF(){return selF},get CAMP(){return CAMP},HEROES,ORISHAS,AKAN,STRAT,tileScore,objectives,reachOf2:u=>reachOf(u),mkUnit,freeNear,computeVis,updatePanel,drawBase,campLoad,campSave,renderSagas,stat,fall,select:u=>select(u),clearSave,get DIFF(){return DIFF},STYLES,RULES,RULES0,get SPD(){return SPD},setSpd:v=>{SPD=v},get PAUSE(){return PAUSE},setPause:v=>{PAUSE=v},step:()=>{STEP++},get fx(){return fx},gameOver,addFer,get busy(){return busy},get AUTO(){return AUTO},get WIN(){return WIN},saveGame,resumeGame,loadSave,tap:(x,y)=>onTile(x,y),reachOf,targetsFrom,get sel(){return sel},setFast:v=>{FAST=v},setAuto:v=>{AUTO=v},endTurn,aiTurn,aiUnit,live,newGame,setFog:v=>{fogOn=v},show,MISSIONS,SAGAS,startMission,checkGoal,goalState};
+window.__fabula={net:{etat:()=>netEtat(),charger:s=>netCharger(s),rejouer:a=>netRejouer(a),finTour:a=>netFinTour(a),demarrer:netDemarrer,equipe:netEquipe,file:()=>NETQ.splice(0),remettre:a=>{NETQ.unshift(...(a||[]))},get on(){return ONL()},get moi(){return ME},get busy(){return busy},fin:(t,why)=>{if(G&&!G.over){gameOver(t,why,300)}},quitter:()=>{G=null;$("fin").hidden=true;show("titre")}},SIEGE,zoomTest:z=>setZoom(z),finTest:(t,w)=>gameOver(t,w,0),ecran:(x,y)=>{const r=cv.getBoundingClientRect(),k=cv.width/r.width/zoom;return[r.left+((x+.5)*T-cam.x)/k,r.top+((y+.5)*T-cam.y)/k]},locked:()=>locked(),targetsFrom:(u,x,y)=>targetsFrom(u,x,y,true),portraitTest:(k,v)=>portrait(k,64,v?"ak":null,v),estVariante:u=>estVariante(u),setTaille:k=>setTaille(k),reachOf:u=>reachOf(u),rangeOf:u=>rangeOf(u),updatePanel:()=>updatePanel(),genMap:s=>genMap(s),centerOn:(x,y)=>centerOn(x,y),seen:u=>seen(u),computeVis:()=>computeVis(),get G(){return G},get ME(){return ME},get explored(){return explored},get map(){return map},get altars(){return altars},get villages(){return villages},get fog(){return fogOn},get selF(){return selF},get CAMP(){return CAMP},HEROES,ORISHAS,AKAN,STRAT,tileScore,objectives,reachOf2:u=>reachOf(u),mkUnit,freeNear,computeVis,updatePanel,drawBase,campLoad,campSave,renderSagas,stat,fall,select:u=>select(u),clearSave,get DIFF(){return DIFF},STYLES,RULES,RULES0,get SPD(){return SPD},setSpd:v=>{SPD=v},get PAUSE(){return PAUSE},setPause:v=>{PAUSE=v},step:()=>{STEP++},get fx(){return fx},gameOver,addFer,get busy(){return busy},get AUTO(){return AUTO},get WIN(){return WIN},saveGame,resumeGame,loadSave,tap:(x,y)=>onTile(x,y),reachOf,targetsFrom,get sel(){return sel},setFast:v=>{FAST=v},setAuto:v=>{AUTO=v},endTurn,aiTurn,aiUnit,live,newGame,setFog:v=>{fogOn=v},show,MISSIONS,SAGAS,startMission,checkGoal,goalState};
 titreMaj();
 // mode développeur : ?dev dans l'adresse (ou 7 touches sur le logo) ; ?dev=0 pour le couper
 {let on=false;try{const q=new URLSearchParams(location.search);if(q.has("dev"))localStorage.setItem("fabula-dev",q.get("dev")==="0"?"0":"1");on=localStorage.getItem("fabula-dev")==="1"}catch(e){}

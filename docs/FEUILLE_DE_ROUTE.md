@@ -128,14 +128,21 @@ Décisions de l'étape :
 - ❓ Ordre des sagas, nombre de missions, Légendes à ajouter en premier.
 - ❓ Le joueur rouge en mode 2 joueurs : toujours les Akan, ou choix libre du panthéon quand il y en aura plus.
 
-## Étape 7 · Multijoueur en ligne ⏳
+## Étape 7 · Multijoueur en ligne 🔨
 
-- ⏳ Partie par code à partager, actions envoyées en direct (Firebase Realtime Database), jeu « par correspondance » possible.
-- ⏳ Prérequis dans le jeu : hasard identique sur les deux écrans (graine commune), toutes les actions par un seul point d'entrée, gestion des déconnexions.
+Décidé le 8 décembre : partie en direct avec un temps par tour ; règles de sécurité Firebase (gratuit) contre la triche ; on peut jouer en invité, sans compte ; code ou lien à partager **et** adversaire au hasard.
+- ✅ Bouton **En ligne** (menu Jouer) : ton nom, taille de carte, temps par tour (1, 2 ou 3 min).
+- ✅ **Inviter un ami** : un code de 6 lettres et un lien (`?partie=CODE`) à envoyer ; la partie commence dès qu'il arrive. **Rejoindre avec un code** depuis le même écran.
+- ✅ **Trouver un adversaire** : rejoint la plus ancienne partie en attente, sinon propose la sienne aux prochains joueurs (si deux joueurs cherchent en même temps, le plus récent rejoint l'autre).
+- ✅ Comme le mode 2 joueurs : celui qui crée la partie joue les Orishas (il choisit ses 5 Légendes), celui qui rejoint joue les Akan ; un cauri décide qui commence, le second reçoit +3 Offrandes. Chacun garde son brouillard.
+- ✅ L'écran de l'adversaire rejoue chaque action (déplacements, attaques, pouvoirs) puis se cale sur l'état exact envoyé : pas de décalage possible entre les deux écrans.
+- ✅ Temps par tour affiché en haut. Temps écoulé : le tour se termine tout seul ; deux fois de suite : partie perdue. Écran fermé : l'adversaire gagne 30 secondes après la fin du temps.
+- ✅ Abandon (menu Pause), reprise après un rechargement de la page (« Reprendre la partie en ligne »).
+- ✅ Règles de sécurité (`firestore.rules`) : seul le joueur dont c'est le tour peut écrire, personne ne peut changer les réglages de la partie, ni se déclarer vainqueur sans raison. Testées sur l'émulateur Firebase.
+- ⏳ À faire dans la console Firebase (une fois) : activer la connexion **Anonyme**, coller `firestore.rules` dans Firestore > Règles.
+- ⏳ Plus tard : choix libre du panthéon pour le joueur qui rejoint (quand il y aura plus de Légendes), parties « par correspondance » sur plusieurs jours, liste de ses parties en cours.
 
-Décisions de l'étape :
-- ❓ En direct seulement ou aussi par correspondance.
-- ❓ Vérification anti-triche côté serveur (demanderait l'offre Firebase à l'usage, carte bancaire) ou règles de sécurité seulement.
+Technique : Firestore (pas de Realtime Database) : un document `parties/{CODE}` par partie, réécrit après chaque action du joueur actif (actions + état complet). Tests locaux : émulateurs Firebase (`localStorage fabula-emu=1` sur localhost).
 
 ## Étape 8 · Appli installable sur téléphone ⏳ (repoussée)
 

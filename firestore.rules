@@ -1,0 +1,55 @@
+rules_version = '2';
+// Règles de sécurité Firestore de Fabula. À coller dans la console Firebase :
+// Firestore Database > Règles > remplacer tout le texte > Publier.
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // Sauvegarde de chaque joueur (compte) : lui seul la lit et l'écrit.
+    match /joueurs/{uid} {
+      allow read, write: if request.auth != null && request.auth.uid == uid;
+    }
+
+    // Parties en ligne. Le code de 6 caractères est l'identifiant de la partie.
+    match /parties/{code} {
+      function moi() { return request.auth.uid; }
+      function role(d) { return d.hote == moi() ? 'af' : (d.invite == moi() ? 'ak' : 'aucun'); }
+      function touche() { return request.resource.data.diff(resource.data).affectedKeys(); }
+
+      // Lire : tout joueur connecté (même invité) qui connaît le code, ou qui cherche un adversaire.
+      allow read: if request.auth != null;
+
+      // Créer : on en est l'hôte, la partie attend un adversaire.
+      allow create: if request.auth != null && code.size() == 6
+        && request.resource.data.hote == moi()
+        && request.resource.data.invite == null
+        && request.resource.data.etat == 'attente'
+        && request.resource.data.seq == 0;
+
+      // Supprimer : l'hôte, tant que personne ne l'a rejointe.
+      allow delete: if request.auth != null && resource.data.hote == moi() && resource.data.etat == 'attente';
+
+      allow update: if request.auth != null && (
+        // Rejoindre une partie en attente
+        (resource.data.etat == 'attente' && resource.data.invite == null && resource.data.hote != moi()
+          && request.resource.data.invite == moi() && request.resource.data.etat == 'en_cours'
+          && touche().hasOnly(['invite', 'etat', 'pub', 'noms', 'limite', 'maj']))
+        // Jouer : seulement le joueur dont c'est le tour, un envoi à la fois
+        || (resource.data.etat == 'en_cours' && role(resource.data) == resource.data.cur
+          && request.resource.data.seq == resource.data.seq + 1
+          && !touche().hasAny(['hote', 'invite', 'code', 'opts', 'cree', 'noms'])
+          && request.resource.data.etat in ['en_cours', 'finie'])
+        // Abandonner : l'adversaire gagne
+        || (resource.data.etat == 'en_cours' && role(resource.data) != 'aucun'
+          && request.resource.data.etat == 'finie' && request.resource.data.raison == 'abandon'
+          && request.resource.data.gagnant != role(resource.data)
+          && touche().hasOnly(['etat', 'gagnant', 'raison', 'maj']))
+        // Adversaire absent : son temps est dépassé de plus de 30 secondes
+        || (resource.data.etat == 'en_cours' && role(resource.data) != 'aucun' && role(resource.data) != resource.data.cur
+          && request.time > resource.data.limite + duration.value(30, 's')
+          && request.resource.data.etat == 'finie' && request.resource.data.raison == 'absent'
+          && request.resource.data.gagnant == role(resource.data)
+          && touche().hasOnly(['etat', 'gagnant', 'raison', 'maj']))
+      );
+    }
+  }
+}
