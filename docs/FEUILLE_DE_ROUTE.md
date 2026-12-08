@@ -111,7 +111,8 @@ Décidé le 7 décembre : avant l'appli installable, on rend le jeu lui-même so
 - ✅ Sons par type d'arme et son unique par pouvoir (sfx.js, synthétisés), réverbération légère, impacts et élans retravaillés.
 - ✅ Sons ajoutés : invocation, recrutement, retour d'une Légende oubliée, défrichage, cauris du tirage, alerte « Foyer menacé ».
 - ✅ Musique composée en code (music.js) : thème de l'écran titre, boucle de partie avec couche de tension (Foyer menacé, fin proche). Paramètres : Son activé/coupé, curseurs Musique et Effets.
-- 🔨 Comparer avec des morceaux libres d'OpenGameArt (Krakatoa CC0, Tropical Loop CC0, Tribal CC0, Karibu Watu Wangu CC-BY 4.0) et choisir.
+- ✅ Comparé avec des morceaux libres d'OpenGameArt dans la Bible (onglet Sons) et choisi : **Krakatoa** (CC0) sur l'écran titre, **Tribal · Of Far Different Nature** (CC0) pendant la partie. Les fichiers sont dans `sons/`, crédités dans les Paramètres.
+- ✅ Mode dev, onglet **Son** : changer la musique de chaque moment (morceau en fichier ou musique composée en code), ajouter les tambours de tension par-dessus, tester la tension, jouer chaque effet. Bouton **Copier mes réglages dev** (onglets Son et Règles) pour envoyer ses réglages et les rendre officiels.
 
 Décisions de l'étape :
 - ✅ Source : sons synthétisés ; musique composée en code et/ou morceaux libres selon l'écoute.

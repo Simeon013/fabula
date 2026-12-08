@@ -38,7 +38,7 @@ const CLOCHE=[0,2,4,5,7,9,11];// motif de cloche classique en 12/8
 const RP=[45,45,43,43,41,41,40,40];// la la sol sol fa fa mi mi
 const OST=[[0,0],[2,2],[3,4],[5,2],[6,0],[8,2],[9,4],[11,3]];// [pas, degré relatif]
 const PHR=[[[0,7],[3,9],[5,8],[6,7],[9,5]],[[0,6],[3,5],[6,4]],[[0,5],[2,6],[3,7],[6,5],[9,4]],[[0,3],[6,2]]];
-const partie={pas:.205,mesures:8,jouer(t,b,s,T){const r=RP[b];
+const partie={pas:.205,mesures:8,jouer(t,b,s,T,seul){const r=RP[b];if(!seul){
   // kalimba en ostinato sur l'accord
   for(const[p,d]of OST)if(p===s){const base=r+24;I.kalimba(t,base+[0,3,7,10,12][d],.85)}
   // basse
@@ -47,6 +47,7 @@ const partie={pas:.205,mesures:8,jouer(t,b,s,T){const r=RP[b];
   if(s===0)I.djB(t,.5);if(s===6&&b%2)I.djT(t,.4);if(s%3===0)I.shaker(t,.5);
   // mélodie de balafon une fois sur deux tours de boucle
   if(this.tour%2===1&&b<4)for(const[p,d]of PHR[b])if(p===s)I.balafon(t,deg(57,d),.8);
+  }
   // couche de tension
   if(T>.05){if(CLOCHE.includes(s))I.cloche(t,T*.9,s!==7);
    if(s===0||s===6)I.djB(t,T);if(s===3||s===4||s===9||s===10)I.djT(t,T*.9);if(s===2||s===8)I.djS(t,T*.8);
@@ -65,29 +66,45 @@ const titre={pas:.18,mesures:8,jouer(t,b,s){const r=RT[b],sec=this.tour%2===1;
   if(CLOCHE.includes(s))I.cloche(t,.7,s!==7);if(s===0||s===6)I.djB(t,.7);if(s===3||s===9)I.djT(t,.6);if(s===10&&b%2)I.djS(t,.6);if(s%3===0)I.shaker(t,.6);
   if(b===7&&s===9)I.parlant(t,220,140,.8)}};
 const MORCEAUX={titre,partie};
+// ---------- choix des musiques ----------
+// Par défaut (choisi dans la Bible) : Krakatoa sur l'écran titre, Tribal pendant la partie.
+// Le mode dev peut changer ce choix pour ce navigateur (clé fabula-dev-musique).
+const FICHIERS={krakatoa:{src:"sons/krakatoa.mp3",g:.32,nom:"Krakatoa (CC0)"},tribal:{src:"sons/tribal.mp3",g:.27,nom:"Tribal · Of Far Different Nature (CC0)"},
+ tropical:{src:"sons/tropical.mp3",g:.26,nom:"Tropical Loop (CC0)"},karibu:{src:"sons/karibu.mp3",g:.32,nom:"Karibu Watu Wangu · Varon Kein (CC-BY 4.0)"}};
+const CHOIX0={titre:"krakatoa",partie:"tribal",tension:false},CHOIX=Object.assign({},CHOIX0);
+try{Object.assign(CHOIX,JSON.parse(localStorage.getItem("fabula-dev-musique"))||{})}catch(e){}
+const EL={};let src=null;
+function elem(id){if(EL[id])return EL[id];const f=FICHIERS[id],a=new Audio(f.src);a.loop=true;a.preload="auto";const g=ac.createGain();g.gain.value=f.g;
+ try{ac.createMediaElementSource(a).connect(g);g.connect(out)}catch(e){}return EL[id]={a,g}}
 // ---------- lecteur ----------
 function gainCible(){return muet()?0:.85*vol}
-function tick(){if(!cur||!ac)return;const m=MORCEAUX[cur];
+function tick(){if(!cur||!ac)return;const fichier=!!FICHIERS[src];if(fichier&&!(cur==="partie"&&CHOIX.tension))return;const m=MORCEAUX[fichier?"partie":cur];
  while(nextT<ac.currentTime+.15){if(step===0){tens+=(tensCible-tens)*.5;if(Math.abs(tensCible-tens)<.05)tens=tensCible}
-  try{m.jouer(nextT,bar,step,tens)}catch(e){}
+  try{m.jouer(nextT,bar,step,tens,fichier)}catch(e){}
   nextT+=m.pas;if(++step>=12){step=0;if(++bar>=m.mesures){bar=0;m.tour++}}}}
-function demarrer(nom){if(!ctx())return;if(ac.state==="suspended")ac.resume();
- const t=ac.currentTime;if(cur===nom){out.gain.cancelScheduledValues(t);out.gain.setValueAtTime(out.gain.value,t);out.gain.linearRampToValueAtTime(gainCible(),t+.8);if(!timer)timer=setInterval(tick,25);return}out.gain.cancelScheduledValues(t);
+function couper(){for(const k in EL)EL[k].a.pause()}
+function demarrer(nom){if(!ctx())return;if(ac.state==="suspended")ac.resume();const s2=CHOIX[nom]||"code";
+ const t=ac.currentTime;if(cur===nom&&src===s2){out.gain.cancelScheduledValues(t);out.gain.setValueAtTime(out.gain.value,t);out.gain.linearRampToValueAtTime(gainCible(),t+.8);if(!timer)timer=setInterval(tick,25);if(FICHIERS[src])elem(src).a.play().catch(()=>{});return}out.gain.cancelScheduledValues(t);
  if(cur){out.gain.setValueAtTime(out.gain.value,t);out.gain.linearRampToValueAtTime(.0001,t+.6)}
- const go=()=>{cur=nom;step=0;bar=0;MORCEAUX[nom].tour=0;nextT=ac.currentTime+.08;const t2=ac.currentTime;out.gain.cancelScheduledValues(t2);out.gain.setValueAtTime(.0001,t2);out.gain.linearRampToValueAtTime(gainCible(),t2+1.5);
+ const go=()=>{couper();cur=nom;src=s2;step=0;bar=0;MORCEAUX[nom].tour=0;MORCEAUX.partie.tour=0;nextT=ac.currentTime+.08;const t2=ac.currentTime;out.gain.cancelScheduledValues(t2);out.gain.setValueAtTime(.0001,t2);out.gain.linearRampToValueAtTime(gainCible(),t2+1.5);
+  if(FICHIERS[src]){const e=elem(src);e.a.currentTime=0;e.a.play().catch(()=>{})}
   if(!timer)timer=setInterval(tick,25)};
  if(cur){cur=null;setTimeout(go,650)}else go()}
 function arreter(){want=null;if(!ac||!cur)return;const t=ac.currentTime;out.gain.cancelScheduledValues(t);out.gain.setValueAtTime(out.gain.value,t);out.gain.linearRampToValueAtTime(.0001,t+1.2);
- setTimeout(()=>{if(!want&&cur){cur=null;if(timer){clearInterval(timer);timer=null}}},1300)}
+ setTimeout(()=>{if(!want&&cur){cur=null;couper();if(timer){clearInterval(timer);timer=null}}},1300)}
 // le navigateur n'autorise le son qu'après un geste : on attend le premier toucher
 let geste=false;const surGeste=()=>{if(geste)return;geste=true;if(want)demarrer(want)};
 for(const ev of["pointerdown","keydown","touchstart"])addEventListener(ev,surGeste,{capture:true,passive:true});
-document.addEventListener("visibilitychange",()=>{if(!ac)return;if(document.hidden)ac.suspend();else if(cur)ac.resume()});
+document.addEventListener("visibilitychange",()=>{if(!ac)return;if(document.hidden){ac.suspend();couper()}else if(cur){ac.resume();if(FICHIERS[src])elem(src).a.play().catch(()=>{})}});
 window.MUSIC={
  play(nom){want=nom;if(geste)demarrer(nom)},stop:arreter,
  tension(x){tensCible=Math.max(0,Math.min(1,x))},
  setVol(v){vol=v;this.maj()},maj(){if(ac&&cur){const t=ac.currentTime;out.gain.cancelScheduledValues(t);out.gain.setValueAtTime(out.gain.value,t);out.gain.linearRampToValueAtTime(gainCible(),t+.3)}},
- get cur(){return cur},get tens(){return tens},
+ get cur(){return cur},get tens(){return tens},get src(){return src},
+ FICHIERS,CHOIX0,get choix(){return Object.assign({},CHOIX)},
+ choisir(p){Object.assign(CHOIX,p);try{const d={};for(const k in CHOIX)if(CHOIX[k]!==CHOIX0[k])d[k]=CHOIX[k];Object.keys(d).length?localStorage.setItem("fabula-dev-musique",JSON.stringify(d)):localStorage.removeItem("fabula-dev-musique")}catch(e){}
+  if(cur){const n=cur;cur=null;couper();want=n;demarrer(n)}},
+ credits(){return[...new Set([CHOIX.titre,CHOIX.partie])].filter(k=>FICHIERS[k]).map(k=>FICHIERS[k].nom)},
  // rendu hors ligne (tests, écoute) : renvoie un AudioBuffer
  async rendu(nom,sec,T=0){const sv=[ac,out,comp,noiseBuf],sr=44100,o=new OfflineAudioContext(2,sr*sec,sr);ac=o;out=o.createGain();out.gain.value=.85*vol;comp=o.createDynamicsCompressor();comp.threshold.value=-18;comp.ratio.value=3;out.connect(comp);comp.connect(o.destination);
   noiseBuf=o.createBuffer(1,sr,sr);const d=noiseBuf.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;

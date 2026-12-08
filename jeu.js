@@ -1140,7 +1140,7 @@ function regRender(){const c=$("regCorps");c.innerHTML="";const el=(t,a={},...k)
  c.append(el("h3",{textContent:"Son"}),ligne("Son du jeu","Musique et effets",seg([[true,"Activé"],[false,"Coupé"]],son,v=>{if(window.SFX)SFX.on=v;sonTxt()})));
  const rg=el("input",{type:"range",min:0,max:100,step:5,value:REG.vol});rg.setAttribute("aria-label","Volume des effets");rg.oninput=()=>{REG.vol=+rg.value;regSave()};rg.onchange=()=>S_("select");
  const rm=el("input",{type:"range",min:0,max:100,step:5,value:REG.musique});rm.setAttribute("aria-label","Volume de la musique");rm.oninput=()=>{REG.musique=+rm.value;regSave()};
- c.append(ligne("Musique",null,rm),ligne("Effets",null,rg));
+ c.append(ligne("Musique",window.MUSIC&&MUSIC.credits().length?"Morceaux : "+MUSIC.credits().join(" · ")+" — OpenGameArt":null,rm),ligne("Effets",null,rg));
  c.append(el("h3",{textContent:"Partie"}),
   ligne("Difficulté par défaut","Modifiable au lancement de chaque partie",seg(Object.entries(DIFFS),diffDef(),v=>{try{localStorage.setItem("fabula-diff",v)}catch(e){}DIFF=v;cloud()})),
   ligne("Taille de carte par défaut","Petite ~20 min · Moyenne ~30 min · Grande ~40 min",seg(Object.entries(TAILLES).map(([k,t])=>[k,t.nom]),REG.taille,v=>{REG.taille=v;regSave()})),

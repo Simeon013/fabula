@@ -31,7 +31,7 @@ const css=`
 document.head.append(el("style",{},css+"#dv .dv-slots{display:grid;grid-template-columns:1fr 1fr;gap:4px 8px;margin:4px 0 6px}#dv .dv-slots label{display:flex;flex-direction:column;gap:2px;font-size:11px;text-align:left}#dv .dv-slots select{width:100%}"));
 const tab=el("div",{id:"dv-tab",title:"Mode développeur"},"DEV");document.body.append(tab);
 const box=el("div",{id:"dv",hidden:""});document.body.append(box);
-const TABS=["Partie","Regarder","Règles","IA","Stats","Journal","Sagas","Tests"];let cur=localStorage.getItem("fabula-dev-tab")||"Partie",overlay=false;
+const TABS=["Partie","Regarder","Règles","Son","IA","Stats","Journal","Sagas","Tests"];let cur=localStorage.getItem("fabula-dev-tab")||"Partie",overlay=false;
 tab.onclick=()=>{box.hidden=!box.hidden;if(!box.hidden)render()};
 const need=()=>{if(!F.G){return el("p",{cls:"mut"},"Lance une partie pour utiliser cet onglet.")}return null};
 const upd=()=>{try{F.computeVis();F.updatePanel()}catch(e){}render()};
@@ -45,7 +45,7 @@ function render(){
  const nav=el("nav");for(const t of TABS){const b=btn(t,()=>{cur=t;try{localStorage.setItem("fabula-dev-tab",t)}catch(e){}render()});if(t===cur)b.className="on";nav.append(b)}box.append(nav);
  const bd=el("div",{cls:"bd"});box.append(bd);
  if(rulesChanged())bd.append(el("div",{cls:"warn"},"Règles modifiées (onglet Règles) : elles s'appliquent aux nouvelles parties dans ce navigateur."));
- ({Partie:tPartie,Regarder:tRegarder,"Règles":tRegles,IA:tIA,Stats:tStats,Journal:tJournal,Sagas:tSagas,Tests:tTests}[cur]||tPartie)(bd)}
+ ({Partie:tPartie,Regarder:tRegarder,"Règles":tRegles,Son:tSon,IA:tIA,Stats:tStats,Journal:tJournal,Sagas:tSagas,Tests:tTests}[cur]||tPartie)(bd)}
 
 let tRes=null,tRun=false;
 // ---------- règles réglables (gardées dans ce navigateur) ----------
@@ -58,7 +58,33 @@ function tRegles(bd){
  for(const[k,lab,mn,mx]of RDEF){const i=el("input",{type:"number",min:mn,max:mx,value:F.RULES[k]});i.onchange=()=>{const v=Math.max(mn,Math.min(mx,+i.value||0));F.RULES[k]=v;saveRules();render()};
   bd.append(row(el("label",{},i,lab+(F.RULES[k]!==F.RULES0[k]?` (normal : ${F.RULES0[k]})`:""))))}
  for(const[k,lab]of [["sanct","Sanctuaire : une unité sur son propre autel subit 1 dégât de moins"],["offr","Offrande au récit : 8 Offrandes → +2 Ferveur, 1 fois par tour"]]){const c=el("input",{type:"checkbox"});c.checked=!!F.RULES[k];c.onchange=()=>{F.RULES[k]=c.checked;saveRules();render()};bd.append(row(el("label",{},c,lab)))}
- bd.append(row(btn("Revenir aux règles normales",()=>{Object.assign(F.RULES,F.RULES0);saveRules();render()})));}
+ bd.append(row(btn("Revenir aux règles normales",()=>{Object.assign(F.RULES,F.RULES0);saveRules();render()})));exportBtn(bd)}
+
+// ---------- son : choix des musiques, essai de la tension, effets ----------
+const SFXN=["select","pas","ordre","achat","recrute","invoque","retour","defriche","cauris","autel","tour","cutin","mission","alerte","chute"];
+function tSon(bd){const M=window.MUSIC;if(!M)return bd.append(el("p",{cls:"mut"},"music.js n'est pas chargé."));
+ bd.append(el("p",{cls:"mut"},"Ces choix valent pour ce navigateur. Pour les rendre officiels pour tout le monde, utilise « Copier mes réglages dev » en bas et envoie-moi le texte."));
+ const opts=[["code","Composée en code"],...Object.entries(M.FICHIERS).map(([k,f])=>[k,f.nom])],ch=M.choix;
+ bd.append(el("h4",{},"Musiques"));const g=el("div",{cls:"dv-slots"});
+ for(const[slot,lab]of[["titre","Écran titre"],["partie","Pendant la partie"]]){const s=el("select");for(const[v,t]of opts){const o=el("option",{value:v},t+(v===M.CHOIX0[slot]?" ★":""));if(v===ch[slot])o.selected=true;s.append(o)}
+  s.onchange=()=>{M.choisir({[slot]:s.value});M.play(slot);render()};g.append(el("label",{},lab,s))}
+ bd.append(g,el("p",{cls:"mut"},"★ = choix par défaut (Bible)."));
+ const c=el("input",{type:"checkbox"});c.checked=!!ch.tension;c.onchange=()=>{M.choisir({tension:c.checked});render()};
+ bd.append(row(el("label",{},c,"Ajouter les tambours de tension (code) par-dessus le morceau de partie")));
+ bd.append(row(btn("▶ Titre",()=>{M.play("titre");setTimeout(render,700)}),btn("▶ Partie",()=>{M.play("partie");setTimeout(render,700)}),btn("■ Stop",()=>{M.stop();setTimeout(render,1400)}),
+  el("span",{cls:"mut"},M.cur?`en cours : ${M.cur} (${M.src})`:"silence")));
+ const t=el("input",{type:"range",min:0,max:100,step:5,value:Math.round((M.tens||0)*100)}),tv=el("span",{},Math.round((M.tens||0)*100)+" %");
+ t.oninput=()=>{M.tension(+t.value/100);tv.textContent=t.value+" %"};
+ bd.append(row(el("label",{},"Tension",t,tv)),el("p",{cls:"mut"},"En partie, le jeu règle la tension tout seul (menace sur le Foyer, fin proche…). Sur un morceau en fichier, elle ne s'entend qu'avec les tambours de tension cochés."));
+ if(M.choix.titre!==M.CHOIX0.titre||M.choix.partie!==M.CHOIX0.partie||!!M.choix.tension!==!!M.CHOIX0.tension)bd.append(row(btn("Revenir aux musiques par défaut",()=>{M.choisir(Object.assign({},M.CHOIX0));render()})));
+ bd.append(el("h4",{},"Effets"));const fx=row();
+ if(window.SFX){for(const n of SFXN)if(SFX[n])fx.append(btn(n,()=>SFX[n](true)));fx.append(btn("attaque",()=>SFX.attaque("shango")),btn("touche",()=>SFX.touche("ogun")),btn("pouvoir",()=>SFX.pouvoir("shango")),btn("victoire",()=>SFX.fin(true)),btn("défaite",()=>SFX.fin(false)))}
+ bd.append(fx);exportBtn(bd)}
+// tous les réglages dev de ce navigateur, à coller dans un message pour les rendre officiels
+function exportBtn(bd){const out=el("span",{cls:"mut"});bd.append(el("h4",{},"Partager"),row(btn("Copier mes réglages dev",async()=>{
+ const d={regles:{},musique:window.MUSIC?MUSIC.choix:null};for(const k in F.RULES0)if(F.RULES[k]!==F.RULES0[k])d.regles[k]=F.RULES[k];
+ const txt="Réglages dev Fabula : "+JSON.stringify(d);let ok=false;try{await Promise.race([navigator.clipboard.writeText(txt),new Promise((_,n)=>setTimeout(n,1500))]);ok=true}catch(e){}
+ if(ok)out.textContent="Copié ✓";else{const ta=el("textarea",{rows:3,style:"width:100%"});ta.value=txt;out.replaceWith(ta);ta.select()}}),out))}
 
 // ---------- barre de contrôle (vitesse, pause, pas à pas) ----------
 const bar=el("div",{id:"dv-bar",hidden:""});document.body.append(bar);
