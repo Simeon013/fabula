@@ -181,6 +181,12 @@ Depuis le 23/12/2026, c'est aussi l'écran d'accueil : « Reprendre » en haut, 
 
 **Moins de clics ✅** : partie rapide en 2 clics (4 avant). Le cauri part tout seul (un toucher l'accélère) ; équipe, difficulté et taille de carte sont mémorisées ; « Rejouer » relance aussitôt avec les mêmes réglages. Équipes gardées à part : partie rapide, en ligne, 3 ou 4 joueurs.
 
+**Toutes les pages revues ✅** : retour toujours en haut à gauche, fermer en haut à droite, visibles même en faisant défiler (touche Échap aussi). « Au combat » toujours visible. « Les sagas » ouvre directement la dernière saga (« Autres sagas » pour la liste). Le bandeau d'objectif ne couvre plus le menu.
+
+**Entraînement ✅** : nouvelle leçon « Le terrain » (7 leçons), mémo des cases dans l'Aide (vignettes : `tools/tuiles_aide.js`). « Quitter » devient une petite croix, « Recommencer » une icône qui n'apparaît qu'après un premier geste. L'exercice suit la leçon sans fenêtre, l'indice s'affiche tout seul au deuxième échec.
+
+**Corrigé** : le pouvoir d'Anansi échangeait les places deux fois (animation puis règle), donc ne faisait rien. Une animation ne doit jamais changer `u.x`/`u.y`, seulement `u.px`/`u.py`.
+
 ## Étape 7 · Multijoueur en ligne 🔨
 
 Décidé le 8 décembre : partie en direct avec un temps par tour ; règles de sécurité Firebase (gratuit) contre la triche ; on peut jouer en invité, sans compte ; code ou lien à partager **et** adversaire au hasard.

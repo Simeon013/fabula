@@ -95,7 +95,7 @@ function dessiner() {
         h("a", { href: "confidentialite.html", target: "_blank", rel: "noopener" }, "Confidentialité"),
         h("button", { type: "button", cls: "lien danger", on: { click: supprimer } }, "Supprimer mon compte")));
   }
-  c.append(h("div", { cls: "cbas" }, h("span"), bouton("Fermer", fermer, "btn2 t-k")));
+  { const t = c.querySelector("h2"), x = h("div", { cls: "tete" }); t.replaceWith(x); x.append(t, Object.assign(bouton("×", fermer, "ret fx"), { ariaLabel: "Fermer" })) }
   box.replaceChildren(c);
 }
 

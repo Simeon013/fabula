@@ -1,4 +1,4 @@
-// Entraînement : 6 leçons guidées, puzzles en un tour, une épreuve par Légende, survie et partie libre.
+// Entraînement : leçons guidées, puzzles en un tour, une épreuve par Légende, survie et partie libre.
 // Le moteur est dans jeu.js. Ici : les situations (petites îles dessinées en texte), le guide pas à pas et l'écran.
 // Carte : . plaine  s savane  d sable  f forêt  h colline  r rivière  g gué  m montagne  w eau peu profonde
 // Coordonnées : colonne puis ligne, à partir de 0, en haut à gauche de l'île.
@@ -18,7 +18,7 @@ const enVie=i=>()=>F.G.turn>1&&!hors(cours.u[i]);
 const en=(i,x,y)=>()=>{const u=cours.u[i];return u.x===cours.X0+x&&u.y===cours.Y0+y};
 const elle=k=>["oshun","oya","yemoja","yaa","asase"].includes(k);
 
-// ---------- les 6 leçons ----------
+// ---------- les leçons ----------
 // sur : ce qu'il faut toucher. [x,y] = une case, "#id" ou sélecteur = un bouton. Sans ok : simple explication, bouton Continuer.
 const choisi=i=>()=>F.sel===cours.u[i],fini=t=>()=>F.G.turn>=t;
 const LECONS=[
@@ -32,6 +32,22 @@ const LECONS=[
   exo:{carte:["...m...","...m...","...h...","...m...",".......","..mm...","......."],unites:[af("shango",0,1)],marques:[[6,1]],tours:3,
    consigne:"Amène Shango sur la case dorée en 3 tours au plus.",indice:"Une colline coûte 2 déplacements au lieu de 1, et une montagne ne se traverse pas. Passe par la colline, au milieu.",
    ok:en(0,6,1),sol:[["m",0,2,2],["fin"],["m",0,5,2],["fin"],["m",0,6,1]]}},
+ {id:"terrain",titre:"Le terrain",sous:"Ce qui ralentit, arrête, bloque ou cache",k:"oya",
+  carte:["...m...",".fhm...","...c.f.","...m.f.","rrrrgrr",".......","......."],unites:[af("shango",0,1),af(null,1,3),af(null,4,3)],
+  etapes:[
+   {t:"À chaque tour, une unité a un nombre de <b>pas</b>. Shango en a 4. Une case de plaine coûte <b>1 pas</b>. Touche Shango.",sur:[0,1],ok:choisi(0)},
+   {t:"Les cases <b>ambre</b> ralentissent : elles coûtent <b>2 pas</b>. C'est le cas des collines, du sable et des cols. Va sur la colline.",sur:[2,1],ok:en(0,2,1)},
+   {t:"La <b>montagne</b> bloque tout le monde.",vue:[3,1]},
+   {t:"Pour la franchir, passe par un <b>col</b>, le chemin entre les rochers. Il coûte 2 pas.",vue:[3,2]},
+   {t:"La <b>rivière</b> arrête : l'unité qui y entre ne va pas plus loin ce tour-ci. Touche ce soldat.",sur:[1,3],ok:choisi(1)},
+   {t:"Regarde : aucune case claire sur l'autre rive. Entre dans la rivière.",sur:[1,4],ok:en(1,1,4)},
+   {t:"Ces pierres sont un <b>gué</b>. On y traverse la rivière sans s'arrêter. Touche l'autre soldat.",sur:[4,3],ok:choisi(2)},
+   {t:"Il peut aller directement de l'autre côté.",sur:[4,5],ok:en(2,4,5)},
+   {t:"La <b>forêt</b> coûte 1 pas et te <b>cache</b> : un ennemi ne t'y voit que s'il est collé à toi, ou si tu viens d'attaquer.",vue:[5,2]},
+   {t:"Certaines Légendes ont un don. <b>Oya</b> passe les collines sans ralentir, <b>Yemoja</b> marche sur l'eau claire. En partie, touche une case vide : le jeu te dit ce qu'elle fait.",vue:[2,1]}],
+  exo:{carte:["..r.m..","..r.m.f","..r.m.f","..r.m..","..r.mh.","..g....","..r.m.."],unites:[af("shango",0,4)],marques:[[6,4]],tours:2,
+   consigne:"Amène Shango sur la case dorée en 2 tours. Trouve le chemin le plus rapide.",indice:"La rivière t'arrête, sauf au gué. Passe par les pierres, puis contourne la montagne par le bas.",
+   ok:en(0,6,4),sol:[["m",0,3,5],["fin"],["m",0,6,4]]}},
  {id:"l2",titre:"Attaquer",sous:"Frapper, encaisser la riposte",k:"ogun",
   unites:[af("shango",1,3),ak(null,4,3)],
   etapes:[
@@ -152,17 +168,17 @@ const ecrire=(id,v=1)=>{const d=lire();if(id==="survie")v=Math.max(d.survie||0,v
 const vu=()=>{try{localStorage.setItem("fabula-premiere","1")}catch(e){}};
 
 // ---------- lancer une situation ----------
-let cours=null,minut=0;
+let cours=null,minut=0;const rates={}; // échecs par défi : l'indice s'affiche tout seul au deuxième
 function lancer(def,o={}){arreter();vu();
  const c=cours=Object.assign({carte:PLAINE,autels:[],clair:true},def,o,{cible:null});
  const opts={ecole:c,seed:7,taille:"petite",win:c.ferveur||999,maxt:999,off:c.offrandes??(c.equipe?8:0),aiOff:0,ai:[],aiNoBuy:true,diff:c.survie?"normal":c.guide?"facile":c.lecon?"facile":"normal",startN:c.equipe?3:0,sold:c.equipe?2:0,aiStartN:0,aiSold:0};
  if(!c.actif)opts.aiSleep=999;if(c.survie)c.vague=vague;
  c.refaire=!c.guide&&!c.survie;
  if(c.survie){const r=lire().survie||0;c.consigne="Tiens ton Foyer le plus longtemps possible."+(r?` Record : ${r} tour${r>1?"s":""}.`:"")};
- $("partie").classList.add("ecole");$("partie").classList.toggle("guide",!!c.guide);$("partie").classList.toggle("sansfoyer",!c.foyer);
+ {const p=$("partie");p.classList.add("ecole");p.classList.toggle("guide",!!c.guide);p.classList.remove("neuve");if(!c.guide){void p.offsetWidth;p.classList.add("neuve")}}$("partie").classList.toggle("sansfoyer",!c.foyer);
  F.lancer((c.equipe?c.pk:c.reserve||[]).slice(),opts);
  c.u=F.G.units.slice();minut=setInterval(suivre,90);marques();if(c.guide)etape(0)}
-function arreter(){clearInterval(minut);minut=0;cours=null;F.zoomUn();const g=$("guide");if(g)g.hidden=true;document.querySelectorAll("#partie .marque").forEach(e=>e.remove());$("partie").classList.remove("ecole","guide","sansfoyer")}
+function arreter(){clearInterval(minut);minut=0;cours=null;F.zoomUn();const g=$("guide");if(g)g.hidden=true;document.querySelectorAll("#partie .marque").forEach(e=>e.remove());$("partie").classList.remove("ecole","guide","sansfoyer","neuve")}
 function libre(immobile){F.choisir("Partie libre : choisis tes 5 Légendes","Pas de limite de tours et des Offrandes en quantité. Les 3 premières entrent en jeu, les 2 autres attendent au Foyer.",pk=>{arreter();vu();
   cours={id:"libre",titre:"Partie libre",consigne:immobile?"L'adversaire ne bouge pas. Essaie ce que tu veux.":"L'adversaire joue doucement. Fais tomber son Foyer, ou essaie ce que tu veux.",clair:true,refaire:true,rejouer:()=>libre(immobile)};
   $("partie").classList.add("ecole");const o={ecole:cours,win:999,maxt:999,off:80,diff:"facile"};if(immobile)o.aiSleep=9999;F.lancer(pk,o);cours.X0=cours.Y0=0;cours.pk=pk;cours.opts=o})}
@@ -180,7 +196,7 @@ function fin(t,why){if(!cours||cours.fini)return;
  if(cours.id==="libre"){cours.fini=true;return dialogue(t==="af"?"Le Foyer rouge est tombé !":"Ton Foyer est tombé","",[["Rejouer","t-a",()=>refaire()],["Entraînement","t-k",quitter]],t==="af")}
  finir(t==="af",t==="af"?"":why)}
 function finir(ok,why){const c=cours;c.fini=true;setTimeout(()=>{if(cours!==c)return;
- if(!ok)return dialogue("Presque !",why+(why?" ":"")+"Tu peux recommencer autant de fois que tu veux.",[["Recommencer","t-a",refaire],...(c.indice?[["Voir un indice","t-o",()=>dialogue("Indice",c.indice,[["Recommencer","t-a",refaire],["Entraînement","t-k",quitter]])]]:[]),["Entraînement","t-k",quitter]]);
+ if(!ok){const n=rates[c.id]=(rates[c.id]||0)+1,base=why+(why?" ":""),voir=ind=>dialogue("Presque !",base+(ind?"Indice : "+c.indice:"Tu peux recommencer autant de fois que tu veux."),[["Recommencer","t-a",refaire],...(c.indice&&!ind?[["Voir un indice","t-o",()=>voir(true)]]:[]),...(c.lecon?[["Revoir la leçon","t-k",()=>lecon(c.def)]]:[]),["Entraînement","t-k",quitter]]);return voir(n>1&&!!c.indice)}
  ecrire(c.id);F.son("mission");const s=suivant(c);
  dialogue(c.lecon?"Leçon réussie !":"Réussi !",s?"":c.lecon?"Tu connais toutes les bases. Essaie les puzzles, ou lance une vraie partie.":"C'était la dernière de la série.",[...(s?[[s.lecon?"Leçon suivante":"Suivant","t-a",()=>s.lecon?lecon(s.d):exercice(s.d)]]:[]),["Recommencer","t-k",refaire],["Entraînement","t-k",quitter]],true)},ok?700:300)}
 function suivant(c){for(const S of [LECONS,PUZZLES,EPREUVES]){const i=S.findIndex(d=>d.id===c.id);if(i>=0)return S[i+1]?{d:S[i+1],lecon:S===LECONS}:null}return null}
@@ -197,14 +213,14 @@ const DOIGT="M7 0h3v1h1v8h1V7h2v1h1V7h2v1h1v1h1v8h-1v2h-1v2H8v-2H7v-1H6v-2H5v-1H
 function boite(){let g=$("guide");if(g)return g;g=el("div",{id:"guide",hidden:true});
  for(const k of ["n","s","o","e"])g.append(el("div",{className:"gv gv-"+k}));
  g.append(el("div",{className:"g-cadre"}),el("div",{className:"g-doigt",innerHTML:`<svg viewBox="0 0 20 22" width="40" height="44" shape-rendering="crispEdges" aria-hidden="true"><path d="${DOIGT}" fill="#fff6e0" stroke="#1a110c" stroke-width="1.4"/></svg>`}));
- const b=el("div",{className:"g-bulle"});b.setAttribute("role","status");b.append(el("small",{className:"g-n"}),el("p"),el("div",{className:"g-b"}));g.append(b);$("partie").append(g);return g}
+ const b=el("div",{className:"g-bulle"});b.setAttribute("role","status");b.append(el("small",{className:"g-n"}),el("p"),el("div",{className:"g-b"}),el("button",{type:"button",className:"g-q",textContent:"×",ariaLabel:"Quitter la leçon",title:"Quitter la leçon",onclick:quitter}));g.append(b);$("partie").append(g);return g}
 function etape(i){const c=cours,g=boite(),e=c.etapes[i];c.i=i;
- if(!e){c.cible=null;g.hidden=true;c.fini=true;F.son("tour");return dialogue("À toi de jouer !",c.exo.consigne+" Cette fois, personne ne te montre.",[["Commencer","t-a",()=>exo(c.def)],["Refaire la leçon","t-k",()=>lecon(c.def)]],false,"Quitter")}
+ if(!e){c.cible=null;g.hidden=true;c.fini=true;F.son("tour");exo(c.def);return}
  if(e.ok&&e.ok()){etape(i+1);return}
  const s=e.sur||e.vue,cs=typeof s==="function"?s():s;c.vise=cs;c.cible=e.sur&&Array.isArray(cs)?[cs[0]+c.X0,cs[1]+c.Y0]:[-1,-1];
  if(Array.isArray(cs))F.panTo(cs[0]+c.X0,cs[1]+c.Y0);
  g.hidden=false;g.classList.toggle("lire",!e.sur);g.querySelector(".g-n").textContent=`${c.titre} · ${i+1}/${c.etapes.length}`;g.querySelector("p").innerHTML=e.t;
- const b=g.querySelector(".g-b");b.replaceChildren(el("button",{type:"button",className:"btn2 t-k g-q",textContent:"Quitter",onclick:quitter}));
+ const b=g.querySelector(".g-b");b.replaceChildren();
  if(!e.sur)b.append(el("button",{type:"button",className:"btn2 t-a g-c",textContent:"Continuer",onclick:()=>{F.son("select");etape(cours.i+1)}}));
  placer()}
 function rectDe(s){const P=$("partie").getBoundingClientRect();if(Array.isArray(s)){const a=F.ecran(s[0]+cours.X0-.5,s[1]+cours.Y0-.5),b=F.ecran(s[0]+cours.X0+.5,s[1]+cours.Y0+.5);return{x:a[0]-P.left,y:a[1]-P.top,w:b[0]-a[0],h:b[1]-a[1]}}
@@ -236,7 +252,7 @@ function dialogue(titre,txt,bts,gagne,lien){let d=$("ecoFin");if(!d){d=el("div",
  const b=el("div",{className:"pre-b"});for(const[t,cl,fn]of bts)b.append(el("button",{type:"button",className:"btn2 "+cl,textContent:t,onclick:()=>{F.son("select");fermer();fn()}}));
  if(lien)b.append(el("button",{type:"button",className:"btn2 t-k",textContent:"Entraînement",onclick:quitter}));
  box.append(b);d.replaceChildren(box);d.hidden=false;setTimeout(()=>{const q=b.querySelector("button");q&&q.focus()},40)}
-function proposer(){dialogue("Première partie ?","6 leçons courtes t'apprennent à jouer, geste par geste. Une à deux minutes chacune, et tu peux t'arrêter quand tu veux.",[["Commencer les leçons","t-a big",()=>lecon(LECONS[0])],["Passer","t-k",vu]])}
+function proposer(){dialogue("Première partie ?",`${LECONS.length} leçons courtes t'apprennent à jouer, geste par geste. Une à deux minutes chacune, et tu peux t'arrêter quand tu veux.`,[["Commencer les leçons","t-a big",()=>lecon(LECONS[0])],["Passer","t-k",vu]])}
 
 // ---------- écran Entraînement ----------
 function rendre(){const d=lire(),box=$("ecoListe");box.replaceChildren();

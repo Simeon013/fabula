@@ -441,10 +441,21 @@ body #enl p,body #enl label.l,body #enl input{font-family:var(--fp);font-weight:
  #partie.tour-adv .bas{display:none}
 }
 /* Entraînement */
-@media (max-width:760px){#partie.ecole #conseil{left:62px;right:8px;transform:none;width:auto;max-width:none}}
-#ecole[hidden],#quatre[hidden]{display:none}#ecole .cam-foot{position:sticky;bottom:0;background:var(--panneau);padding:8px 0}
+@media (max-width:760px){#partie #conseil{left:62px;right:8px;transform:none;width:auto;max-width:none}#bRefaire{position:absolute;top:calc(100% + 6px);left:0}}
+#ecole[hidden],#quatre[hidden]{display:none}
 #partie.ecole .mini{display:none}#partie.sansfoyer .roster{display:none}
 #partie.guide #conseil,#partie.guide #journal,#partie.guide #bulle{display:none}
+/* en-tête commun : retour à gauche, fermer à droite, toujours visibles */
+.tete{position:sticky;top:0;z-index:4;display:flex;align-items:center;gap:12px;background:var(--panneau);padding:0 0 8px}.tete h2{margin:0;flex:1;min-width:0;color:var(--or);font-size:clamp(1.2rem,3vw,1.6rem)}
+.ret{flex:none;width:44px;height:44px;padding:0 0 4px;display:grid;place-items:center;background:var(--contour);border:2px solid var(--reflet);color:var(--or);font:700 1.7rem/1 var(--f);cursor:pointer}.ret:hover,.ret:focus-visible{border-color:var(--or)}.ret[hidden]{display:none}.ret.fx{order:2;margin-left:auto}
+.eq-row,#quatre .cam-foot{position:sticky;bottom:0;z-index:3;background:var(--panneau);padding:8px 0 0}.eq-row{justify-content:flex-end}#quatre .cam-foot .btn2{flex:1}
+@media (max-width:520px){.eq-bas #commencer{grid-column:1/-1}}
+@media (max-height:540px){.tete{padding-bottom:4px}.ret{width:38px;height:38px}}
+#bRefaire[hidden]{display:none}#partie.neuve #conseil{animation:consigne .5s steps(2) 5}@keyframes consigne{50%{background:#6b4310;border-color:#fff}}.reduit #partie.neuve #conseil{animation:none}
+#guide .g-n{display:block;padding-right:40px}#guide .g-q{position:absolute;top:4px;right:4px;width:36px;height:36px;padding:0 0 3px;border:0;background:none;color:#7a4a1c;font:700 1.5rem/1 var(--f);cursor:pointer}#guide .g-b:empty{display:none}
+/* mémo du terrain */
+.memo{display:grid;grid-template-columns:1fr 1fr;gap:6px 10px;margin:0;padding:0;list-style:none}.memo li{display:grid;grid-template-columns:44px 1fr;gap:8px;align-items:center;font-family:var(--fp);font-size:17px;line-height:1.05}.memo i{width:44px;height:44px;border:2px solid var(--reflet);background:url(img/aide/tuiles.webp) calc(var(--i)*-40px) 0/320px 40px;image-rendering:pixelated}.memo b{display:block;color:var(--or)}.memo .non{color:#ffb4a2}.memo .len{color:#ffc46b}
+@media (max-height:540px) and (orientation:landscape){.carte.m{display:block}.memo{grid-template-columns:repeat(4,1fr);margin-top:6px}.memo li{font-size:15px}}
 #guide{position:absolute;inset:0;z-index:9;pointer-events:none}
 #guide .gv{position:absolute;background:rgba(8,5,4,.62);pointer-events:auto}
 #guide.attend .gv{background:transparent}#guide.attend .g-cadre,#guide.attend .g-doigt,#guide.attend .g-bulle{visibility:hidden}
@@ -517,26 +528,27 @@ body #enl p,body #enl label.l,body #enl input{font-family:var(--fp);font-weight:
 
  <section id="ecole" class="ecran" hidden>
   <div class="panel2 cam-box">
-   <div class="cam-head"><div><h2>Entraînement</h2><p>Apprends à jouer pas à pas, puis exerce-toi sur de courtes situations.</p></div></div>
+   <div class="tete"><button type="button" class="ret" id="ecoRetour" aria-label="Retour">‹</button><h2>Entraînement</h2></div>
+   <div class="cam-head"><div><p>Apprends à jouer pas à pas, puis exerce-toi sur de courtes situations.</p></div></div>
    <div id="ecoListe"></div>
-   <div class="cam-foot" style="justify-content:flex-end"><button type="button" class="btn2 t-k" id="ecoRetour">Retour</button></div>
   </div>
  </section>
 
  <section id="sagas" class="ecran" hidden>
   <div class="panel2 cam-box">
-   <div class="cam-head"><div><h2>Les sagas</h2><p>Chaque panthéon raconte sa propre saga, en plusieurs chapitres. Termine un chapitre pour ouvrir une nouvelle saga.</p></div></div>
+   <div class="tete"><button type="button" class="ret" id="sagaRetour" aria-label="Retour">‹</button><h2>Les sagas</h2></div>
+   <div class="cam-head"><div><p>Chaque panthéon raconte sa propre saga, en plusieurs chapitres. Termine un chapitre pour ouvrir une nouvelle saga.</p></div></div>
    <div id="sagaList" class="saga-list"></div>
-   <div class="cam-foot" style="justify-content:flex-end"><button type="button" class="btn2 t-k" id="sagaRetour">Retour</button></div>
   </div>
  </section>
 
  <section id="campagne" class="ecran" hidden>
   <div class="panel2 cam-box">
+   <div class="tete"><button type="button" class="ret" id="camRetour" aria-label="Retour">‹</button><h2 id="camNom">Saga</h2></div>
    <img id="camBan" alt="">
-   <div class="cam-head"><div><h2 id="camNom">Saga</h2><p id="camIntro"></p></div><span id="camEt" class="ban2">0 ★</span></div>
+   <div class="cam-head"><div><p id="camIntro"></p></div><span id="camEt" class="ban2">0 ★</span><button type="button" class="btn2 t-k eq-diff" id="camSagas">Autres sagas</button></div>
    <div id="camList" class="cam-list"></div>
-   <div class="cam-foot"><span class="cercle-l">Ton cercle</span><span id="camCercle" class="cercle"></span><button type="button" class="btn2 t-k eq-diff" id="camDiff" title="Difficulté des missions">Normale</button><button type="button" class="btn2 t-k" id="camRetour">Retour</button></div>
+   <div class="cam-foot"><span class="cercle-l">Ton cercle</span><span id="camCercle" class="cercle"></span><button type="button" class="btn2 t-k eq-diff" id="camDiff" title="Difficulté des missions">Normale</button></div>
   </div>
  </section>
 
@@ -550,19 +562,19 @@ body #enl p,body #enl label.l,body #enl input{font-family:var(--fp);font-weight:
  </section>
 
  <section id="quatre" class="ecran" hidden>
-  <div class="panel2 cam-box"><h2>3 ou 4 joueurs</h2><div id="qCorps"></div><p id="qNote" class="q-p" aria-live="polite"></p>
-   <div class="cam-foot"><button type="button" class="btn2 t-k" id="qRetour">Retour</button><button type="button" class="btn2 t-a" id="qGo">Choisir les Légendes</button></div></div>
+  <div class="panel2 cam-box"><div class="tete"><button type="button" class="ret" id="qRetour" aria-label="Retour">‹</button><h2>3 ou 4 joueurs</h2></div><div id="qCorps"></div><p id="qNote" class="q-p" aria-live="polite"></p>
+   <div class="cam-foot"><button type="button" class="btn2 t-a" id="qGo">Choisir les Légendes</button></div></div>
  </section>
 
  <section id="equipe" class="ecran" hidden>
   <div class="panel2 eq-box">
-   <h2>Choisis tes 5 Légendes</h2>
+   <div class="tete"><button type="button" class="ret" id="bRetour" aria-label="Retour">‹</button><h2>Choisis tes 5 Légendes</h2></div>
    <p>Les 3 premières choisies entrent en jeu avec toi. Les 2 autres attendent au Foyer : tu les invoqueras avec des Offrandes.</p>
    <div id="picks" class="picks"></div>
    <div id="pickInfo" class="pick-info"></div>
+   <span class="vs">En face, l'ordinateur : Tano, Yaa Asantewaa, Sasabonsam, Anansi, Asase Yaa (Akan)</span>
    <div class="eq-row">
-    <span class="vs">En face, l'ordinateur : Tano, Yaa Asantewaa, Sasabonsam, Anansi, Asase Yaa (Akan)</span>
-    <span class="eq-bas"><button type="button" class="btn2 t-k eq-diff" id="eqDiff" title="Difficulté">Normale</button><button type="button" class="btn2 t-k eq-diff" id="eqTaille" title="Taille de la carte">Carte : Petite</button><button type="button" class="btn2 t-k" id="bRetour">Retour</button><button type="button" class="btn2 t-a" id="commencer">Au combat</button></span>
+    <span class="eq-bas"><button type="button" class="btn2 t-k eq-diff" id="eqDiff" title="Difficulté">Normale</button><button type="button" class="btn2 t-k eq-diff" id="eqTaille" title="Taille de la carte">Carte : Petite</button><button type="button" class="btn2 t-a" id="commencer">Au combat</button></span>
    </div>
   </div>
  </section>
@@ -576,6 +588,7 @@ body #enl p,body #enl label.l,body #enl input{font-family:var(--fp);font-weight:
     <button type="button" class="pill2" id="pAut" title="Autels"><canvas id="icAut"></canvas><span id="aut">0/5</span><small id="autE"></small></button>
    </div>
    <span id="tour" class="ban2">Tour 1</span>
+   <button type="button" class="btn2 t-k ico" id="bRefaire" aria-label="Recommencer" title="Recommencer" hidden><svg viewBox="0 0 13 13" width="26" height="26" shape-rendering="crispEdges" aria-hidden="true"><path fill="#f2d27a" d="M4 1h5v1h2v2h1v5h-1v2H9v1H4v-1H2V9H1V7h2v2h1v1h5V9h1V4H9V3H5v1h1v1H1V0h1v2h2z"/></svg></button>
    <button type="button" class="btn2 t-k ico" id="bMenu" aria-label="Menu"><canvas id="icMenu"></canvas></button>
   </div>
   <div id="scores" aria-label="Ferveur de chaque joueur" hidden></div>
@@ -605,37 +618,35 @@ body #enl p,body #enl label.l,body #enl input{font-family:var(--fp);font-weight:
   <button type="button" class="btn2 t-k" id="mLegendes">Les Légendes</button>
   <button type="button" class="btn2 t-k" id="mQuitter">Abandonner la partie</button></div></div></div>
 
- <div id="codex" class="voile" hidden><div class="panel2 vbox codex-box"><h2 id="cxTitre">Les Légendes</h2>
-  <div id="cxListe" class="cx-liste"></div><div id="cxFiche" class="cx-fiche" hidden></div>
-  <div class="cx-bas"><button type="button" class="btn2 t-k" id="cxRetour" hidden>Toutes les Légendes</button><button type="button" class="btn2 t-a" id="cxFerme">Fermer</button></div></div></div>
+ <div id="codex" class="voile" hidden><div class="panel2 vbox codex-box"><div class="tete"><button type="button" class="ret" hidden id="cxRetour" aria-label="Toutes les Légendes">‹</button><h2 id="cxTitre">Les Légendes</h2><button type="button" class="ret fx" id="cxFerme" aria-label="Fermer">×</button></div>
+  <div id="cxListe" class="cx-liste"></div><div id="cxFiche" class="cx-fiche" hidden></div></div></div>
 
- <div id="aide" class="voile" hidden><div class="panel2 vbox aide-box"><h2>Comment jouer</h2>
+ <div id="aide" class="voile" hidden><div class="panel2 vbox aide-box"><div class="tete"><h2>Comment jouer</h2><button type="button" class="ret fx" id="aFerme" aria-label="Fermer">×</button></div>
   <div class="cartes" id="aCartes" tabindex="0" aria-label="Règles, à faire défiler">
    <div class="carte" role="group" aria-roledescription="carte" aria-label="1 sur 6 : Gagner"><img src="img/aide/gagner.webp" alt="" width="400" height="224" loading="lazy"><span class="h"><canvas data-ic="Ferveur"></canvas>Gagner</span><p>Atteins <b>40 Ferveur</b> (50 sur carte moyenne, 60 sur grande), ou fais tomber la <b>solidité</b> du Foyer adverse à 0. Au dernier tour, le plus de Ferveur l'emporte. 6 Ferveur de retard ? Le <b>Dernier récit</b> (1 fois) recharge tes pouvoirs.</p></div>
    <div class="carte" role="group" aria-roledescription="carte" aria-label="2 sur 6 : Les autels"><img src="img/aide/autels.webp" alt="" width="400" height="224" loading="lazy"><span class="h"><canvas data-ic="Autel"></canvas>Les autels</span><p>L'autel est la <b>case encadrée</b> avec la pierre et la flamme. Finis ton tour dessus : le cadre prend ta couleur et il donne <b>+1 Ferveur</b> à chaque tour (+2 pour le grand autel). Vaincre une Légende donne +2.</p></div>
    <div class="carte" role="group" aria-roledescription="carte" aria-label="3 sur 6 : Se déplacer"><img src="img/aide/bouger.webp" alt="" width="400" height="224" loading="lazy"><span class="h"><canvas data-ic="Chemin"></canvas>Se déplacer</span><p>Glisse une unité, ou touche-la puis une case claire. Les soldats collés à une Légende la suivent. Tu peux la replacer tant qu'elle n'a pas agi.</p></div>
    <div class="carte" role="group" aria-roledescription="carte" aria-label="4 sur 6 : Combattre"><img src="img/aide/pouvoirs.webp" alt="" width="400" height="224" loading="lazy"><span class="h"><canvas data-ic="Mythe éveillé"></canvas>Combattre</span><p>Touche un ennemi en <b>rouge</b> : le jeu montre les dégâts et la riposte avant de frapper. Chaque Légende a un <b>pouvoir</b> : touche Pouvoir, puis une case dorée. Il se recharge ensuite.</p></div>
    <div class="carte" role="group" aria-roledescription="carte" aria-label="5 sur 6 : Le Foyer"><img src="img/aide/foyer.webp" alt="" width="400" height="224" loading="lazy"><span class="h"><canvas data-ic="Foyer"></canvas>Le Foyer</span><p>Il donne des <b>Offrandes</b> à chaque tour. Touche-le pour invoquer une Légende ou recruter un soldat. Protège-le : s'il tombe à 0, tu perds.</p></div>
-   <div class="carte" role="group" aria-roledescription="carte" aria-label="6 sur 6 : Le terrain"><img src="img/aide/terrain.webp" alt="" width="400" height="224" loading="lazy"><span class="h"><canvas data-ic="Chemin"></canvas>Le terrain</span><p>Colline, sable et col coûtent 2 (cases ambre). Une rivière arrête l'unité, sauf au gué. En forêt, une unité reste cachée jusqu'à ce qu'elle attaque.</p></div>
+   <div class="carte m" role="group" aria-roledescription="carte" aria-label="6 sur 6 : Le terrain"><span class="h"><canvas data-ic="Chemin"></canvas>Le terrain</span><ul class="memo"><li><i style="--i:0"></i><span class=""><b>Plaine, savane</b>1 pas</span></li><li><i style="--i:1"></i><span class=""><b>Forêt</b>1 pas, te cache</span></li><li><i style="--i:2"></i><span class=""><b>Gué</b>1 pas, traverse la rivière</span></li><li><i style="--i:3"></i><span class="len"><b>Colline</b>2 pas, voit plus loin</span></li><li><i style="--i:4"></i><span class="len"><b>Sable</b>2 pas</span></li><li><i style="--i:5"></i><span class="len"><b>Col</b>2 pas, passe la montagne</span></li><li><i style="--i:6"></i><span class="len"><b>Rivière</b>tu t'y arrêtes</span></li><li><i style="--i:7"></i><span class="non"><b>Eau, montagne</b>personne ne passe</span></li></ul><p>En partie, touche une case vide pour savoir ce qu'elle fait. Certaines Légendes ont un don : Yemoja marche sur l'eau claire.</p></div>
   </div>
-  <div class="a-nav"><button type="button" class="btn2 t-k" id="aPrec" aria-label="Carte précédente">‹</button><span class="a-pts" id="aPts" aria-hidden="true"></span><button type="button" class="btn2 t-k" id="aSuiv" aria-label="Carte suivante">›</button></div>
-  <div><button type="button" class="btn2 t-a" id="aFerme">J'ai compris</button></div></div></div>
+  <div class="a-nav"><button type="button" class="btn2 t-k" id="aPrec" aria-label="Carte précédente">‹</button><span class="a-pts" id="aPts" aria-hidden="true"></span><button type="button" class="btn2 t-k" id="aSuiv" aria-label="Carte suivante">›</button></div></div></div>
 
  <div id="fin" class="voile" hidden><div class="panel2 vbox fin-box" id="finBox"><h2 id="finT">Victoire</h2><p id="finP"></p><div id="finMvp" class="mvp" hidden></div><div id="finBar" class="fbar"></div><div class="stats" id="finS"></div><p id="finRev" aria-live="polite" hidden></p>
   <div style="display:flex;gap:8px;flex-wrap:wrap;justify-content:center"><button type="button" class="btn2 t-a" id="finCamp" hidden>Campagne</button><button type="button" class="btn2 t-a" id="bRevanche" hidden>Revanche</button><button type="button" class="btn2 t-k" id="rejouer">Rejouer</button><button type="button" class="btn2 t-k" id="finTitre">Écran titre</button></div></div></div>
 </div>
-<script src="v2.js?v=202612231534"></script>
-<script src="music.js?v=202612231534"></script>
-<script src="sfx.js?v=202612231534"></script>
-<div id="reglages" class="voile" hidden><div class="panel2 vbox regbox" role="dialog" aria-labelledby="regT"><h2 id="regT">Paramètres</h2><div id="regCorps"></div><button type="button" class="btn2 t-a" id="regFermer">Fermer</button></div></div>
+<script src="v2.js?v=202612231634"></script>
+<script src="music.js?v=202612231634"></script>
+<script src="sfx.js?v=202612231634"></script>
+<div id="reglages" class="voile" hidden><div class="panel2 vbox regbox" role="dialog" aria-labelledby="regT"><div class="tete"><h2 id="regT">Réglages</h2><button type="button" class="ret fx" id="regFermer" aria-label="Fermer">×</button></div><div id="regCorps"></div></div></div>
 <div id="demande" class="voile" hidden><div class="panel2 vbox dembox" role="alertdialog"><p id="demT"></p><div class="dem-b"><button type="button" class="btn2 t-k" id="demNon">Annuler</button><button type="button" class="btn2 t-a" id="demOui">Oui</button></div></div></div>
-<script src="titre.js?v=202612231534"></script>
-<script src="jeu.js?v=202612231534"></script>
-<script src="entrainement.js?v=202612231534"></script>
-<script src="quatre.js?v=202612231534"></script>
-<script src="enligne.js?v=202612231534"></script>
-<script src="enligne4.js?v=202612231534"></script>
-<script src="reactions.js?v=202612231534"></script>
-<script type="module" src="compte.js?v=202612231534"></script>
+<script src="titre.js?v=202612231634"></script>
+<script src="jeu.js?v=202612231634"></script>
+<script src="entrainement.js?v=202612231634"></script>
+<script src="quatre.js?v=202612231634"></script>
+<script src="enligne.js?v=202612231634"></script>
+<script src="enligne4.js?v=202612231634"></script>
+<script src="reactions.js?v=202612231634"></script>
+<script type="module" src="compte.js?v=202612231634"></script>
 </body>
 </html>

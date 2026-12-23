@@ -5,7 +5,7 @@
 (() => {
 "use strict";
 const F = window.__fabula, U = window.FabulaEnLigne && FabulaEnLigne._, Q = window.FabulaQuatre; if (!U || !Q) return;
-const { h, bouton, seg, son, ls, K, DUREES, ALPHA, duree, pseudo, lien, ouvrir, fermer, pret, demander, chrono, annonce, msDe, box } = U, N = F.net, COINS = F.COINS;
+const { h, bouton, tete, seg, son, ls, K, DUREES, ALPHA, duree, pseudo, lien, ouvrir, fermer, pret, demander, chrono, annonce, msDe, box } = U, N = F.net, COINS = F.COINS;
 const REGL = "fabula-enligne4", GRACE = 30000, BONUS = 8000, IA_MS = 25000;
 let reg = { format: "solo", n: 4, diff: "normal" }; try { reg = Object.assign(reg, JSON.parse(ls.get(REGL)) || {}) } catch (e) {}
 let vue = "creation", msg = "", R = null, ref = null, stop = null, moi = null, seq = 0, acteur = null, envoi = false, encore = false, dernier = "", tChange = 0, tChrono = 0, file = [], traite = false, termine = false, places = null, reveil = 0, prise = false, prochaine = 0, demande = false, cache = false;
@@ -25,12 +25,12 @@ function dessiner() {
   const c = h("div", { cls: "panel2 vbox enl-box" }), err = msg ? h("p", { cls: /^✓/.test(msg) ? "ok" : "err" }, msg) : "";
   const regler = (k, v) => { reg[k] = v; ls.set(REGL, JSON.stringify(reg)) };
   if (vue === "creation") {
-    c.append(h("h2", {}, "En ligne à 3 ou 4"), h("p", {}, reg.format === "equipes" ? "Bleu et blanc contre rouge et jaune. Les alliés partagent leur vue et leur Ferveur." : "Chacun pour soi : un seul gagnant."),
+    c.append(tete("En ligne à 3 ou 4", () => ouvrir("menu"), true), h("p", {}, reg.format === "equipes" ? "Bleu et blanc contre rouge et jaune. Les alliés partagent leur vue et leur Ferveur." : "Chacun pour soi : un seul gagnant."),
       h("div", { cls: "col" }, h("label", { cls: "l" }, "Format", seg([["solo", "Chacun pour soi"], ["equipes", "2 contre 2"]], reg.format, v => regler("format", v))),
         reg.format === "solo" ? h("label", { cls: "l" }, "Nombre de joueurs", seg([[3, "3"], [4, "4"]], reg.n, v => regler("n", v))) : "",
         h("label", { cls: "l" }, "Temps par tour", seg(DUREES.map(d => [d, d / 60 + " min"]), duree(), v => ls.set(K.duree, String(v)))),
         h("label", { cls: "l" }, "Ordinateur (places libres)", seg(Object.entries(F.DIFFS), reg.diff, v => regler("diff", v)))),
-      err, h("div", { cls: "enl-bas" }, bouton("Retour", () => ouvrir("menu")), bouton("Créer la partie", choisirPuisCreer, "btn2 t-a")));
+      err, h("div", { cls: "enl-bas" }, bouton("Créer la partie", choisirPuisCreer, "btn2 t-a")));
   } else if (vue === "salon" && R) {
     const d = R, uid = U.uid, hote = d.hote === uid, n = humains(d.places).length, eq = d.format === "equipes";
     const ligne = t => { const v = d.places[t], e = h("div", {}, h("b", {}, NOM(t)), estJoueur(v) ? h("span", {}, nomDe(d, t) + (v === uid ? " (toi)" : v === d.hote ? " · hôte" : "")) : h("span", { cls: "libre" }, "Libre"),
