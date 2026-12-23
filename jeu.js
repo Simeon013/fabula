@@ -6,7 +6,7 @@ const T=32,S=16,M=4;let W=27,H=19;
 const TAILLES={petite:{w:27,h:19,nom:"Petite",win:0,tours:0,paires:2,chaines:[1,2],rivieres:2},moyenne:{w:33,h:23,nom:"Moyenne",win:10,tours:3,paires:3,chaines:[2,3],rivieres:3},grande:{w:41,h:27,nom:"Grande",win:20,tours:5,paires:4,chaines:[2,4],rivieres:4}};
 let TAILLE="petite";
 // règles réglables (testées en simulation) : sanct = un défenseur sur son autel subit 1 dégât de moins ; kill = Ferveur par Légende vaincue ; offr = Offrande au récit (Offrandes → Ferveur)
-const RULES={soin:4,bouclier:5,sanct:false,kill:2,offr:false,win:40,maxt:15,foyer:8,foyerUp:2,chute:true,foyerInc:3,village:2,soldat:4,oubli:2,offDep:8,villFer:0};
+const RULES={soin:4,bouclier:5,sanct:false,kill:2,offr:false,win:40,maxt:15,foyer:10,foyerUp:2,chute:true,foyerInc:3,village:2,soldat:4,oubli:2,offDep:8,villFer:0};
 const RULES0=Object.assign({},RULES),FOYER_MISSION=15;let WIN=40,MAXT=15;let BVW=15,BVH=8.5;
 let zoom=1;const ZOOMS=[0.75,1,1.5,2];
 const P={deep:"#1f3a5f",water:"#2f5d8a",shallow:"#4b86b4",foam:"#9cc3dd",sand:"#d9b56a",sav:"#c89b3c",savD:"#a87b2a",
@@ -49,29 +49,29 @@ const HEROES={
  ogun:{name:"Ogun",team:"af",origin:"Orisha du fer et de la forge · Yoruba",role:"Armée",pv:10,atq:2,dep:4,cd:4,col:{s:P.skin,c:"#2f5a2a",d:"#1d3d1c",h:P.mountL},
   pow:"Forge",powText:"Les alliés à 2 cases ou moins gagnent +1 attaque pendant 2 tours.",pas:"Armurier",pasText:"Tant qu'il est sur la carte, les soldats coûtent 3 Offrandes au lieu de 4.",
   acc:r=>{r(P.mountL,17,14,6,2);r(P.trunk,16,14,2,3)}},
- oshun:{name:"Oshun",team:"af",origin:"Orisha de la rivière et de l'amour · Yoruba",role:"Soin",pv:9,atq:1,dep:4,cd:3,ranged:"souffle",range:2,col:{s:P.skinL,c:P.gold,d:P.ochre,h:P.white},
+ oshun:{name:"Oshun",team:"af",origin:"Orisha de la rivière et de l'amour · Yoruba",role:"Soin",pv:8,atq:2,dep:4,cd:3,ranged:"souffle",range:2,col:{s:P.skinL,c:P.gold,d:P.ochre,h:P.white},
   pow:"Eaux douces",powText:"Soigne 4 PV à un allié à 3 cases ou moins.",pas:"Charme",pasText:"Le premier ennemi qui l'attaque à chaque tour inflige 1 dégât de moins.",acc:r=>{}},
- oya:{name:"Oya",team:"af",origin:"Orisha des vents et des tempêtes · Yoruba",role:"Contrôle",pv:8,atq:2,dep:5,cd:3,col:{s:P.skin,c:P.purple,d:P.purpleD,h:P.ochre},
+ oya:{name:"Oya",team:"af",origin:"Orisha des vents et des tempêtes · Yoruba",role:"Contrôle",pv:9,atq:2,dep:5,cd:3,col:{s:P.skin,c:P.purple,d:P.purpleD,h:P.ochre},
   pow:"Ouragan",powText:"Pousse de 2 cases tous les ennemis autour d'elle. Ceux qui heurtent un obstacle subissent 1 dégât.",pas:"Gardienne du seuil",pasText:"Quand un allié à 3 cases ou moins est oublié, il revient 1 tour plus tôt.",acc:r=>{}},
- yemoja:{name:"Yemoja",team:"af",origin:"Mère des eaux et de l'océan · Yoruba",role:"Rempart",pv:12,atq:1,dep:4,cd:4,ranged:"souffle",range:2,col:{s:P.skin,c:P.water,d:P.deep,h:P.white},
+ yemoja:{name:"Yemoja",team:"af",origin:"Mère des eaux et de l'océan · Yoruba",role:"Rempart",pv:10,atq:2,dep:4,cd:4,ranged:"souffle",range:2,col:{s:P.skin,c:P.water,d:P.deep,h:P.white},
   pow:"Bras de la mère",powText:"Un allié à 2 cases ou moins reçoit un bouclier de 5 PV pendant 2 tours.",pas:"Mère de tous",pasText:"Les alliés à côté d'elle ripostent avec 1 dégât de plus.",acc:r=>{}},
- esu:{name:"Èṣù",team:"af",origin:"Messager des dieux, maître des carrefours · Yoruba",role:"Mobilité",pv:7,atq:2,dep:5,cd:4,col:{s:P.skin,c:P.red,d:P.black,h:P.white},
+ esu:{name:"Èṣù",team:"af",origin:"Messager des dieux, maître des carrefours · Yoruba",role:"Mobilité",pv:8,atq:2,dep:5,cd:4,col:{s:P.skin,c:P.red,d:P.black,h:P.white},
   pow:"Carrefour",powText:"Se téléporte sur une case libre à côté d'un autel visible.",pas:"Messager",pasText:"+1 case de vision, et traverse les cases occupées.",acc:r=>{}},
- ochosi:{name:"Ochosi",team:"af",origin:"Orisha chasseur, archer infaillible · Yoruba",role:"Tireur",pv:7,atq:2,dep:4,cd:3,ranged:"fleche",range:3,col:{s:P.skin,c:P.water,d:P.deep,h:P.ochre},
+ ochosi:{name:"Ochosi",team:"af",origin:"Orisha chasseur, archer infaillible · Yoruba",role:"Tireur",pv:8,atq:2,dep:4,cd:3,ranged:"fleche",range:3,col:{s:P.skin,c:P.water,d:P.deep,h:P.ochre},
   pow:"Flèche infaillible",powText:"3 dégâts à un ennemi visible jusqu'à 5 cases.",pas:"Chasseur",pasText:"Attaque à 3 cases de distance. +1 dégât contre les créatures.",acc:r=>{}},
  tano:{name:"Tano",team:"ak",origin:"Dieu de la rivière Tano · Akan",role:"Assaut",pv:9,atq:3,dep:4,cd:3,col:{s:P.skin,c:P.water,d:P.deep,h:P.foam},
   pow:"Crue",powText:"Fonce jusqu'à 3 cases en ligne droite : 2 dégâts au premier ennemi touché, repoussé d'1 case.",pas:"Fils de la rivière",pasText:"Traverse les rivières sans pénalité.",
   acc:r=>{r(P.trunk,19,3,1,16);r(P.mountL,18,2,3,1);r(P.mountL,18,0,1,2);r(P.mountL,20,0,1,2);r(P.mountL,19,1,1,1)}},
- yaa:{name:"Yaa Asantewaa",team:"ak",origin:"Reine mère d'Ejisu · Ashanti",role:"Assaut",pv:8,atq:3,dep:4,cd:3,col:{s:P.skin,c:P.gold,d:P.red,h:P.af},
+ yaa:{name:"Yaa Asantewaa",team:"ak",origin:"Reine mère d'Ejisu · Ashanti",role:"Assaut",pv:9,atq:3,dep:4,cd:3,col:{s:P.skin,c:P.gold,d:P.red,h:P.af},
   pow:"Guerre du Tabouret d'or",powText:"Elle et les soldats à côté d'elle gagnent +2 attaque et +1 déplacement ce tour.",pas:"Résistance",pasText:"+1 attaque quand il lui reste moins de la moitié de ses PV.",
   acc:r=>{r(P.gold,8,6,8,2);r("#2fae7e",9,6,2,1);r("#2fae7e",13,6,2,1);r(P.mountL,19,7,1,11);r(P.gold,18,17,3,1)}},
  sasabonsam:{name:"Sasabonsam",team:"ak",origin:"Monstre des forêts · Akan",role:"Monstre",pv:9,atq:3,dep:4,cd:3,creature:true,col:{s:P.black,c:P.forestD,d:P.black,h:P.red},
   pow:"Crochets",powText:"Saisit un ennemi à 2 cases, l'attire à côté de lui et lui inflige 2 dégâts.",pas:"Seigneur des arbres",pasText:"En forêt, il reste caché même quand il attaque, et subit 1 dégât de moins.",
   acc:r=>{r(P.mountL,8,4,1,4);r(P.mountL,15,4,1,4);r(P.blackL,1,12,3,9);r(P.blackL,20,12,3,9);r(P.mountL,1,21,1,2);r(P.mountL,22,21,1,2)}},
- anansi:{name:"Anansi",team:"ak",origin:"L'araignée conteuse · Akan",role:"Ruse",pv:9,atq:1,dep:5,cd:3,col:{s:P.skin,c:P.purple,d:P.purpleD,h:P.gold},
+ anansi:{name:"Anansi",team:"ak",origin:"L'araignée conteuse · Akan",role:"Ruse",pv:9,atq:2,dep:5,cd:3,col:{s:P.skin,c:P.purple,d:P.purpleD,h:P.gold},
   pow:"Fil d'araignée",powText:"Échange sa place avec n'importe quelle Légende, alliée ou ennemie, à 3 cases ou moins.",pas:"Toile",pasText:"Les ennemis qui commencent leur tour à côté de lui ont −1 déplacement.",
   acc:r=>{for(const s of [-1,1]){const x0=s<0?6:18;for(let k=0;k<3;k++){for(let i=0;i<4;i++)r(P.ink,x0+s*i,14+k*3-i,1,1);r(P.ink,x0+s*4,10+k*3,1,3)}}r(P.gold,10,11,1,1);r(P.gold,12,11,1,1)}},
- asase:{name:"Asase Yaa",team:"ak",origin:"Déesse de la Terre · Akan",role:"Rempart",pv:12,atq:1,dep:4,cd:4,ranged:"souffle",range:2,col:{s:P.skinL,c:P.grass,d:P.grassD,h:P.ochre},
+ asase:{name:"Asase Yaa",team:"ak",origin:"Déesse de la Terre · Akan",role:"Rempart",pv:10,atq:2,dep:4,cd:4,ranged:"souffle",range:2,col:{s:P.skinL,c:P.grass,d:P.grassD,h:P.ochre},
   pow:"Terre nourricière",powText:"Les cases autour d'elle deviennent forêt pendant 3 tours.",pas:"Enracinée",pasText:"Ne peut pas être déplacée de force. Regagne 1 PV par tour.",
   acc:r=>{r(P.forest,6,6,12,2);r(P.grass,7,5,2,1);r(P.grass,11,4,2,2);r(P.grass,15,5,2,1)}}
 };

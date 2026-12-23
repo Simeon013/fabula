@@ -140,11 +140,12 @@ Plan choisi : 1) lisibilité, 2) équilibre (statistiques plus hautes, Sasabonsa
 - **Dernier récit** : message dans le journal la première fois qu'il est possible, fenêtre d'explication avant de l'utiliser, bannière et étincelles sur chaque Légende rechargée. Expliqué aussi dans l'aide (carte Gagner).
 
 **2. Équilibre ✅**
-- PV montés d'environ ×1,5 : Shango 9, Ogun 10, Oshun 9, Oya 8, Yemoja 12, Èṣù 7, Ochosi 7, Tano 9, Yaa Asantewaa 8, Anansi 9, Asase Yaa 12, soldats 4. Sasabonsam reste à 9 PV : il avait le plus de PV du jeu, il est maintenant dans la moyenne et garde ses facultés de forêt.
-- Soins 4 PV (Oshun et Foyer), bouclier de Yemoja 5 PV, solidité du Foyer 8 (6 avant).
-- Tournois ordinateur contre ordinateur, équipes de 5 tirées parmi les 12 Légendes. Avant (600 parties) : 40 à 57 % de victoires selon la Légende. Après (400 parties, marge d'environ ±6 points) : 44 à 55 %. Fins de partie : moitié Ferveur, moitié Foyer. Environ un quart de défaites de Légendes en moins.
-- ⏳ Avantage du premier joueur : avec le bonus actuel (+3 Offrandes au second), celui qui commence gagne environ 61 % des parties (152 parties, ±8 points). +5 Offrandes ne le corrige pas nettement (58 %, 136 parties). À traiter.
-- Missions de saga jouées par l'ordinateur, environ 12 fois chacune avant et après : toutes restent gagnables. À surveiller : m3 (vaincre 2 Légendes) finit vers le tour 11 au lieu de 10, sur 12 tours possibles ; m5 semble plus facile (11 victoires sur 12, contre 5 sur 12).
+- Statistiques hautes et resserrées, la différence vient surtout des pouvoirs : PV 8 à 10 (4 à 9 avant), attaque 2 ou 3 (1 à 3 avant), déplacement 4 ou 5.
+  - 10 PV, 2 ATQ : Ogun, Yemoja, Asase Yaa. 9 PV, 3 ATQ : Shango, Tano, Yaa Asantewaa, Sasabonsam. 9 PV, 2 ATQ, 5 DEP : Oya, Anansi. 8 PV, 2 ATQ : Èṣù (5 DEP), Ochosi (tir à 3 cases), Oshun (soin, frappe à 2 cases). Soldats : 4 PV, 1 ATQ.
+- Soins 4 PV (Oshun et Foyer), bouclier de Yemoja 5 PV, solidité du Foyer 10 (6 avant).
+- Tournois ordinateur contre ordinateur, équipes de 5 tirées parmi les 12 Légendes. Avant (600 parties) : 40 à 57 % de victoires selon la Légende. Après (480 parties, marge d'environ ±5 points) : 44 à 53 %. Fins de partie : 57 % Ferveur, 43 % Foyer.
+- ⏳ Avantage du premier joueur : avec le bonus actuel (+3 Offrandes au second), celui qui commence gagne environ 58 % des parties (492 parties, ±4 points) ; avec +5, 56 % (468 parties, ±4). À traiter.
+- Missions de saga jouées par l'ordinateur (16 fois chacune) : toutes restent gagnables, à peu près au même rythme qu'avant. La dernière mission des Orishas (m5) semble plus facile (14 victoires sur 16, contre 5 sur 12 avant).
 
 ## Étape 7 · Multijoueur en ligne 🔨
 
