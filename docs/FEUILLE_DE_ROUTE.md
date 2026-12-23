@@ -155,6 +155,16 @@ Plan choisi : 1) lisibilité, 2) équilibre (statistiques plus hautes, Sasabonsa
 - **Partie libre** : adversaire immobile ou facile, sans limite de tours, 80 Offrandes.
 - Progression gardée sur l'appareil seulement (pas encore liée au compte). Une partie en cours n'est pas effacée.
 
+**4. Trois ou quatre joueurs 🔨**
+
+- ✅ **3 ou 4 joueurs** (menu Jouer), sur le même appareil et contre l'ordinateur : chaque couleur (bleu, rouge, jaune, blanc) est un joueur, un ordinateur ou vide.
+- ✅ **Chacun pour soi** (30 Ferveur) ou **2 contre 2** (bleu et blanc contre rouge et jaune, 50 Ferveur à deux, vue partagée, les pouvoirs sur les alliés touchent aussi le partenaire). 14 tours au plus.
+- ✅ 3 Légendes chacun : 2 sur la carte, 1 à invoquer.
+- ✅ Foyer tombé : le joueur quitte la partie, celui qui l'a fait tomber gagne 6 Ferveur.
+- ✅ Carte carrée de 25 × 25 : un quart dessiné puis tourné quatre fois, donc quatre départs identiques. 9 autels.
+- ✅ Tournoi ordinateur contre ordinateur (Ferveur de départ selon l'ordre de jeu) : à 4, 22 à 27 % de victoires selon l'ordre et 22 à 28 % selon le coin (153 parties) ; à 3, 28 à 36 % (130 parties) ; en équipes, 51/49 (110 parties). Environ 11 tours. Presque toutes les parties se gagnent à la Ferveur.
+- ⏳ En ligne à 3 ou 4 (salon, règles Firestore), une fois les règles validées en jouant.
+
 ## Étape 7 · Multijoueur en ligne 🔨
 
 Décidé le 8 décembre : partie en direct avec un temps par tour ; règles de sécurité Firebase (gratuit) contre la triche ; on peut jouer en invité, sans compte ; code ou lien à partager **et** adversaire au hasard.

@@ -273,7 +273,7 @@ canvas{image-rendering:pixelated}
 .big-st{font-size:2rem;color:var(--ferveur);flex-basis:100%;text-align:center}
 @media (max-width:600px){.v-scene{grid-template-columns:1fr;justify-items:center;text-align:center}.mis-c{grid-template-columns:auto auto 1fr;}.mis-c .ms{grid-column:3}.mis-c .mp{width:44px;height:44px}}
 @media (max-height:540px) and (orientation:landscape){.v-portrait canvas{width:110px}.v-bulle{min-height:0}.v-box{gap:8px}}
-#sagas,#ecole{display:grid;place-items:center;padding:16px;background:radial-gradient(ellipse at 50% 120%,#3a1d10,var(--fond) 60%)}
+#sagas,#ecole,#quatre{display:grid;place-items:center;padding:16px;background:radial-gradient(ellipse at 50% 120%,#3a1d10,var(--fond) 60%)}
 .saga-list{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:10px}
 .saga-c{display:grid;grid-template-columns:auto 1fr;grid-template-rows:1fr auto;gap:4px 12px;text-align:left;padding:10px;background:var(--contour);border:2px solid var(--reflet);color:var(--texte);cursor:pointer;font-family:var(--f)}
 .saga-c:hover:not(:disabled){border-color:var(--or)}.saga-c.lock{opacity:.55;cursor:not-allowed}.saga-c.lock .sp{filter:grayscale(1) brightness(.5)}
@@ -291,7 +291,7 @@ img.griot{width:clamp(110px,22vw,190px);height:auto;aspect-ratio:1;image-renderi
 @media (prefers-reduced-motion: reduce){.cutin.go{animation-duration:.3s}#bFin.pret,.rb .bd.go{animation:none}}
 #relais{position:fixed;inset:0;z-index:50;display:flex;align-items:center;justify-content:center;padding:16px;background:#120c09}
 #relais[hidden]{display:none}
-#relais.t-af{background:radial-gradient(circle at 50% 40%,#1d4a3a,#0c1a14 70%)}#relais.t-ak{background:radial-gradient(circle at 50% 40%,#5a2219,#1a0b08 70%)}
+#relais.t-af{background:radial-gradient(circle at 50% 40%,#1d4170,#0c141f 70%)}#relais.t-ak{background:radial-gradient(circle at 50% 40%,#5a2219,#1a0b08 70%)}
 #relais .rel-box{max-width:420px;width:100%;text-align:center;padding:22px 20px}
 #relais h2{margin:0;font-size:clamp(1.6rem,6vw,2.2rem)}#relais.t-af h2{color:#8cc4ff}#relais.t-ak h2{color:#ff9b80}
 #relais .rel-p{margin:2px 0 14px;opacity:.8}#relais p{line-height:1.5}#relais .btn2{margin-top:10px;min-width:0;width:100%}
@@ -415,7 +415,7 @@ body #enl p,body #enl label.l,body #enl input{font-family:var(--fp);font-weight:
 }
 /* Entraînement */
 @media (max-width:760px){#partie.ecole #conseil{left:62px;right:8px;transform:none;width:auto;max-width:none}}
-#ecole[hidden]{display:none}#ecole .cam-foot{position:sticky;bottom:0;background:var(--panneau);padding:8px 0}
+#ecole[hidden],#quatre[hidden]{display:none}#ecole .cam-foot{position:sticky;bottom:0;background:var(--panneau);padding:8px 0}
 #partie.ecole .mini{display:none}#partie.sansfoyer .roster{display:none}
 #partie.guide #conseil,#partie.guide #journal,#partie.guide #bulle{display:none}
 #guide{position:absolute;inset:0;z-index:9;pointer-events:none}
@@ -440,6 +440,20 @@ body #enl p,body #enl label.l,body #enl input{font-family:var(--fp);font-weight:
 .eco-c .et{display:grid;gap:2px;min-width:0}.eco-c .et b{font-size:1rem}.eco-c .et small{font-family:var(--fp);font-size:17px;line-height:1.1;color:var(--doux)}
 .eco-c .ec{font-style:normal;color:#8fd06a;font-size:1.3rem;min-width:16px}.eco-c .ep{image-rendering:pixelated}
 #ecoFin{z-index:12}#ecoFin .gagne h2{color:var(--ferveur)}
+/* 3 ou 4 joueurs */
+#quatre .cam-foot{display:flex;gap:10px;justify-content:space-between}
+.q-l{display:flex;flex-wrap:wrap;align-items:center;gap:6px 12px;margin:8px 0}.q-l>b{color:var(--or);min-width:96px}
+.q-p{margin:4px 0 10px;color:var(--doux);font-family:var(--fp);font-size:18px;line-height:1.2}.q-p.ko{color:#ff9b80}
+.q-g{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(300px,100%),1fr));gap:8px}
+.q-j{display:flex;align-items:center;gap:10px;padding:8px 10px;background:var(--contour);border:2px solid var(--reflet);border-left:8px solid var(--c)}.q-j>b{flex:1}.q-j>i{width:16px;height:16px;border-radius:50%;background:var(--c)}.q-j.vide{opacity:.6}
+#scores{position:absolute;z-index:4;top:calc(max(8px,env(safe-area-inset-top)) + 52px);left:50%;transform:translateX(-50%);display:flex;gap:6px}#scores[hidden]{display:none}
+.sc{display:flex;align-items:center;gap:6px;min-height:30px;padding:2px 9px;background:rgba(13,9,7,.88);border:2px solid var(--reflet);color:var(--texte);font-family:var(--f);font-size:.95rem;cursor:pointer}
+.sc i{width:13px;height:13px;border-radius:50%;background:var(--c)}.sc small{font-family:var(--fp);font-size:15px;color:var(--doux)}.sc.on{border-color:var(--c)}.sc.mort{opacity:.55}
+.rangs{list-style:none;margin:0;padding:0;width:100%;display:grid;gap:5px}.rangs li{display:grid;grid-template-columns:14px minmax(92px,auto) 1fr auto;align-items:center;gap:8px;text-align:left}.rangs i{width:13px;height:13px;border-radius:50%;background:var(--c)}.rangs b{color:var(--texte)}.rj{height:10px;background:#1a1220;border:2px solid #000}.rj u{display:block;height:100%;background:var(--c)}.rangs .mort{opacity:.6}
+#relais.t-jn{background:radial-gradient(circle at 50% 40%,#5a4a12,#191406 70%)}#relais.t-bl{background:radial-gradient(circle at 50% 40%,#4b4857,#15141a 70%)}#relais.t-jn h2{color:#f0c828}#relais.t-bl h2{color:#f0ecf5}
+#partie:has(#scores:not([hidden])) #conseil{margin-top:38px}#partie:has(#scores:not([hidden])) .fi .tg{background:#1a120d;color:var(--texte)}
+@media (max-width:760px){#scores{top:calc(max(8px,env(safe-area-inset-top)) + 82px);gap:4px}#partie:has(#scores:not([hidden])) #conseil{margin-top:22px}}
+@media (max-height:540px) and (orientation:landscape){#scores{top:calc(max(6px,env(safe-area-inset-top)) + 40px)}.sc{min-height:24px;padding:0 7px;font-size:.85rem}#partie:has(#scores:not([hidden])) #conseil{margin-top:28px}}
 </style>
 </head>
 <body>
@@ -460,6 +474,7 @@ body #enl p,body #enl label.l,body #enl input{font-family:var(--fp);font-weight:
     <button type="button" class="btn2 t-o" id="bEcole">Entraînement<small>Leçons, défis, partie libre</small></button>
     <button type="button" class="btn2 t-o" id="bJouer">Partie rapide<small>Contre l'ordinateur</small></button>
     <button type="button" class="btn2 t-o" id="bDuo">2 joueurs<small>Sur le même appareil</small></button>
+    <button type="button" class="btn2 t-o" id="bQuatre">3 ou 4 joueurs<small>Même appareil et ordinateur</small></button>
     <button type="button" class="btn2 t-k" id="bJRetour">Retour</button>
    </div>
   </div>
@@ -501,6 +516,11 @@ body #enl p,body #enl label.l,body #enl input{font-family:var(--fp);font-weight:
   </div>
  </section>
 
+ <section id="quatre" class="ecran" hidden>
+  <div class="panel2 cam-box"><h2>3 ou 4 joueurs</h2><div id="qCorps"></div><p id="qNote" class="q-p" aria-live="polite"></p>
+   <div class="cam-foot"><button type="button" class="btn2 t-k" id="qRetour">Retour</button><button type="button" class="btn2 t-a" id="qGo">Choisir les Légendes</button></div></div>
+ </section>
+
  <section id="equipe" class="ecran" hidden>
   <div class="panel2 eq-box">
    <h2>Choisis tes 5 Légendes</h2>
@@ -525,6 +545,7 @@ body #enl p,body #enl label.l,body #enl input{font-family:var(--fp);font-weight:
    <span id="tour" class="ban2">Tour 1</span>
    <button type="button" class="btn2 t-k ico" id="bMenu" aria-label="Menu"><canvas id="icMenu"></canvas></button>
   </div>
+  <div id="scores" aria-label="Ferveur de chaque joueur" hidden></div>
   <div id="conseil" aria-live="polite"></div>
   <div id="roster" class="roster" aria-label="Ton Foyer et tes Légendes"></div>
   <div class="mini"><canvas id="minimap" aria-label="Mini-carte"></canvas><div class="zoom"><button type="button" id="zout" aria-label="Dézoomer">−</button><button type="button" id="zin" aria-label="Zoomer">+</button></div></div>
@@ -570,15 +591,16 @@ body #enl p,body #enl label.l,body #enl input{font-family:var(--fp);font-weight:
  <div id="fin" class="voile" hidden><div class="panel2 vbox fin-box" id="finBox"><h2 id="finT">Victoire</h2><p id="finP"></p><div id="finMvp" class="mvp" hidden></div><div id="finBar" class="fbar"></div><div class="stats" id="finS"></div>
   <div style="display:flex;gap:8px;flex-wrap:wrap;justify-content:center"><button type="button" class="btn2 t-a" id="finCamp" hidden>Campagne</button><button type="button" class="btn2 t-k" id="rejouer">Rejouer</button><button type="button" class="btn2 t-k" id="finTitre">Écran titre</button></div></div></div>
 </div>
-<script src="v2.js?v=202612230435"></script>
-<script src="music.js?v=202612230435"></script>
-<script src="sfx.js?v=202612230435"></script>
+<script src="v2.js?v=202612230454"></script>
+<script src="music.js?v=202612230454"></script>
+<script src="sfx.js?v=202612230454"></script>
 <div id="reglages" class="voile" hidden><div class="panel2 vbox regbox" role="dialog" aria-labelledby="regT"><h2 id="regT">Paramètres</h2><div id="regCorps"></div><button type="button" class="btn2 t-a" id="regFermer">Fermer</button></div></div>
 <div id="demande" class="voile" hidden><div class="panel2 vbox dembox" role="alertdialog"><p id="demT"></p><div class="dem-b"><button type="button" class="btn2 t-k" id="demNon">Annuler</button><button type="button" class="btn2 t-a" id="demOui">Oui</button></div></div></div>
-<script src="titre.js?v=202612230435"></script>
-<script src="jeu.js?v=202612230435"></script>
-<script src="entrainement.js?v=202612230435"></script>
-<script src="enligne.js?v=202612230435"></script>
-<script type="module" src="compte.js?v=202612230435"></script>
+<script src="titre.js?v=202612230454"></script>
+<script src="jeu.js?v=202612230454"></script>
+<script src="entrainement.js?v=202612230454"></script>
+<script src="quatre.js?v=202612230454"></script>
+<script src="enligne.js?v=202612230454"></script>
+<script type="module" src="compte.js?v=202612230454"></script>
 </body>
 </html>
