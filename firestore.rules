@@ -15,6 +15,14 @@ service cloud.firestore {
       function role(d) { return d.hote == moi() ? 'af' : (d.invite == moi() ? 'ak' : 'aucun'); }
       function touche() { return request.resource.data.diff(resource.data).affectedKeys(); }
 
+      // Réagir : un message tout prêt (numéro 0 à 7), sous son propre nom, une fois toutes les 2 secondes au plus
+      function reagit() { let a = resource.data.get('reac', {}); let r = request.resource.data.reac; let m = r[request.auth.uid];
+        return resource.data.etat in ['en_cours', 'finie'] && role(resource.data) != 'aucun'
+          && r.diff(a).affectedKeys().hasOnly([request.auth.uid]) && m.keys().hasOnly(['m', 't'])
+          && m.m is int && m.m >= 0 && m.m < 8 && m.t == request.time
+          && (!(request.auth.uid in a) || request.time > a[request.auth.uid].t + duration.value(2, 's')); }
+      allow update: if request.auth != null && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['reac']) && reagit();
+
       // Lire : tout joueur connecté (même invité) qui connaît le code, ou qui cherche un adversaire.
       allow read: if request.auth != null;
 
@@ -36,7 +44,7 @@ service cloud.firestore {
         // Jouer : seulement le joueur dont c'est le tour, un envoi à la fois
         || (resource.data.etat == 'en_cours' && role(resource.data) == resource.data.cur
           && request.resource.data.seq == resource.data.seq + 1
-          && !touche().hasAny(['hote', 'invite', 'pk2', 'code', 'opts', 'cree', 'noms'])
+          && !touche().hasAny(['hote', 'invite', 'pk2', 'code', 'opts', 'cree', 'noms', 'reac'])
           && request.resource.data.etat in ['en_cours', 'finie'])
         // Abandonner : l'adversaire gagne
         || (resource.data.etat == 'en_cours' && role(resource.data) != 'aucun'
@@ -76,6 +84,14 @@ service cloud.firestore {
       function sienne() { let p = apres().places; let ch = p.diff(avant().places).affectedKeys();
         return ch.hasOnly(['af', 'ak', 'jn', 'bl']) && mien('af', ch, p) && mien('ak', ch, p) && mien('jn', ch, p) && mien('bl', ch, p); }
       function suivant() { return apres().seq == avant().seq + 1; }
+
+      // Réagir : un message tout prêt (numéro 0 à 7), sous son propre nom, une fois toutes les 2 secondes au plus
+      function reagit() { let a = resource.data.get('reac', {}); let r = request.resource.data.reac; let m = r[request.auth.uid];
+        return resource.data.etat in ['en_cours', 'finie'] && moi() in avant().joueurs
+          && r.diff(a).affectedKeys().hasOnly([request.auth.uid]) && m.keys().hasOnly(['m', 't'])
+          && m.m is int && m.m >= 0 && m.m < 8 && m.t == request.time
+          && (!(request.auth.uid in a) || request.time > a[request.auth.uid].t + duration.value(2, 's')); }
+      allow update: if request.auth != null && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['reac']) && reagit();
 
       allow read: if request.auth != null;
 

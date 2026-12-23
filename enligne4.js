@@ -145,6 +145,7 @@ function ecouter() {
 }
 function recu(d) {
   if (R && d.seq < seq) return; R = d;
+  if (window.FabulaReactions) FabulaReactions.recu(d, u => ({ camp: siege(d.places, u) || siege(d.titu, u), nom: d.noms[u] || "Joueur" }));
   if (d.etat === "attente") { if (U.ecran === "m4" && !box.hidden) dessiner(); return }
   if (!moi) { demarrer(d); return }
   majPlaces(d);
@@ -249,5 +250,5 @@ async function abandon() {
 async function resynchro() { if (!ref || !moi) return; reveil = Date.now(); const r = ref; try { const s = await D().getDocFromServer(r); if (r === ref && s.exists()) recu(s.data()) } catch (e) { console.warn("[en ligne 4] resynchro", e) } reveil = Date.now() }
 document.addEventListener("visibilitychange", () => { cache = document.hidden; if (!cache) resynchro() }); addEventListener("online", resynchro);
 
-window.FabulaEnLigne4 = { pourRevanche, revanche, creation: () => montrer("creation"), dessiner, rejoindre, change, abandon, detacher, get main() { return acteur === U.uid && !!places && places[moi] === U.uid }, get actif() { return !!ref }, get code() { return R && R.code }, get moi() { return moi }, _: { laisser, prendreMain, get R() { return R }, get acteur() { return acteur }, get seq() { return seq } } };
+window.FabulaEnLigne4 = { get ref() { return ref }, pourRevanche, revanche, creation: () => montrer("creation"), dessiner, rejoindre, change, abandon, detacher, get main() { return acteur === U.uid && !!places && places[moi] === U.uid }, get actif() { return !!ref }, get code() { return R && R.code }, get moi() { return moi }, _: { laisser, prendreMain, get R() { return R }, get acteur() { return acteur }, get seq() { return seq } } };
 })();
