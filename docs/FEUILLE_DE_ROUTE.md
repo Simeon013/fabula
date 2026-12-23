@@ -222,6 +222,7 @@ Décisions de l'étape :
 
 ## À reprendre au fil de l'eau
 
+- ✅ 23 décembre : débordements corrigés (noms longs, barre d'équipe, tablette, petits téléphones). Avant de publier un changement d'interface : `node tools/verif_pages.js LxH` à 320, 360, 390, 412, 768, 844, 860, 1003 et 1280 de large.
 - ✅ 23 décembre : plus de flash au chargement (le bon menu, le logo et les boutons sont là dès la première image ; `tools/textures.js` les écrit dans la page) ; mise en page commune à tous les menus (Compte, En ligne, équipe, sagas, Réglages), en colonnes sur téléphone couché.
 - ✅ Le soldat attaque maintenant avec la lance.
 - ✅ Victoires par chute du Foyer : environ la moitié des parties après l'équilibrage (étape 4, point 2). IA « économe » encore à vérifier.

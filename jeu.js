@@ -969,13 +969,13 @@ function updatePanel(){if(!G)return;if(ONL()&&window.FabulaEnLigne)FabulaEnLigne
  fb.title="Ton Foyer : invoquer, recruter, renforcer";fb.addEventListener("click",()=>selectFoyer(ME));if(!me.foyer.absent)bar.appendChild(fb);
  for(const u of G.units.filter(u=>u.team===ME&&u.k)){const e=document.createElement("button");e.type="button";e.className="rb"+(u.oubli?" oub":"")+(!u.oubli&&my&&!canAct(u)?" done":"");e.setAttribute("aria-pressed",String(u===sel));
   const p=portrait(u.k,52,u.team,estVariante(u));p.className="p";e.appendChild(p);const hp=document.createElement("span");hp.className="hp";const hi=document.createElement("i");hi.style.width=(u.oubli?0:u.pv/u.max*100)+"%";hp.appendChild(hi);e.appendChild(hp);
-  const s=document.createElement("span");s.textContent=HEROES[u.k].name;e.appendChild(s);
+  const s=document.createElement("span");{const n=HEROES[u.k].name,c={sasabonsam:"Sasabo.",yaa:"Yaa A.",asase:"Asase"}[u.k]||n;s.innerHTML=`<span class="nl">${n}</span><span class="nc">${c}</span>`}e.appendChild(s);
   const bd=document.createElement("i");bd.className="bd"+(!u.oubli&&!u.cd?" go":"");bd.textContent=u.oubli?"":u.cd?String(u.cd):"★";if(!u.oubli)e.appendChild(bd);
   if(u.oubli){const o=document.createElement("span");o.className="oubt";o.textContent=`↺ ${u.oubli}`;e.appendChild(o)}
   e.title=u.oubli?`${HEROES[u.k].name} est oublié : revient dans ${u.oubli} tour(s)`:u.cd?`Pouvoir prêt dans ${u.cd} tour(s)`:"Pouvoir prêt";
   e.addEventListener("click",()=>{if(u.oubli)return;select(u);centerOn(u.x,u.y)});bar.appendChild(e)}
  const sold=live().filter(u=>u.team===ME&&!u.k);if(sold.length){const e=document.createElement("button");e.type="button";e.className="rb";const fr=sold.filter(canAct);if(my&&!fr.length)e.classList.add("done");
-  const p=portrait(null,52,ME);p.className="p";e.appendChild(p);const s=document.createElement("span");s.textContent=`Soldats ${sold.length}`;e.appendChild(s);
+  const p=portrait(null,52,ME);p.className="p";e.appendChild(p);const s=document.createElement("span");s.innerHTML=`Soldats<span class="ns"> ${sold.length}</span>`;e.appendChild(s);
   if(my&&fr.length){const bd=document.createElement("i");bd.className="bd";bd.textContent=fr.length;e.appendChild(bd)}e.title="Sélectionner le prochain soldat";
   e.addEventListener("click",()=>{const list=fr.length?fr:sold,i=(list.indexOf(sel)+1)%list.length;select(list[i]);centerOn(list[i].x,list[i].y)});bar.appendChild(e)}
  requestAnimationFrame(()=>{const sx=bar.scrollWidth>bar.clientWidth+2,sy=bar.scrollHeight>bar.clientHeight+2;bar.classList.toggle("debX",sx&&bar.scrollLeft+bar.clientWidth<bar.scrollWidth-4);bar.classList.toggle("debY",sy&&bar.scrollTop+bar.clientHeight<bar.scrollHeight-4)});
@@ -1411,13 +1411,14 @@ $("mLegendes").addEventListener("click",()=>{$("menu").hidden=true;codex()});
 $("cxRetour").addEventListener("click",()=>{S_("select");codex()});
 $("bRefaire").addEventListener("click",()=>{if(!busy&&window.FabulaEcole)FabulaEcole.refaire()});
 $("cxFerme").addEventListener("click",()=>{$("codex").hidden=true});
-function renderPicks(){const box=$("picks");box.innerHTML="";
- for(const k of (ONLP?[...ORISHAS,...AKAN]:ORISHAS)){const h=HEROES[k],e=document.createElement("button");e.type="button";e.className="pick";const i=picks.indexOf(k);e.setAttribute("aria-pressed",String(i>=0));
-  if(i>=0){const n=document.createElement("span");n.className="n";n.textContent=i<3?(i+1)+" · en jeu":String(i+1);e.appendChild(n)}
+function renderPicks(){const box=$("picks");$("equipe").classList.toggle("deux",!!ONLP);box.innerHTML="";
+ for(const[nom,ks]of ONLP?PANTHEONS:[["",ORISHAS]]){if(nom){const t=document.createElement("h3");t.textContent=nom;box.appendChild(t)}
+ for(const k of ks){const h=HEROES[k],e=document.createElement("button");e.type="button";e.className="pick";const i=picks.indexOf(k);e.setAttribute("aria-pressed",String(i>=0));
+  if(i>=0){const n=document.createElement("span");n.className="n";n.textContent=i<(NP===3?2:3)?(i+1)+" · en jeu":String(i+1);e.appendChild(n)}
   e.appendChild(portrait(k,72));const b2=document.createElement("b");b2.textContent=h.name;e.appendChild(b2);const r=document.createElement("small");r.textContent=h.role;const r2=document.createElement("small");r2.className="st";r2.textContent=`PV ${h.pv} · ATQ ${h.atq}`;e.append(r,r2);
   const info=()=>{$("pickInfo").innerHTML=`<b>${h.name}</b> · ${h.origin}<br><b>${h.pow}</b> : ${h.powText}<br><b>${h.pas}</b> : ${h.pasText}`+(TER[k]?`<br><b>${TER[k][0]}</b> : ${TER[k][1]}`:"")+`<br><button type="button" class="lien">Voir la fiche</button>`;$("pickInfo").querySelector(".lien").addEventListener("click",()=>codex(k))};
   e.addEventListener("mouseenter",info);e.addEventListener("focus",info);
-  e.addEventListener("click",()=>{const j=picks.indexOf(k);if(j>=0)picks.splice(j,1);else if(picks.length<NP)picks.push(k);S_("select");renderPicks();info()});box.appendChild(e)}
+  e.addEventListener("click",()=>{const j=picks.indexOf(k);if(j>=0)picks.splice(j,1);else if(picks.length<NP)picks.push(k);S_("select");renderPicks();info()});box.appendChild(e)}}
  const c=$("commencer");c.disabled=picks.length!==NP;c.textContent=picks.length===NP?(ONLP?ONLT:"Au combat"):`Encore ${NP-picks.length}`;
  if(!$("pickInfo").textContent)$("pickInfo").textContent="Survole ou touche une Légende pour voir son pouvoir.";}
 // ---------- Sagas : une par panthéon, chacune avec ses chapitres et ses missions ----------

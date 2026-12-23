@@ -278,7 +278,7 @@ canvas{image-rendering:pixelated}
 @media (max-width:600px){.v-scene{grid-template-columns:1fr;justify-items:center;text-align:center}.mis-c{grid-template-columns:auto auto 1fr;}.mis-c .ms{grid-column:3}.mis-c .mp{width:44px;height:44px}}
 @media (max-height:540px) and (orientation:landscape){.v-portrait canvas{width:110px}.v-bulle{min-height:0}.v-box{gap:8px}}
 #sagas,#ecole,#quatre{display:grid;place-items:center;padding:16px;background:radial-gradient(ellipse at 50% 120%,#3a1d10,var(--fond) 60%)}
-.saga-list{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:10px}
+.saga-list{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));gap:10px}
 .saga-c{display:grid;grid-template-columns:auto 1fr;grid-template-rows:1fr auto;gap:4px 12px;text-align:left;padding:10px;background:var(--contour);border:2px solid var(--reflet);color:var(--texte);cursor:pointer;font-family:var(--f)}
 .saga-c:hover:not(:disabled){border-color:var(--or)}.saga-c.lock{opacity:.55;cursor:not-allowed}.saga-c.lock .sp{filter:grayscale(1) brightness(.5)}
 .saga-c .sp{grid-row:1/3;width:84px;height:84px;border:2px solid var(--or)}.saga-c .sp.vide{display:grid;place-items:center;font-size:2rem;color:var(--doux);border-color:var(--reflet)}
@@ -338,6 +338,18 @@ button.mcarte:hover,button.mcarte:focus-visible{filter:brightness(1.12);box-shad
 @media (max-width:520px){.eq-bas .eq-diff{font-size:.85rem}.pick{padding:6px 3px}.pick small{font-size:14px;line-height:1.1;text-align:center}.pick .n{font-size:13px}}
 @media (max-height:540px) and (orientation:landscape){#camBan{display:none}.pick canvas{width:56px!important;height:56px!important}.pick{padding:5px 3px}.pick small{line-height:1.1;text-align:center}.cam-box,.eq-box{gap:8px}}
 @media (max-width:400px){.eq-bas .eq-diff{font-size:.75rem}.q-j{gap:6px;padding:8px 6px}.q-j>b{font-size:.85rem}.q-j .seg button{padding:6px 7px;font-size:16px}}
+/* noms des Légendes : la taille suit la largeur de la case (« Sasabonsam » doit toujours tenir) */
+.pick,#codex .cx-grille button{container-type:inline-size;grid-template-columns:minmax(0,1fr);align-content:start}.pick b,#codex .cx-grille b{font-size:clamp(.6rem,14.5cqi,1rem);line-height:1.15;text-align:center;max-width:100%}
+.picks h3{grid-column:1/-1;margin:4px 0 -2px;font-size:1rem;color:var(--or)}@media (min-width:700px){.picks,#codex .cx-grille{grid-template-columns:repeat(7,minmax(0,1fr))}}
+@media (max-height:540px) and (orientation:landscape){.rb .ns{display:none}}
+/* barre d'équipe : portraits à la taille de la case, noms courts quand la case est étroite */
+.rb .nc{display:none}@media (max-width:760px){.fiche canvas.pp{width:44px!important;height:44px!important}.rb canvas.p{width:38px!important;height:38px!important}.rb .nl{display:none}.rb .nc{display:inline}}
+@media (max-height:540px) and (orientation:landscape){.rb canvas.p{width:32px!important;height:32px!important}.rb .nl{display:none}.rb .nc{display:inline}.rb span{max-width:40px!important}
+ #equipe.deux .eq-box>p,#equipe.deux .picks h3,#equipe.deux .pick small:not(.st){display:none}#equipe.deux .picks{gap:6px}#equipe.deux .pick canvas{width:44px!important;height:44px!important}}
+@media (min-width:761px) and (max-width:1100px){.btns .btn2 small{display:none}}.fi .nm{flex-wrap:wrap}
+@media (max-width:760px),(max-height:540px) and (orientation:landscape){.bas #bFin{font-size:.8rem;white-space:nowrap}}
+@media (min-width:761px) and (max-width:1000px) and (min-height:541px){.bas{grid-template-columns:minmax(0,1fr) auto}#fiche{grid-column:1;grid-row:1}.bas #bFin{grid-column:2;grid-row:1}#btns{grid-column:1/-1;grid-row:2}}
+@media (max-width:350px){.mcarte{padding:8px}.mcarte b{font-size:1rem}.mis-c .mt b{font-size:.88rem}.mis-c{gap:7px}.eq-bas .eq-diff{font-size:.64rem;padding-left:0;padding-right:0}.q-j{flex-wrap:wrap}.q-j>b{flex:1 0 60%}.q-j .seg{width:100%}.q-j .seg button{flex:1}.memo ul,ul.memo{grid-template-columns:1fr!important}.bas .fi .nm{font-size:.76rem}}
 #logo{animation:flotte 6s ease-in-out infinite}@keyframes flotte{50%{transform:translateY(-5px)}}
 body.reduit #logo{animation:none}
 .cpt-ico{position:absolute;top:max(12px,env(safe-area-inset-top));right:max(12px,env(safe-area-inset-right));min-width:0!important;height:44px;padding:0 14px 0 12px!important;display:flex;align-items:center;gap:8px;font-size:15px;z-index:2}
@@ -661,18 +673,18 @@ canvas[data-ic="Chemin"]{background:url(data:image/png;base64,iVBORw0KGgoAAAANSU
  <div id="fin" class="voile" hidden><div class="panel2 vbox fin-box" id="finBox"><h2 id="finT">Victoire</h2><p id="finP"></p><div id="finMvp" class="mvp" hidden></div><div id="finBar" class="fbar"></div><div class="stats" id="finS"></div><p id="finRev" aria-live="polite" hidden></p>
   <div style="display:flex;gap:8px;flex-wrap:wrap;justify-content:center"><button type="button" class="btn2 t-a" id="finCamp" hidden>Campagne</button><button type="button" class="btn2 t-a" id="bRevanche" hidden>Revanche</button><button type="button" class="btn2 t-k" id="rejouer">Rejouer</button><button type="button" class="btn2 t-k" id="finTitre">Écran titre</button></div></div></div>
 </div>
-<script src="v2.js?v=202612231648"></script>
-<script src="music.js?v=202612231648"></script>
-<script src="sfx.js?v=202612231648"></script>
+<script src="v2.js?v=202612231657"></script>
+<script src="music.js?v=202612231657"></script>
+<script src="sfx.js?v=202612231657"></script>
 <div id="reglages" class="voile" hidden><div class="panel2 vbox regbox" role="dialog" aria-labelledby="regT"><div class="tete"><h2 id="regT">Réglages</h2><button type="button" class="ret fx" id="regFermer" aria-label="Fermer">×</button></div><div id="regCorps"></div></div></div>
 <div id="demande" class="voile" hidden><div class="panel2 vbox dembox" role="alertdialog"><p id="demT"></p><div class="dem-b"><button type="button" class="btn2 t-k" id="demNon">Annuler</button><button type="button" class="btn2 t-a" id="demOui">Oui</button></div></div></div>
-<script src="titre.js?v=202612231648"></script>
-<script src="jeu.js?v=202612231648"></script>
-<script src="entrainement.js?v=202612231648"></script>
-<script src="quatre.js?v=202612231648"></script>
-<script src="enligne.js?v=202612231648"></script>
-<script src="enligne4.js?v=202612231648"></script>
-<script src="reactions.js?v=202612231648"></script>
-<script type="module" src="compte.js?v=202612231648"></script>
+<script src="titre.js?v=202612231657"></script>
+<script src="jeu.js?v=202612231657"></script>
+<script src="entrainement.js?v=202612231657"></script>
+<script src="quatre.js?v=202612231657"></script>
+<script src="enligne.js?v=202612231657"></script>
+<script src="enligne4.js?v=202612231657"></script>
+<script src="reactions.js?v=202612231657"></script>
+<script type="module" src="compte.js?v=202612231657"></script>
 </body>
 </html>
