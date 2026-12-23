@@ -1020,7 +1020,7 @@ function updatePanel(){if(!G)return;if(ONL()&&window.FabulaEnLigne)FabulaEnLigne
  if(my&&!me.recit&&ecartFer(ME)>=6){if(!me.recitVu){me.recitVu=true;log("Tu as 6 points de Ferveur de retard ou plus : tu peux raconter ton Dernier récit (bouton en bas). Une fois par partie, il recharge tous les pouvoirs de tes Légendes.","ok")}
   btn("Dernier récit","t-o",()=>demander("Dernier récit · une seule fois par partie. Tu es loin derrière en Ferveur : les griots racontent ta légende et tous les pouvoirs de tes Légendes sont rechargés tout de suite. Le raconter maintenant ?",()=>{recit(ME);updatePanel()},"Raconter","Plus tard"),busy,"Conte","rattrapage · 1 fois")}
  if(ECO()&&ECO().refaire&&!G.over)btn("Recommencer","t-k",()=>FabulaEcole.refaire(),busy,"Chemin");
- const fin=$("bFin");fin.disabled=!my||busy;fin.classList.toggle("pret",my&&!busy&&!live().some(u=>u.team===ME&&canAct(u))&&!(me.roster.length&&me.off>=invokeCost(ME)));
+ const fin=$("bFin");fin.disabled=!my||busy;{const n=my?live().filter(u=>u.team===ME&&canAct(u)).length:0;if(n)fin.dataset.n=n;else delete fin.dataset.n;fin.title=n?`${n} unité${n>1?"s":""} peu${n>1?"vent":"t"} encore agir`:""}fin.classList.toggle("pret",my&&!busy&&!live().some(u=>u.team===ME&&canAct(u))&&!(me.roster.length&&me.off>=invokeCost(ME)));
  majConseil();
  requestAnimationFrame(()=>{const b=$("bas");if(b)$("partie").style.setProperty("--basH",(b.offsetHeight+14)+"px");majBulles()})}
 // à 3 ou 4 joueurs : la Ferveur de chacun, dans l'ordre du tour
@@ -1053,6 +1053,9 @@ function openInvoc(){const me=G.teams[ME],c=invokeCost(ME);$("invP").innerHTML=(
  $("invoc").hidden=false}
 function closeInvoc(){$("invoc").hidden=true}
 $("invFerme").addEventListener("click",closeInvoc);
+// losange au-dessus des unités qui n'ont pas fini : plein = pas encore bougé, creux = a bougé mais peut encore attaquer ou lancer son pouvoir
+function peutAgir(u,x,y,t){if(u.team!==ME||G.cur!==ME||G.over||fx||busy||u.oubli||!canAct(u)||OBJ&&OBJ.x===u.x&&OBJ.y===u.y)return;const d=reduce?0:Math.round(Math.sin(t/260+u.x));y+=d;
+ const los=(r,c)=>{ctx.fillStyle=c;for(let i=-r;i<=r;i++){const w=r-Math.abs(i);ctx.fillRect(x-w,y+i,w*2+1,1)}};los(5,"#0d0907");los(4,"#f2c14e");if(u.moved)los(2,"#0d0907");else{ctx.fillStyle="#fff6e0";ctx.fillRect(x-1,y-2,2,2)}}
 // aperçu sur la carte : dégâts au-dessus des cibles, part de vie perdue qui clignote, riposte sur l'attaquant
 function dessinApercu(t,ox,oy){const A=apercu();if(!A)return;const cl=.5+.5*Math.sin(t/110);ctx.textAlign="center";
  const pastille=(x,y,txt,fond,col,ph)=>{ctx.font=`${ph}px Tiny5,monospace`;const w=Math.ceil(ctx.measureText(txt).width)+8,X=Math.round(x-w/2),hh=ph+2;ctx.fillStyle="#0d0907";ctx.fillRect(X-1,y-hh-1,w+2,hh+2);ctx.fillStyle=fond;ctx.fillRect(X,y-hh,w,hh);ctx.fillStyle=col;ctx.fillText(txt,Math.round(x),y-3)};
@@ -1227,12 +1230,12 @@ function frameBody(t){
    const H0=HEROES[u.k],hop=u.walking?-Math.round(Math.abs(Math.sin(t/55))*2):0,WALK=["marche1","marche2","repos","marche2"];
    let f=H0.anim?animFrame(u,H0,t):H0.frames&&(H0.frames[u.walking?WALK[Math.floor(t/150)%4]:(u.pose||"repos")]||H0.frames.repos);const real=f&&f.ok;if(real&&estVariante(u))f=variante(f,u.team);if(real&&u.face<0)f=flipped(f);
    const top=real?Y+28-f.bottom:Y+2;
-   if(u===sel&&!fx){ctx.fillStyle=P.gold;const k=Math.sin(t/150)>0?1:0;ctx.fillRect(X+15,top-9-k,3,3);ctx.fillRect(X+16,top-6-k,1,2)}
+   if(u===sel&&!fx){ctx.fillStyle=P.gold;const k=Math.sin(t/150)>0?1:0;ctx.fillRect(X+15,top-9-k,3,3);ctx.fillRect(X+16,top-6-k,1,2)}else peutAgir(u,X+16,top-7,t);
    if(real){const fx0=Math.round(X+16-f.footX),fy0=Math.round(Y+28-f.bottom+hop),cut=Math.floor(f.bottom*.55),br=u.pose||u.walking?0:(bob>0?1:0);
     ctx.drawImage(f,0,cut,f.width,f.height-cut,fx0,fy0+cut,f.width,f.height-cut);ctx.drawImage(f,0,0,f.width,cut,fx0,fy0+br,f.width,cut);
     if(fl){ctx.globalAlpha=.6;ctx.globalCompositeOperation="lighter";ctx.drawImage(f,fx0,fy0);ctx.globalCompositeOperation="source-over";ctx.globalAlpha=tired?.62:1}}
    else{if(fl)ctx.globalCompositeOperation="lighter";{const sp0=estVariante(u)?variante(H0.sprite,u.team):H0.sprite;ctx.drawImage(u.face<0?flipped(sp0):sp0,X+4,Y+(u.walking?2+hop:2+bob*(u.pose?0:1)))};ctx.globalCompositeOperation="source-over"}}
-  else{const dir=u.face||1;if(u===sel&&!fx){ctx.fillStyle=P.gold;const k=Math.sin(t/150)>0?1:0;ctx.fillRect(X+15,Y-6-k,3,3)}
+  else{const dir=u.face||1;if(u===sel&&!fx){ctx.fillStyle=P.gold;const k=Math.sin(t/150)>0?1:0;ctx.fillRect(X+15,Y-6-k,3,3)}else peutAgir(u,X+16,Y-5,t);
    const sp=soldierSprite(u.team,dir<0,fl),hurtT=u.pose==="touche"||(u.flash&&t-u.flash<420);socle(X,Y,u.team,15,5.5);
    for(const[sx,sy,a]of[[-1,-3,.85],[9,1,1]]){let f=soldierFrame(u,t,sx);ctx.fillStyle="rgba(0,0,0,.28)";ctx.beginPath();ctx.ellipse(X+sx+10,Y+sy+29,7,2.2,0,0,7);ctx.fill();ctx.globalAlpha=(tired?.62:1)*a;
     if(f){if(hurtT)f=SOLD_AN[u.team][0][0];if(dir<0)f=flipped(f);const fx0=X+sx+6.5-f.footX,fy0=Y+sy+29-f.bottom;
