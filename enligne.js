@@ -341,9 +341,9 @@ async function lancerRevanche(pk) {
 // ---------- branchements ----------
 const M4 = new Proxy({}, { get: (_, k) => (window.FabulaEnLigne4 || {})[k] }), en4 = () => !!(window.FabulaEnLigne4 && M4.actif);
 window.FabulaEnLigne = { get ref() { return en4() ? M4.ref : ref }, finPartie, finQuitter, change: f => en4() ? M4.change(f) : change(), main: () => !en4() || M4.main, _: { h, bouton, seg, son, ls, K, DUREES, ALPHA, duree, pseudo, lien, box, ouvrir, fermer, pret, demander, chrono, annonce, msDe, get fb() { return fb }, get uid() { return uid }, get ecran() { return ecran } }, reprendre: c => reprendre(c), get enCours() { return ls.get(K.code) }, ouvrir: () => { if (termine || !F.G || !N.on) detacher(); if (en4() && (!F.G || !N.on)) M4.detacher(); ouvrir("menu") }, abandon: () => en4() ? M4.abandon() : abandon(), get code() { return en4() ? M4.code : R && R.code }, get moi() { return en4() ? M4.moi : moi } };
-{ const grp = $("gJouer"), retour = $("bJRetour");
+{
   if ($("bRevanche")) $("bRevanche").addEventListener("click", () => { son(); ouvrir("revanche") });
-  if (grp && retour) { const b = h("button", { type: "button", id: "bEnLigne", cls: "btn2 t-o" }, "En ligne", h("small", {}, "À 2, 3 ou 4 joueurs")); b.addEventListener("click", () => { son(); ouvrir("menu") }); grp.insertBefore(b, retour) } }
+  const b = $("bEnLigne"); if (b) { b.hidden = false; b.addEventListener("click", () => { son(); ouvrir("menu") }) } }
 // lien d'invitation : ?partie=CODE
 { const q = new URLSearchParams(location.search), c = q.get("partie");
   if (c) { history.replaceState(null, "", location.pathname + location.search.replace(/[?&]partie=[^&]*/, "").replace(/^&/, "?")); setTimeout(() => rejoindreCode(c), 300) } }

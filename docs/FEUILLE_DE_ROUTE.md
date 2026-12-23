@@ -174,7 +174,9 @@ Plan choisi : 1) lisibilité, 2) équilibre (statistiques plus hautes, Sasabonsa
 
 **Revanche en ligne ✅** (à 2, 3 ou 4) : bouton sur l'écran de fin, l'autre joueur voit la proposition en direct ; on garde ou on change ses Légendes. À 2 : score des manches, et celui qui jouait en second commence. À 3 ou 4 : le salon rouvre, chacun retrouve sa place. Sans changement des règles Firestore (le nouveau code se déduit de l'ancien).
 
-**Réactions rapides en ligne ✅** (à 2, 3 ou 4) : bouton « Réagir », 8 messages prêts, jamais de texte libre ; une toutes les 4 secondes ; on peut les couper. Fichier `reactions.js`, règle `reagit()` dans `firestore.rules` (à publier dans Firebase).
+**Réactions rapides en ligne ✅** (à 2, 3 ou 4) : bouton « Réagir », 8 messages prêts, jamais de texte libre ; une toutes les 4 secondes ; on peut les couper. Fichier `reactions.js`, règle `reagit()` dans `firestore.rules` (publiée dans Firebase le 23/12/2026).
+
+**Menu « Jouer » illustré ✅** : cartes en deux groupes (Seul, À plusieurs) au lieu d'une liste ; images composées par `tools/cartes_menu.py`.
 
 ## Étape 7 · Multijoueur en ligne 🔨
 
