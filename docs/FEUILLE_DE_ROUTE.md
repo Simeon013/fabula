@@ -168,6 +168,8 @@ Plan choisi : 1) lisibilité, 2) équilibre (statistiques plus hautes, Sasabonsa
 - ✅ Règles de sécurité `parties4` testées sur l'émulateur (32 essais, dont les triches). Publiées dans la console Firebase et vérifiées sur le vrai site, à 4 personnes (23 déc.).
 - ⏳ Plus tard : trouver des adversaires au hasard à 3 ou 4 (pour l'instant, sur invitation).
 
+**Aperçu des attaques ✅** : dégâts, riposte et vie restante avant de frapper, y compris pour les pouvoirs qui blessent (Foudre, tir d'Ochosi, charge de Tano, Sasabonsam, Oya). À la souris : au survol. Au doigt : un toucher montre, un second attaque (réglable dans les Options).
+
 ## Étape 7 · Multijoueur en ligne 🔨
 
 Décidé le 8 décembre : partie en direct avec un temps par tour ; règles de sécurité Firebase (gratuit) contre la triche ; on peut jouer en invité, sans compte ; code ou lien à partager **et** adversaire au hasard.

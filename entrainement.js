@@ -8,6 +8,7 @@ const F=window.__fabula,$=id=>document.getElementById(id),L=F.HEROES;
 const el=(t,p={},...c)=>{const e=Object.assign(document.createElement(t),p);e.append(...c);return e};
 const PLAINE=[".......",".......",".......",".......",".......",".......","......."];
 const af=(k,x,y,o={})=>Object.assign({e:"af",k,x,y},o),ak=(k,x,y,o={})=>Object.assign({e:"ak",k,x,y},o);
+const TACTILE=matchMedia("(pointer:coarse)").matches;
 // ---------- outils de vérification ----------
 const U=()=>F.G.units,hors=u=>!u||u.oubli>0||!U().includes(u);
 const rouges=()=>U().filter(u=>u.team==="ak"&&!u.oubli).length;
@@ -37,7 +38,7 @@ const LECONS=[
    {t:"Le <b>rond rouge</b> montre un ennemi. Celui-ci est un soldat, il a 4 points de vie.",vue:[4,3]},
    {t:"Pour attaquer, il faut être <b>à côté</b> de l'ennemi. Touche Shango.",sur:[1,3],ok:choisi(0)},
    {t:"Avance-le juste à côté du soldat.",sur:[3,3],ok:en(0,3,3)},
-   {t:"La case de l'ennemi devient <b>rouge</b> : il est à portée. Touche-le pour frapper.",sur:[4,3],ok:()=>cours.u[1].pv<4},
+   {t:"La case de l'ennemi devient <b>rouge</b> : il est à portée. "+(TACTILE?"Touche-le : le jeu montre les dégâts et la riposte. Touche encore pour frapper.":"Passe dessus : le jeu montre les dégâts et la riposte. Clique pour frapper."),sur:[4,3],ok:()=>cours.u[1].pv<4},
    {t:"Il a perdu 3 points de vie. Au corps à corps, un ennemi encore debout <b>riposte</b> : Shango en a perdu 1.",vue:[3,3]},
    {t:"Shango a attaqué, il ne peut plus agir ce tour-ci. Finis ton tour.",sur:"#bFin",ok:fini(2)},
    {t:"Shango frappe plus fort s'il ne s'est <b>pas déplacé</b> pendant le tour. Achève le soldat.",sur:[4,3],ok:()=>hors(cours.u[1])}],
