@@ -179,6 +179,8 @@ Plan choisi : 1) lisibilité, 2) équilibre (statistiques plus hautes, Sasabonsa
 **Menu « Jouer » illustré ✅** : cartes en deux groupes (Seul, À plusieurs) au lieu d'une liste ; images composées par `tools/cartes_menu.py`.
 Depuis le 23/12/2026, c'est aussi l'écran d'accueil : « Reprendre » en haut, Légendes / Aide / Réglages en bas. L'accueil au feu de camp (un seul bouton « Jouer », puis les leçons proposées) ne s'affiche qu'à la première visite.
 
+**Moins de clics ✅** : partie rapide en 2 clics (4 avant). Le cauri part tout seul (un toucher l'accélère) ; équipe, difficulté et taille de carte sont mémorisées ; « Rejouer » relance aussitôt avec les mêmes réglages. Équipes gardées à part : partie rapide, en ligne, 3 ou 4 joueurs.
+
 ## Étape 7 · Multijoueur en ligne 🔨
 
 Décidé le 8 décembre : partie en direct avec un temps par tour ; règles de sécurité Firebase (gratuit) contre la triche ; on peut jouer en invité, sans compte ; code ou lien à partager **et** adversaire au hasard.

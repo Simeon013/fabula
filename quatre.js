@@ -21,7 +21,7 @@ function ouvrir(){F.show("quatre");rendre()}
 // chaque personne choisit ses 3 Légendes, puis l'ordinateur prend les siennes parmi celles qui restent
 function choix(i=0,pk={}){const H=hum();if(i>=H.length){lancer(pk);return}const t=H[i],seul=H.length===1;
  F.choisir(seul?"Choisis tes 3 Légendes":`${F.NOMJ[t]} : choisis tes 3 Légendes`,"Les 2 premières entrent en jeu, la troisième attend à ton Foyer : tu l'invoqueras avec des Offrandes.",l=>{pk[t]=l;choix(i+1,pk)},
-  {n:3,vide:true,bouton:i<H.length-1?"Joueur suivant":"Au combat",retour:()=>i?choix(i-1,pk):ouvrir()})}
+  {n:3,vide:!seul,bouton:i<H.length-1?"Joueur suivant":"Au combat",retour:()=>i?choix(i-1,pk):ouvrir()})}
 // l'ordinateur prend ses Légendes parmi celles qui restent
 function completer(pk,C){const pris=new Set(Object.values(pk).flat());for(const t of C)if(!pk[t]){const L=melange(TOUS.filter(k=>!pris.has(k)));if(L.length<3)L.push(...melange(TOUS.filter(k=>!L.includes(k))));pk[t]=L.slice(0,3);pk[t].forEach(k=>pris.add(k))}return pk}
 function lancer(pk){const C=camps();completer(pk,C);

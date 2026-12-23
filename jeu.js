@@ -556,13 +556,15 @@ function cauri(cv,ouvert,ang){const g=cv.getContext("2d");g.clearRect(0,0,cv.wid
  if(ouvert){px(-1,-9,2,18,"#5a3a22");for(let y=-7;y<=7;y+=2){px(-3,y,2,1,"#8a6440");px(1,y,2,1,"#8a6440")}px(-5,-7,2,3,"#fff8e6")}
  else{px(-4,-8,5,6,"#fff6df");px(-5,-2,3,3,"#fff6df");for(const[x,y]of[[2,-5],[3,0],[1,4],[-3,5],[-1,-1]])px(x,y,2,2,"#c9a874")}}
 function tirage(duo,go){if(AUTO||REG.tirage===false){go("af");return}let r=$("tirage");if(!r){r=document.createElement("div");r.id="tirage";document.body.appendChild(r)}
-  r.innerHTML=`<div class="panel2 tir-box"><h2>Qui commence ?</h2><p>On lance un cauri. <b>Ouvert</b> : ${duo?"le joueur bleu commence":"tu commences"}. <b>Fermé</b> : ${duo?"le joueur rouge commence":"l'ordinateur commence"}.</p><canvas width="32" height="32" id="tirCv" aria-hidden="true"></canvas><p class="tir-r" id="tirR" aria-live="polite">&nbsp;</p><button type="button" class="btn2 t-a big" id="tirOk">Lancer le cauri</button></div>`;
- r.hidden=false;const cv=$("tirCv"),ok=$("tirOk"),res=$("tirR");cauri(cv,true,0);let fini=false,first=null;
- ok.onclick=()=>{if(fini){r.hidden=true;S_("select");go(first);return}ok.disabled=true;S_("cauris");const ouvert=Math.random()<.5;first=ouvert?"af":"ak";const t0=performance.now(),D=reduce?150:1100;
-  const step=t=>{const e=Math.min(1,(t-t0)/D);cv.style.transform=`translateY(${-Math.sin(e*Math.PI)*46}px)`;cauri(cv,e<1?Math.floor(e*14)%2===0:ouvert,e<1?e*9:.25);
+  r.innerHTML=`<div class="panel2 tir-box"><h2>Qui commence ?</h2><p>On lance un cauri. <b>Ouvert</b> : ${duo?"le joueur bleu commence":"tu commences"}. <b>Fermé</b> : ${duo?"le joueur rouge commence":"l'ordinateur commence"}.</p><canvas width="32" height="32" id="tirCv" aria-hidden="true"></canvas><p class="tir-r" id="tirR" aria-live="polite">&nbsp;</p><p class="tir-h">Touche l'écran pour passer</p></div>`;
+ r.hidden=false;const cv=$("tirCv"),res=$("tirR"),ouvert=Math.random()<.5;cauri(cv,true,0);let fini=false,parti=false;
+ // le cauri part tout seul, puis la partie commence ; un toucher (ou une touche) passe à la suite
+ const suite=()=>{if(parti)return;parti=true;removeEventListener("keydown",passe,true);r.onclick=null;r.hidden=true;go(ouvert?"af":"ak")},passe=e=>{if(e&&e.key){if(!["Enter"," ","Escape"].includes(e.key)||e.repeat)return;e.preventDefault()}if(fini)suite();else fini="vite"};r.onclick=passe;addEventListener("keydown",passe,true);
+ S_("cauris");const t0=performance.now(),D=reduce?150:1100;
+  const step=t=>{const e=fini?1:Math.max(0,Math.min(1,(t-t0)/D));cv.style.transform=`translateY(${-Math.sin(e*Math.PI)*46}px)`;cauri(cv,e<1?Math.floor(e*14)%2===0:ouvert,e<1?e*9:.25);
    if(e<1){requestAnimationFrame(step);return}cv.style.transform="";fini=true;S_("tour");
    res.innerHTML=(ouvert?`<b>Ouvert !</b> ${duo?"Le joueur bleu commence.":"Tu commences."}`:`<b>Fermé !</b> ${duo?"Le joueur rouge commence.":"L'ordinateur commence."}`)+(duo?` L'autre reçoit ${TXT_SECOND}.`:DIFF==="facile"?"":ouvert?` Il reçoit ${TXT_SECOND}.`:` Tu reçois ${TXT_SECOND}.`);
-   ok.disabled=false;ok.textContent="Jouer";ok.focus()};requestAnimationFrame(step)};setTimeout(()=>{try{ok.focus()}catch(e){}},50)}
+   setTimeout(suite,duo?2600:1900)};requestAnimationFrame(step)}
 function relais(team,go){let r=$("relais");if(!r){r=document.createElement("div");r.id="relais";document.body.appendChild(r)}
  const pan=MULTI()?"":(team==="af"?"Orishas":"Akan")+" · ",autre=MULTI()?"les autres, ne regardez pas":NOMJ[other(team)].toLowerCase()+", ne regarde pas";
  r.className="t-"+team;r.innerHTML=`<div class="panel2 rel-box"><h2>${NOMJ[team]}</h2><p class="rel-p">${pan}Tour ${G.turn}/${MAXT}</p><p>Passe l'appareil au <b>${NOMJ[team].toLowerCase()}</b>.<br>${cap(autre)} : chacun a son brouillard.</p><button type="button" class="btn2 t-a big" id="relaisOk">Je suis prêt</button></div>`;
@@ -611,7 +613,7 @@ function netFinTour(auto){if(!G||G.over||G.cur!==ME||busy)return false;closeInvo
  if(auto){R0[ME]=(R0[ME]||0)+1;if(R0[ME]>=RATES_MAX&&MULTI()){R0[ME]=0;return"absent"}if(R0[ME]>=RATES_MAX){gameOver(other(ME),"Temps écoulé deux tours de suite : la partie est perdue.",300);G.over.k="temps";updatePanel();return true}
   log("Temps écoulé : ton tour se termine. Encore une fois et "+(MULTI()?"l'ordinateur jouera à ta place.":"la partie est perdue."),"ia")}else R0[ME]=0;endTurn(ME);return true}
 function netDemarrer(pk,opts){CAMP=null;$("journal").innerHTML="";$("fin").hidden=true;$("menu").hidden=true;show("partie");newGame(pk,Object.assign({online:true,diff:"normal",ai:AKAN.slice()},opts))}
-function netEquipe(cb,info={}){equipe(false);ONLP=cb;const q=s=>document.querySelector("#equipe "+s);$("eqDiff").hidden=true;$("eqTaille").hidden=true;
+function netEquipe(cb,info={}){equipe(false);EQCLE="ligne";picks=eqLire("ligne",5,TOUS())||picks;ONLP=cb;const q=s=>document.querySelector("#equipe "+s);$("eqDiff").hidden=true;$("eqTaille").hidden=true;
  q("h2").textContent=info.hote?`Partie de ${info.hote} : choisis tes 5 Légendes`:"Partie en ligne : choisis tes 5 Légendes";
  q("p").textContent="Prends tes Légendes dans tous les panthéons. Les 3 premières entrent en jeu, les 2 autres attendent au Foyer.";
  q(".vs").textContent=`En face : ${info.hote||"un autre joueur"}. Un cauri décide qui commence ; celui qui joue en second reçoit ${TXT_SECOND}.`;ONLT=info.hote?"Rejoindre":"Continuer";renderPicks()}
@@ -1352,8 +1354,12 @@ const sonTxt=()=>{if(window.MUSIC)MUSIC.maj();const on=!window.SFX||SFX.on;$("mS
 $("mSon").addEventListener("click",()=>{if(window.SFX)SFX.toggle();sonTxt()});
 let DUOP=false,ONLP=null,CHX=false,ONLT="Rejoindre";
 let NP=5,PICKS5=null;function nbPicks(n){if(n===NP)return;if(NP===5)PICKS5=picks;NP=n;picks=n===5&&PICKS5?PICKS5:[]}
-function choisir(titre,texte,cb,o={}){equipe(false);nbPicks(o.n||5);if(o.vide)picks=[];CHX=o.retour||"ecole";ONLP=pk=>{CHX=false;cb(pk)};ONLT=o.bouton||"Commencer";$("eqDiff").hidden=true;$("eqTaille").hidden=true;const q=s=>document.querySelector("#equipe "+s);q("h2").textContent=titre;q("p").textContent=texte;q(".vs").textContent="";renderPicks()}
-function equipe(duo){nbPicks(5);DUOP=duo;ONLP=null;CHX=false;$("eqTaille").hidden=false;$("commencer").textContent="Au combat";DIFF=diffDef();diffMaj();TCH=TAILLES[REG.taille]?REG.taille:"petite";tailleMaj();$("eqDiff").hidden=duo;const q=s=>document.querySelector("#equipe "+s);
+// dernière équipe de chaque sorte : « solo » (Orishas), « ligne » (tous les panthéons), « trois » (3 ou 4 joueurs)
+const eqLire=(cle,n,L)=>{try{const p=JSON.parse(localStorage.getItem("fabula-equipe-"+cle));return Array.isArray(p)&&p.length===n&&new Set(p).size===n&&p.every(k=>L.includes(k))?p:null}catch(e){return null}};
+const eqGarder=(cle,p)=>{try{localStorage.setItem("fabula-equipe-"+cle,JSON.stringify(p))}catch(e){}};
+let EQCLE=null;const TOUS=()=>[...ORISHAS,...AKAN],EQ0=()=>["shango","oya","yemoja","esu","ochosi"];
+function choisir(titre,texte,cb,o={}){equipe(false);nbPicks(o.n||5);EQCLE=o.vide?null:NP===3?"trois":"ligne";if(o.vide)picks=[];else picks=(NP===3?eqLire("trois",3,TOUS()):eqLire("ligne",5,TOUS()))||picks;CHX=o.retour||"ecole";ONLP=pk=>{CHX=false;cb(pk)};ONLT=o.bouton||"Commencer";$("eqDiff").hidden=true;$("eqTaille").hidden=true;const q=s=>document.querySelector("#equipe "+s);q("h2").textContent=titre;q("p").textContent=texte;q(".vs").textContent="";renderPicks()}
+function equipe(duo){nbPicks(5);picks=eqLire("solo",5,ORISHAS)||EQ0();DUOP=duo;ONLP=null;CHX=false;$("eqTaille").hidden=false;$("commencer").textContent="Au combat";DIFF=diffDef();diffMaj();TCH=TAILLES[REG.taille]?REG.taille:"petite";tailleMaj();$("eqDiff").hidden=duo;const q=s=>document.querySelector("#equipe "+s);
  q("h2").textContent=duo?"Joueur bleu : choisis tes 5 Légendes":"Choisis tes 5 Légendes";
  q("p").textContent=duo?"Mode 2 joueurs sur le même appareil. Le joueur bleu joue les Orishas. Un cauri décide qui commence. Les 3 premières Légendes choisies entrent en jeu, les 2 autres attendent au Foyer.":"Les 3 premières choisies entrent en jeu avec toi. Les 2 autres attendent au Foyer : tu les invoqueras avec des Offrandes.";
  q(".vs").textContent=duo?`En face, le joueur rouge : les Akan (Tano, Yaa Asantewaa, Sasabonsam, Anansi, Asase Yaa). Celui qui joue en second reçoit ${TXT_SECOND}.`:"En face, l'ordinateur : Tano, Yaa Asantewaa, Sasabonsam, Anansi, Asase Yaa (Akan)";
@@ -1377,7 +1383,7 @@ $("aFerme").addEventListener("click",()=>{$("aide").hidden=true;try{localStorage
 $("bMenu").addEventListener("click",()=>{$("menu").hidden=false});$("mReprendre").addEventListener("click",()=>{$("menu").hidden=true});
 
 $("mQuitter").addEventListener("click",()=>{$("menu").hidden=true;if(ONL()&&window.FabulaEnLigne){FabulaEnLigne.abandon();return}if(ECO()){FabulaEcole.quitter();return}G=null;if(CAMP){SAGA=CAMP.saga;show("campagne");renderCamp()}else show("titre")});
-$("rejouer").addEventListener("click",()=>{$("fin").hidden=true;if(ONL()&&window.FabulaEnLigne){FabulaEnLigne.finQuitter();G=null;show("titre");FabulaEnLigne.ouvrir();return}const d=!!(G&&G.opts.duo),m4=MULTI();G=null;if(m4&&window.FabulaQuatre){FabulaQuatre.ouvrir();return}if(CAMP)startMission(CAMP);else equipe(d)});
+$("rejouer").addEventListener("click",()=>{$("fin").hidden=true;if(ONL()&&window.FabulaEnLigne){FabulaEnLigne.finQuitter();G=null;show("titre");FabulaEnLigne.ouvrir();return}const d=!!(G&&G.opts.duo),tl=G&&G.opts.taille,df=G&&G.diff,m4=MULTI();G=null;if(m4&&window.FabulaQuatre){FabulaQuatre.ouvrir();return}if(CAMP)startMission(CAMP);else{const pk=eqLire("solo",5,ORISHAS);equipe(d);if(tl&&TAILLES[tl])TCH=tl;if(!d&&DIFFS[df])DIFF=df;if(pk)lancerRapide(pk)}});
 $("finTitre").addEventListener("click",()=>{if(window.FabulaEnLigne)FabulaEnLigne.finQuitter();$("fin").hidden=true;G=null;show("titre")});
 document.addEventListener("keydown",e=>{if(e.key==="Escape"){if(!$("codex").hidden)$("codex").hidden=true;else if(!$("aide").hidden)$("aide").hidden=true;else if(!$("menu").hidden)$("menu").hidden=true;else if(VISE){VISE=null;updatePanel()}else if(mode){mode=null;powTiles=null;updatePanel()}else if(!$("invoc").hidden)closeInvoc();else if(G&&!$("partie").hidden)$("menu").hidden=false}});
 // ---------- fiches des Légendes ----------
@@ -1537,8 +1543,10 @@ $("bCamp").addEventListener("click",()=>{S_("select");DIFF=diffDef();diffMaj();s
 $("camRetour").addEventListener("click",()=>{show("sagas");renderSagas()});
 $("sagaRetour").addEventListener("click",()=>show("titre"));
 picks=["shango","oya","yemoja","esu","ochosi"];
-$("commencer").addEventListener("click",()=>{if(picks.length!==NP)return;const pk=picks.slice();if(ONLP){const cb=ONLP;ONLP=null;cb(pk);return}tirage(DUOP,first=>{CAMP=null;$("journal").innerHTML="";show("partie");const bon=DUOP||DIFF!=="facile"?bonusSecond(first):{};newGame(pk,DUOP?Object.assign({duo:true,ai:AKAN.slice(),diff:"normal",taille:TCH,first},bon):Object.assign({taille:TCH,first},bon));
- })});
+$("commencer").addEventListener("click",()=>{if(picks.length!==NP)return;const pk=picks.slice();if(ONLP){if(EQCLE)eqGarder(EQCLE,pk);const cb=ONLP;ONLP=null;cb(pk);return}
+ eqGarder("solo",pk);REG.taille=TCH;regSave();if(!DUOP)try{localStorage.setItem("fabula-diff",DIFF)}catch(e){}lancerRapide(pk)});
+function lancerRapide(pk){tirage(DUOP,first=>{CAMP=null;$("journal").innerHTML="";show("partie");const bon=DUOP||DIFF!=="facile"?bonusSecond(first):{};newGame(pk,DUOP?Object.assign({duo:true,ai:AKAN.slice(),diff:"normal",taille:TCH,first},bon):Object.assign({taille:TCH,first},bon));
+ })}
 function resize(){const p=$("partie");if(p.hidden)return;const r=p.getBoundingClientRect();if(!r.width)return;
  let ps=r.width<760?1.6:r.width<1400?2:2.5;ps=Math.max(ps,r.width/(W*T*.92),r.height/(H*T*.92));
  cv.width=Math.round(r.width/ps);cv.height=Math.round(r.height/ps);BVW=cv.width/T;BVH=cv.height/T;ctx.imageSmoothingEnabled=false;if(G)clampCam()}

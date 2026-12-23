@@ -49,7 +49,7 @@ async function partager() {
   try { await Promise.race([navigator.clipboard.writeText(txt + "\n" + url), new Promise((_, n) => setTimeout(n, 1500))]); msg = "✓ Lien copié." } catch (e) { msg = "Copie impossible : " + url }
   dessiner();
 }
-const choisir = (titre, cb, retour) => { fermer(); F.choisir(titre, "Les 2 premières entrent en jeu, la troisième attend à ton Foyer : tu l'invoqueras avec des Offrandes.", pk => { F.show("titre"); cb(pk) }, { n: 3, vide: true, bouton: "Continuer", retour: () => { F.show("titre"); retour() } }) };
+const choisir = (titre, cb, retour) => { fermer(); F.choisir(titre, "Les 2 premières entrent en jeu, la troisième attend à ton Foyer : tu l'invoqueras avec des Offrandes.", pk => { F.show("titre"); cb(pk) }, { n: 3, bouton: "Continuer", retour: () => { F.show("titre"); retour() } }) };
 const refus = e => e && e.code === "permission-denied";
 
 // ---------- salon ----------
