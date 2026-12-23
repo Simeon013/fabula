@@ -22,12 +22,14 @@ function ouvrir(){F.show("quatre");rendre()}
 function choix(i=0,pk={}){const H=hum();if(i>=H.length){lancer(pk);return}const t=H[i],seul=H.length===1;
  F.choisir(seul?"Choisis tes 3 Légendes":`${F.NOMJ[t]} : choisis tes 3 Légendes`,"Les 2 premières entrent en jeu, la troisième attend à ton Foyer : tu l'invoqueras avec des Offrandes.",l=>{pk[t]=l;choix(i+1,pk)},
   {n:3,vide:true,bouton:i<H.length-1?"Joueur suivant":"Au combat",retour:()=>i?choix(i-1,pk):ouvrir()})}
-function lancer(pk){const C=camps(),pris=new Set(Object.values(pk).flat());for(const t of C)if(!pk[t]){const L=melange(TOUS.filter(k=>!pris.has(k)));if(L.length<3)L.push(...melange(TOUS.filter(k=>!L.includes(k))));pk[t]=L.slice(0,3);pk[t].forEach(k=>pris.add(k))}
+// l'ordinateur prend ses Légendes parmi celles qui restent
+function completer(pk,C){const pris=new Set(Object.values(pk).flat());for(const t of C)if(!pk[t]){const L=melange(TOUS.filter(k=>!pris.has(k)));if(L.length<3)L.push(...melange(TOUS.filter(k=>!L.includes(k))));pk[t]=L.slice(0,3);pk[t].forEach(k=>pris.add(k))}return pk}
+function lancer(pk){const C=camps();completer(pk,C);
  const eq=R.format==="equipes"?Object.fromEntries(C.map(t=>[t,EQ[t]])):null;
  F.lancer([],{multi:{camps:C,hum:hum(),pk,eq,ordre:ordre(C,eq)},diff:R.diff});
  const o=F.G.ordre;F.log(`Le cauri a choisi : ${F.NOMJ[o[0]].toLowerCase()} commence. Les suivants reçoivent un peu de Ferveur.`)}
 // on joue dans le sens des aiguilles d'une montre ; à 2 contre 2, une équipe puis l'autre. Le premier est tiré au sort.
 function ordre(C,eq){const L=eq?["af","ak","bl","jn"]:C,i=Math.floor(Math.random()*L.length);return[...L.slice(i),...L.slice(0,i)]}
 $("bQuatre").addEventListener("click",()=>{F.son("select");ouvrir()});$("qRetour").addEventListener("click",()=>{F.son("select");F.show("titre")});$("qGo").addEventListener("click",()=>{if(probleme())return;F.son("select");choix()});
-window.FabulaQuatre={ouvrir,ordre,lancer,get reglages(){return R}};
+window.FabulaQuatre={EQ,completer,ouvrir,ordre,lancer,get reglages(){return R}};
 })();

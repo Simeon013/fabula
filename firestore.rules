@@ -51,5 +51,67 @@ service cloud.firestore {
           && touche().hasOnly(['etat', 'gagnant', 'raison', 'maj']))
       );
     }
+
+    // Parties en ligne à 3 ou 4 joueurs. places = { af|ak|jn|bl : identifiant du joueur, 'ordi', 'vide' ou null (libre) }.
+    // acteur = le joueur qui a la main (il joue son tour, ou fait jouer l'ordinateur) ; releve = heure après laquelle un autre peut la prendre.
+    match /parties4/{code} {
+      function moi() { return request.auth.uid; }
+      function avant() { return resource.data; }
+      function apres() { return request.resource.data; }
+      function touche(l) { return apres().diff(avant()).affectedKeys().hasOnly(l); }
+      // places changées, et leurs valeurs avant (a) et après (p) ; Firestore limite les calculs : on n'examine que ce qui change
+      function vide(c, ch, a, p) { return !(c in ch) || (a[c] in [null, moi()] && p[c] in [null, moi()]); }
+      function ordi(c, ch, a, p) { return !(c in ch) || (a[c] == null && p[c] == 'ordi'); }
+      function mien(c, ch, p) { return !(c in ch) || (avant().titu[c] == moi() && p[c] in [moi(), 'ordi']); }
+      // au salon : prendre une place libre, ou quitter la sienne
+      function salon() { let a = avant().places; let p = apres().places; let ch = p.diff(a).affectedKeys();
+        return ch.hasOnly(['af', 'ak', 'jn', 'bl']) && vide('af', ch, a, p) && vide('ak', ch, a, p) && vide('jn', ch, a, p) && vide('bl', ch, a, p); }
+      // au lancement : les places libres vont à l'ordinateur
+      function complete() { let a = avant().places; let p = apres().places; let ch = p.diff(a).affectedKeys();
+        return ch.hasOnly(['af', 'ak', 'jn', 'bl']) && ordi('af', ch, a, p) && ordi('ak', ch, a, p) && ordi('jn', ch, a, p) && ordi('bl', ch, a, p); }
+      // absent : l'ordinateur prend la place du joueur dont c'est le tour
+      function remplace() { let a = avant().places; let p = apres().places; let c = avant().cur; let ch = p.diff(a).affectedKeys();
+        return ch.size() == 0 || (ch.hasOnly([c]) && a[c] == avant().acteur && p[c] == 'ordi'); }
+      // en partie : laisser sa place à l'ordinateur, ou reprendre celle qu'on avait au départ
+      function sienne() { let p = apres().places; let ch = p.diff(avant().places).affectedKeys();
+        return ch.hasOnly(['af', 'ak', 'jn', 'bl']) && mien('af', ch, p) && mien('ak', ch, p) && mien('jn', ch, p) && mien('bl', ch, p); }
+      function suivant() { return apres().seq == avant().seq + 1; }
+
+      allow read: if request.auth != null;
+
+      allow create: if request.auth != null && code.size() == 6
+        && apres().hote == moi() && apres().joueurs == [moi()] && apres().places.keys().hasOnly(['af', 'ak', 'jn', 'bl'])
+        && apres().etat == 'attente' && apres().seq == 0;
+
+      allow delete: if request.auth != null && avant().hote == moi() && avant().etat == 'attente';
+
+      allow update: if request.auth != null && (avant().etat == 'attente' ? (
+        // Salon : arriver, changer de place, partir
+        (apres().etat == 'attente' && touche(['places', 'joueurs', 'noms', 'pks', 'maj']) && salon()
+          && apres().joueurs.size() <= 4
+          && apres().joueurs.toSet().difference(avant().joueurs.toSet()).hasOnly([moi()])
+          && avant().joueurs.toSet().difference(apres().joueurs.toSet()).hasOnly([moi()])
+          && apres().noms.diff(avant().noms).affectedKeys().hasOnly([moi()])
+          && apres().pks.diff(avant().pks).affectedKeys().hasOnly([moi()]))
+        // Lancer la partie : l'hôte
+        || (avant().hote == moi() && apres().etat == 'en_cours'
+          && touche(['etat', 'places', 'titu', 'opts', 'cur', 'acteur', 'limite', 'releve', 'maj'])
+          && apres().titu == apres().places && apres().acteur in avant().joueurs && complete())
+      ) : (avant().etat == 'en_cours' && (
+        // Jouer : seulement celui qui a la main, un envoi à la fois
+        (avant().acteur == moi() && suivant() && apres().places == avant().places
+          && touche(['seq', 'snap', 'acts', 'cur', 'acteur', 'par', 'tour', 'limite', 'releve', 'etat', 'gagnant', 'raison', 'maj'])
+          && apres().acteur in avant().joueurs && apres().etat in ['en_cours', 'finie'])
+        // Quitter la partie en ayant la main : on la passe à un autre joueur
+        || (avant().acteur == moi() && suivant() && apres().acteur != moi() && apres().acteur in avant().joueurs
+          && touche(['places', 'acteur', 'seq', 'par', 'acts', 'limite', 'releve', 'maj']) && sienne())
+        // Prendre la main d'un absent, une fois son délai dépassé
+        || (avant().acteur != moi() && suivant() && apres().acteur == moi() && request.time > avant().releve
+          && moi() in avant().places.values()
+          && touche(['places', 'acteur', 'seq', 'par', 'acts', 'limite', 'releve', 'maj']) && remplace())
+        // Quitter la partie, ou reprendre sa place : la main ne bouge pas
+        || (moi() in avant().joueurs && touche(['places', 'maj']) && sienne())
+      )));
+    }
   }
 }
