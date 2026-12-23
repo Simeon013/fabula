@@ -1305,7 +1305,7 @@ const show=id=>{for(const s of ["titre","equipe","partie","campagne","veillee","
 let DIFF="normal";try{DIFF=localStorage.getItem("fabula-diff")||"normal"}catch(e){}
 const DIFFS={facile:"Facile",normal:"Normale",difficile:"Difficile"};
 const enLigneCode=()=>{try{return localStorage.getItem("fabula-enligne")}catch(e){return null}};
-function titreMaj(){const d=loadSave(),b=$("bReprendre"),on=enLigneCode();b.hidden=!d&&!on;if(on){b.querySelector("small").textContent="Partie en ligne · "+on;return}if(d){const m=d.G.opts.mission&&MISSIONS.find(m=>m.id===d.G.opts.mission);$("bReprendre").querySelector("small").textContent=(m?m.titre:d.G.camps?d.G.camps.length+" joueurs":d.G.opts.duo?"2 joueurs":"Partie rapide")+` · tour ${d.G.turn}`}
+function titreMaj(){menuMaj();const d=loadSave(),b=$("bReprendre"),on=enLigneCode();b.hidden=!d&&!on;if(on){b.querySelector("small").textContent="Partie en ligne · "+on;return}if(d){const m=d.G.opts.mission&&MISSIONS.find(m=>m.id===d.G.opts.mission);$("bReprendre").querySelector("small").textContent=(m?m.titre:d.G.camps?d.G.camps.length+" joueurs":d.G.opts.duo?"2 joueurs":"Partie rapide")+` · tour ${d.G.turn}`}
 }
 $("bReprendre").addEventListener("click",()=>{S_("select");const on=enLigneCode();if(on&&window.FabulaEnLigne){FabulaEnLigne.reprendre(on);return}if(!resumeGame())titreMaj()});
 const diffDef=()=>{try{return localStorage.getItem("fabula-diff")||"normal"}catch(e){return"normal"}};
@@ -1314,8 +1314,9 @@ $("eqTaille").addEventListener("click",()=>{const L=Object.keys(TAILLES);TCH=L[(
 function diffMaj(){for(const id of ["eqDiff","camDiff"])$(id).textContent="Difficulté : "+DIFFS[DIFF]}
 for(const id of ["eqDiff","camDiff"])$(id).addEventListener("click",()=>{const L=Object.keys(DIFFS);DIFF=L[(L.indexOf(DIFF)+1)%L.length];S_("select");diffMaj()});
 // menu « Jouer »
-const menuJ=on=>{$("gMain").hidden=on;$("gJouer").hidden=!on;S_("select");setTimeout(()=>$(on?"bCamp":"bMenuJouer").focus(),20)};
-$("bMenuJouer").addEventListener("click",()=>{menuJ(true);if(premiereFois()&&window.FabulaEcole)FabulaEcole.proposer()});$("bJRetour").addEventListener("click",()=>menuJ(false));
+// un seul menu : les cartes. L'accueil au feu de camp (un seul bouton) ne s'affiche qu'à la toute première visite.
+let ENTRE=false;function menuMaj(){const neuf=!ENTRE&&premiereFois();$("gMain").hidden=!neuf;$("gJouer").hidden=neuf}
+$("bMenuJouer").addEventListener("click",()=>{S_("select");ENTRE=true;menuMaj();if(premiereFois()&&window.FabulaEcole)FabulaEcole.proposer()});
 // ---------- écran Paramètres ----------
 function regSave(){try{localStorage.setItem("fabula-reglages",JSON.stringify(REG))}catch(e){}reduce=REDUIT_OS||REG.reduit;document.body.classList.toggle("reduit",reduce);if(window.SFX&&SFX.setVol)SFX.setVol(REG.vol/100);if(window.MUSIC)MUSIC.setVol(REG.musique/100)}
 function regOuvrir(){$("reglages").hidden=false;regRender();S_("select")}
@@ -1553,7 +1554,7 @@ requestAnimationFrame(frame);if(window.MUSIC&&!$("titre").hidden)MUSIC.play("tit
 // plein écran sur téléphone : demandé au premier toucher d'un bouton (le navigateur exige un geste)
 function pleinEcran(){const d=document.documentElement;if(document.fullscreenElement||!d.requestFullscreen)return;d.requestFullscreen({navigationUI:"hide"}).catch(()=>{})}
 document.addEventListener("click",e=>{if(TACTILE&&REG.pleinEcran!==false&&e.target.closest&&e.target.closest("button"))pleinEcran()},true);
-// page rechargée en pleine partie : proposer de la reprendre tout de suite
-setTimeout(()=>{if(G||$("titre").hidden||/[?&]partie=/.test(location.search))return;const on=enLigneCode(),d=loadSave();if(!on&&!d)return;
- demander(on?`Ta partie en ligne (${on}) est en cours. La reprendre ?`:`Tu as une partie en cours (${$("bReprendre").querySelector("small").textContent}). La reprendre ?`,()=>$("bReprendre").click(),"Reprendre","Plus tard")},400);
+// page rechargée en pleine partie en ligne : proposer de la reprendre tout de suite (le temps tourne). Hors ligne, le bouton « Reprendre » du menu suffit.
+setTimeout(()=>{if(G||$("titre").hidden||/[?&]partie=/.test(location.search))return;const on=enLigneCode();if(!on)return;
+ demander(`Ta partie en ligne (${on}) est en cours. La reprendre ?`,()=>$("bReprendre").click(),"Reprendre","Plus tard")},400);
 })();

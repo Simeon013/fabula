@@ -177,6 +177,7 @@ Plan choisi : 1) lisibilité, 2) équilibre (statistiques plus hautes, Sasabonsa
 **Réactions rapides en ligne ✅** (à 2, 3 ou 4) : bouton « Réagir », 8 messages prêts, jamais de texte libre ; une toutes les 4 secondes ; on peut les couper. Fichier `reactions.js`, règle `reagit()` dans `firestore.rules` (publiée dans Firebase le 23/12/2026).
 
 **Menu « Jouer » illustré ✅** : cartes en deux groupes (Seul, À plusieurs) au lieu d'une liste ; images composées par `tools/cartes_menu.py`.
+Depuis le 23/12/2026, c'est aussi l'écran d'accueil : « Reprendre » en haut, Légendes / Aide / Réglages en bas. L'accueil au feu de camp (un seul bouton « Jouer », puis les leçons proposées) ne s'affiche qu'à la première visite.
 
 ## Étape 7 · Multijoueur en ligne 🔨
 

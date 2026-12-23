@@ -302,19 +302,31 @@ img.griot{width:clamp(110px,22vw,190px);height:auto;aspect-ratio:1;image-renderi
 #titre.anim{background:#0d0907}#titre.anim::before{display:none}
 .grp{display:contents}.grp[hidden]{display:none}
 .titre-box .btn2 small{display:block;font-size:.68rem;font-weight:400;opacity:.8}
+/* première visite : logo dans le ciel, « Jouer » au centre, le feu visible */
+#titre:has(#gMain:not([hidden])){place-items:stretch}
+.titre-box:has(#gMain:not([hidden])){display:flex;flex-direction:column;align-items:center;gap:0;align-self:stretch;margin:0;padding-bottom:34px;width:100%}
+.titre-box:has(#gMain:not([hidden])) #logo{width:min(80vw,480px);margin-top:clamp(0px,2vh,20px)}.titre-box:has(#gMain:not([hidden])) .sous{margin:-14px 0 0;position:relative}
+#gMain:not([hidden]){display:block;padding-top:clamp(10px,19vh,170px)}
+#gMain .big{width:min(330px,82vw);min-height:68px;font-size:1.7rem;filter:drop-shadow(0 0 16px rgba(240,138,60,.45))}
+.ac-bas{display:flex;gap:10px;width:min(560px,100%)}#gMain:not([hidden])~.ac-bas{margin-top:auto}.titre-box .ac-bas .btn2{flex:1 1 0;min-width:0;min-height:48px;padding-left:6px;padding-right:6px}.ac-bas canvas{width:26px;height:26px}
+.titre-box #bReprendre{flex-direction:row;gap:12px;min-height:50px;min-width:0;padding-left:18px;padding-right:18px;font-size:1.15rem}#bReprendre[hidden]{display:none}
+@media (max-width:480px){#gMain:not([hidden]){padding-top:clamp(20px,23vh,230px)}.titre-box:has(#gMain:not([hidden])) #logo{margin-top:clamp(44px,9vh,90px)}.ac-bas{gap:6px}.titre-box .ac-bas .btn2{font-size:.9rem;gap:4px;padding-left:2px;padding-right:2px}.ac-bas canvas{width:22px;height:22px}}
+@media (max-height:520px) and (orientation:landscape){.titre-box:has(#gMain:not([hidden])) #logo{width:min(40vw,300px);margin:0}.titre-box:has(#gMain:not([hidden])) .sous{margin:-10px 0 0;font-size:1.1rem}#gMain:not([hidden]){padding:clamp(6px,5vh,24px) 0 0}.titre-box:has(#gMain:not([hidden])){padding-bottom:0}}
 #gJouer:not([hidden]){display:grid;grid-template-columns:1fr 1fr;gap:14px 28px;width:min(1040px,calc(100vw - 32px));justify-items:center}
-#gJouer .btn2{min-width:0}#bJRetour{grid-column:1/-1;min-width:160px!important}
+#gJouer .btn2{min-width:0}
 .mj{display:grid;grid-template-columns:1fr 1fr;grid-auto-rows:min-content;gap:10px;width:100%;align-content:start}
 .mj h2{grid-column:1/-1;margin:0;text-align:left;color:var(--or);font-size:1.15rem;text-shadow:0 2px 0 var(--contour)}
 .mcarte{position:relative;display:flex;flex-direction:column;justify-content:flex-end;align-items:flex-start;min-width:0;height:clamp(112px,22vh,200px);padding:10px 12px;text-align:left;color:var(--texte);font-family:var(--f);cursor:pointer;border:3px solid var(--contour);box-shadow:inset 0 0 0 2px #8a6a48,0 4px 0 var(--contour);background:linear-gradient(180deg,rgba(13,9,7,0) 30%,rgba(13,9,7,.88) 82%),var(--img) center 25%/cover no-repeat #1a110c;transition:filter .12s,transform .12s}
 .mcarte[hidden]{display:none}.mcarte.large{grid-column:1/-1}.mcarte b{font-size:1.2rem;line-height:1.15;text-shadow:0 2px 0 var(--contour)}.mcarte.large b{font-size:1.4rem}.mcarte small{font-family:var(--fp);font-size:16px;line-height:1.15;color:#f0dfc4;text-shadow:0 1px 0 var(--contour)}
 button.mcarte:hover,button.mcarte:focus-visible{filter:brightness(1.12);box-shadow:inset 0 0 0 3px var(--or),0 4px 0 var(--contour);outline:none}button.mcarte:active{transform:translateY(3px)}
 .mcarte.app{cursor:default;background-position:center,center 55%}.mcarte .ch{display:flex;gap:8px;width:100%;margin-top:8px}.mcarte .ch .btn2{flex:1;min-height:44px;padding:4px 6px;font-size:.92rem}
-#titre:has(#gJouer:not([hidden])) #titreFx{filter:brightness(.55)}#titre:has(#gJouer:not([hidden])) .titre-box{align-self:center;margin:0}#titre:has(#gJouer:not([hidden])) :is(.sous,.credit){display:none}#titre:has(#gJouer:not([hidden])) #logo{width:min(56vw,330px)}
+#titre:has(#gJouer:not([hidden])) #titreFx{filter:brightness(.55)}#titre:has(#gJouer:not([hidden])) .titre-box{align-self:center;margin:0}#titre:has(#gJouer:not([hidden])) .sous{display:none}@media (max-width:760px),(max-height:700px){#titre:has(#gJouer:not([hidden])) .credit{display:none}}#titre:has(#gJouer:not([hidden])) #logo{width:min(56vw,330px)}
 @media (max-width:760px) and (orientation:portrait){#titre:has(#gJouer:not([hidden])) #logo{width:min(46vw,200px);justify-self:start}#gJouer:not([hidden]){grid-template-columns:1fr;gap:12px}.mcarte{height:clamp(92px,13.5vh,130px)}.mcarte.app{height:auto;min-height:clamp(112px,16vh,140px)}}
-@media (max-height:520px) and (orientation:landscape){#titre:has(#gJouer:not([hidden])) .titre-box{display:block}#titre:has(#gJouer:not([hidden])) #logo{display:none}#gJouer:not([hidden]){gap:6px 16px;width:min(1040px,calc(100vw - 24px))}.mj{gap:7px}.mj h2{font-size:1rem}.mcarte{height:clamp(84px,30vh,130px);padding:7px 10px}.mcarte .ch{margin-top:4px}.mcarte .ch .btn2{min-height:40px}#bJRetour{min-height:40px}#titre:has(#gJouer:not([hidden])) .cpt-ico{top:4px;height:34px;min-height:34px;font-size:13px}}
+@media (max-height:520px) and (orientation:landscape){#titre:has(#gJouer:not([hidden])) .titre-box{display:block}#titre:has(#gJouer:not([hidden])) #logo{display:none}#gJouer:not([hidden]){gap:6px 16px;width:min(1040px,calc(100vw - 24px))}.mj{gap:7px}.mj h2{font-size:1rem}.mcarte{height:clamp(84px,30vh,130px);padding:7px 10px}.mcarte .ch{margin-top:4px}.mcarte .ch .btn2{min-height:40px}.titre-box .ac-bas{margin:8px auto 0}.titre-box .ac-bas .btn2{min-height:42px}#gJouer:not([hidden]){margin:0 auto}.titre-box:has(#gJouer:not([hidden])) #bReprendre:not([hidden]){position:absolute;z-index:2;top:-9px;left:64px;max-width:calc(50vw - 90px);min-height:34px;padding-top:0;padding-bottom:0;font-size:.95rem}#titre:has(#gJouer:not([hidden])) .cpt-ico{top:4px;height:34px;min-height:34px;font-size:13px}}
+@media (max-width:370px){.titre-box .ac-bas .btn2{flex-direction:column}}
+@media (max-width:400px){.titre-box .ac-bas .btn2{font-size:.8rem;gap:3px;padding-left:0;padding-right:0}.ac-bas canvas{width:20px;height:20px}}
 @media (max-height:350px) and (orientation:landscape){.mcarte.app small{display:none}}
-@media (max-height:700px) and (orientation:portrait){#titre:has(#gJouer:not([hidden])) #logo{visibility:hidden;height:22px}.mcarte{height:86px}#gJouer:not([hidden]){gap:8px}.mj{gap:8px}}
+@media (max-height:700px) and (orientation:portrait){.titre-box:has(#gJouer:not([hidden])){position:static}#gJouer,.ac-bas{position:relative}.titre-box:has(#gJouer:not([hidden])) #bReprendre:not([hidden]){position:absolute;top:10px;left:16px;min-height:44px;max-width:calc(100% - 180px);flex-direction:column;gap:0;font-size:1rem;padding-left:10px;padding-right:10px}#titre:has(#gJouer:not([hidden])) #logo{visibility:hidden;height:22px}.mcarte{height:86px}#gJouer:not([hidden]){gap:8px}.mj{gap:8px}}
 #logo{animation:flotte 6s ease-in-out infinite}@keyframes flotte{50%{transform:translateY(-5px)}}
 body.reduit #logo{animation:none}
 .cpt-ico{position:absolute;top:max(12px,env(safe-area-inset-top));right:max(12px,env(safe-area-inset-right));min-width:0!important;height:44px;padding:0 14px 0 12px!important;display:flex;align-items:center;gap:8px;font-size:15px;z-index:2}
@@ -477,12 +489,9 @@ body #enl p,body #enl label.l,body #enl input{font-family:var(--fp);font-weight:
   <div class="titre-box">
    <canvas id="logo" aria-label="Fabula"></canvas>
    <p class="sous">Mythes et Légendes</p>
+   <button type="button" class="btn2 t-a" id="bReprendre" hidden>Reprendre<small></small></button>
    <div class="grp" id="gMain">
-    <button type="button" class="btn2 t-a big" id="bReprendre" hidden>Reprendre<small></small></button>
     <button type="button" class="btn2 t-a big" id="bMenuJouer">Jouer</button>
-    <button type="button" class="btn2 t-k" id="bRegl">Paramètres</button>
-    <button type="button" class="btn2 t-k" id="bLegendes">Les Légendes</button>
-    <button type="button" class="btn2 t-k" id="bAide1">Comment jouer</button>
    </div>
    <div class="grp" id="gJouer" hidden>
     <section class="mj" aria-labelledby="mjSeul"><h2 id="mjSeul">Seul</h2>
@@ -495,8 +504,12 @@ body #enl p,body #enl label.l,body #enl input{font-family:var(--fp);font-weight:
      <div class="mcarte large app" style="--img:url(img/menu/appareil.webp)"><b>Sur cet appareil</b><small>On se passe l'écran</small>
       <span class="ch"><button type="button" class="btn2 t-o" id="bDuo">2 joueurs</button><button type="button" class="btn2 t-o" id="bQuatre">3 ou 4 joueurs</button></span></div>
     </section>
-    <button type="button" class="btn2 t-k" id="bJRetour">Retour</button>
    </div>
+    <div class="ac-bas">
+     <button type="button" class="btn2 t-k" id="bLegendes"><canvas data-ic="Masque"></canvas>Légendes</button>
+     <button type="button" class="btn2 t-k" id="bAide1"><canvas data-ic="Conte"></canvas>Aide</button>
+     <button type="button" class="btn2 t-k" id="bRegl"><canvas data-ic="Réglages"></canvas>Réglages</button>
+    </div>
   </div>
   <button type="button" class="btn2 t-k cpt-ico" id="bCompteIco" aria-label="Compte" title="Compte"><svg viewBox="0 0 16 16" width="20" height="20" shape-rendering="crispEdges" aria-hidden="true"><rect x="6" y="1" width="4" height="1" fill="currentColor"/><rect x="5" y="2" width="6" height="4" fill="currentColor"/><rect x="6" y="6" width="4" height="1" fill="currentColor"/><rect x="4" y="9" width="8" height="1" fill="currentColor"/><rect x="3" y="10" width="10" height="1" fill="currentColor"/><rect x="2" y="11" width="12" height="4" fill="currentColor"/></svg><span class="cpt-txt">Compte</span></button>
   <p class="credit">Prototype · Sagas des Orishas et des Akan · <a href="confidentialite.html">Confidentialité</a></p>
@@ -611,18 +624,18 @@ body #enl p,body #enl label.l,body #enl input{font-family:var(--fp);font-weight:
  <div id="fin" class="voile" hidden><div class="panel2 vbox fin-box" id="finBox"><h2 id="finT">Victoire</h2><p id="finP"></p><div id="finMvp" class="mvp" hidden></div><div id="finBar" class="fbar"></div><div class="stats" id="finS"></div><p id="finRev" aria-live="polite" hidden></p>
   <div style="display:flex;gap:8px;flex-wrap:wrap;justify-content:center"><button type="button" class="btn2 t-a" id="finCamp" hidden>Campagne</button><button type="button" class="btn2 t-a" id="bRevanche" hidden>Revanche</button><button type="button" class="btn2 t-k" id="rejouer">Rejouer</button><button type="button" class="btn2 t-k" id="finTitre">Écran titre</button></div></div></div>
 </div>
-<script src="v2.js?v=202612231516"></script>
-<script src="music.js?v=202612231516"></script>
-<script src="sfx.js?v=202612231516"></script>
+<script src="v2.js?v=202612231524"></script>
+<script src="music.js?v=202612231524"></script>
+<script src="sfx.js?v=202612231524"></script>
 <div id="reglages" class="voile" hidden><div class="panel2 vbox regbox" role="dialog" aria-labelledby="regT"><h2 id="regT">Paramètres</h2><div id="regCorps"></div><button type="button" class="btn2 t-a" id="regFermer">Fermer</button></div></div>
 <div id="demande" class="voile" hidden><div class="panel2 vbox dembox" role="alertdialog"><p id="demT"></p><div class="dem-b"><button type="button" class="btn2 t-k" id="demNon">Annuler</button><button type="button" class="btn2 t-a" id="demOui">Oui</button></div></div></div>
-<script src="titre.js?v=202612231516"></script>
-<script src="jeu.js?v=202612231516"></script>
-<script src="entrainement.js?v=202612231516"></script>
-<script src="quatre.js?v=202612231516"></script>
-<script src="enligne.js?v=202612231516"></script>
-<script src="enligne4.js?v=202612231516"></script>
-<script src="reactions.js?v=202612231516"></script>
-<script type="module" src="compte.js?v=202612231516"></script>
+<script src="titre.js?v=202612231524"></script>
+<script src="jeu.js?v=202612231524"></script>
+<script src="entrainement.js?v=202612231524"></script>
+<script src="quatre.js?v=202612231524"></script>
+<script src="enligne.js?v=202612231524"></script>
+<script src="enligne4.js?v=202612231524"></script>
+<script src="reactions.js?v=202612231524"></script>
+<script type="module" src="compte.js?v=202612231524"></script>
 </body>
 </html>
