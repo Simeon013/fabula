@@ -116,7 +116,7 @@ function animFrame(u,H0,t){const key0=u.walking?"marche":(u.pose==="prep"||u.pos
  else if(key0==="pouvoir")i=Math.floor(e/85)%9;else i=Math.min(8,Math.floor(e/(key0==="attaque"?92:70)));return L[i]}
 function flipped(f){if(!f._m){const c=document.createElement("canvas");c.width=f.width;c.height=f.height;const g=c.getContext("2d");g.translate(c.width,0);g.scale(-1,1);g.drawImage(f,0,0);c.footX=f.width-(f.footX||12);c.bottom=f.bottom;c.ok=true;f._m=c}return f._m}
 // ---------- vues de face (PixelLab) et illustrations des fiches (Hugging Face) ----------
-const FACES={},ILLUS=new Set(["oya","yemoja","esu","ochosi","shango","ogun","oshun","tano"]);
+const FACES={},ILLUS=new Set(["oya","yemoja","esu","ochosi","shango","ogun","oshun","tano","yaa"]);
 for(const k of ["oya","yemoja","esu","ochosi"]){const im=new Image();im.onload=()=>{const c=document.createElement("canvas");c.width=im.width;c.height=im.height;const g=c.getContext("2d");g.drawImage(im,0,0);
  let d;try{d=g.getImageData(0,0,c.width,c.height).data}catch(e){d=null}let top=1;if(d)find:for(let y=0;y<c.height;y++)for(let x=0;x<c.width;x++)if(d[(y*c.width+x)*4+3]>40){top=y;break find}
  im.top=top;FACES[k]=im;if(!$("equipe").hidden)renderPicks()};im.src=`img/faces/${k}.png`}
@@ -1377,13 +1377,13 @@ $("finTitre").addEventListener("click",()=>{$("fin").hidden=true;G=null;show("ti
 document.addEventListener("keydown",e=>{if(e.key==="Escape"){if(!$("codex").hidden)$("codex").hidden=true;else if(!$("aide").hidden)$("aide").hidden=true;else if(!$("menu").hidden)$("menu").hidden=true;else if(VISE){VISE=null;updatePanel()}else if(mode){mode=null;powTiles=null;updatePanel()}else if(!$("invoc").hidden)closeInvoc();else if(G&&!$("partie").hidden)$("menu").hidden=false}});
 // ---------- fiches des Légendes ----------
 const PANTHEONS=[["Orishas · Yoruba",ORISHAS],["Akan",AKAN]];
-function codex(k){const L=$("cxListe"),F=$("cxFiche");$("codex").hidden=false;
+function codex(k){const L=$("cxListe"),F=$("cxFiche");$("codex").hidden=false;{const b=$("codex").firstElementChild;if(b)b.scrollTop=0;$("codex").scrollTop=0}
  if(!k){L.hidden=false;F.hidden=true;$("cxRetour").hidden=true;$("cxTitre").textContent="Les Légendes";L.innerHTML="";
   for(const[nom,ks]of PANTHEONS){const h3=document.createElement("h3");h3.textContent=nom;L.appendChild(h3);const gr=document.createElement("div");gr.className="cx-grille";
    for(const k0 of ks){const b=document.createElement("button");b.type="button";b.appendChild(portrait(k0,64));const n=document.createElement("b");n.textContent=HEROES[k0].name;b.appendChild(n);
     const r=document.createElement("small");r.textContent=HEROES[k0].role;b.appendChild(r);b.addEventListener("click",()=>{S_("select");codex(k0)});gr.appendChild(b)}
    L.appendChild(gr)}
-  $("cxFerme").focus();return}
+  $("cxFerme").focus({preventScroll:true});return}
  const h=HEROES[k];L.hidden=true;F.hidden=false;$("cxRetour").hidden=false;$("cxTitre").textContent=h.name;F.innerHTML="";
  const ill=document.createElement("div");ill.className="cx-ill";
  if(ILLUS.has(k)){const im=new Image();im.src=`img/legendes/${k}.webp`;im.alt=`Illustration de ${h.name}`;ill.appendChild(im)}
@@ -1393,7 +1393,7 @@ function codex(k){const L=$("cxListe"),F=$("cxFiche");$("codex").hidden=false;
  tx.innerHTML=`<p class="cx-orig">${esc(h.origin)}</p><div class="cx-stats"><span>${esc(h.role)}</span><span>PV ${h.pv}</span><span>Attaque ${h.atq}</span><span>Déplacement ${h.dep}</span>`+
   (h.range?`<span>Portée ${h.range}</span>`:"")+`<span>Pouvoir : recharge ${h.cd} tours</span></div>`+
   `<p><b>${esc(h.pow)}</b> (pouvoir) : ${esc(h.powText)}</p><p><b>${esc(h.pas)}</b> (passif) : ${esc(h.pasText)}</p>`+(TER[k]?`<p><b>${esc(TER[k][0])}</b> (terrain) : ${esc(TER[k][1])}</p>`:"");
- F.append(ill,tx);$("cxRetour").focus()}
+ F.append(ill,tx);$("cxRetour").focus({preventScroll:true})}
 $("bLegendes").addEventListener("click",()=>{S_("select");codex()});
 $("mLegendes").addEventListener("click",()=>{$("menu").hidden=true;codex()});
 $("cxRetour").addEventListener("click",()=>{S_("select");codex()});

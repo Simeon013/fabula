@@ -21,7 +21,7 @@ Pour ajouter une Légende : déposer l'illustration, tirer le buste, puis ajoute
 | Èṣù | ✅ | ✅ |
 | Ochosi | ✅ | ✅ |
 | Tano | à créer | ✅ |
-| Yaa Asantewaa | à créer | à faire |
+| Yaa Asantewaa | à créer | ✅ |
 | Sasabonsam | à créer | à faire |
 | Anansi | à créer | à faire |
 | Asase Yaa | à créer | à faire |

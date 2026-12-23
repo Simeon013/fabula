@@ -59,7 +59,7 @@ Décisions de l'étape :
 
 - ✅ Petits portraits pixel de face (écran de choix, panneau d'unité, liste des fiches) : buste 48×48 pixelisé à partir de l'illustration de la fiche (`tools/bustes.py`, `img/bustes/<clé>.png`). Choisi le 7 décembre pour avancer sans PixelLab ; plus homogène que le mélange avec les vues PixelLab, qui restent en secours (`img/faces/`).
 - ✅ Fiche de chaque Légende (bouton « Les Légendes » sur l'écran titre et dans le menu pause, lien « Voir la fiche » sur l'écran de choix) : grande illustration, origine, rôle, stats, pouvoir, passif, faculté de terrain.
-- ✅ Illustrations peintes (Hugging Face, Z-Image Turbo, gratuit, ~8 par jour) : `img/legendes/<clé>.webp` en 480×640. Faites : Shango, Ogun, Oshun, Oya, Yemoja, Èṣù, Ochosi, Tano.
+- ✅ Illustrations peintes (Hugging Face, Z-Image Turbo, gratuit, ~8 par jour) : `img/legendes/<clé>.webp` en 480×640. Faites : Shango, Ogun, Oshun, Oya, Yemoja, Èṣù, Ochosi, Tano, Yaa Asantewaa. Restent : Sasabonsam, Anansi, Asase Yaa.
 - ✅ Même Légende dans les deux camps : sur la carte, la copie du camp « étranger » change de palette (peau et cuir gardés) ; ses portraits gardent l'image et prennent un cadre aux couleurs de son camp avec une marque « II ».
 - ⏳ Illustrations restantes : Yaa Asantewaa, Sasabonsam, Anansi, Asase Yaa (quota Hugging Face du jour épuisé le 7 décembre).
 - 🕒 Personnages PixelLab (Shango, Ogun, Oshun, 5 Akan) : mis de côté, on avance sans PixelLab. Les 4 Akan sans illustration gardent l'ancien portrait jusqu'à leur illustration.
