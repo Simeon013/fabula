@@ -165,7 +165,7 @@ Plan choisi : 1) lisibilité, 2) équilibre (statistiques plus hautes, Sasabonsa
 - ✅ Tournoi ordinateur contre ordinateur (Ferveur de départ selon l'ordre de jeu) : à 4, 22 à 27 % de victoires selon l'ordre et 22 à 28 % selon le coin (153 parties) ; à 3, 28 à 36 % (130 parties) ; en équipes, 51/49 (110 parties). Environ 11 tours. Presque toutes les parties se gagnent à la Ferveur.
 - ✅ **En ligne à 3 ou 4** (`enligne4.js`, En ligne > À 3 ou 4 joueurs) : un salon avec un code ou un lien, chacun choisit ses 3 Légendes et peut changer de place ; l'hôte lance dès 2 personnes, l'ordinateur prend les places libres.
 - ✅ Joueur parti ou absent : l'ordinateur joue à sa place et la partie continue ; il peut reprendre sa place en revenant. Le tour de l'ordinateur est joué par l'écran du prochain joueur.
-- ✅ Règles de sécurité `parties4` testées sur l'émulateur (32 essais, dont les triches). **À publier dans la console Firebase.**
+- ✅ Règles de sécurité `parties4` testées sur l'émulateur (32 essais, dont les triches). Publiées dans la console Firebase et vérifiées sur le vrai site, à 4 personnes (23 déc.).
 - ⏳ Plus tard : trouver des adversaires au hasard à 3 ou 4 (pour l'instant, sur invitation).
 
 ## Étape 7 · Multijoueur en ligne 🔨
