@@ -144,8 +144,16 @@ Plan choisi : 1) lisibilité, 2) équilibre (statistiques plus hautes, Sasabonsa
   - 10 PV, 2 ATQ : Ogun, Yemoja, Asase Yaa. 9 PV, 3 ATQ : Shango, Tano, Yaa Asantewaa, Sasabonsam. 9 PV, 2 ATQ, 5 DEP : Oya, Anansi. 8 PV, 2 ATQ : Èṣù (5 DEP), Ochosi (tir à 3 cases), Oshun (soin, frappe à 2 cases). Soldats : 4 PV, 1 ATQ.
 - Soins 4 PV (Oshun et Foyer), bouclier de Yemoja 5 PV, solidité du Foyer 10 (6 avant).
 - Tournois ordinateur contre ordinateur, équipes de 5 tirées parmi les 12 Légendes. Avant (600 parties) : 40 à 57 % de victoires selon la Légende. Après (480 parties, marge d'environ ±5 points) : 44 à 53 %. Fins de partie : 57 % Ferveur, 43 % Foyer.
-- ⏳ Avantage du premier joueur : avec le bonus actuel (+3 Offrandes au second), celui qui commence gagne environ 58 % des parties (492 parties, ±4 points) ; avec +5, 56 % (468 parties, ±4). À traiter.
+- ✅ Avantage du premier joueur : le second reçoit maintenant **+3 Offrandes et +4 Ferveur** (2 joueurs, en ligne, et contre l'ordinateur sauf en facile). Tournoi de 1 500 parties : le premier gagne 58 % des parties sans la Ferveur, 56 % avec +2, 49 % avec +4 (±4 points). Autre cause corrigée : les renforts bleus arrivaient derrière leur Foyer et les rouges devant ; ils arrivent maintenant des deux côtés vers le centre (bleu 49 %, ±3). Dans ce tournoi, les 12 Légendes sont entre 48 et 52 %.
 - Missions de saga jouées par l'ordinateur (16 fois chacune) : toutes restent gagnables, à peu près au même rythme qu'avant. La dernière mission des Orishas (m5) semble plus facile (14 victoires sur 16, contre 5 sur 12 avant).
+
+**3. Entraînement ✅ (à valider en jouant)**
+- Nouveau menu « Entraînement » (`entrainement.js`), proposé au premier « Jouer » avec un bouton Passer.
+- **6 leçons** : se déplacer, attaquer, prendre un autel, utiliser un pouvoir, Foyer et Offrandes, gagner. Écran assombri, doigt sur la case ou le bouton, seul ce geste est accepté ; puis un exercice sans aide.
+- **6 puzzles en un tour**, **12 épreuves** (une par Légende), avec un indice en cas d'échec. Chaque solution est rejouée par un test automatique, qui vérifie aussi que ne rien faire échoue.
+- **Survie** : vagues de plus en plus fortes contre le Foyer, avec un record. L'ordinateur tient 7 à 9 tours.
+- **Partie libre** : adversaire immobile ou facile, sans limite de tours, 80 Offrandes.
+- Progression gardée sur l'appareil seulement (pas encore liée au compte). Une partie en cours n'est pas effacée.
 
 ## Étape 7 · Multijoueur en ligne 🔨
 
@@ -153,7 +161,7 @@ Décidé le 8 décembre : partie en direct avec un temps par tour ; règles de s
 - ✅ Bouton **En ligne** (menu Jouer) : ton nom, taille de carte, temps par tour (1, 2 ou 3 min).
 - ✅ **Inviter un ami** : un code de 6 lettres et un lien (`?partie=CODE`) à envoyer ; la partie commence dès qu'il arrive. **Rejoindre avec un code** depuis le même écran.
 - ✅ **Trouver un adversaire** : rejoint la plus ancienne partie en attente, sinon propose la sienne aux prochains joueurs (si deux joueurs cherchent en même temps, le plus récent rejoint l'autre).
-- ✅ Comme le mode 2 joueurs : celui qui crée la partie joue les Orishas (il choisit ses 5 Légendes), celui qui rejoint joue en rouge ; un cauri décide qui commence, le second reçoit +3 Offrandes. Chacun garde son brouillard.
+- ✅ Comme le mode 2 joueurs : celui qui crée la partie joue les Orishas (il choisit ses 5 Légendes), celui qui rejoint joue en rouge ; un cauri décide qui commence, le second reçoit +3 Offrandes et +4 Ferveur. Chacun garde son brouillard.
 - ✅ L'écran de l'adversaire rejoue chaque action (déplacements, attaques, pouvoirs) puis se cale sur l'état exact envoyé : pas de décalage possible entre les deux écrans.
 - ✅ Temps par tour affiché en haut. Temps écoulé : le tour se termine tout seul ; deux fois de suite : partie perdue. Écran fermé : l'adversaire gagne 30 secondes après la fin du temps.
 - ✅ Abandon (menu Pause), reprise après un rechargement de la page (« Reprendre la partie en ligne »).
@@ -184,7 +192,7 @@ Décisions de l'étape :
 
 - ✅ Le soldat attaque maintenant avec la lance.
 - ✅ Victoires par chute du Foyer : environ la moitié des parties après l'équilibrage (étape 4, point 2). IA « économe » encore à vérifier.
-- ⏳ Valider le bonus du second joueur (+3 Offrandes) avec de vraies parties à 2 ; passer à +5 si le rouge perd trop.
+- ⏳ Valider le bonus du second joueur (+3 Offrandes, +4 Ferveur) avec de vraies parties à 2.
 - ⏳ Mettre à jour les fiches de la bible avec les valeurs des règles v2.
 - ✅ Les Orishas gagnaient ~58 % des parties IA contre IA, le premier joueur aussi : voir étape 4, point 2 (tirage au cauri, nouvelles règles du Foyer).
 - ✅ L'IA utilise « Défricher » (Ogun).

@@ -205,11 +205,11 @@ addEventListener("online", resynchro);
 function demarrer(d) {
   clearInterval(tRecherche); fermer(); termine = false;
   moi = d.hote === uid ? "af" : "ak"; seq = d.seq; roomCur = d.cur; dernier = "";
-  const o = d.opts, bonus = o.first === "af" ? { aiOff: F.RULES.offDep + 3 } : { off: F.RULES.offDep + 3 };
+  const o = d.opts, bonus = F.bonusSecond(o.first);
   N.demarrer(o.pk, Object.assign({ moi, seed: o.seed, first: o.first, taille: o.taille, code: d.code }, d.pk2 ? { ai: d.pk2.slice() } : {}, bonus));
   if (d.snap) N.charger(d.snap); else dernier = N.etat();
   const adv = (d.noms || {})[moi === "af" ? "ak" : "af"] || "ton adversaire";
-  annonce(`Partie contre ${adv}. ` + (d.seq ? "" : d.opts.first === moi ? "Le cauri t'a choisi : tu commences." : `Le cauri a choisi ${adv} : tu reçois +3 Offrandes.`));
+  annonce(`Partie contre ${adv}. ` + (d.seq ? "" : d.opts.first === moi ? "Le cauri t'a choisi : tu commences." : `Le cauri a choisi ${adv} : tu reçois ${F.TXT_SECOND}.`));
   clearInterval(tChrono); tChrono = setInterval(tic, 500); tic();
   if (d.etat === "finie") finExterne(d);
 }
