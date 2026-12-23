@@ -508,6 +508,7 @@ function gameOver(t,why,delai=1100){if(G.over)return;G.over={win:t,why};if(ECO()
  finEcran(t);
  const rl=$("relais");if(rl)rl.hidden=true;
  if(G.opts.mission)campFin(t===ME);else{$("rejouer").textContent=ONL()?"Nouvelle partie":"Rejouer";$("finCamp").hidden=true}
+ $("bRevanche").hidden=$("finRev").hidden=true;if(ONL()&&window.FabulaEnLigne)FabulaEnLigne.finPartie();
  $("fin").hidden=false;$("menu").hidden=true;if(G.opts.mission&&t===ME)S_("mission");else S_("fin",MULTI()?(SEUL()?!!t&&allie(ME,t):G.hum.some(h=>allie(h,t))):DUO()?!!t:t===ME);updatePanel()},delai)}
 
 // ---------- tour par tour ----------
@@ -1375,8 +1376,8 @@ $("aFerme").addEventListener("click",()=>{$("aide").hidden=true;try{localStorage
 $("bMenu").addEventListener("click",()=>{$("menu").hidden=false});$("mReprendre").addEventListener("click",()=>{$("menu").hidden=true});
 
 $("mQuitter").addEventListener("click",()=>{$("menu").hidden=true;if(ONL()&&window.FabulaEnLigne){FabulaEnLigne.abandon();return}if(ECO()){FabulaEcole.quitter();return}G=null;if(CAMP){SAGA=CAMP.saga;show("campagne");renderCamp()}else show("titre")});
-$("rejouer").addEventListener("click",()=>{$("fin").hidden=true;if(ONL()&&window.FabulaEnLigne){G=null;show("titre");FabulaEnLigne.ouvrir();return}const d=!!(G&&G.opts.duo),m4=MULTI();G=null;if(m4&&window.FabulaQuatre){FabulaQuatre.ouvrir();return}if(CAMP)startMission(CAMP);else equipe(d)});
-$("finTitre").addEventListener("click",()=>{$("fin").hidden=true;G=null;show("titre")});
+$("rejouer").addEventListener("click",()=>{$("fin").hidden=true;if(ONL()&&window.FabulaEnLigne){FabulaEnLigne.finQuitter();G=null;show("titre");FabulaEnLigne.ouvrir();return}const d=!!(G&&G.opts.duo),m4=MULTI();G=null;if(m4&&window.FabulaQuatre){FabulaQuatre.ouvrir();return}if(CAMP)startMission(CAMP);else equipe(d)});
+$("finTitre").addEventListener("click",()=>{if(window.FabulaEnLigne)FabulaEnLigne.finQuitter();$("fin").hidden=true;G=null;show("titre")});
 document.addEventListener("keydown",e=>{if(e.key==="Escape"){if(!$("codex").hidden)$("codex").hidden=true;else if(!$("aide").hidden)$("aide").hidden=true;else if(!$("menu").hidden)$("menu").hidden=true;else if(VISE){VISE=null;updatePanel()}else if(mode){mode=null;powTiles=null;updatePanel()}else if(!$("invoc").hidden)closeInvoc();else if(G&&!$("partie").hidden)$("menu").hidden=false}});
 // ---------- fiches des Légendes ----------
 const PANTHEONS=[["Orishas · Yoruba",ORISHAS],["Akan",AKAN]];

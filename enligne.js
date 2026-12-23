@@ -29,7 +29,7 @@ document.head.append(Object.assign(document.createElement("style"), { textConten
 #enl .enl-bas{display:flex;justify-content:flex-end;gap:8px;flex-wrap:wrap;margin-top:8px}
 #enl .sep{display:flex;align-items:center;gap:8px;opacity:.7;font-size:.8rem}#enl .sep:before,#enl .sep:after{content:"";flex:1;border-top:1px solid #6b5038}
 #enl .pts:after{content:"";animation:enlpts 1.4s steps(4) infinite}@keyframes enlpts{0%{content:""}25%{content:"."}50%{content:".."}75%{content:"..."}}
-#enl .col .btn2{flex-direction:column}#enl .col .btn2 small{display:block!important;font-size:.68rem;font-weight:400;opacity:.8;margin-top:2px}@media (max-width:520px){#enl .opts{grid-template-columns:1fr}}
+#enl .col .btn2{flex-direction:column}@media (max-width:520px){#enl .col .btn2.big{font-size:1.05rem}}#enl .col .btn2 small{display:block!important;font-size:.68rem;font-weight:400;opacity:.8;margin-top:2px}@media (max-width:520px){#enl .opts{grid-template-columns:1fr}}
 #tour[data-chrono]:after{content:attr(data-chrono);font-family:var(--fp);font-weight:400}#tour.vite:after{color:#fff;animation:enlclig .8s steps(2) infinite}@keyframes enlclig{50%{opacity:.35}}` }));
 const box = Object.assign(document.createElement("div"), { id: "enl", className: "voile", hidden: true });
 (document.getElementById("app") || document.body).append(box);
@@ -64,9 +64,14 @@ function dessiner() {
         h("div", { cls: "sep" }, "ou rejoindre avec un code"),
         h("div", { cls: "rang" }, code, bouton("Rejoindre", () => rejoindreCode(code.value), "btn2 t-o"))),
       err, h("div", { cls: "enl-bas" }, bouton("Retour", fermer)));
+  } else if (ecran === "revanche" && P) {
+    const la = dRev && dRev.etat === "attente";
+    c.append(h("h2", {}, "Revanche"), h("p", {}, P.q ? la ? "Le salon de la revanche est ouvert. Tu retrouves ta place si elle est libre." : "Un nouveau salon s'ouvre avec les mêmes réglages. Les autres joueurs voient ta proposition sur leur écran de fin." : la ? `${P.adv} t'attend. La partie commence dès que tu acceptes.` : `Même taille de carte et même temps par tour. ${P.premier === uid ? P.adv + " commencera" : "Tu commenceras"} cette fois.`),
+      h("div", { cls: "col" }, bouton("Garder mes Légendes", () => { son(); lancerRevanche(P.pk) }, "btn2 t-a"), bouton("Changer de Légendes", () => { son(); lancerRevanche(null) }, "btn2 t-o")),
+      err, h("div", { cls: "enl-bas" }, bouton("Retour", fermer)));
   } else if (ecran === "attente") {
-    const code = R && R.code;
-    c.append(h("h2", {}, "Partie créée"), h("p", {}, "Envoie ce code ou ce lien à ton adversaire. La partie commence dès qu'il arrive."),
+    const code = R && R.code, rv = R && R.manche > 1;
+    c.append(h("h2", {}, rv ? "Revanche proposée" : "Partie créée"), h("p", {}, rv ? `${R.advNom || "Ton adversaire"} voit ta proposition sur son écran de fin. S'il l'a déjà quitté, envoie-lui ce lien.` : "Envoie ce code ou ce lien à ton adversaire. La partie commence dès qu'il arrive."),
       h("div", { cls: "code" }, code),
       h("div", { cls: "col" }, bouton(navigator.share ? "Partager le lien" : "Copier le lien", partager, "btn2 t-a")),
       h("p", { cls: "mut pts" }, "En attente de l'adversaire"), err,
@@ -180,6 +185,7 @@ function detacher() { if (stop) { stop(); stop = null } ref = null; R = null; fi
 function ecouter() {
   if (stop) stop();
   stop = D().onSnapshot(ref, s => {
+    if (!s.exists() && s.metadata.fromCache) return; // mémoire locale en retard sur le serveur
     if (!s.exists()) { if (ecran === "attente" || ecran === "recherche") { detacher(); ouvrir("menu", "La partie a été annulée.") } return }
     // une écriture pas encore acceptée par le serveur ne compte pas (elle peut être refusée)
     if (s.metadata.hasPendingWrites) return;
@@ -213,7 +219,7 @@ function demarrer(d) {
   N.demarrer(o.pk, Object.assign({ moi, seed: o.seed, first: o.first, taille: o.taille, code: d.code }, d.pk2 ? { ai: d.pk2.slice() } : {}, bonus));
   if (d.snap) N.charger(d.snap); else dernier = N.etat();
   const adv = (d.noms || {})[moi === "af" ? "ak" : "af"] || "ton adversaire";
-  annonce(`Partie contre ${adv}. ` + (d.seq ? "" : d.opts.first === moi ? "Le cauri t'a choisi : tu commences." : `Le cauri a choisi ${adv} : tu reçois ${F.TXT_SECOND}.`));
+  annonce((d.manche > 1 ? `Manche ${d.manche} : ${score(d.serie, d.noms, d.hote === uid ? d.invite : d.hote, adv)}. ` : `Partie contre ${adv}. `) + (d.seq ? "" : d.manche > 1 ? d.opts.first === moi ? "Cette fois, tu commences." : `Cette fois, ${adv} commence : tu reçois ${F.TXT_SECOND}.` : d.opts.first === moi ? "Le cauri t'a choisi : tu commences." : `Le cauri a choisi ${adv} : tu reçois ${F.TXT_SECOND}.`));
   clearInterval(tChrono); tChrono = setInterval(tic, 500); tic();
   if (d.etat === "finie") finExterne(d);
 }
@@ -291,10 +297,51 @@ function demander(txt) {
   return new Promise(res => { $("demT").textContent = txt; d.hidden = false; const fin = v => { d.hidden = true; $("demOui").onclick = $("demNon").onclick = null; res(v) }; $("demOui").onclick = () => fin(true); $("demNon").onclick = () => fin(false) });
 }
 
+// ---------- revanche ----------
+// Les deux écrans tirent le même nouveau code de celui de la partie finie : le premier crée la partie, l'autre la voit arriver.
+let P = null, dRev = null, stopRev = null;
+const codeSuivant = c => { let x = 2166136261, o = ""; for (let i = 0; i < 6; i++) { for (const ch of c + "R" + i) x = Math.imul(x ^ ch.charCodeAt(0), 16777619) >>> 0; o += ALPHA[(x >>> 7) % ALPHA.length] } return c[0] === "4" ? "4" + o.slice(1) : o[0] === "4" ? "A" + o.slice(1) : o };
+const score = (s, noms, a, nom) => `toi ${(s || {})[uid] || 0} – ${(s || {})[a] || 0} ${nom}`;
+function finQuitter() { if (stopRev) { stopRev(); stopRev = null } P = null; dRev = null }
+// appelé par le jeu quand l'écran de fin s'affiche
+function finPartie() {
+  finQuitter(); const b = $("bRevanche"), t = $("finRev"); if (!b) return; b.hidden = t.hidden = true;
+  const q = en4(), d = q ? M4._.R : R, w = F.G && F.G.over && F.G.over.win; if (!N.on || !d || !uid || !fb) return;
+  if (q) P = Object.assign({ q }, M4.pourRevanche());
+  else { if (!moi) return; const a = d.hote === uid ? d.invite : d.hote, g = w ? (w === moi ? uid : a) : null, serie = Object.assign({}, d.serie); if (g) serie[g] = (serie[g] || 0) + 1;
+    P = { code: d.code, pk: moi === "af" ? d.opts.pk : d.pk2, advUid: a, adv: (d.noms || {})[moi === "af" ? "ak" : "af"] || "Ton adversaire", opts: d.opts, premier: d.opts.first === "af" ? d.hote : d.invite, serie, manche: (d.manche || 1) + 1 } }
+  if (!P.pk) { P = null; return } const p = P; b.hidden = false; majRevanche();
+  stopRev = D().onSnapshot(D().doc(fb.db, q ? "parties4" : "parties", codeSuivant(P.code)), s => { if (P !== p || s.metadata.hasPendingWrites) return; const a = dRev; dRev = s.exists() ? s.data() : null; if (dRev && !a && dRev.etat === "attente") son(); majRevanche(); if (ecran === "revanche") dessiner() }, e => console.warn("[en ligne] revanche", e));
+}
+function majRevanche() {
+  const b = $("bRevanche"), t = $("finRev"); if (!P) return; let l = "Revanche", x = !P.q && P.manche > 2 ? "Score : " + score(P.serie, null, P.advUid, P.adv) + "." : "", off = false;
+  if (dRev && dRev.hote !== uid) {
+    if (P.q) { const v = Object.values(dRev.places), n = v.filter(u => u && u !== "ordi" && u !== "vide").length; if (dRev.etat === "attente" && v.includes(null)) { l = "Rejoindre la revanche"; x = `${dRev.noms[dRev.hote] || "Un joueur"} propose une revanche (${n} joueur${n > 1 ? "s" : ""} au salon).` } else { off = true; x = "La revanche a commencé sans toi." } }
+    else if (dRev.etat === "attente") { l = "Accepter la revanche"; x = `${P.adv} propose une revanche. ` + x } else { off = true; x = "La revanche n'est plus disponible." }
+  }
+  b.textContent = l; b.disabled = off; b.classList.toggle("appel", l !== "Revanche"); t.textContent = x; t.hidden = !x;
+}
+async function lancerRevanche(pk) {
+  const p = P; if (!p) return; const code = codeSuivant(p.code); finQuitter(); N.quitter();
+  if (p.q) return M4.revanche(p, code, pk);
+  if (!pk) { fermer(); N.equipe(k => { P = p; lancerRevanche(k) }, { hote: p.adv }); return }
+  F.show("titre"); detacher(); ouvrir("connexion", "Préparation de la revanche"); if (!(await pret())) return;
+  for (let i = 0; i < 3; i++) {
+    try {
+      const d = { code, v: 1, etat: "attente", pub: null, hote: uid, invite: null, noms: { af: pseudo() }, opts: { pk, seed: Math.floor(Math.random() * 99999), first: p.premier === uid ? "ak" : "af", taille: p.opts.taille, duree: p.opts.duree }, seq: 0, cur: p.premier === uid ? "ak" : "af", snap: null, acts: [], par: null, limite: null, gagnant: null, raison: null, manche: p.manche, serie: p.serie, advNom: p.adv, cree: D().serverTimestamp(), maj: D().serverTimestamp() };
+      const la = await D().runTransaction(fb.db, async tx => { const s = await tx.get(docRef(code)); if (s.exists()) return s.data(); tx.set(docRef(code), d); return null });
+      if (!la) { R = d; ref = docRef(code); ls.set(K.code, code); ecouter(); ouvrir("attente"); return }
+      if (await rejoindre(code, true, pk)) return; break;
+    } catch (e) { console.warn("[en ligne] revanche", e); await new Promise(r => setTimeout(r, 500)) }
+  }
+  ouvrir("menu", "La revanche n'est plus disponible. Invite ton adversaire avec un nouveau code.");
+}
+
 // ---------- branchements ----------
 const M4 = new Proxy({}, { get: (_, k) => (window.FabulaEnLigne4 || {})[k] }), en4 = () => !!(window.FabulaEnLigne4 && M4.actif);
-window.FabulaEnLigne = { change: f => en4() ? M4.change(f) : change(), main: () => !en4() || M4.main, _: { h, bouton, seg, son, ls, K, DUREES, ALPHA, duree, pseudo, lien, box, ouvrir, fermer, pret, demander, chrono, annonce, msDe, get fb() { return fb }, get uid() { return uid }, get ecran() { return ecran } }, reprendre: c => reprendre(c), get enCours() { return ls.get(K.code) }, ouvrir: () => { if (termine || !F.G || !N.on) detacher(); if (en4() && (!F.G || !N.on)) M4.detacher(); ouvrir("menu") }, abandon: () => en4() ? M4.abandon() : abandon(), get code() { return en4() ? M4.code : R && R.code }, get moi() { return en4() ? M4.moi : moi } };
+window.FabulaEnLigne = { finPartie, finQuitter, change: f => en4() ? M4.change(f) : change(), main: () => !en4() || M4.main, _: { h, bouton, seg, son, ls, K, DUREES, ALPHA, duree, pseudo, lien, box, ouvrir, fermer, pret, demander, chrono, annonce, msDe, get fb() { return fb }, get uid() { return uid }, get ecran() { return ecran } }, reprendre: c => reprendre(c), get enCours() { return ls.get(K.code) }, ouvrir: () => { if (termine || !F.G || !N.on) detacher(); if (en4() && (!F.G || !N.on)) M4.detacher(); ouvrir("menu") }, abandon: () => en4() ? M4.abandon() : abandon(), get code() { return en4() ? M4.code : R && R.code }, get moi() { return en4() ? M4.moi : moi } };
 { const grp = $("gJouer"), retour = $("bJRetour");
+  if ($("bRevanche")) $("bRevanche").addEventListener("click", () => { son(); ouvrir("revanche") });
   if (grp && retour) { const b = h("button", { type: "button", id: "bEnLigne", cls: "btn2 t-o" }, "En ligne", h("small", {}, "À 2, 3 ou 4 joueurs")); b.addEventListener("click", () => { son(); ouvrir("menu") }); grp.insertBefore(b, retour) } }
 // lien d'invitation : ?partie=CODE
 { const q = new URLSearchParams(location.search), c = q.get("partie");

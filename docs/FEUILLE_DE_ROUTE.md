@@ -172,6 +172,8 @@ Plan choisi : 1) lisibilité, 2) équilibre (statistiques plus hautes, Sasabonsa
 
 **Marqueur « peut encore agir » ✅** : losange plein au-dessus des unités qui n'ont pas bougé, creux si elles peuvent encore attaquer ou lancer leur pouvoir ; leur nombre s'affiche sur « Fin du tour ».
 
+**Revanche en ligne ✅** (à 2, 3 ou 4) : bouton sur l'écran de fin, l'autre joueur voit la proposition en direct ; on garde ou on change ses Légendes. À 2 : score des manches, et celui qui jouait en second commence. À 3 ou 4 : le salon rouvre, chacun retrouve sa place. Sans changement des règles Firestore (le nouveau code se déduit de l'ancien).
+
 ## Étape 7 · Multijoueur en ligne 🔨
 
 Décidé le 8 décembre : partie en direct avec un temps par tour ; règles de sécurité Firebase (gratuit) contre la triche ; on peut jouer en invité, sans compte ; code ou lien à partager **et** adversaire au hasard.

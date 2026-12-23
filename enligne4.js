@@ -54,12 +54,26 @@ const refus = e => e && e.code === "permission-denied";
 
 // ---------- salon ----------
 function choisirPuisCreer() { son(); choisir("En ligne : choisis tes 3 Légendes", creer, () => montrer("creation")) }
+const salonNeuf = (code, o, t, pk) => { const uid = U.uid; return { code, v: 1, etat: "attente", format: o.format, diff: o.diff, duree: o.duree, hote: uid, joueurs: [uid], places: { af: null, ak: null, jn: null, bl: o.trois ? "vide" : null, [t]: uid }, noms: { [uid]: pseudo() }, pks: { [uid]: pk }, seq: 0, cree: D().serverTimestamp(), ...maj() } };
+// revanche : mêmes réglages, chacun retrouve sa place ; le premier arrivé ouvre le salon
+const pourRevanche = () => { const t = siege(R.titu || {}, U.uid) || moi; return { code: R.code, pk: (R.pks || {})[U.uid], camp: t, format: R.format, diff: R.diff, duree: R.duree, trois: R.places.bl === "vide" } };
+async function revanche(p, code, pk) {
+  if (!pk) return choisir("Revanche : choisis tes 3 Légendes", k => revanche(p, code, k), () => ouvrir("menu"));
+  F.show("titre"); detacher(); ouvrir("connexion", "Préparation de la revanche"); if (!(await pret())) return;
+  for (let i = 0; i < 3; i++) {
+    try {
+      const d = salonNeuf(code, p, p.camp, pk), la = await D().runTransaction(U.fb.db, async tx => { const s = await tx.get(docRef(code)); if (s.exists()) return s.data(); tx.set(docRef(code), d); return null });
+      if (!la) return entrer(code, d); if (la.joueurs.includes(U.uid)) return rejoindre(code); return arriver(code, pk, p.camp);
+    } catch (e) { console.warn("[en ligne 4] revanche", e); await new Promise(r => setTimeout(r, 500)) }
+  }
+  ouvrir("menu", "Impossible d'ouvrir la revanche. Crée une nouvelle partie.");
+}
 async function creer(pk) {
   ouvrir("connexion"); if (!(await pret())) return; const uid = U.uid, eq = reg.format === "equipes";
   let e2 = null;
   for (let i = 0; i < 4; i++) {
     let code = "4"; while (code.length < 6) code += ALPHA[Math.floor(Math.random() * ALPHA.length)];
-    const d = { code, v: 1, etat: "attente", format: reg.format, diff: reg.diff, duree: duree(), hote: uid, joueurs: [uid], places: { af: uid, ak: null, jn: null, bl: !eq && reg.n === 3 ? "vide" : null }, noms: { [uid]: pseudo() }, pks: { [uid]: pk }, seq: 0, cree: D().serverTimestamp(), ...maj() };
+    const d = salonNeuf(code, { format: reg.format, diff: reg.diff, duree: duree(), trois: !eq && reg.n === 3 }, "af", pk);
     try { await D().setDoc(docRef(code), d); entrer(code, d); return } catch (e) { e2 = e; console.warn("[en ligne 4] création", e) }
   }
   erreur(refus(e2) ? "Les parties à 3 ou 4 ne sont pas encore ouvertes en ligne (règles à publier)." : "Impossible de créer la partie. Réessaie dans un instant.");
@@ -76,14 +90,14 @@ async function rejoindre(code) {
   if (d.etat !== "attente") return ouvrir("menu", "Cette partie a déjà commencé."); if (!COINS.some(t => d.places[t] === null)) return ouvrir("menu", "Cette partie est complète.");
   choisir(`Partie de ${d.noms[d.hote] || "un joueur"} : choisis tes 3 Légendes`, pk => { ouvrir("connexion", "Connexion à la partie " + code); arriver(code, pk) }, () => ouvrir("menu"));
 }
-async function arriver(code, pk) {
+async function arriver(code, pk, pref) {
   const uid = U.uid; let pb = "Impossible de rejoindre cette partie.";
   try {
     const d = await D().runTransaction(U.fb.db, async tx => {
       const s = await tx.get(docRef(code)), d = s.exists() ? s.data() : null; if (!d) { pb = "La partie a été annulée."; return null }
       if (d.etat !== "attente") { pb = "Cette partie a déjà commencé."; return null }
       // en équipes, le deuxième arrivé se met en face : les équipes se remplissent à égalité
-      const t = COINS.find(t => d.places[t] === null); if (!t) { pb = "Cette partie est complète."; return null }
+      const t = pref && d.places[pref] === null ? pref : COINS.find(t => d.places[t] === null); if (!t) { pb = "Cette partie est complète."; return null }
       const u = { places: { ...d.places, [t]: uid }, joueurs: [...d.joueurs, uid], noms: { ...d.noms, [uid]: pseudo() }, pks: { ...d.pks, [uid]: pk } }; tx.update(docRef(code), { ...u, ...maj() }); return { ...d, ...u };
     });
     if (d) return entrer(code, d);
@@ -124,6 +138,7 @@ function ecouter() {
   if (stop) stop(); const r = ref;
   stop = D().onSnapshot(r, s => {
     if (r !== ref) return;
+    if (!s.exists() && s.metadata.fromCache) return;
     if (!s.exists()) { if (!moi) { detacher(); ls.set(K.code, null); ouvrir("menu", "L'hôte a annulé la partie.") } return }
     if (!s.metadata.hasPendingWrites) recu(s.data());
   }, e => console.warn("[en ligne 4] écoute", e));
@@ -234,5 +249,5 @@ async function abandon() {
 async function resynchro() { if (!ref || !moi) return; reveil = Date.now(); const r = ref; try { const s = await D().getDocFromServer(r); if (r === ref && s.exists()) recu(s.data()) } catch (e) { console.warn("[en ligne 4] resynchro", e) } reveil = Date.now() }
 document.addEventListener("visibilitychange", () => { cache = document.hidden; if (!cache) resynchro() }); addEventListener("online", resynchro);
 
-window.FabulaEnLigne4 = { creation: () => montrer("creation"), dessiner, rejoindre, change, abandon, detacher, get main() { return acteur === U.uid && !!places && places[moi] === U.uid }, get actif() { return !!ref }, get code() { return R && R.code }, get moi() { return moi }, _: { laisser, prendreMain, get R() { return R }, get acteur() { return acteur }, get seq() { return seq } } };
+window.FabulaEnLigne4 = { pourRevanche, revanche, creation: () => montrer("creation"), dessiner, rejoindre, change, abandon, detacher, get main() { return acteur === U.uid && !!places && places[moi] === U.uid }, get actif() { return !!ref }, get code() { return R && R.code }, get moi() { return moi }, _: { laisser, prendreMain, get R() { return R }, get acteur() { return acteur }, get seq() { return seq } } };
 })();
