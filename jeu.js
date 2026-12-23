@@ -12,7 +12,7 @@ let zoom=1;const ZOOMS=[0.75,1,1.5,2];
 const P={deep:"#1f3a5f",water:"#2f5d8a",shallow:"#4b86b4",foam:"#9cc3dd",sand:"#d9b56a",sav:"#c89b3c",savD:"#a87b2a",
  grass:"#6a9a3a",grassD:"#4f7a2c",forest:"#2f5a2a",forestD:"#1d3d1c",hill:"#8a6a45",hillD:"#6b4f33",mount:"#7a7480",mountL:"#a7a0ad",
  clay:"#b3452c",clayD:"#7e2e1d",thatch:"#e0b04a",thatchD:"#a87b2a",ink:"#1a1420",white:"#f4ecd8",ochre:"#e8a93d",
- af:"#2fae7e",ak:"#d4553a",trunk:"#6b4a2e",skin:"#6b4228",skinL:"#8a5a36",gold:"#f2c14e",teal:"#2bb5b0",tealD:"#1a7d7a",
+ af:"#3d8ee0",ak:"#d4553a",trunk:"#6b4a2e",skin:"#6b4228",skinL:"#8a5a36",gold:"#f2c14e",teal:"#2bb5b0",tealD:"#1a7d7a",
  red:"#c8322b",redD:"#8a1f1b",black:"#26222e",blackL:"#3d3848",purple:"#5b3a78",purpleD:"#3a2350"};
 const $=id=>document.getElementById(id);
 const cv=$("jeu"),ctx=cv.getContext("2d");ctx.imageSmoothingEnabled=false;
@@ -64,7 +64,7 @@ const HEROES={
   acc:r=>{r(P.trunk,19,3,1,16);r(P.mountL,18,2,3,1);r(P.mountL,18,0,1,2);r(P.mountL,20,0,1,2);r(P.mountL,19,1,1,1)}},
  yaa:{name:"Yaa Asantewaa",team:"ak",origin:"Reine mère d'Ejisu · Ashanti",role:"Assaut",pv:6,atq:3,dep:4,cd:3,col:{s:P.skin,c:P.gold,d:P.red,h:P.af},
   pow:"Guerre du Tabouret d'or",powText:"Elle et les soldats à côté d'elle gagnent +2 attaque et +1 déplacement ce tour.",pas:"Résistance",pasText:"+1 attaque quand il lui reste moins de la moitié de ses PV.",
-  acc:r=>{r(P.gold,8,6,8,2);r(P.af,9,6,2,1);r(P.af,13,6,2,1);r(P.mountL,19,7,1,11);r(P.gold,18,17,3,1)}},
+  acc:r=>{r(P.gold,8,6,8,2);r("#2fae7e",9,6,2,1);r("#2fae7e",13,6,2,1);r(P.mountL,19,7,1,11);r(P.gold,18,17,3,1)}},
  sasabonsam:{name:"Sasabonsam",team:"ak",origin:"Monstre des forêts · Akan",role:"Monstre",pv:9,atq:3,dep:4,cd:3,creature:true,col:{s:P.black,c:P.forestD,d:P.black,h:P.red},
   pow:"Crochets",powText:"Saisit un ennemi à 2 cases, l'attire à côté de lui et lui inflige 2 dégâts.",pas:"Seigneur des arbres",pasText:"En forêt, il reste caché même quand il attaque, et subit 1 dégât de moins.",
   acc:r=>{r(P.mountL,8,4,1,4);r(P.mountL,15,4,1,4);r(P.blackL,1,12,3,9);r(P.blackL,20,12,3,9);r(P.mountL,1,21,1,2);r(P.mountL,22,21,1,2)}},
@@ -107,28 +107,32 @@ for(const k of ["oya","yemoja","esu","ochosi"]){const im=new Image();im.onload=(
 const BUSTES={};for(const k of ILLUS){const im=new Image();im.onload=()=>{BUSTES[k]=im;if(!$("equipe").hidden)renderPicks()};im.src=`img/bustes/${k}.png`}
 // copie adverse d'une Légende déjà jouée en face : mêmes traits, autre palette (la peau ne bouge pas)
 const VAR=new WeakMap();
-function variante(f){if(!f||!f.width)return f;let v=VAR.get(f);if(v)return v;v=document.createElement("canvas");v.width=f.width;v.height=f.height;const g=v.getContext("2d");g.drawImage(f,0,0);
- let im;try{im=g.getImageData(0,0,v.width,v.height)}catch(e){VAR.set(f,f);return f}const d=im.data;
- for(let i=0;i<d.length;i+=4){if(!d[i+3])continue;const r=d[i]/255,gg=d[i+1]/255,b=d[i+2]/255,mx=Math.max(r,gg,b),mn=Math.min(r,gg,b),l=(mx+mn)/2,dd=mx-mn;if(dd<.08)continue;
+function variante(f,tm="ak"){if(!f||!f.width)return f;let vm=VAR.get(f);if(!vm){vm={};VAR.set(f,vm)}let v=vm[tm];if(v)return v;v=document.createElement("canvas");v.width=f.width;v.height=f.height;const g=v.getContext("2d");g.drawImage(f,0,0);
+ let im;try{im=g.getImageData(0,0,v.width,v.height)}catch(e){vm[tm]=f;return f}const d=im.data;
+ // teinte des habits → couleur du camp ; si l'original la porte déjà (Shango en rouge…), violet pour bien les distinguer
+ const hsl=i=>{const r=d[i]/255,gg=d[i+1]/255,b=d[i+2]/255,mx=Math.max(r,gg,b),mn=Math.min(r,gg,b),l=(mx+mn)/2,dd=mx-mn;if(dd<.08)return null;
   const sa=dd/(1-Math.abs(2*l-1)||1);let hh=mx===r?((gg-b)/dd)%6:mx===gg?(b-r)/dd+2:(r-gg)/dd+4;hh*=60;if(hh<0)hh+=360;
-  if((hh>=4&&hh<=50)||((hh>=325||hh<4)&&sa<.56))continue; // peau, cuir, bois : tons bruns gardés
-  hh=(hh+150)%360;const C=(1-Math.abs(2*l-1))*sa,X=C*(1-Math.abs((hh/60)%2-1)),m=l-C/2;const q=[[C,X,0],[X,C,0],[0,C,X],[0,X,C],[X,0,C],[C,0,X]][Math.floor(hh/60)%6];
+  if((hh>=4&&hh<=50)||((hh>=325||hh<4)&&sa<.56))return null;return[hh,sa,l]}; // peau, cuir, bois : tons bruns gardés
+ let cx=0,cy=0;for(let i=0;i<d.length;i+=4){if(!d[i+3])continue;const q=hsl(i);if(q){cx+=Math.cos(q[0]*Math.PI/180)*q[1];cy+=Math.sin(q[0]*Math.PI/180)*q[1]}}
+ let cible=tm==="af"?214:4;{const dom=(Math.atan2(cy,cx)*180/Math.PI+360)%360,ec=Math.abs(((dom-cible+540)%360)-180);if(Math.hypot(cx,cy)>1&&ec<60)cible=282}
+ for(let i=0;i<d.length;i+=4){if(!d[i+3])continue;const z=hsl(i);if(!z)continue;const sa=z[1],l=z[2];
+  const hh=cible;const C=(1-Math.abs(2*l-1))*sa,X=C*(1-Math.abs((hh/60)%2-1)),m=l-C/2;const q=[[C,X,0],[X,C,0],[0,C,X],[0,X,C],[X,0,C],[C,0,X]][Math.floor(hh/60)%6];
   d[i]=(q[0]+m)*255;d[i+1]=(q[1]+m)*255;d[i+2]=(q[2]+m)*255}
- g.putImageData(im,0,0);v.footX=f.footX;v.bottom=f.bottom;v.ok=true;VAR.set(f,v);return v}
+ g.putImageData(im,0,0);v.footX=f.footX;v.bottom=f.bottom;v.ok=true;vm[tm]=v;return v}
 const estVariante=u=>{if(!u||!u.k||!G)return false;const nat=HEROES[u.k].team;return u.team!==nat&&G.units.some(v=>v!==u&&v.k===u.k&&v.team===nat)};
 function portrait(k,size,tm0,vari){const h=k?HEROES[k]:null,bu=k&&BUSTES[k],face=k&&!bu&&FACES[k],big=h&&h.big&&h.big.repos&&h.big.repos.ok?h.big.repos:null,S0=bu?48:face?34:big?48:32;
  const c=document.createElement("canvas");c.width=c.height=S0;const g=c.getContext("2d");g.imageSmoothingEnabled=false;const tm=tm0||(h?h.team:"af");
- g.fillStyle=tm==="af"?"#14382c":"#3b1714";g.fillRect(0,0,S0,S0);g.fillStyle=tm==="af"?"#1d5a45":"#5e2219";for(let i=0;i<S0;i+=4)g.fillRect(i,0,2,S0);
+ g.fillStyle=tm==="af"?"#142a44":"#3b1714";g.fillRect(0,0,S0,S0);g.fillStyle=tm==="af"?"#1d4170":"#5e2219";for(let i=0;i<S0;i+=4)g.fillRect(i,0,2,S0);
  if(!h){const sp=soldierSprite("af",false,false),k0=S0/sp.height*1.05;g.drawImage(sp,Math.round((S0-sp.width*k0)/2),Math.round(S0*.04),Math.round(sp.width*k0),Math.round(sp.height*k0))}
  else if(bu){g.drawImage(bu,0,0);if(vari){g.fillStyle=P[tm]||P.ak;g.fillRect(0,0,48,2);g.fillRect(0,46,48,2);g.fillRect(0,0,2,48);g.fillRect(46,0,2,48);
   g.fillRect(36,2,10,9);g.fillStyle="#f6ebdc";g.fillRect(38,4,2,5);g.fillRect(42,4,2,5)}}
- else if(face){const src=vari?variante(face):face;g.drawImage(src,15,Math.max(0,face.top-3),34,34,0,1,34,34)}
+ else if(face){const src=vari?variante(face,tm):face;g.drawImage(src,15,Math.max(0,face.top-3),34,34,0,1,34,34)}
  else if(big&&h.anim){const s=36,sx=Math.round(big.footX-s/2+2);g.drawImage(big,sx,8,s,s,0,2,S0,S0)}
  else if(big){const s=Math.round(big.width*.62),sx=Math.max(0,Math.min(big.width-s,Math.round(big.footX-s/2+4)));g.drawImage(big,sx,0,s,s,0,3,S0,S0)}
  else g.drawImage(h.sprite,0,4,24,22,-4,2,48,44);
  c.style.width=c.style.height=size+"px";return c}
 function foyerPortrait(team,size){const c=document.createElement("canvas");c.width=c.height=32;const g=c.getContext("2d");
- g.fillStyle=team==="af"?"#14382c":"#3b1714";g.fillRect(0,0,32,32);const r=(col,x,y,w,h)=>{g.fillStyle=col;g.fillRect(x,y,w,h)};
+ g.fillStyle=team==="af"?"#142a44":"#3b1714";g.fillRect(0,0,32,32);const r=(col,x,y,w,h)=>{g.fillStyle=col;g.fillRect(x,y,w,h)};
  r(P.clayD,7,16,18,10);r(P.clay,7,16,14,10);r(P.ink,14,19,4,7);for(let j=0;j<9;j++)r(j%2?P.thatchD:P.thatch,16-j-2,6+j,2*j+4,1);r(P.ink,26,4,1,12);r(P[team],27,4,4,3);
  c.style.width=c.style.height=size+"px";return c}
 
@@ -314,7 +318,7 @@ function soldierFrame(u,t,sx){const R=SOLD_AN[u.team];if(!R)return null;const k0
 function soldierSprite(team,flip,flash){const key0=team+(flip?"l":"r")+(flash?"f":"");if(SOLD_C[key0])return SOLD_C[key0];
  const c=document.createElement("canvas");let g;
  if(SOLD_IMG[team]){const im=SOLD_IMG[team],h=30,w=Math.round(im.width*h/im.height);c.width=w;c.height=h;g=c.getContext("2d");g.imageSmoothingEnabled=false;g.drawImage(im,0,0,w,h)}
- else{c.width=20;c.height=28;g=c.getContext("2d");const r=(col,x,y,w=1,h=1)=>{g.fillStyle=col;g.fillRect(x,y,w,h)},col=team==="af"?"#2fae7e":"#d4553a",cd=team==="af"?"#1d6e50":"#8e3524",cl=team==="af"?"#7fe0b8":"#ff9b80",sk="#8a5232",skd="#5e3620";
+ else{c.width=20;c.height=28;g=c.getContext("2d");const r=(col,x,y,w=1,h=1)=>{g.fillStyle=col;g.fillRect(x,y,w,h)},col=team==="af"?"#3d8ee0":"#d4553a",cd=team==="af"?"#1f5a9e":"#8e3524",cl=team==="af"?"#8cc4ff":"#ff9b80",sk="#8a5232",skd="#5e3620";
   r(P.trunk,15,3,1,24);r(P.mountL,14,2,3,1);r(P.mountL,15,0,1,3);r("#f6ebdc",15,1,1,1);
   r(skd,7,20,2,6);r(sk,11,20,2,6);r(P.ink,6,26,3,1);r(P.ink,11,26,3,1);
   r(col,6,12,8,9);r(cd,6,12,2,9);r(cl,12,12,1,8);r(P.clayD,6,16,8,1);r(P.gold,9,16,2,1);r("#f2d27a",6,20,8,1);
@@ -394,7 +398,7 @@ function checkGoal(endAf){const g=G&&G.opts&&G.opts.goal;if(!g||G.over)return;co
  if(st.done||(endAf&&g.type==="autels"&&na>=g.n)||(endAf&&g.type==="tenir"&&G.turn>=g.turn&&na>=g.n&&G.teams.af.foyer.str>0))gameOver("af",G.opts.mission.outro)}
 function timeUp(){if(G.opts&&G.opts.goal){gameOver("ak",`Fin du tour ${MAXT} : l'objectif n'est pas atteint. Réessaie, la veillée n'est pas finie.`);return}const a=G.teams.af.fer,b=G.teams.ak.fer,na=altars.filter(x=>x.team==="af").length,nb=altars.filter(x=>x.team==="ak").length;
  const w=a!==b?(a>b?"af":"ak"):na!==nb?(na>nb?"af":"ak"):null;
- gameOver(w,DUO()?`Fin du tour ${MAXT}. Ferveur : vert ${a}, rouge ${b}.`:`Fin du tour ${MAXT}. Ferveur : toi ${G.teams[ME].fer}, adversaire ${G.teams[FOE()].fer}.`+(a===b?(w?` Égalité départagée par les autels (${na} contre ${nb}).`:" Égalité parfaite."):""))}
+ gameOver(w,DUO()?`Fin du tour ${MAXT}. Ferveur : bleu ${a}, rouge ${b}.`:`Fin du tour ${MAXT}. Ferveur : toi ${G.teams[ME].fer}, adversaire ${G.teams[FOE()].fer}.`+(a===b?(w?` Égalité départagée par les autels (${na} contre ${nb}).`:" Égalité parfaite."):""))}
 // Exploits des Légendes pour l'écran de fin (dégâts, autels pris, Légendes oubliées)
 let ACTEUR=null;
 function exploit(u,c,n){if(!G||!u||!u.k)return;const ex=G.ex||(G.ex={}),k=u.team+":"+u.k,e=ex[k]||(ex[k]={dmg:0,aut:0,ko:0});e[c]+=n}
@@ -408,10 +412,10 @@ function puff(x,y,cols){if(!tileSeen(x,y))return;for(let i=0;i<26;i++)parts.push
 // Écran de fin : Légende du match, barre de Ferveur, tuiles de stats
 function finEcran(t){const box=$("finBox");box.classList.toggle("perdu",!DUO()&&t!==ME&&!!t);box.classList.toggle("nul",!t);
  const A=DUO()?"af":ME,B=other(A),fa=G.teams[A].fer,fb=G.teams[B].fer,na=altars.filter(a=>a.team===A).length,nb=altars.filter(a=>a.team===B).length;
- const lb=DUO()?["Vert","Rouge"]:["Toi","Adversaire"],tot=Math.max(1,fa+fb);
+ const lb=DUO()?["Bleu","Rouge"]:["Toi","Adversaire"],tot=Math.max(1,fa+fb);
  $("finBar").innerHTML=`<div class="fb-l"><b>${lb[0]}</b> ${fa}</div><div class="fb-j" role="img" aria-label="Ferveur : ${lb[0]} ${fa}, ${lb[1]} ${fb}"><i class="fb-a" style="width:${fa/tot*100}%"></i><i class="fb-b" style="width:${fb/tot*100}%"></i></div><div class="fb-l">${fb} <b>${lb[1]}</b></div>`;
  const tu=(v,l)=>`<span class="tuile"><b>${v}</b>${l}</span>`;
- $("finS").className="stats tuiles";$("finS").innerHTML=tu(G.turn,"tours")+tu(`${na}<small>/${altars.length}</small>`,DUO()?"autels vert":"autels à toi")+tu(G.kills?G.kills[A]:0,"Légendes oubliées")+(DUO()?tu(`${nb}<small>/${altars.length}</small>`,"autels rouge"):tu(G.teams[B].foyer.str,"solidité du Foyer adverse"));
+ $("finS").className="stats tuiles";$("finS").innerHTML=tu(G.turn,"tours")+tu(`${na}<small>/${altars.length}</small>`,DUO()?"autels bleus":"autels à toi")+tu(G.kills?G.kills[A]:0,"Légendes oubliées")+(DUO()?tu(`${nb}<small>/${altars.length}</small>`,"autels rouge"):tu(G.teams[B].foyer.str,"solidité du Foyer adverse"));
  // Légende du match : celle du gagnant (ou la tienne) qui a le plus brillé
  const eq=t||A,ex=G.ex||{},sc=e=>e.dmg+e.aut*3+e.ko*3;let best=null;
  for(const k in ex){const[tm,h]=k.split(":");if(tm!==eq||!HEROES[h])continue;if(!best||sc(ex[k])>sc(ex[best.k]))best={k,h}}
@@ -461,7 +465,7 @@ function startTurn(team){if(G.over)return;ACTEUR=null;G.cur=team;for(const u of 
 function debutTour(team,sub){banner((DUO()?NOMJ[team]+" · ":"")+`Tour ${G.turn}/${MAXT}`,false,sub||(G.turn===MAXT?"Dernier tour !":MAXT-G.turn<3?`Plus que ${MAXT-G.turn+1} tours`:"À toi de jouer"));
  S_("tour");const f=G.teams[team].foyer;const u=live().find(u=>u.team===team&&u.k);if(u){sel=u;panTo(u.x,u.y)}else panTo(f.x,f.y);updatePanel();if(live().some(u=>u.team===team&&u.order))setTimeout(runOrders,reduce?200:900)}
 // ---------- mode 2 joueurs : écran de passage entre les tours ----------
-const NOMJ={af:"Joueur vert",ak:"Joueur rouge"};
+const NOMJ={af:"Joueur bleu",ak:"Joueur rouge"};
 // tirage au sort : un cauri décide qui commence
 function cauri(cv,ouvert,ang){const g=cv.getContext("2d");g.clearRect(0,0,cv.width,cv.height);cv.style.rotate=((ang||0)*57.3).toFixed(0)+"deg";
  const px=(x,y,w,h,c)=>{g.fillStyle=c;g.fillRect(x+16,y+16,w,h)},R=[];for(let y=-11;y<=10;y++){const hw=Math.round(7.5*Math.sqrt(Math.max(0,1-((y+.5)/11)**2)));if(hw>0)R.push([y,hw])}
@@ -470,12 +474,12 @@ function cauri(cv,ouvert,ang){const g=cv.getContext("2d");g.clearRect(0,0,cv.wid
  if(ouvert){px(-1,-9,2,18,"#5a3a22");for(let y=-7;y<=7;y+=2){px(-3,y,2,1,"#8a6440");px(1,y,2,1,"#8a6440")}px(-5,-7,2,3,"#fff8e6")}
  else{px(-4,-8,5,6,"#fff6df");px(-5,-2,3,3,"#fff6df");for(const[x,y]of[[2,-5],[3,0],[1,4],[-3,5],[-1,-1]])px(x,y,2,2,"#c9a874")}}
 function tirage(duo,go){if(AUTO||REG.tirage===false){go("af");return}let r=$("tirage");if(!r){r=document.createElement("div");r.id="tirage";document.body.appendChild(r)}
-  r.innerHTML=`<div class="panel2 tir-box"><h2>Qui commence ?</h2><p>On lance un cauri. <b>Ouvert</b> : ${duo?"le joueur vert commence":"tu commences"}. <b>Fermé</b> : ${duo?"le joueur rouge commence":"l'ordinateur commence"}.</p><canvas width="32" height="32" id="tirCv" aria-hidden="true"></canvas><p class="tir-r" id="tirR" aria-live="polite">&nbsp;</p><button type="button" class="btn2 t-a big" id="tirOk">Lancer le cauri</button></div>`;
+  r.innerHTML=`<div class="panel2 tir-box"><h2>Qui commence ?</h2><p>On lance un cauri. <b>Ouvert</b> : ${duo?"le joueur bleu commence":"tu commences"}. <b>Fermé</b> : ${duo?"le joueur rouge commence":"l'ordinateur commence"}.</p><canvas width="32" height="32" id="tirCv" aria-hidden="true"></canvas><p class="tir-r" id="tirR" aria-live="polite">&nbsp;</p><button type="button" class="btn2 t-a big" id="tirOk">Lancer le cauri</button></div>`;
  r.hidden=false;const cv=$("tirCv"),ok=$("tirOk"),res=$("tirR");cauri(cv,true,0);let fini=false,first=null;
  ok.onclick=()=>{if(fini){r.hidden=true;S_("select");go(first);return}ok.disabled=true;S_("cauris");const ouvert=Math.random()<.5;first=ouvert?"af":"ak";const t0=performance.now(),D=reduce?150:1100;
   const step=t=>{const e=Math.min(1,(t-t0)/D);cv.style.transform=`translateY(${-Math.sin(e*Math.PI)*46}px)`;cauri(cv,e<1?Math.floor(e*14)%2===0:ouvert,e<1?e*9:.25);
    if(e<1){requestAnimationFrame(step);return}cv.style.transform="";fini=true;S_("tour");
-   res.innerHTML=ouvert?`<b>Ouvert !</b> ${duo?"Le joueur vert commence.":"Tu commences."}`:`<b>Fermé !</b> ${duo?"Le joueur rouge commence.":"L'ordinateur commence."}`+(duo?` L'autre reçoit +${DUO_BONUS} Offrandes.`:"");
+   res.innerHTML=ouvert?`<b>Ouvert !</b> ${duo?"Le joueur bleu commence.":"Tu commences."}`:`<b>Fermé !</b> ${duo?"Le joueur rouge commence.":"L'ordinateur commence."}`+(duo?` L'autre reçoit +${DUO_BONUS} Offrandes.`:"");
    ok.disabled=false;ok.textContent="Jouer";ok.focus()};requestAnimationFrame(step)};setTimeout(()=>{try{ok.focus()}catch(e){}},50)}
 function relais(team,go){let r=$("relais");if(!r){r=document.createElement("div");r.id="relais";document.body.appendChild(r)}
  const pan=team==="af"?"Orishas":"Akan",autre=NOMJ[other(team)].toLowerCase();
@@ -604,6 +608,8 @@ function invoke(t,k){const me=G.teams[t],c=invokeCost(t),p=freeNear(me.foyer.x,m
  me.off-=c;me.nInv++;me.roster=me.roster.filter(x=>x!==k);const u=mkUnit(t,k,p[0],p[1]);G.units.push(u);puff(p[0],p[1],[P.gold,P.white,P[t]]);if(t===ME||tileSeen(p[0],p[1]))S_("invoque");
  log(t===ME?`${HEROES[k].name} répond à ton appel !`:`L'adversaire invoque ${HEROES[k].name}.`,t===ME?"ok":"ia");computeVis();checkGoal();return u}
 function recit(t){const me=G.teams[t];if(me.recit||G.teams[other(t)].fer-me.fer<6)return false;me.recit=true;for(const u of G.units)if(u.team===t)u.cd=0;
+ for(const u of live())if(u.team===t&&u.k){puff(u.x,u.y,[P.gold,P.white,P[t]]);if(t===ME)floatAt(u.x,u.y,"Pouvoir rechargé",P.gold,200)}
+ if(t===ME){banner("Dernier récit",false,"Les griots racontent ta légende : tous tes pouvoirs sont rechargés");S_("invoque")}else if(!FAST)banner("Dernier récit adverse",true,"Ses pouvoirs sont rechargés");
  log(t===ME?"Dernier récit : tous tes pouvoirs sont rechargés !":"L'adversaire raconte son Dernier récit : ses pouvoirs sont rechargés.",t===ME?"ok":"ia");return true}
 
 // ---------- pouvoirs : cibles, effet, et choix de l'ordinateur ----------
@@ -835,7 +841,7 @@ function updatePanel(){if(!G)return;if(ONL()&&window.FabulaEnLigne)FabulaEnLigne
  $("fer").textContent=me.fer;$("ferMax").textContent=WIN>=99?"":" /"+WIN;$("ferp").textContent=ferOf(ME)?"+"+ferOf(ME)+"/tour":"";const WB=WIN>=99?30:WIN;$("barA").style.width=Math.min(100,me.fer/WB*100)+"%";$("barE").style.width=Math.min(100,foe.fer/WB*100)+"%";
  $("pFer").title=`Ferveur : toi ${me.fer} (+${ferOf(ME)}/tour), adversaire ${foe.fer} (+${ferOf(FOE())}/tour). ${WIN} pour gagner.`;
  const na=altars.filter(a=>a.team===ME).length,nb=altars.filter(a=>a.team===FOE()).length;$("aut").textContent=`${na}/${altars.length}`;$("autE").textContent=`adv. ${nb}`;$("pAut").title=`Autels : ${na} à toi, ${nb} à l'adversaire, ${altars.length-na-nb} libres.`;
- const tr=$("tour"),last=MAXT-G.turn;tr.textContent=G.over?"Partie terminée":`Tour ${G.turn}/${MAXT} · `+(DUO()?(G.cur==="af"?"Vert":"Rouge"):my?"À toi":"Adversaire");tr.classList.toggle("ia",!my);tr.classList.toggle("fin",!G.over&&last<3);
+ const tr=$("tour"),last=MAXT-G.turn;tr.textContent=G.over?"Partie terminée":`Tour ${G.turn}/${MAXT} · `+(DUO()?(G.cur==="af"?"Bleu":"Rouge"):my?"À toi":"Adversaire");tr.classList.toggle("ia",!my);tr.classList.toggle("fin",!G.over&&last<3);
  // colonne : Foyer, Légendes, soldats
  const bar=$("roster");bar.innerHTML="";if(!bar._sc){bar._sc=1;bar.addEventListener("scroll",()=>{bar.classList.toggle("debX",bar.scrollWidth>bar.clientWidth+2&&bar.scrollLeft+bar.clientWidth<bar.scrollWidth-4);bar.classList.toggle("debY",bar.scrollHeight>bar.clientHeight+2&&bar.scrollTop+bar.clientHeight<bar.scrollHeight-4)},{passive:true})}
  const canInv=my&&me.roster.length&&me.off>=invokeCost(ME);
@@ -895,7 +901,8 @@ function updatePanel(){if(!G)return;if(ONL()&&window.FabulaEnLigne)FabulaEnLigne
     btn("Retour","t-o",()=>{foyerPlus=false;updatePanel()},false)}}}
  else if(my){const d=document.createElement("div");d.className="fi";d.innerHTML=`<b class="nm">Tour ${G.turn}</b><span class="pw">Touche une unité, ton Foyer ou un autel pour en savoir plus.</span>`;pan.appendChild(d);
   if(live().some(u=>u.team===ME&&canAct(u)))btn("Unité suivante","t-o",nextUnit,busy,"Chemin")}
- if(my&&!me.recit&&foe.fer-me.fer>=6)btn("Dernier récit","t-o",()=>{recit(ME);updatePanel()},busy,"Conte","1 fois");
+ if(my&&!me.recit&&foe.fer-me.fer>=6){if(!me.recitVu){me.recitVu=true;log("Tu as 6 points de Ferveur de retard ou plus : tu peux raconter ton Dernier récit (bouton en bas). Une fois par partie, il recharge tous les pouvoirs de tes Légendes.","ok")}
+  btn("Dernier récit","t-o",()=>demander("Dernier récit · une seule fois par partie. Tu es loin derrière en Ferveur : les griots racontent ta légende et tous les pouvoirs de tes Légendes sont rechargés tout de suite. Le raconter maintenant ?",()=>{recit(ME);updatePanel()},"Raconter","Plus tard"),busy,"Conte","rattrapage · 1 fois")}
  const fin=$("bFin");fin.disabled=!my||busy;fin.classList.toggle("pret",my&&!busy&&!live().some(u=>u.team===ME&&canAct(u))&&!(me.roster.length&&me.off>=invokeCost(ME)));
  majConseil();
  requestAnimationFrame(()=>{const b=$("bas");if(b)$("partie").style.setProperty("--basH",(b.offsetHeight+14)+"px");majBulles()})}
@@ -1047,16 +1054,18 @@ function frameBody(t){
   else if(f.chute&&t-f.chute>=0&&t-f.chute<CHUTE){ox_=ox;oy_=oy;drawChute(X,Y,tm,t-f.chute,f.lvl)}
   else{ctx.fillStyle="rgba(20,14,20,.6)";ctx.fillRect(X+4,Y+14,24,12);ctx.fillStyle=P.clayD;ctx.fillRect(X+6,Y+18,6,4);ctx.fillRect(X+18,Y+20,8,3);if(Math.random()<.2)parts.push({x:f.x*T+10+Math.random()*12,y:f.y*T+14,vx:0,vy:-.6,life:.8,c:"#5a5560"})}
   if(!fogOn||tm===ME||explored[f.y][f.x]){const w=28,r=f.str/f.max;ctx.fillStyle=P.ink;ctx.fillRect(X+2,Y+30,w,4);ctx.fillStyle=P[tm];ctx.fillRect(X+3,Y+31,Math.round((w-2)*r),2)}}
- // autels
- for(const a of altars){const X=a.x*T+ox+8,Y=a.y*T+oy+10,g=.5+.5*Math.sin(t/300),col=a.team?(a.team==="af"?"47,174,126":"212,85,58"):"242,193,78";
-  const rg=ctx.createRadialGradient(X+8,Y+6,1,X+8,Y+6,22);rg.addColorStop(0,"rgba("+col+","+(.35+.25*g)+")");rg.addColorStop(1,"rgba("+col+",0)");ctx.fillStyle=rg;ctx.fillRect(X-16,Y-18,48,48);
-  ctx.fillStyle=P.mount;ctx.fillRect(X+2,Y+6,12,8);ctx.fillStyle=P.mountL;ctx.fillRect(X+3,Y+5,10,2);ctx.fillStyle=P.ink;ctx.fillRect(X+5,Y+9,6,1);ctx.fillRect(X+7,Y+8,2,4);
-  ctx.fillStyle="rgba("+col+","+(.5+.5*g)+")";ctx.fillRect(X+6,Y+1,4,4)}
+ // autels : dessinés sur leur propre case (cadre de la couleur du camp, flamme de Ferveur posée sur la pierre)
+ {const fA=icoImg("Ferveur");for(const a of altars){const TX=a.x*T+ox,TY=a.y*T+oy,g=.5+.5*Math.sin(t/300),col=a.team?(a.team==="af"?"61,142,224":"212,85,58"):"242,193,78";
+  const rg=ctx.createRadialGradient(TX+16,TY+16,2,TX+16,TY+16,24);rg.addColorStop(0,"rgba("+col+","+(.3+.2*g)+")");rg.addColorStop(1,"rgba("+col+",0)");ctx.fillStyle=rg;ctx.fillRect(TX-8,TY-8,48,48);
+  ctx.fillStyle="rgba("+col+","+(.1+.08*g)+")";ctx.fillRect(TX+1,TY+1,T-2,T-2);ctx.strokeStyle="rgba("+col+","+(.55+.4*g)+")";ctx.lineWidth=2;ctx.strokeRect(TX+1,TY+1,T-2,T-2);
+  ctx.fillStyle=P.ink;ctx.fillRect(TX+7,TY+17,18,11);ctx.fillStyle=P.mount;ctx.fillRect(TX+9,TY+19,14,8);ctx.fillStyle=P.mountL;ctx.fillRect(TX+8,TY+17,16,3);
+  if(a.v>1){ctx.fillStyle=P.gold;ctx.fillRect(TX+11,TY+22,10,2)}
+  if(fA)ctx.drawImage(fA,TX+8,TY+2+Math.round(g));else{ctx.fillStyle="rgba("+col+",1)";ctx.fillRect(TX+13,TY+8,6,8)}}}
  // repères : autels à prendre, invocation possible au Foyer
  const fI=icoImg("Ferveur"),lab=(txt,x,y,col)=>{ctx.font="8px Tiny5,'Pixelify Sans',monospace";ctx.textAlign="center";const w=Math.ceil(ctx.measureText(txt).width)+6;ctx.fillStyle="rgba(13,9,7,.85)";ctx.fillRect(Math.round(x-w/2),y-8,w,11);ctx.fillStyle=col;ctx.fillText(txt,x,y)};
- if(G.cur===ME&&!G.over)for(const a of altars){if(fogOn&&!explored[a.y][a.x])continue;const X=a.x*T+ox+16,Y=a.y*T+oy-6+Math.round(Math.sin(t/300+a.x));
+ if(G.cur===ME&&!G.over)for(const a of altars){if(fogOn&&!explored[a.y][a.x])continue;const X=a.x*T+ox+16,tY=a.y*T+oy;
   const on=live().find(u=>u.team===ME&&u.x===a.x&&u.y===a.y);
-  if(a.team!==ME){if(fI)ctx.drawImage(fI,X-8,Y-14);lab(on?"à toi en fin de tour":a.team?"autel adverse":`+${a.v} Ferveur/tour`,X,Y+12,on?"#7fe0b8":a.team?"#ff9b80":"#f2d27a")}}
+  if(a.team!==ME){const cl=on?"#8cc4ff":a.team?"#ff9b80":"#f2d27a";lab(on?"à toi en fin de tour":a.team?"autel adverse":`autel · +${a.v} Ferveur/tour`,X,tY-6,cl);ctx.fillStyle="rgba(13,9,7,.85)";ctx.beginPath();ctx.moveTo(X-4,tY-3);ctx.lineTo(X+4,tY-3);ctx.lineTo(X,tY+2);ctx.fill()}}
  {const me=G.teams[ME],f=me.foyer;if(G.cur===ME&&!G.over&&me.roster.length&&me.off>=invokeCost(ME)){const X=f.x*T+ox+16,Y=f.y*T+oy-42+Math.round(Math.sin(t/200)*2);if(fI)ctx.drawImage(fI,X-8,Y-14);lab("Invoquer !",X,Y+10,"#f08a3c")}}
  if(OBJ&&OBJ.u&&!OBJ.u.moved&&G.cur===ME&&!fx&&!G.over&&guide()&&G.turn<=3&&altarAt(OBJ.x,OBJ.y)){const pa=chemin(OBJ.u,OBJ.x,OBJ.y);
   pa.forEach(([x,y],i)=>{if(i===pa.length-1)return;const a=.35+.65*Math.max(0,Math.sin(t/180-i*.7));ctx.globalAlpha=a;ctx.fillStyle=P.ink;ctx.fillRect(x*T+ox+11,y*T+oy+11,11,11);ctx.fillStyle="#f2d27a";ctx.fillRect(x*T+ox+12,y*T+oy+12,9,9);ctx.fillStyle="#fff3c4";ctx.fillRect(x*T+ox+12,y*T+oy+12,3,3)});ctx.globalAlpha=1}
@@ -1078,21 +1087,24 @@ function frameBody(t){
  // soldats qui tombent : basculent en arrière puis s'effacent
  for(let i=DYING.length-1;i>=0;i--){const d=DYING[i],e=t-d.t,R=SOLD_AN[d.team];if(e>1100||e<-50||!R){DYING.splice(i,1);continue}let f=R[0][0];if(d.face<0)f=flipped(f);const X=Math.round(d.px*T+ox),Y=Math.round(d.py*T+oy),k=Math.min(1,e/380);
   ctx.globalAlpha=e<700?1:1-(e-700)/400;for(const[sx,sy]of[[-1,-3],[9,1]]){ctx.save();ctx.translate(X+sx+6.5-d.face*k*6,Y+sy+29);ctx.rotate(-d.face*k*1.45);ctx.drawImage(f,-f.footX,-f.bottom);ctx.restore()}ctx.globalAlpha=1}
- // unités triées par profondeur
+ // socle et coins de case à la couleur du camp : on sait toujours qui est qui
+ const socle=(X,Y,tm,rx,ry)=>{const c=tm==="af"?"61,142,224":"212,85,58",a0=ctx.globalAlpha;ctx.fillStyle=`rgba(${c},.5)`;ctx.beginPath();ctx.ellipse(X+16,Y+28,rx,ry,0,0,7);ctx.fill();ctx.strokeStyle=`rgb(${c})`;ctx.lineWidth=2;ctx.stroke();
+  ctx.globalAlpha=a0*.85;ctx.fillStyle=`rgb(${c})`;const L=7,e=2;for(const[cx,cy,sx,sy]of[[X+1,Y+1,1,1],[X+T-1,Y+1,-1,1],[X+1,Y+T-1,1,-1],[X+T-1,Y+T-1,-1,-1]]){ctx.fillRect(sx>0?cx:cx-L,sy>0?cy:cy-e,L,e);ctx.fillRect(sx>0?cx:cx-e,sy>0?cy:cy-L,e,L)}ctx.globalAlpha=a0};
+// unités triées par profondeur
  for(const u of [...G.units].filter(u=>!u.oubli&&!u.hide&&seen(u)).sort((a,c)=>a.py-c.py)){const X=Math.round(u.px*T+ox),Y=Math.round(u.py*T+oy),bob=Math.round(Math.sin(t/320+u.id*1.7));
   const fl=u.flash&&t-u.flash<250&&Math.floor((t-u.flash)/60)%2===0,tired=G.cur===ME&&u.team===ME&&u.acted&&!fx;if(tired)ctx.globalAlpha=.62;
   if(u.k){ctx.fillStyle="rgba(0,0,0,.3)";ctx.beginPath();ctx.ellipse(X+16,Y+28,10,3.5,0,0,7);ctx.fill();
-   ctx.strokeStyle=P[u.team];ctx.lineWidth=1.5;ctx.beginPath();ctx.ellipse(X+16,Y+28,12,4.5,0,0,7);ctx.stroke();
+   socle(X,Y,u.team,13,5);
    const H0=HEROES[u.k],hop=u.walking?-Math.round(Math.abs(Math.sin(t/55))*2):0,WALK=["marche1","marche2","repos","marche2"];
-   let f=H0.anim?animFrame(u,H0,t):H0.frames&&(H0.frames[u.walking?WALK[Math.floor(t/150)%4]:(u.pose||"repos")]||H0.frames.repos);const real=f&&f.ok;if(real&&estVariante(u))f=variante(f);if(real&&u.face<0)f=flipped(f);
+   let f=H0.anim?animFrame(u,H0,t):H0.frames&&(H0.frames[u.walking?WALK[Math.floor(t/150)%4]:(u.pose||"repos")]||H0.frames.repos);const real=f&&f.ok;if(real&&estVariante(u))f=variante(f,u.team);if(real&&u.face<0)f=flipped(f);
    const top=real?Y+28-f.bottom:Y+2;
    if(u===sel&&!fx){ctx.fillStyle=P.gold;const k=Math.sin(t/150)>0?1:0;ctx.fillRect(X+15,top-9-k,3,3);ctx.fillRect(X+16,top-6-k,1,2)}
    if(real){const fx0=Math.round(X+16-f.footX),fy0=Math.round(Y+28-f.bottom+hop),cut=Math.floor(f.bottom*.55),br=u.pose||u.walking?0:(bob>0?1:0);
     ctx.drawImage(f,0,cut,f.width,f.height-cut,fx0,fy0+cut,f.width,f.height-cut);ctx.drawImage(f,0,0,f.width,cut,fx0,fy0+br,f.width,cut);
     if(fl){ctx.globalAlpha=.6;ctx.globalCompositeOperation="lighter";ctx.drawImage(f,fx0,fy0);ctx.globalCompositeOperation="source-over";ctx.globalAlpha=tired?.62:1}}
-   else{if(fl)ctx.globalCompositeOperation="lighter";{const sp0=estVariante(u)?variante(H0.sprite):H0.sprite;ctx.drawImage(u.face<0?flipped(sp0):sp0,X+4,Y+(u.walking?2+hop:2+bob*(u.pose?0:1)))};ctx.globalCompositeOperation="source-over"}}
+   else{if(fl)ctx.globalCompositeOperation="lighter";{const sp0=estVariante(u)?variante(H0.sprite,u.team):H0.sprite;ctx.drawImage(u.face<0?flipped(sp0):sp0,X+4,Y+(u.walking?2+hop:2+bob*(u.pose?0:1)))};ctx.globalCompositeOperation="source-over"}}
   else{const dir=u.face||1;if(u===sel&&!fx){ctx.fillStyle=P.gold;const k=Math.sin(t/150)>0?1:0;ctx.fillRect(X+15,Y-6-k,3,3)}
-   const sp=soldierSprite(u.team,dir<0,fl),hurtT=u.pose==="touche"||(u.flash&&t-u.flash<420);
+   const sp=soldierSprite(u.team,dir<0,fl),hurtT=u.pose==="touche"||(u.flash&&t-u.flash<420);socle(X,Y,u.team,15,5.5);
    for(const[sx,sy,a]of[[-1,-3,.85],[9,1,1]]){let f=soldierFrame(u,t,sx);ctx.fillStyle="rgba(0,0,0,.28)";ctx.beginPath();ctx.ellipse(X+sx+10,Y+sy+29,7,2.2,0,0,7);ctx.fill();ctx.globalAlpha=(tired?.62:1)*a;
     if(f){if(hurtT)f=SOLD_AN[u.team][0][0];if(dir<0)f=flipped(f);const fx0=X+sx+6.5-f.footX,fy0=Y+sy+29-f.bottom;
      if(hurtT){ctx.save();ctx.translate(X+sx+6.5,Y+sy+29);ctx.rotate(-dir*.22);ctx.drawImage(f,-f.footX-dir*2,-f.bottom);if(fl){ctx.globalCompositeOperation="lighter";ctx.globalAlpha*=.6;ctx.drawImage(f,-f.footX-dir*2,-f.bottom)}ctx.restore()}
@@ -1109,14 +1121,14 @@ function frameBody(t){
  // dégâts sur un Foyer
  if(my&&sel&&sel.team===ME&&canUndo(sel)&&!mode&&!fx){const d=sel.undo;ctx.setLineDash([3,3]);ctx.strokeStyle="rgba(242,210,122,.9)";ctx.lineWidth=1.5;ctx.strokeRect(d.x*T+ox+3.5,d.y*T+oy+3.5,T-7,T-7);ctx.setLineDash([])}
  for(const u of live().filter(u=>u.team===ME&&u.order)){const X=u.order.x*T+ox,Y=u.order.y*T+oy;ctx.fillStyle=P.ink;ctx.fillRect(X+14,Y+6,2,20);ctx.fillStyle=P.af;const w=Math.round(Math.sin(t/200));ctx.fillRect(X+16,Y+6+w,9,6);ctx.fillStyle=P.gold;ctx.fillRect(X+16,Y+12+w,9,1);
-  if(u===sel&&!fx){const d=distMap(u.order.x,u.order.y);let x=u.x,y=u.y;ctx.fillStyle="rgba(47,174,126,.85)";for(let i=0;i<60&&d[y][x]>0;i++){let nx=x,ny=y;for(const[dx,dy]of D4){const X2=x+dx,Y2=y+dy;if(inB(X2,Y2)&&d[Y2][X2]<d[ny][nx])nx=X2,ny=Y2}if(nx===x&&ny===y)break;x=nx;y=ny;ctx.fillRect(x*T+ox+14,y*T+oy+14,4,4)}}}
+  if(u===sel&&!fx){const d=distMap(u.order.x,u.order.y);let x=u.x,y=u.y;ctx.fillStyle="rgba(61,142,224,.85)";for(let i=0;i<60&&d[y][x]>0;i++){let nx=x,ny=y;for(const[dx,dy]of D4){const X2=x+dx,Y2=y+dy;if(inB(X2,Y2)&&d[Y2][X2]<d[ny][nx])nx=X2,ny=Y2}if(nx===x&&ny===y)break;x=nx;y=ny;ctx.fillRect(x*T+ox+14,y*T+oy+14,4,4)}}}
  // escorte : anneau doré sous les soldats qui suivront
  if(my&&sel&&sel.k&&sel.team===ME&&escorte&&!sel.moved&&!sel.acted&&!mode&&!fx)for(const s of escortOf(sel)){ctx.strokeStyle="rgba(242,210,122,"+(.6+.3*Math.sin(t/200))+")";ctx.lineWidth=1.5;ctx.beginPath();ctx.ellipse(s.px*T+ox+16,s.py*T+oy+28,12,4.5,0,0,7);ctx.stroke()}
  if(drag&&drag.unit&&drag.moved&&hover&&!fx){ctx.globalAlpha=.55;ctx.fillStyle=P.af;ctx.beginPath();ctx.ellipse(hover[0]*T+ox+16,hover[1]*T+oy+28,12,4.5,0,0,7);ctx.fill();ctx.globalAlpha=1}
  // case survolée et chemin
  if(hover&&!fx&&(!drag||drag.unit)&&inB(hover[0],hover[1])){const[hx,hy]=hover,k=key(hx,hy),ok=my&&sel&&sel.reach&&mode!=="pow"&&sel.reach.dest.has(k);
   if(ok){const path=pathTo(sel,sel.reach,hx,hy);ctx.fillStyle="rgba(242,193,78,.9)";for(const[a,c]of path.slice(1))ctx.fillRect(a*T+ox+14,c*T+oy+14,4,4)}
-  const far=!ok&&my&&sel&&!mode&&farOk(sel,hx,hy)&&!foyerAt(hx,hy);if(far){const n=turnsTo(sel,hx,hy);lab(`${n} tour${n>1?"s":""}`,hx*T+ox+16,hy*T+oy-2,"#7fe0b8")}
+  const far=!ok&&my&&sel&&!mode&&farOk(sel,hx,hy)&&!foyerAt(hx,hy);if(far){const n=turnsTo(sel,hx,hy);lab(`${n} tour${n>1?"s":""}`,hx*T+ox+16,hy*T+oy-2,"#8cc4ff")}
   ctx.strokeStyle=ok?"rgba(242,193,78,.95)":far?"rgba(127,224,184,.9)":"rgba(244,236,216,.55)";ctx.lineWidth=2;ctx.strokeRect(hx*T+ox+1,hy*T+oy+1,T-2,T-2)}
  // brouillard
  if(fogOn)for(let y=y0;y<=y1;y++)for(let x=x0;x<=x1;x++){const v=vis[y][x];if(v===2)continue;ctx.fillStyle="rgba(14,10,26,"+(v===1?.48:.9)+")";ctx.fillRect(x*T+ox,y*T+oy,T,T)}
@@ -1128,11 +1140,12 @@ function frameBody(t){
  if(window.__devDraw)try{window.__devDraw(ctx,ox,oy,T,t)}catch(e){}
  ctx.setTransform(1,0,0,1,0,0);
  // flèches vers les autels hors de l'écran
- if(G.cur===ME&&!G.over){const r=cv.getBoundingClientRect(),k=r.width?cv.width/r.width:.5,mT=118*k,mB=(parseFloat(getComputedStyle($("partie")).getPropertyValue("--basH"))||150)*k+10,mL=(innerWidth<760?14:84)*k,mR=14*k;
+ if(G.cur===ME&&!G.over){const r=cv.getBoundingClientRect(),k=r.width?cv.width/r.width:.5,mT=118*k,mB=(parseFloat(getComputedStyle($("partie")).getPropertyValue("--basH"))||150)*k+10,mL=(innerWidth<760?14:84)*k,mR=(innerWidth<760?26:14)*k;
   for(const a of altars){if(a.team===ME)continue;const sx=(a.x*T+16-cam.x)*zoom,sy=(a.y*T+16-cam.y)*zoom;if(sx>=0&&sy>=0&&sx<=cv.width&&sy<=cv.height)continue;
    const cx=Math.max(mL,Math.min(cv.width-mR,sx)),cy=Math.max(mT,Math.min(cv.height-mB,sy)),ang=Math.atan2(sy-cy,sx-cx),bob=Math.sin(t/250)*2;
-   ctx.save();ctx.translate(Math.round(cx+Math.cos(ang)*bob),Math.round(cy+Math.sin(ang)*bob));ctx.fillStyle="rgba(13,9,7,.85)";ctx.fillRect(-11,-11,22,22);ctx.strokeStyle=a.team?"#d4553a":"#f2d27a";ctx.lineWidth=1;ctx.strokeRect(-10.5,-10.5,21,21);
-   if(fI)ctx.drawImage(fI,-8,-8);ctx.rotate(ang);ctx.fillStyle=a.team?"#d4553a":"#f2d27a";ctx.beginPath();ctx.moveTo(18,0);ctx.lineTo(12,-5);ctx.lineTo(12,5);ctx.fill();ctx.restore()}}
+   ctx.save();ctx.translate(Math.round(cx+Math.cos(ang)*bob),Math.round(cy+Math.sin(ang)*bob));const cA=a.team?"#d4553a":"#f2d27a";ctx.rotate(ang);ctx.fillStyle="rgba(13,9,7,.9)";ctx.beginPath();ctx.moveTo(25,0);ctx.lineTo(9,-9);ctx.lineTo(9,9);ctx.fill();ctx.fillStyle=cA;ctx.beginPath();ctx.moveTo(22,0);ctx.lineTo(11,-6);ctx.lineTo(11,6);ctx.fill();ctx.rotate(-ang);
+   ctx.fillStyle="rgba(13,9,7,.9)";ctx.beginPath();ctx.arc(0,0,12,0,7);ctx.fill();ctx.strokeStyle=cA;ctx.lineWidth=1.5;ctx.stroke();if(fI)ctx.drawImage(fI,-8,-9);
+   ctx.font="8px Tiny5,monospace";ctx.textAlign="center";ctx.fillStyle="rgba(13,9,7,.9)";ctx.fillRect(-15,13,30,10);ctx.fillStyle=cA;ctx.fillText("autel",0,21);ctx.restore()}}
  const vg=ctx.createRadialGradient(cv.width/2,cv.height/2,cv.height*.45,cv.width/2,cv.height/2,cv.width*.62);vg.addColorStop(0,"rgba(0,0,0,0)");vg.addColorStop(1,"rgba(10,8,24,.4)");ctx.fillStyle=vg;ctx.fillRect(0,0,cv.width,cv.height);
  // minicarte
  mctx.drawImage(base,0,0,W*T,H*T,0,0,W*M,H*M);if(fogOn)for(let y=0;y<H;y++)for(let x=0;x<W;x++)if(vis[y][x]<2){mctx.fillStyle="rgba(14,10,26,"+(vis[y][x]?.45:.85)+")";mctx.fillRect(x*M,y*M,M,M)}
@@ -1201,8 +1214,8 @@ window.addEventListener("fabula-synchro",()=>{try{DIFF=localStorage.getItem("fab
 const sonTxt=()=>{if(window.MUSIC)MUSIC.maj();const on=!window.SFX||SFX.on;$("mSon").textContent=on?"Son : activé":"Son : coupé"};sonTxt();
 $("mSon").addEventListener("click",()=>{if(window.SFX)SFX.toggle();sonTxt()});
 let DUOP=false,ONLP=null,ONLT="Rejoindre";function equipe(duo){DUOP=duo;ONLP=null;$("eqTaille").hidden=false;$("commencer").textContent="Au combat";DIFF=diffDef();diffMaj();TCH=TAILLES[REG.taille]?REG.taille:"petite";tailleMaj();$("eqDiff").hidden=duo;const q=s=>document.querySelector("#equipe "+s);
- q("h2").textContent=duo?"Joueur vert : choisis tes 5 Légendes":"Choisis tes 5 Légendes";
- q("p").textContent=duo?"Mode 2 joueurs sur le même appareil. Le joueur vert joue les Orishas. Un cauri décide qui commence. Les 3 premières Légendes choisies entrent en jeu, les 2 autres attendent au Foyer.":"Les 3 premières choisies entrent en jeu avec toi. Les 2 autres attendent au Foyer : tu les invoqueras avec des Offrandes.";
+ q("h2").textContent=duo?"Joueur bleu : choisis tes 5 Légendes":"Choisis tes 5 Légendes";
+ q("p").textContent=duo?"Mode 2 joueurs sur le même appareil. Le joueur bleu joue les Orishas. Un cauri décide qui commence. Les 3 premières Légendes choisies entrent en jeu, les 2 autres attendent au Foyer.":"Les 3 premières choisies entrent en jeu avec toi. Les 2 autres attendent au Foyer : tu les invoqueras avec des Offrandes.";
  q(".vs").textContent=duo?`En face, le joueur rouge : les Akan (Tano, Yaa Asantewaa, Sasabonsam, Anansi, Asase Yaa). Celui qui joue en second reçoit +${DUO_BONUS} Offrandes.`:"En face, l'ordinateur : Tano, Yaa Asantewaa, Sasabonsam, Anansi, Asase Yaa (Akan)";
  show("equipe");renderPicks()}
 const DUO_BONUS=3;

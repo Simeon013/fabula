@@ -128,6 +128,17 @@ Décisions de l'étape :
 - ❓ Ordre des sagas, nombre de missions, Légendes à ajouter en premier.
 - ❓ Le joueur rouge en mode 2 joueurs : toujours les Akan, ou choix libre du panthéon quand il y en aura plus.
 
+## Retours d'une partie entre amis (23 déc.)
+
+Plan choisi : 1) lisibilité, 2) équilibre (statistiques plus hautes, Sasabonsam ramené dans la moyenne, tournoi automatique), 3) Entraînement (leçons guidées, défis, partie libre), 4) mode 4 joueurs.
+
+**1. Lisibilité ✅**
+- Camps **bleu contre rouge** (au lieu de vert contre rouge, que les daltoniens confondent) : soldats, Foyers, barres de vie, textes « joueur bleu ».
+- **Socle rond** de la couleur du camp sous chaque Légende et chaque escouade, et **coins de case** de la même couleur.
+- Même Légende des deux côtés : la copie prend la couleur de son camp, ou du violet si l'original la porte déjà (Shango, déjà en rouge).
+- **Autel** dessiné sur sa propre case : cadre de la couleur du camp qui le tient (or s'il est libre), pierre et flamme de Ferveur posée dessus, étiquette reliée à la case par une pointe. Les repères vers les autels hors de l'écran sont des pastilles rondes avec une flèche et le mot « autel ».
+- **Dernier récit** : message dans le journal la première fois qu'il est possible, fenêtre d'explication avant de l'utiliser, bannière et étincelles sur chaque Légende rechargée. Expliqué aussi dans l'aide (carte Gagner).
+
 ## Étape 7 · Multijoueur en ligne 🔨
 
 Décidé le 8 décembre : partie en direct avec un temps par tour ; règles de sécurité Firebase (gratuit) contre la triche ; on peut jouer en invité, sans compte ; code ou lien à partager **et** adversaire au hasard.

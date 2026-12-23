@@ -11,11 +11,11 @@
 /* VOICE jeu : un écran de jeu complet, plein écran, sans défilement
    IDEA la veillée : la carte est le monde, l'interface est faite de tablettes de braise et de pages brûlées (identité Fabula, palette Braise)
    PICTURE la carte vivante occupe tout l'écran ; le HUD flotte par-dessus
-   COLOUR fond #1a1412, panneau #2a201b, contour #0d0907, braise #f08a3c, or pâle #f2d27a, crème #f6ebdc ; allié #2fae7e, ennemi #d4553a
+   COLOUR fond #1a1412, panneau #2a201b, contour #0d0907, braise #f08a3c, or pâle #f2d27a, crème #f6ebdc ; allié #3d8ee0, ennemi #d4553a
    TYPE Pixelify Sans partout
    LAYOUT ordinateur : ressources en haut, Légendes à gauche, mini-carte à droite, barre d'action en bas ; téléphone : même ordre, en bandes */
 @font-face{font-family:"Chiffres";src:url(polices/chiffres.woff2) format("woff2");unicode-range:U+0030-0039;font-display:swap}
-:root{--fond:#1a1412;--panneau:#2a201b;--contour:#0d0907;--reflet:#45362c;--braise:#f08a3c;--or:#f2d27a;--texte:#f6ebdc;--doux:#b8a48e;--allie:#2fae7e;--ennemi:#d4553a;--ferveur:#f2c14e;--pv:#e0473c;
+:root{--fond:#1a1412;--panneau:#2a201b;--contour:#0d0907;--reflet:#45362c;--braise:#f08a3c;--or:#f2d27a;--texte:#f6ebdc;--doux:#b8a48e;--allie:#3d8ee0;--ennemi:#d4553a;--ferveur:#f2c14e;--pv:#e0473c;
  --f:"Chiffres","Pixelify Sans",ui-monospace,Menlo,monospace;--fc:"Tiny5","Pixelify Sans",monospace;--fp:"Jersey 10","Pixelify Sans",monospace;color-scheme:dark}
 :root[data-theme="light"],:root[data-theme="dark"]{color-scheme:dark}
 @media (prefers-color-scheme: dark){:root:not([data-theme="light"]){--fond:#1a1412}}
@@ -65,7 +65,7 @@ canvas{image-rendering:pixelated}
 .pick{position:relative;display:grid;justify-items:center;gap:2px;padding:8px 6px;background:var(--contour);border:2px solid var(--reflet);color:var(--texte);cursor:pointer;font-family:var(--f)}
 .pick canvas{width:72px;height:72px}
 .pick b{font-size:1rem}.pick small{color:var(--doux);font-size:.78rem}
-.pick[aria-pressed="true"]{border-color:var(--allie);background:#10241c}
+.pick[aria-pressed="true"]{border-color:var(--allie);background:#102036}
 .pick .n{position:absolute;top:4px;left:6px;color:var(--or);font-weight:700;font-size:.85rem;background:rgba(13,9,7,.85);padding:0 4px;z-index:1}
 .pick:focus-visible{outline:3px solid var(--or)}
 .pick-info{min-height:3.2em;font-size:.92rem;color:var(--texte);background:var(--contour);padding:8px 10px}
@@ -126,7 +126,7 @@ canvas{image-rendering:pixelated}
 .fiche canvas.pp.ak{border-color:var(--ennemi)}
 .fi{display:grid;gap:1px;font-size:.85rem}
 .fi .nm{font-size:1.15rem;font-weight:700;color:var(--or);display:flex;gap:8px;align-items:baseline;flex-wrap:wrap}
-.fi .tg{font-size:.7rem;font-weight:600;padding:0 5px;background:#10241c;color:#7fe0b8}.fi .tg.ak{background:#3b1714;color:#ff9b80}
+.fi .tg{font-size:.7rem;font-weight:600;padding:0 5px;background:#102036;color:#8cc4ff}.fi .tg.ak{background:#3b1714;color:#ff9b80}
 .fi .st{display:flex;gap:10px;flex-wrap:wrap;align-items:center;font-weight:700}
 .fi .st span{display:inline-flex;gap:3px;align-items:center}
 .fi .st canvas{width:18px;height:18px}
@@ -269,7 +269,7 @@ canvas{image-rendering:pixelated}
 .v-bas{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
 .v-dots{display:flex;gap:6px}.v-dots i{width:10px;height:10px;background:var(--reflet)}.v-dots i.on{background:var(--braise)}
 .v-btns{display:flex;gap:8px}
-#conseil .mis{display:block;color:#7fe0b8}#conseil .mis b{color:var(--allie)}#conseil .mis i{font-style:normal;color:var(--texte)}
+#conseil .mis{display:block;color:#8cc4ff}#conseil .mis b{color:var(--allie)}#conseil .mis i{font-style:normal;color:var(--texte)}
 .big-st{font-size:2rem;color:var(--ferveur);flex-basis:100%;text-align:center}
 @media (max-width:600px){.v-scene{grid-template-columns:1fr;justify-items:center;text-align:center}.mis-c{grid-template-columns:auto auto 1fr;}.mis-c .ms{grid-column:3}.mis-c .mp{width:44px;height:44px}}
 @media (max-height:540px) and (orientation:landscape){.v-portrait canvas{width:110px}.v-bulle{min-height:0}.v-box{gap:8px}}
@@ -293,7 +293,7 @@ img.griot{width:clamp(110px,22vw,190px);height:auto;aspect-ratio:1;image-renderi
 #relais[hidden]{display:none}
 #relais.t-af{background:radial-gradient(circle at 50% 40%,#1d4a3a,#0c1a14 70%)}#relais.t-ak{background:radial-gradient(circle at 50% 40%,#5a2219,#1a0b08 70%)}
 #relais .rel-box{max-width:420px;width:100%;text-align:center;padding:22px 20px}
-#relais h2{margin:0;font-size:clamp(1.6rem,6vw,2.2rem)}#relais.t-af h2{color:#7fe0b8}#relais.t-ak h2{color:#ff9b80}
+#relais h2{margin:0;font-size:clamp(1.6rem,6vw,2.2rem)}#relais.t-af h2{color:#8cc4ff}#relais.t-ak h2{color:#ff9b80}
 #relais .rel-p{margin:2px 0 14px;opacity:.8}#relais p{line-height:1.5}#relais .btn2{margin-top:10px;min-width:0;width:100%}
 #titreFx{position:absolute;inset:0;width:100%;height:100%;display:block}
 #titre.anim{background:#0d0907}#titre.anim::before{display:none}
@@ -521,8 +521,8 @@ body #enl p,body #enl label.l,body #enl input{font-family:var(--fp);font-weight:
 
  <div id="aide" class="voile" hidden><div class="panel2 vbox aide-box"><h2>Comment jouer</h2>
   <div class="cartes" id="aCartes" tabindex="0" aria-label="Règles, à faire défiler">
-   <div class="carte" role="group" aria-roledescription="carte" aria-label="1 sur 6 : Gagner"><img src="img/aide/gagner.webp" alt="" width="400" height="224" loading="lazy"><span class="h"><canvas data-ic="Ferveur"></canvas>Gagner</span><p>Atteins <b>40 Ferveur</b> (50 sur carte moyenne, 60 sur grande), ou fais tomber la <b>solidité</b> du Foyer adverse à 0. Au dernier tour, le plus de Ferveur l'emporte.</p></div>
-   <div class="carte" role="group" aria-roledescription="carte" aria-label="2 sur 6 : Les autels"><img src="img/aide/autels.webp" alt="" width="400" height="224" loading="lazy"><span class="h"><canvas data-ic="Autel"></canvas>Les autels</span><p>Finis ton tour sur un <b>autel ✦</b> : il est à toi et donne <b>+1 Ferveur</b> à chaque tour (+2 pour le grand autel). Vaincre une Légende donne +2.</p></div>
+   <div class="carte" role="group" aria-roledescription="carte" aria-label="1 sur 6 : Gagner"><img src="img/aide/gagner.webp" alt="" width="400" height="224" loading="lazy"><span class="h"><canvas data-ic="Ferveur"></canvas>Gagner</span><p>Atteins <b>40 Ferveur</b> (50 sur carte moyenne, 60 sur grande), ou fais tomber la <b>solidité</b> du Foyer adverse à 0. Au dernier tour, le plus de Ferveur l'emporte. 6 Ferveur de retard ? Le <b>Dernier récit</b> (1 fois) recharge tes pouvoirs.</p></div>
+   <div class="carte" role="group" aria-roledescription="carte" aria-label="2 sur 6 : Les autels"><img src="img/aide/autels.webp" alt="" width="400" height="224" loading="lazy"><span class="h"><canvas data-ic="Autel"></canvas>Les autels</span><p>L'autel est la <b>case encadrée</b> avec la pierre et la flamme. Finis ton tour dessus : le cadre prend ta couleur et il donne <b>+1 Ferveur</b> à chaque tour (+2 pour le grand autel). Vaincre une Légende donne +2.</p></div>
    <div class="carte" role="group" aria-roledescription="carte" aria-label="3 sur 6 : Se déplacer"><img src="img/aide/bouger.webp" alt="" width="400" height="224" loading="lazy"><span class="h"><canvas data-ic="Chemin"></canvas>Se déplacer</span><p>Glisse une unité, ou touche-la puis une case claire. Les soldats collés à une Légende la suivent. Tu peux la replacer tant qu'elle n'a pas agi.</p></div>
    <div class="carte" role="group" aria-roledescription="carte" aria-label="4 sur 6 : Combattre"><img src="img/aide/pouvoirs.webp" alt="" width="400" height="224" loading="lazy"><span class="h"><canvas data-ic="Mythe éveillé"></canvas>Combattre</span><p>Touche un ennemi en <b>rouge</b> pour l'attaquer. Chaque Légende a un <b>pouvoir</b> : touche Pouvoir, puis une case dorée. Il se recharge ensuite.</p></div>
    <div class="carte" role="group" aria-roledescription="carte" aria-label="5 sur 6 : Le Foyer"><img src="img/aide/foyer.webp" alt="" width="400" height="224" loading="lazy"><span class="h"><canvas data-ic="Foyer"></canvas>Le Foyer</span><p>Il donne des <b>Offrandes</b> à chaque tour. Touche-le pour invoquer une Légende ou recruter un soldat. Protège-le : s'il tombe à 0, tu perds.</p></div>
@@ -534,14 +534,14 @@ body #enl p,body #enl label.l,body #enl input{font-family:var(--fp);font-weight:
  <div id="fin" class="voile" hidden><div class="panel2 vbox fin-box" id="finBox"><h2 id="finT">Victoire</h2><p id="finP"></p><div id="finMvp" class="mvp" hidden></div><div id="finBar" class="fbar"></div><div class="stats" id="finS"></div>
   <div style="display:flex;gap:8px;flex-wrap:wrap;justify-content:center"><button type="button" class="btn2 t-a" id="finCamp" hidden>Campagne</button><button type="button" class="btn2 t-k" id="rejouer">Rejouer</button><button type="button" class="btn2 t-k" id="finTitre">Écran titre</button></div></div></div>
 </div>
-<script src="v2.js?v=202612080312"></script>
-<script src="music.js?v=202612080312"></script>
-<script src="sfx.js?v=202612080312"></script>
+<script src="v2.js?v=202612230306"></script>
+<script src="music.js?v=202612230306"></script>
+<script src="sfx.js?v=202612230306"></script>
 <div id="reglages" class="voile" hidden><div class="panel2 vbox regbox" role="dialog" aria-labelledby="regT"><h2 id="regT">Paramètres</h2><div id="regCorps"></div><button type="button" class="btn2 t-a" id="regFermer">Fermer</button></div></div>
 <div id="demande" class="voile" hidden><div class="panel2 vbox dembox" role="alertdialog"><p id="demT"></p><div class="dem-b"><button type="button" class="btn2 t-k" id="demNon">Annuler</button><button type="button" class="btn2 t-a" id="demOui">Oui</button></div></div></div>
-<script src="titre.js?v=202612080312"></script>
-<script src="jeu.js?v=202612080312"></script>
-<script src="enligne.js?v=202612080312"></script>
-<script type="module" src="compte.js?v=202612080312"></script>
+<script src="titre.js?v=202612230306"></script>
+<script src="jeu.js?v=202612230306"></script>
+<script src="enligne.js?v=202612230306"></script>
+<script type="module" src="compte.js?v=202612230306"></script>
 </body>
 </html>
