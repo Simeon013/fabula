@@ -6,6 +6,7 @@
 <title>Fabula</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="icon" href="favicon-32.png">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Pixelify+Sans:wght@400;500;600;700&family=Tiny5&family=Jersey+10&display=swap">
 <style>
 /* VOICE jeu : un écran de jeu complet, plein écran, sans défilement
@@ -61,7 +62,7 @@ canvas{image-rendering:pixelated}
 .eq-box{width:min(980px,100%);max-height:100%;overflow:auto;display:grid;gap:12px}
 .eq-box h2{margin:0;font-size:clamp(1.2rem,3vw,1.7rem);color:var(--or)}
 .eq-box p{margin:0;color:var(--doux);font-size:.95rem}
-.picks{display:grid;grid-template-columns:repeat(auto-fill,minmax(118px,1fr));gap:10px}
+.picks{display:grid;grid-template-columns:repeat(auto-fit,minmax(80px,1fr));gap:8px}
 .pick{position:relative;display:grid;justify-items:center;gap:2px;padding:8px 6px;background:var(--contour);border:2px solid var(--reflet);color:var(--texte);cursor:pointer;font-family:var(--f)}
 .pick canvas{width:72px;height:72px}
 .pick b{font-size:1rem}.pick small{color:var(--doux);font-size:.78rem}
@@ -327,6 +328,16 @@ button.mcarte:hover,button.mcarte:focus-visible{filter:brightness(1.12);box-shad
 @media (max-width:400px){.titre-box .ac-bas .btn2{font-size:.8rem;gap:3px;padding-left:0;padding-right:0}.ac-bas canvas{width:20px;height:20px}}
 @media (max-height:350px) and (orientation:landscape){.mcarte.app small{display:none}}
 @media (max-height:700px) and (orientation:portrait){.titre-box:has(#gJouer:not([hidden])){position:static}#gJouer,.ac-bas{position:relative}.titre-box:has(#gJouer:not([hidden])) #bReprendre:not([hidden]){position:absolute;top:10px;left:16px;min-height:44px;max-width:calc(100% - 180px);flex-direction:column;gap:0;font-size:1rem;padding-left:10px;padding-right:10px}#titre:has(#gJouer:not([hidden])) #logo{visibility:hidden;height:22px}.mcarte{height:86px}#gJouer:not([hidden]){gap:8px}.mj{gap:8px}}
+/* mise en page commune des pages de menu */
+#titre:has(#gJouer:not([hidden]))::before{background:linear-gradient(180deg,rgba(13,9,7,.5),rgba(13,9,7,.75))}
+.mis-c .mt small,.saga-c .st2 small,.saga-c .st2 i,.saga-c .sf,#camIntro,.eq-row .vs,.eq-box>.vs,.cx-grille small,.chap-n{font-family:var(--fp);font-weight:400;font-size:17px;line-height:1.2}
+.saga-c .st2 small{color:var(--braise)}.pick .st{color:var(--texte);opacity:.8}@media (min-width:700px){.cx-grille{grid-template-columns:repeat(auto-fill,minmax(96px,1fr))}}
+.cam-head{align-items:center}@media (min-width:600px){.cam-head{flex-wrap:nowrap}.cam-head>div{flex:1;min-width:0}.cam-head>.btn2,.cam-head>.ban2{flex:none}}
+.mis-c.lock{grid-template-columns:auto auto 1fr auto}.mis-c.lock .ms{grid-column:4}
+.seg button{min-height:40px}.reg-cr{margin:12px 0 0;font-family:var(--fp);font-size:16px;color:var(--doux)}
+@media (max-width:520px){.eq-bas .eq-diff{font-size:.85rem}.pick{padding:6px 3px}.pick small{font-size:14px;line-height:1.1;text-align:center}.pick .n{font-size:13px}}
+@media (max-height:540px) and (orientation:landscape){#camBan{display:none}.pick canvas{width:56px!important;height:56px!important}.pick{padding:5px 3px}.pick small{line-height:1.1;text-align:center}.cam-box,.eq-box{gap:8px}}
+@media (max-width:400px){.eq-bas .eq-diff{font-size:.75rem}.q-j{gap:6px;padding:8px 6px}.q-j>b{font-size:.85rem}.q-j .seg button{padding:6px 7px;font-size:16px}}
 #logo{animation:flotte 6s ease-in-out infinite}@keyframes flotte{50%{transform:translateY(-5px)}}
 body.reduit #logo{animation:none}
 .cpt-ico{position:absolute;top:max(12px,env(safe-area-inset-top));right:max(12px,env(safe-area-inset-right));min-width:0!important;height:44px;padding:0 14px 0 12px!important;display:flex;align-items:center;gap:8px;font-size:15px;z-index:2}
@@ -346,7 +357,7 @@ body.reduit #logo{animation:none}
 
 .codex-box{width:min(820px,100%)}
 .cx-liste h3{margin:6px 0 4px;font-size:1rem;color:#f2d27a}
-.cx-grille{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:8px}
+.cx-grille{display:grid;grid-template-columns:repeat(auto-fill,minmax(80px,1fr));gap:8px}
 .cx-grille button{display:grid;justify-items:center;gap:4px;padding:6px 4px;background:#2a201b;border:2px solid #0d0907;color:inherit;font:inherit;cursor:pointer}
 .cx-grille button:hover,.cx-grille button:focus-visible{border-color:#f08a3c}
 .cx-grille b{font-size:.85rem}
@@ -493,15 +504,28 @@ body #enl p,body #enl label.l,body #enl input{font-family:var(--fp);font-weight:
 @media (max-width:760px){.sc .pn{display:none}#scores{top:calc(max(8px,env(safe-area-inset-top)) + 82px);gap:4px}#partie:has(#scores:not([hidden])) #conseil{margin-top:22px}}
 @media (max-height:540px) and (orientation:landscape){#scores{top:calc(max(6px,env(safe-area-inset-top)) + 40px)}.sc{min-height:24px;padding:0 7px;font-size:.85rem}#partie:has(#scores:not([hidden])) #conseil{margin-top:28px}}
 </style>
+<style id="textures">
+:root{--t2-a:url(data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAMCAYAAABr5z2BAAAAoUlEQVR4AcyPMQqDQBBFf2xCipAr5CSpc5DkBjlQ2lwgWFjpCeysvIGFWoiNylsYWRDWLV14zOzM/x8mkfeul/Mcg2fRGoCx+70UA1oLcQEMMNpwr6LFg84F0LRVKejvN4VAA3hgDeADU5orBBqfTYC/jOkPFJBmtSB5PhQCDdh5mxP+n69CmNGqC+iH8fQuGpvtVrR4ELoAGgYsYkCLBxYAAAD//whm3bMAAAAGSURBVAMA036PMTEpvP0AAAAASUVORK5CYII=);--t2-a-h:url(data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAMCAYAAABr5z2BAAAAnElEQVR4AcyPMQrCQBRERxuxCJ5A8KYexxuIjYW2VnaW2tnGLcRG5X0cEwhsNl0Cj7+ZnRn2T9X6qvnsU0Iron8Bwcd9rxLwuiQKEAha7Jt4yeCLAg46bATptlUOPEGE1Kzw+1d1rbPY59m8wMrAOaKC+nIWpNVCOfCAN+2s8N4dlcNBzyhIz9dkuT5Z6514yWCMAg4IXJSAlwx8AQAA//+Ys0D1AAAABklEQVQDAKXDmzGcVfmrAAAAAElFTkSuQmCC);--t2-a-p:url(data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAMCAYAAABr5z2BAAAAlklEQVR4AcyQsQmEQBBF50yOCy4yNrEPjQzEKuzEBuzARoxNLcdATFTewCyisC5GLjxmmPn/L7uRHM7/991COFjEBWDsslhCQGshGsAAow3vKlo86DSA5ikuoCxSgaqtxQcasAtdgA3WfhAfprN6CbBFaH1hQFTm4uP8NH3CNC+fpBl15/tAdojQ4qHXABoGLEJAiwd2AAAA//8Fv3WUAAAABklEQVQDABg/bzG/Q8HhAAAAAElFTkSuQmCC);--t2-o:url(data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAMCAYAAABr5z2BAAAAnklEQVR4AcyPMQqDQBBFf0IgpEifXC8hh8kB0qbwCBZ2loLXsNJaC1EE5S2MLAjrli48Znbm/w9zlvfut+scg2fRGoCxbXLFgNZCXAADjDbcq2jxoHMBNF2VCfrxoRBoAA+sAXxgqv8KgcZnE+AvY/oDBWRJIbg8XwqBBuy8zQnp960QZrTqArp+OH1+pc12K1o8CF0ADQMWMaDFAwsAAAD//wIYv3gAAAAGSURBVAMAmeyXMbkM8GMAAAAASUVORK5CYII=);--t2-o-h:url(data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAMCAYAAABr5z2BAAAAjklEQVR4AcyQMQqAMBAETwvFwl7wIb7SL/gMOx9jpbUWogjKBFaEQExpYNhwt7uQpPY6ZZFfMbwi9hQQXObBYsCrElfAgKCGX4qXDD5XwEVsR2Uh5JN6BUU2WwgFpV6BFrH6o4J17A1CH8gOD+iJ3hPOqbMQCkpdwbrtSd20mn0qXjIYXQEXBixiwEsGbgAAAP//KTP/eQAAAAZJREFUAwBcsIsxe05k3gAAAABJRU5ErkJggg==);--t2-o-p:url(data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAMCAYAAABr5z2BAAAAmElEQVR4AcyQwQmDQBBFJyEQckgBIYUo2IEHS/Dg1QKswgpE27MADyIIyhuYRRTWxZMLjxlm/v/L7lM25/t5LyFsLOICMDZlLCGgtRANYIDRhmcVLR50GkBzFReQ5olAVrXiAw3YhS7ABnPfiQ/TWT0E2CK03jDg9SvEx/5p+oRhnB7/qNad7wPZIUKLh14DaBiwCAEtHlgBAAD//3JwqHoAAAAGSURBVAMA0IhvMcyr750AAAAASUVORK5CYII=);--t2-k:url(data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAMCAYAAABr5z2BAAAAm0lEQVR4AcyPMQqDQBREJ2mCRQ6RHCC5RSCXSJcyx8kFcoy0Npb2CrZaW4iV8ha+fBDWLV14/L+zMwN7lDvn7DSl4CJaCgh+nnelgNdKQgECQRO3Jl4y+EIBS1m3gts1Uww8QAaWAi7w+zeKgcezKvCPKfuOCvKqE7weF8XAA/a91Rfe30IxLGgzFPTDeDAhdVomFBAygX0L750BAAD//7rYUAMAAAAGSURBVAMAqwpjMT6RSOIAAAAASUVORK5CYII=);--t2-k-h:url(data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAMCAYAAABr5z2BAAAAn0lEQVR4AcyPMQqDQBBFf9IEi1wiB8idcoW0lrlJulwhYOUFxFbRVlstxEp5CyMLwrqlC4+Znfn/w1zlvXtyW2LwLNoCMA5dphjQWogLYIDRhkcVLR50LoAmfb0Fv0+qEGgAD2wBfKBsJoVA47ML8Jcx/YkCiroTPB+JQqABO293wvffKoQZrbqAcZovedXb7LCixYPQBdAwYBEDWjywAgAA//99yE2HAAAABklEQVQDANqEnzG+sBcgAAAAAElFTkSuQmCC);--t2-k-p:url(data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAMCAYAAABr5z2BAAAAj0lEQVR4AcxQLQqGQBCd7ytiMJsN3sFi9RhewCPZPIbVYxjMZoOYlDcwy0NhWJsLj33M+1lm/0InS5MzBhSRUIAgCx5nrxbwwAuyZhktYOEtDwV1mQvQd5V4gAewh0KBDYZxEQ/ms/tRYELs/cGCtinEw301XWHbj980r6p5HwgNJniRAdcCEAwgxABeZIALAAD//534HncAAAAGSURBVAMAtUhvMVH8fuwAAAAASUVORK5CYII=);--p2:url(data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABgAAAAYCAYAAADgdz34AAABCUlEQVR4AeyVv44BURTGz06z2U0ks9nNbiHKLZVChFdQeQOPoNMIpUSrUak9iejoRCIhGgVCISr8DmcyhWQKV6IYyef7MzffcQ8JT26v3ah2Sny8OwFdt1rRAdtW4ZTMti17mOmikyKPT52qDyX194MPGGNZWJMBMnBPk9FJt96Ag8nfL1kOqgLjc+l/1TCeHA0DMvMwnhwN40EwYLnaSK7UE3jRyCijQdhX/LU+6xa/lXkOzPfLvuaUg2AAxpDvzEwqh31z8qaZsZrLm/nw2Ut8/ZIRz8LdG7gcFg+I3Ga8onhFkRuIPBD/il5oRX7iU1zCrubtD0f9BxlP5+ISDKDbMwG7BOX0nQEAAP//gxzOJQAAAAZJREFUAwC6zahhAbGnrAAAAABJRU5ErkJggg==);--ban2:url(data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAOCAYAAABO3B6yAAABC0lEQVR4AcTSMU4DMRBGYbMNoqCi5hiUHIKKE9BxB8Q5uAgFHSUVHRVNagpEgaiAz9JYzspZKZlIifTi8dj75ley0+nJ8W9Z+DjPsKAuvNPD5VktbEaXnWcYOc0C7+SCAprQC65vr0qG8Fi5YRb0agAFNOGSPT7fXksGDnBywz5YCxDN1f1F/Vtin10N5xx5hgFc3PSAs21ZcrUAN88fzXt+91JryWuR+ApHOKn6WS2Ag0PQAvQvR/xkX98/R9lQ4Vj9v1fh6me1AHEYa/+TRW/Xdck1DOCBSP749F4yCM3FqZ6zFsDLAQ/ML2b3nNzoXTWAJlxCf2GfNTfMAvek0ITGHOcZ5j57s8D7BwAA//+wKmGgAAAABklEQVQDAJqtEiTxyDCfAAAAAElFTkSuQmCC)}
+#logo{background:url(data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAADIAAAASCAYAAAAZk42HAAABvUlEQVR4AeyTO04DQRBE2ySIAFKQLLgFIiEjAI5AyhU4AOIAXIGUG/AJyCCwSLkAIEuQgGRLfBKM33pq1TszK62dYCwjPU91VfeOm4UFm5Gf+SLT9iIrb2R5aXHwl8S/nLrvEvdRVxbB6H18WQ4yiDM8iH1qfEADGtAQa2rBEmj6PHjK0CJZxHp3lmU40Xu5SbLCG2a5mSSjD3RHrKkdxbx6w1l4rkcyWaT/eGGwsrZjHgbwQT4ammb0ATMQ69vDjQGeoAdy96lHZ7KIgm7nyIS8JqefaW+dNhmZqCdeOl3k/cEsRlcFv3u1a1D2kYes9KjxAQ1oQEOsqT30DOEuKJ/te4JOFwlBe+/aRLAaHX6muLzR1Khp//zV+EeGkdP8M1nkp/NmwCMuD1ZNUOODviwafPZ8smmAD+NmzIKfy91H7kkW8SF6++ypBehxWT++L0Z0FkX4yHkhmuhIFuECyD0NH5ShgZozBp83ypnLcr76fIYGn1F7Kov0P79bQl9AzfI5yQANaPCaGpjHF3ieOl895F6r5rmeyiI+4M8JvCeND7kaP0Z9nHVZ7Kv2M2jwGTXULkL4n5gvMm1v6xcAAP//UJOoigAAAAZJREFUAwBtox1DtKnbvwAAAABJRU5ErkJggg==) center/100% 100% no-repeat;image-rendering:pixelated}
+canvas[data-ic="Masque"]{background:url(data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAYAAAAf8/9hAAAA9UlEQVR4AaSRMQrCQBBFRxtJYWuvB7AW7EU8RLpUlh5FrOxyCBWxE0FLPUCsLK0sgoUob2GW2bggauCxs////SGbuvz5RAuaSeMZI/auoEAPzcc9iaG+LfIFmJfDRGCU9iUGHpDVEleAgKHip5UsZ8i5AoZFvpNv4Az4Aja/EBScilIsWmg1ZtVZg4JuJ5Hp8uhgJgDMMR0vKEDQ38ecr88CzFZnr7iCW3mvZbO9DFsPh5rVVX2ynMF3BQyw2hQCzDHwwHq+gMZsexXQQDpoC+geD8iq5gsQrMFtW/DBZtgHBQgE+Ea9dV3R8MhY3gowCcbAq/ICAAD///KxXBcAAAAGSURBVAMA0+XGIfxjD8QAAAAASUVORK5CYII=) center/100% 100% no-repeat;image-rendering:pixelated}
+canvas[data-ic="Conte"]{background:url(data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAYAAAAf8/9hAAAA3UlEQVR4AaSOMQ4BYRSEH40o1CpqiUIUOhdwD60jKDQu4BROQKF0gS0kWylspUQhKjKbfC9/Ni+SZZPJvJ2ZN+9vWs2v0269Bda+FigoENZ8386tWE1Ms/SyQD8RFrORCXhauOWZyNGUeb2cLAKp1Es17ZYvQPyFvaDIj5aiWoZX1b2gN5haimoQb384m4DvBVyACcDo4+XaBHQv4AJMAEaH0b2ACzABGB1G9wKaYQIwOozuBQh1+f+Cx/PV6PaHFoHXRJ407ZYv0BBhs8tMiDxpOlAWaIigkBB5aB8AAAD//7pWXNgAAAAGSURBVAMAOz2vIdgN0nUAAAAASUVORK5CYII=) center/100% 100% no-repeat;image-rendering:pixelated}
+canvas[data-ic="Réglages"]{background:url(data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAYAAAAf8/9hAAABBElEQVR4AZzPsU0DQRCF4eES5IAmKABSCiChECJEREJID4iIjCKgAiQIoQAyKnBgObL1rTyrOevOgZF+Zu7NmzfrIQ78nS1ONzhgidkAi/c3lwH9XMgogBFzZjPUeQ8wcA3Zp7Fq2eesB6Sg/n8/xMX5okOzqO7TA5ar9cnzx088Pl3H+9vnyCcsBR7e/G4BngxX6vLty1cgzSoPL3wPGiIIiUWXoE9d5YXd9gLisQwu+F0Q8vu3UuL17ipcgGtN3P3jhd32Ag2IPEJgEbSEhxe0FqCZukTfRyBv6j0gBdUVtTKlmfcAT2JC9gyoWvZ09AAfFqGfwgx1NgqoA0bXoK+z2m8BAAD//0lLND0AAAAGSURBVAMAxhajWWpyAwwAAAAASUVORK5CYII=) center/100% 100% no-repeat;image-rendering:pixelated}
+canvas[data-ic="Ferveur"]{background:url(data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAYAAAAf8/9hAAABCklEQVR4AYyQoQ7CMBiESw1BLDwCSBwKjecN8KCQPAGPg0UQBA6FxKEIhCARMEFQI1/Tv/nXdQtLbr3ef3fdao1/sk67KDaLgtVLlYVZ7AkF4n6vZwYje1YgnBlcwxVguq9GWnclBABzPcQrmoUgdAdD7WnkeMmQdV8Quzn1Hw2PpQmikfe75nFcBgmOFgRPyFa+oGQcT40BPlCaec3u9hdHX+eTW+WV9SZCjeaI4iVr54engcggu76gSTDTYbI2/3xbkLgkv21DCTwVJuvuAFJX0hTmBFcAqSupO5kMCAVsUiXxP+PBKygVIGLQv4PG/aAxY69RKWCIkQBBAEdjFiNZgIkAQQBHS+EHAAD//x14dqkAAAAGSURBVAMAxZXeWQElDoAAAAAASUVORK5CYII=) center/100% 100% no-repeat;image-rendering:pixelated}
+canvas[data-ic="Autel"]{background:url(data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAYAAAAf8/9hAAABFElEQVR4AZyRO2sCQRSFT9IEi5AiTZo0IUWqPIpAioT8jvSx8jeEkCZF6qQIFtZWopWInY2g4KMSERsbG8FHIVYr38AM4+ouqwOHO/fec7/dvXusiHOaOgmmP89BUMqYSI7C9kiAbzy7udM8/67R16PCkJ0ATNmXczFoQfnfgi4/G1osV0e2RtwJoJFUsYBZryO9vsnECGIsIGJmo7wB4NsRjnRtonJ1yNVEchLb544cgEaz8i9fDx/f6ncHIvp1vAwjByBpFXNKIrxWDsDvSf/V1R0uY4UH7xbAFmxsD8byZevh6N4g3EiaO4C/GIbvry/kS97xvQZAIZt5Erq9SilOeBAzMA2Ay6EyALbKdvcRMzx0DQAA///Cnw4JAAAABklEQVQDAOa9qHHJLG+CAAAAAElFTkSuQmCC) center/100% 100% no-repeat;image-rendering:pixelated}
+canvas[data-ic="Chemin"]{background:url(data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAYAAAAf8/9hAAAA5UlEQVR4AayRsQ3CMBREPzSIImzAHmzCAlBR0tEwBRUswCYgKqgoaRggoUBUoGflLEfEdoognf757Lsj+kOrf8V49K1uGwd4LWeHD+Bl8SgNwLvCBdBYHRfeA0fzQoK4gMR99qqfgNf7M5jMD1berw5wtLCeTwKhBu/0DzA+z2sDcIyCD6Bxur0YgOuBJtsBOmv6AASMAC7QyFZ0hqPp3AiQyAwfcY6hNQDzfjUzZswo/S8AE5+x3J2MCdhKbEONAMxqxqiW1PQBmDGpOTShsx0AD+9cAOZcM0YQmuEugIu2Zh7k8AMAAP//0Big+gAAAAZJREFUAwDDv4Y9KSngdwAAAABJRU5ErkJggg==) center/100% 100% no-repeat;image-rendering:pixelated}
+canvas[data-ic="Mythe éveillé"]{background:url(data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAYAAAAf8/9hAAAA50lEQVR4AbSPMQrCQBBFRxuxiLUg4inEzsZGvI4HEA/gdcTGxk48hYhgbQqxUXlDfljIZhUkgZ/Z/X/mZdK2P58kIOt23t/4tQCGL+uxUVOQWkBqKMyigNhXYx6gCoBGVvdwPqX4b+CRuRG8KoD88WwNVye7HpeWjRZ2v+39jEcWzPqxBECXSBimIp2Vq5I5AIMVJb5OGAoPqYfKnANYjRWlwWRj+XlbznPGQ+qhMucAOrkgztBp7vVnDuKMR0aPxL0EcEGEonOXYh5ZBYAJhIpeuwPFQs+N4hUFFNlPpVkAa9f9u9b7AAAA///6N0QlAAAABklEQVQDAIO4gD3hKAlJAAAAAElFTkSuQmCC) center/100% 100% no-repeat;image-rendering:pixelated}
+canvas[data-ic="Foyer"]{background:url(data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAYAAAAf8/9hAAAA7UlEQVR4AayRPQrCQBSEn0EQCysLsfEC1pY2/oCVlScQPIemsRA8gWDnHQSt9BiCjYVYWFmIIGi+hReSuDErGDJ5yTDz7Sbx5IejVCy85rPpi6k1ZwCliT+WydiX2/2RcwJQ0iAlytvNWqJ+6g4InfxGLAyk0+1l70DLrG6D4Ks+dhAtaygJUZ8ZA9jKhFAaJAR8KwNANogBuJQBoCTEo7xolmW9PTqLPD2AHr9mtL8K6q92kiVyiJ4BcNEH7lWDdktUeM/zkmEUzZtvYNyMS746tCacAdZ2YP4PwHtVanVR7Q8XUanHJBcsHJ5vAAAA//8Jp5huAAAABklEQVQDAM4Skx0GODBFAAAAAElFTkSuQmCC) center/100% 100% no-repeat;image-rendering:pixelated}
+canvas[data-ic="Chemin"]{background:url(data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAYAAAAf8/9hAAAA5UlEQVR4AayRsQ3CMBREPzSIImzAHmzCAlBR0tEwBRUswCYgKqgoaRggoUBUoGflLEfEdoognf757Lsj+kOrf8V49K1uGwd4LWeHD+Bl8SgNwLvCBdBYHRfeA0fzQoK4gMR99qqfgNf7M5jMD1berw5wtLCeTwKhBu/0DzA+z2sDcIyCD6Bxur0YgOuBJtsBOmv6AASMAC7QyFZ0hqPp3AiQyAwfcY6hNQDzfjUzZswo/S8AE5+x3J2MCdhKbEONAMxqxqiW1PQBmDGpOTShsx0AD+9cAOZcM0YQmuEugIu2Zh7k8AMAAP//0Big+gAAAAZJREFUAwDDv4Y9KSngdwAAAABJRU5ErkJggg==) center/100% 100% no-repeat;image-rendering:pixelated}
+</style>
 </head>
 <body>
 <div id="app">
  <section id="titre" class="ecran">
   <div class="titre-box">
-   <canvas id="logo" aria-label="Fabula"></canvas>
+   <canvas id="logo" width="50" height="18" aria-label="Fabula"></canvas>
    <p class="sous">Mythes et Légendes</p>
    <button type="button" class="btn2 t-a" id="bReprendre" hidden>Reprendre<small></small></button>
-   <div class="grp" id="gMain">
+   <div class="grp" id="gMain" hidden>
     <button type="button" class="btn2 t-a big" id="bMenuJouer">Jouer</button>
    </div>
    <div class="grp" id="gJouer" hidden>
@@ -511,11 +535,13 @@ body #enl p,body #enl label.l,body #enl input{font-family:var(--fp);font-weight:
      <button type="button" class="mcarte" id="bEcole" style="--img:url(img/menu/ecole.webp)"><b>Entraînement</b><small>Leçons et défis</small></button>
     </section>
     <section class="mj" aria-labelledby="mjPlus"><h2 id="mjPlus">À plusieurs</h2>
-     <button type="button" class="mcarte large" id="bEnLigne" style="--img:url(img/menu/enligne.webp)" hidden><b>En ligne</b><small>De 2 à 4 joueurs, chacun sur son écran</small></button>
+     <button type="button" class="mcarte large" id="bEnLigne" style="--img:url(img/menu/enligne.webp)"><b>En ligne</b><small>De 2 à 4 joueurs, chacun sur son écran</small></button>
      <div class="mcarte large app" style="--img:url(img/menu/appareil.webp)"><b>Sur cet appareil</b><small>On se passe l'écran</small>
       <span class="ch"><button type="button" class="btn2 t-o" id="bDuo">2 joueurs</button><button type="button" class="btn2 t-o" id="bQuatre">3 ou 4 joueurs</button></span></div>
     </section>
    </div>
+   <!-- le bon accueil dès la première image, sans attendre les scripts (même règle que menuMaj dans jeu.js) -->
+   <script>(function(){var g=function(k){try{return localStorage.getItem(k)}catch(e){return null}},$=function(i){return document.getElementById(i)},c=g("fabula-campagne"),neuf=!g("fabula-premiere")&&(!c||c==="{}");$(neuf?"gMain":"gJouer").hidden=false;if(g("fabula-enligne")||g("fabula-partie"))$("bReprendre").hidden=false})()</script>
     <div class="ac-bas">
      <button type="button" class="btn2 t-k" id="bLegendes"><canvas data-ic="Masque"></canvas>Légendes</button>
      <button type="button" class="btn2 t-k" id="bAide1"><canvas data-ic="Conte"></canvas>Aide</button>
@@ -569,7 +595,7 @@ body #enl p,body #enl label.l,body #enl input{font-family:var(--fp);font-weight:
  <section id="equipe" class="ecran" hidden>
   <div class="panel2 eq-box">
    <div class="tete"><button type="button" class="ret" id="bRetour" aria-label="Retour">‹</button><h2>Choisis tes 5 Légendes</h2></div>
-   <p>Les 3 premières choisies entrent en jeu avec toi. Les 2 autres attendent au Foyer : tu les invoqueras avec des Offrandes.</p>
+   <p>Les 3 premières entrent en jeu, les 2 autres attendent au Foyer.</p>
    <div id="picks" class="picks"></div>
    <div id="pickInfo" class="pick-info"></div>
    <span class="vs">En face, l'ordinateur : Tano, Yaa Asantewaa, Sasabonsam, Anansi, Asase Yaa (Akan)</span>
@@ -635,18 +661,18 @@ body #enl p,body #enl label.l,body #enl input{font-family:var(--fp);font-weight:
  <div id="fin" class="voile" hidden><div class="panel2 vbox fin-box" id="finBox"><h2 id="finT">Victoire</h2><p id="finP"></p><div id="finMvp" class="mvp" hidden></div><div id="finBar" class="fbar"></div><div class="stats" id="finS"></div><p id="finRev" aria-live="polite" hidden></p>
   <div style="display:flex;gap:8px;flex-wrap:wrap;justify-content:center"><button type="button" class="btn2 t-a" id="finCamp" hidden>Campagne</button><button type="button" class="btn2 t-a" id="bRevanche" hidden>Revanche</button><button type="button" class="btn2 t-k" id="rejouer">Rejouer</button><button type="button" class="btn2 t-k" id="finTitre">Écran titre</button></div></div></div>
 </div>
-<script src="v2.js?v=202612231634"></script>
-<script src="music.js?v=202612231634"></script>
-<script src="sfx.js?v=202612231634"></script>
+<script src="v2.js?v=202612231648"></script>
+<script src="music.js?v=202612231648"></script>
+<script src="sfx.js?v=202612231648"></script>
 <div id="reglages" class="voile" hidden><div class="panel2 vbox regbox" role="dialog" aria-labelledby="regT"><div class="tete"><h2 id="regT">Réglages</h2><button type="button" class="ret fx" id="regFermer" aria-label="Fermer">×</button></div><div id="regCorps"></div></div></div>
 <div id="demande" class="voile" hidden><div class="panel2 vbox dembox" role="alertdialog"><p id="demT"></p><div class="dem-b"><button type="button" class="btn2 t-k" id="demNon">Annuler</button><button type="button" class="btn2 t-a" id="demOui">Oui</button></div></div></div>
-<script src="titre.js?v=202612231634"></script>
-<script src="jeu.js?v=202612231634"></script>
-<script src="entrainement.js?v=202612231634"></script>
-<script src="quatre.js?v=202612231634"></script>
-<script src="enligne.js?v=202612231634"></script>
-<script src="enligne4.js?v=202612231634"></script>
-<script src="reactions.js?v=202612231634"></script>
-<script type="module" src="compte.js?v=202612231634"></script>
+<script src="titre.js?v=202612231648"></script>
+<script src="jeu.js?v=202612231648"></script>
+<script src="entrainement.js?v=202612231648"></script>
+<script src="quatre.js?v=202612231648"></script>
+<script src="enligne.js?v=202612231648"></script>
+<script src="enligne4.js?v=202612231648"></script>
+<script src="reactions.js?v=202612231648"></script>
+<script type="module" src="compte.js?v=202612231648"></script>
 </body>
 </html>

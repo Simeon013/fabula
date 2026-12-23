@@ -21,12 +21,12 @@ document.head.append(Object.assign(document.createElement("style"), { textConten
 #enl label.l{display:flex;flex-direction:column;gap:4px;font-size:.85rem;text-align:left}
 #enl input{font:inherit;padding:8px 10px;border-radius:6px;border:1px solid #8a6a48;background:#1a110c;color:#f3e6cf;width:100%;box-sizing:border-box}
 #enl .rang{display:flex;gap:6px;align-items:stretch}#enl .rang input{flex:1;text-transform:uppercase;letter-spacing:.2em}
-#enl .seg{display:flex;gap:4px;flex-wrap:wrap}#enl .seg .btn2{flex:1;min-width:0;padding-left:6px;padding-right:6px}
-#enl .seg .btn2[aria-pressed=true]{filter:brightness(1.25);outline:2px solid #f2d27a;outline-offset:-2px}
+#enl .seg button{flex:1;min-width:0;padding-left:4px;padding-right:4px}
 #enl .opts{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:6px 0 4px}
 #enl .code{font:700 2.1rem/1.1 'Pixelify Sans',monospace;letter-spacing:.18em;color:#f2d27a;margin:8px 0;user-select:all}
 #enl .mut{opacity:.8;font-size:.85rem}#enl .err{color:#ff9d8a}#enl .ok{color:#a8e39a}
-#enl .enl-bas{display:flex;justify-content:flex-end;gap:8px;flex-wrap:wrap;margin-top:8px}
+#enl .enl-bas{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px;position:sticky;bottom:0;z-index:3;background:var(--panneau);padding-top:6px}#enl .enl-bas .btn2{flex:1 1 130px;min-width:0}
+@media (max-height:540px) and (orientation:landscape){#enl .enl-box.duo{max-width:760px;width:100%;display:grid;grid-template-columns:1fr 1fr;gap:4px 20px;align-items:start}#enl .duo>*{grid-column:1/-1}#enl .duo>label.l,#enl .duo>.opts{grid-column:1}#enl .duo>.col.act{grid-column:2;grid-row:2/span 4;margin:0;gap:4px}#enl .duo .col.act .btn2{min-height:42px;padding-top:0;padding-bottom:0}#enl .duo input{padding-top:5px;padding-bottom:5px}#enl .duo>p:not(.err):not(.ok){display:none}#enl .duo .opts{grid-template-columns:1fr}#enl .duo .col.rg{display:grid;grid-template-columns:1fr 1fr;gap:8px 20px;margin:4px 0}}
 #enl .sep{display:flex;align-items:center;gap:8px;opacity:.7;font-size:.8rem}#enl .sep:before,#enl .sep:after{content:"";flex:1;border-top:1px solid #6b5038}
 #enl .pts:after{content:"";animation:enlpts 1.4s steps(4) infinite}@keyframes enlpts{0%{content:""}25%{content:"."}50%{content:".."}75%{content:"..."}}
 #enl .col .btn2{flex-direction:column}@media (max-width:520px){#enl .col .btn2.big{font-size:1.05rem}}#enl .col .btn2 small{display:block!important;font-size:.68rem;font-weight:400;opacity:.8;margin-top:2px}@media (max-width:520px){#enl .opts{grid-template-columns:1fr}}
@@ -36,7 +36,7 @@ const box = Object.assign(document.createElement("div"), { id: "enl", className:
 function h(tag, props, ...kids) { const e = document.createElement(tag); for (const [k, v] of Object.entries(props || {})) { if (k === "on") for (const [ev, f] of Object.entries(v)) e.addEventListener(ev, f); else if (k === "cls") e.className = v; else e[k] = v } for (const c of kids) if (c != null && c !== false) e.append(c); return e }
 const bouton = (txt, f, cls = "btn2 t-k", sous) => h("button", { type: "button", cls, on: { click: f } }, txt, sous ? h("small", {}, sous) : null);
 const son = () => { try { window.SFX && SFX.select() } catch (e) {} };
-function seg(liste, val, choisir) { return h("div", { cls: "seg" }, ...liste.map(([v, t]) => { const b = bouton(t, () => { choisir(v); son(); dessiner() }, "btn2 t-k"); b.setAttribute("aria-pressed", String(v === val)); return b })) }
+function seg(liste, val, choisir) { return h("div", { cls: "seg" }, ...liste.map(([v, t]) => { const b = bouton(t, () => { choisir(v); son(); dessiner() }, ""); b.setAttribute("aria-pressed", String(v === val)); return b })) }
 const taille = () => ls.get(K.taille) || "petite", duree = () => +ls.get(K.duree) || 120;
 const pseudo = () => (ls.get(K.nom) || (window.FabulaCompte && FabulaCompte.nom && FabulaCompte.nom()) || "").trim().slice(0, 16) || "Joueur";
 const lien = code => location.origin + location.pathname + "?partie=" + code;
@@ -49,6 +49,7 @@ function dessiner() {
   if (ecran === "m4") { M4.dessiner(); return }
   const c = h("div", { cls: "panel2 vbox enl-box" }), add0 = c.append.bind(c); c.append = (...k) => add0(...k.filter(x => x != null && x !== false)); const err = msg ? h("p", { cls: /^✓/.test(msg) ? "ok" : "err" }, msg) : null;
   if (ecran === "menu") {
+    c.classList.add("duo");
     const nom = h("input", { type: "text", maxLength: 16, value: ls.get(K.nom) || pseudo(), autocomplete: "nickname" }); nom.addEventListener("change", () => ls.set(K.nom, nom.value.trim() || null));
     const code = h("input", { type: "text", maxLength: 6, placeholder: "CODE", autocapitalize: "characters", spellcheck: false });
     code.addEventListener("keydown", e => { if (e.key === "Enter") rejoindreCode(code.value) });
@@ -58,7 +59,7 @@ function dessiner() {
       h("label", { cls: "l" }, "Ton nom", nom),
       h("div", { cls: "opts" }, h("label", { cls: "l" }, "Carte", seg(TAILLES, taille(), v => ls.set(K.taille, v))),
         h("label", { cls: "l" }, "Temps par tour", seg(DUREES.map(d => [d, d / 60 + " min"]), duree(), v => ls.set(K.duree, String(v))))),
-      h("div", { cls: "col" },
+      h("div", { cls: "col act" },
         bouton("Inviter un ami", () => choisirEquipe(false), "btn2 t-a", "Un code et un lien à lui envoyer"),
         bouton("Trouver un adversaire", () => choisirEquipe(true), "btn2 t-o", "Avec un joueur qui attend"),
         window.FabulaEnLigne4 ? bouton("À 3 ou 4 joueurs", () => { son(); M4.creation() }, "btn2 t-o", "Chacun pour soi ou 2 contre 2") : null,

@@ -222,6 +222,7 @@ Décisions de l'étape :
 
 ## À reprendre au fil de l'eau
 
+- ✅ 23 décembre : plus de flash au chargement (le bon menu, le logo et les boutons sont là dès la première image ; `tools/textures.js` les écrit dans la page) ; mise en page commune à tous les menus (Compte, En ligne, équipe, sagas, Réglages), en colonnes sur téléphone couché.
 - ✅ Le soldat attaque maintenant avec la lance.
 - ✅ Victoires par chute du Foyer : environ la moitié des parties après l'équilibrage (étape 4, point 2). IA « économe » encore à vérifier.
 - ⏳ Valider le bonus du second joueur (+3 Offrandes, +4 Ferveur) avec de vraies parties à 2.

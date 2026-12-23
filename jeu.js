@@ -1329,7 +1329,7 @@ function regRender(){const c=$("regCorps");c.innerHTML="";const el=(t,a={},...k)
  c.append(el("h3",{textContent:"Son"}),ligne("Son du jeu","Musique et effets",seg([[true,"Activé"],[false,"Coupé"]],son,v=>{if(window.SFX)SFX.on=v;sonTxt()})));
  const rg=el("input",{type:"range",min:0,max:100,step:5,value:REG.vol});rg.setAttribute("aria-label","Volume des effets");rg.oninput=()=>{REG.vol=+rg.value;regSave()};rg.onchange=()=>S_("select");
  const rm=el("input",{type:"range",min:0,max:100,step:5,value:REG.musique});rm.setAttribute("aria-label","Volume de la musique");rm.oninput=()=>{REG.musique=+rm.value;regSave()};
- c.append(ligne("Musique",window.MUSIC&&MUSIC.credits().length?"Morceaux : "+MUSIC.credits().join(" · ")+" — OpenGameArt":null,rm),ligne("Effets",null,rg));
+ c.append(ligne("Musique",null,rm),ligne("Effets",null,rg));
  c.append(el("h3",{textContent:"Partie"}),
   ligne("Difficulté par défaut","Modifiable au lancement de chaque partie",seg(Object.entries(DIFFS),diffDef(),v=>{try{localStorage.setItem("fabula-diff",v)}catch(e){}DIFF=v;cloud()})),
   ligne("Taille de carte par défaut","Petite ~20 min · Moyenne ~30 min · Grande ~40 min",seg(Object.entries(TAILLES).map(([k,t])=>[k,t.nom]),REG.taille,v=>{REG.taille=v;regSave()})),
@@ -1343,7 +1343,8 @@ function regRender(){const c=$("regCorps");c.innerHTML="";const el=(t,a={},...k)
  c.append(el("h3",{textContent:"Compte"}),ligne(u?"Connecté : "+(u.email||u.displayName||"joueur"):"Pas connecté",u?"Ta progression est sauvegardée en ligne":"Facultatif : garde ta progression sur tous tes appareils",bc));
  const b1=el("button",{type:"button",className:"btn2 t-k",textContent:"Effacer la partie en cours"});b1.disabled=!loadSave();b1.onclick=()=>demander("Effacer la partie en cours ? Elle ne pourra pas être reprise.",()=>{clearSave();titreMaj();regOuvrir()},"Effacer");
  const b2=el("button",{type:"button",className:"btn2 t-k",textContent:"Remettre les sagas à zéro"});b2.onclick=()=>demander("Remettre toute la progression des sagas à zéro (étoiles et sagas débloquées) ? C'est définitif.",()=>{campSave({});regOuvrir()},"Tout effacer");
- c.append(el("h3",{textContent:"Données"}),el("div",{className:"reg-act"},b1,b2))}
+ c.append(el("h3",{textContent:"Données"}),el("div",{className:"reg-act"},b1,b2));
+ if(window.MUSIC&&MUSIC.credits().length)c.append(el("p",{className:"reg-cr",textContent:"Musiques : "+MUSIC.credits().join(" · ")+" (OpenGameArt)"}))}
 $("bRegl").addEventListener("click",regOuvrir);
 $("regFermer").addEventListener("click",()=>{$("reglages").hidden=true;S_("select")});
 $("reglages").addEventListener("click",e=>{if(e.target.id==="reglages")$("reglages").hidden=true});
@@ -1361,7 +1362,7 @@ let EQCLE=null;const TOUS=()=>[...ORISHAS,...AKAN],EQ0=()=>["shango","oya","yemo
 function choisir(titre,texte,cb,o={}){equipe(false);nbPicks(o.n||5);EQCLE=o.vide?null:NP===3?"trois":"ligne";if(o.vide)picks=[];else picks=(NP===3?eqLire("trois",3,TOUS()):eqLire("ligne",5,TOUS()))||picks;CHX=o.retour||"ecole";ONLP=pk=>{CHX=false;cb(pk)};ONLT=o.bouton||"Commencer";$("eqDiff").hidden=true;$("eqTaille").hidden=true;const q=s=>document.querySelector("#equipe "+s);q("h2").textContent=titre;q("p").textContent=texte;q(".vs").textContent="";renderPicks()}
 function equipe(duo){nbPicks(5);picks=eqLire("solo",5,ORISHAS)||EQ0();DUOP=duo;ONLP=null;CHX=false;$("eqTaille").hidden=false;$("commencer").textContent="Au combat";DIFF=diffDef();diffMaj();TCH=TAILLES[REG.taille]?REG.taille:"petite";tailleMaj();$("eqDiff").hidden=duo;const q=s=>document.querySelector("#equipe "+s);
  q("h2").textContent=duo?"Joueur bleu : choisis tes 5 Légendes":"Choisis tes 5 Légendes";
- q("p").textContent=duo?"Mode 2 joueurs sur le même appareil. Le joueur bleu joue les Orishas. Un cauri décide qui commence. Les 3 premières Légendes choisies entrent en jeu, les 2 autres attendent au Foyer.":"Les 3 premières choisies entrent en jeu avec toi. Les 2 autres attendent au Foyer : tu les invoqueras avec des Offrandes.";
+ q("p").textContent=duo?"Mode 2 joueurs sur le même appareil. Le joueur bleu joue les Orishas. Un cauri décide qui commence. Les 3 premières Légendes choisies entrent en jeu, les 2 autres attendent au Foyer.":"Les 3 premières entrent en jeu, les 2 autres attendent au Foyer.";
  q(".vs").textContent=duo?`En face, le joueur rouge : les Akan (Tano, Yaa Asantewaa, Sasabonsam, Anansi, Asase Yaa). Celui qui joue en second reçoit ${TXT_SECOND}.`:"En face, l'ordinateur : Tano, Yaa Asantewaa, Sasabonsam, Anansi, Asase Yaa (Akan)";
  show("equipe");renderPicks()}
 // compensation de celui qui joue en second (tournoi : 49 % de victoires pour le premier, contre 58 % sans la Ferveur)
@@ -1412,8 +1413,8 @@ $("bRefaire").addEventListener("click",()=>{if(!busy&&window.FabulaEcole)FabulaE
 $("cxFerme").addEventListener("click",()=>{$("codex").hidden=true});
 function renderPicks(){const box=$("picks");box.innerHTML="";
  for(const k of (ONLP?[...ORISHAS,...AKAN]:ORISHAS)){const h=HEROES[k],e=document.createElement("button");e.type="button";e.className="pick";const i=picks.indexOf(k);e.setAttribute("aria-pressed",String(i>=0));
-  if(i>=0){const n=document.createElement("span");n.className="n";n.textContent=i===0?"1 · entre en jeu":String(i+1);e.appendChild(n)}
-  e.appendChild(portrait(k,72));const b2=document.createElement("b");b2.textContent=h.name;e.appendChild(b2);const r=document.createElement("small");r.textContent=`${h.role} · PV ${h.pv} · ATQ ${h.atq}`;e.appendChild(r);
+  if(i>=0){const n=document.createElement("span");n.className="n";n.textContent=i<3?(i+1)+" · en jeu":String(i+1);e.appendChild(n)}
+  e.appendChild(portrait(k,72));const b2=document.createElement("b");b2.textContent=h.name;e.appendChild(b2);const r=document.createElement("small");r.textContent=h.role;const r2=document.createElement("small");r2.className="st";r2.textContent=`PV ${h.pv} · ATQ ${h.atq}`;e.append(r,r2);
   const info=()=>{$("pickInfo").innerHTML=`<b>${h.name}</b> · ${h.origin}<br><b>${h.pow}</b> : ${h.powText}<br><b>${h.pas}</b> : ${h.pasText}`+(TER[k]?`<br><b>${TER[k][0]}</b> : ${TER[k][1]}`:"")+`<br><button type="button" class="lien">Voir la fiche</button>`;$("pickInfo").querySelector(".lien").addEventListener("click",()=>codex(k))};
   e.addEventListener("mouseenter",info);e.addEventListener("focus",info);
   e.addEventListener("click",()=>{const j=picks.indexOf(k);if(j>=0)picks.splice(j,1);else if(picks.length<NP)picks.push(k);S_("select");renderPicks();info()});box.appendChild(e)}

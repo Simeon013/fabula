@@ -26,20 +26,20 @@ let pret; const pretP = new Promise(r => pret = r);
 const css = `
 #cpt{position:fixed;inset:0;z-index:60;display:flex;align-items:center;justify-content:center;background:rgba(10,6,4,.72);padding:16px}
 #cpt[hidden]{display:none}
-#cpt .cbox{background:#2a1c14;border:2px solid #c98a3c;border-radius:10px;max-width:420px;width:100%;max-height:calc(100vh - 32px);overflow:auto;padding:18px 18px 14px;color:#f3e6cf;font-size:15px;line-height:1.45;box-shadow:0 10px 40px rgba(0,0,0,.6)}
-#cpt h2{margin:0 0 8px;font-size:20px;color:#ffcf7a}
+#cpt .cbox{max-width:440px;width:100%;max-height:calc(100vh - 32px);overflow:auto;font-family:var(--fp);font-size:18px;line-height:1.25}
+#cpt h2{font-family:var(--f)}
 #cpt p{margin:6px 0}
-#cpt .mut{opacity:.78;font-size:13px}
-#cpt .err{color:#ff9d8a;font-size:14px}
-#cpt .ok{color:#a8e39a;font-size:14px}
+#cpt .mut{color:var(--doux);font-size:16px}
+#cpt .err{color:#ff9d8a}
+#cpt .ok{color:#a8e39a}
 #cpt .col{display:flex;flex-direction:column;gap:8px;margin:12px 0}
 #cpt input{font:inherit;padding:9px 10px;border-radius:6px;border:1px solid #8a6a48;background:#1a110c;color:#f3e6cf;width:100%;box-sizing:border-box}
-#cpt .sep{display:flex;align-items:center;gap:8px;opacity:.7;font-size:13px}#cpt .sep:before,#cpt .sep:after{content:"";flex:1;border-top:1px solid #6b5038}
+#cpt .sep{display:flex;align-items:center;gap:8px;opacity:.7;font-size:16px}#cpt .sep:before,#cpt .sep:after{content:"";flex:1;border-top:1px solid #6b5038}
 #cpt a{color:#ffcf7a}
 #cpt .btn2{width:100%;min-width:0}
 #cpt .cbas .btn2{width:auto;padding-left:22px;padding-right:22px}
 #cpt .cbas{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:10px;flex-wrap:wrap}
-#cpt .lien{background:none;border:0;color:#ffcf7a;text-decoration:underline;font:inherit;font-size:14px;cursor:pointer;padding:4px 0}
+#cpt .lien{background:none;border:0;color:#ffcf7a;text-decoration:underline;font:inherit;font-size:16px;cursor:pointer;padding:4px 0}
 #cpt .danger{color:#ff9d8a}`;
 document.head.append(Object.assign(document.createElement("style"), { textContent: css }));
 const box = Object.assign(document.createElement("div"), { id: "cpt", hidden: true });
@@ -66,7 +66,7 @@ function fermer() { box.hidden = true; msg = "" }
 
 function dessiner() {
   if (box.hidden) return;
-  const c = h("div", { cls: "cbox" }); const add = c.append.bind(c); c.append = (...k) => add(...k.filter(x => x != null));
+  const c = h("div", { cls: "panel2 vbox cbox" }); const add = c.append.bind(c); c.append = (...k) => add(...k.filter(x => x != null));
   const message = msg ? h("p", { cls: /^✓/.test(msg) ? "ok" : "err" }, msg) : null;
   if (etat === "indispo") {
     c.append(h("h2", {}, "Compte"), h("p", {}, "Le service de compte ne répond pas (pas de connexion Internet ?). Tu peux jouer normalement : ta progression reste sur cet appareil."));
@@ -74,8 +74,8 @@ function dessiner() {
     c.append(h("h2", {}, "Compte"), h("p", {}, "Chargement…"));
   } else if (!user) {
     const mail = h("input", { type: "email", placeholder: "ton@email.fr", autocomplete: "email", value: ls.get(K.lien) || "" });
-    c.append(h("h2", {}, "Compte (facultatif)"),
-      h("p", {}, "Un compte garde ta progression en ligne : tes sagas et ta partie en cours te suivent sur ton téléphone et ton ordinateur. Sans compte, tout reste sur cet appareil."),
+    c.append(h("h2", {}, "Compte"),
+      h("p", {}, "Facultatif. Un compte garde ta progression en ligne : tes sagas et ta partie en cours te suivent sur ton téléphone et ton ordinateur. Sans compte, tout reste sur cet appareil."),
       h("div", { cls: "col" },
         bouton("Continuer avec Google", connexionGoogle, "btn2 t-a"),
         h("div", { cls: "sep" }, "ou par e-mail, sans mot de passe"),

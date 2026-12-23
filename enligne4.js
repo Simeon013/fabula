@@ -25,8 +25,9 @@ function dessiner() {
   const c = h("div", { cls: "panel2 vbox enl-box" }), err = msg ? h("p", { cls: /^✓/.test(msg) ? "ok" : "err" }, msg) : "";
   const regler = (k, v) => { reg[k] = v; ls.set(REGL, JSON.stringify(reg)) };
   if (vue === "creation") {
+    c.classList.add("duo");
     c.append(tete("En ligne à 3 ou 4", () => ouvrir("menu"), true), h("p", {}, reg.format === "equipes" ? "Bleu et blanc contre rouge et jaune. Les alliés partagent leur vue et leur Ferveur." : "Chacun pour soi : un seul gagnant."),
-      h("div", { cls: "col" }, h("label", { cls: "l" }, "Format", seg([["solo", "Chacun pour soi"], ["equipes", "2 contre 2"]], reg.format, v => regler("format", v))),
+      h("div", { cls: "col rg" }, h("label", { cls: "l" }, "Format", seg([["solo", "Chacun pour soi"], ["equipes", "2 contre 2"]], reg.format, v => regler("format", v))),
         reg.format === "solo" ? h("label", { cls: "l" }, "Nombre de joueurs", seg([[3, "3"], [4, "4"]], reg.n, v => regler("n", v))) : "",
         h("label", { cls: "l" }, "Temps par tour", seg(DUREES.map(d => [d, d / 60 + " min"]), duree(), v => ls.set(K.duree, String(v)))),
         h("label", { cls: "l" }, "Ordinateur (places libres)", seg(Object.entries(F.DIFFS), reg.diff, v => regler("diff", v)))),
