@@ -2,7 +2,14 @@
 
 Tout ce qui reste à faire, dans l'ordre prévu, avec les décisions à prendre à chaque étape.
 On avance étape par étape : avant de coder une étape, on fait le point sur ses questions ouvertes.
-Dernière mise à jour : 7 décembre 2026.
+Dernière mise à jour : 24 décembre 2026.
+
+**Où on en est** : le jeu est en ligne et jouable seul, à 2, 3 ou 4 (même appareil ou en ligne). Restent surtout :
+1. trois illustrations (Sasabonsam, Anansi, Asase Yaa) ;
+2. des parties avec de vrais joueurs, pour valider l'équilibre et l'entraînement ;
+3. du nouveau contenu (étape 6), puis l'appli installable (étape 8).
+
+Les étapes ci-dessous gardent les chiffres du moment où elles ont été faites ; les valeurs actuelles des Légendes et du Foyer sont dans « Retours d'une partie entre amis ».
 
 Légende : ✅ fait · 🔨 en cours · ⏳ à faire · ❓ décision à prendre
 
@@ -61,8 +68,8 @@ Décisions de l'étape :
 - ✅ Fiche de chaque Légende (bouton « Les Légendes » sur l'écran titre et dans le menu pause, lien « Voir la fiche » sur l'écran de choix) : grande illustration, origine, rôle, stats, pouvoir, passif, faculté de terrain.
 - ✅ Illustrations peintes (Hugging Face, Z-Image Turbo, gratuit, ~8 par jour) : `img/legendes/<clé>.webp` en 480×640. Faites : Shango, Ogun, Oshun, Oya, Yemoja, Èṣù, Ochosi, Tano, Yaa Asantewaa. Restent : Sasabonsam, Anansi, Asase Yaa.
 - ✅ Même Légende dans les deux camps : sur la carte, la copie du camp « étranger » change de palette (peau et cuir gardés) ; ses portraits gardent l'image et prennent un cadre aux couleurs de son camp avec une marque « II ».
-- ⏳ Illustrations restantes : Yaa Asantewaa, Sasabonsam, Anansi, Asase Yaa (quota Hugging Face du jour épuisé le 7 décembre).
-- 🕒 Personnages PixelLab (Shango, Ogun, Oshun, 5 Akan) : mis de côté, on avance sans PixelLab. Les 4 Akan sans illustration gardent l'ancien portrait jusqu'à leur illustration.
+- ⏳ Illustrations restantes : Sasabonsam, Anansi, Asase Yaa (quota gratuit Hugging Face, à réessayer une par une).
+- 🕒 Personnages PixelLab (Shango, Ogun, Oshun, 5 Akan) : mis de côté, on avance sans PixelLab. Les 3 Akan sans illustration gardent l'ancien portrait jusqu'à leur illustration.
 
 Décisions de l'étape :
 - ✅ Les deux sources : PixelLab pour les petits portraits pixel, Hugging Face pour les grandes illustrations des fiches.
@@ -104,7 +111,7 @@ Décidé le 7 décembre : avant l'appli installable, on rend le jeu lui-même so
    - ✅ Écran de fin : Légende du match (portrait, dégâts, autels pris, Légendes oubliées), barre de Ferveur, tuiles de stats.
    - ✅ Images de l'aide refaites (scènes placées à la main sur une carte fixe). Outil : tools/aide_images.js.
    - ✅ Étiquettes de la carte et chiffres flottants en Tiny5 : en Pixelify 8 px, « +2 » se lisait « +8 ».
-   - ⏳ Portraits akan (Yaa, Sasabonsam, Anansi, Asase) avec Hugging Face, même style que les Orishas : quota du jour épuisé, à refaire.
+   - ⏳ Portraits akan (Sasabonsam, Anansi, Asase Yaa ; Yaa Asantewaa est faite) avec Hugging Face, même style que les Orishas.
 
 ## Étape 5 · Son ⏳
 
@@ -149,7 +156,7 @@ Plan choisi : 1) lisibilité, 2) équilibre (statistiques plus hautes, Sasabonsa
 
 **3. Entraînement ✅ (à valider en jouant)**
 - Nouveau menu « Entraînement » (`entrainement.js`), proposé au premier « Jouer » avec un bouton Passer.
-- **6 leçons** : se déplacer, attaquer, prendre un autel, utiliser un pouvoir, Foyer et Offrandes, gagner. Écran assombri, doigt sur la case ou le bouton, seul ce geste est accepté ; puis un exercice sans aide.
+- **6 leçons** au départ (7 depuis l'ajout du terrain, voir plus bas) : se déplacer, attaquer, prendre un autel, utiliser un pouvoir, Foyer et Offrandes, gagner. Écran assombri, doigt sur la case ou le bouton, seul ce geste est accepté ; puis un exercice sans aide.
 - **6 puzzles en un tour**, **12 épreuves** (une par Légende), avec un indice en cas d'échec. Chaque solution est rejouée par un test automatique, qui vérifie aussi que ne rien faire échoue.
 - **Survie** : vagues de plus en plus fortes contre le Foyer, avec un record. L'ordinateur tient 7 à 9 tours.
 - **Partie libre** : adversaire immobile ou facile, sans limite de tours, 80 Offrandes.

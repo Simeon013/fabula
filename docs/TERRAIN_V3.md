@@ -1,4 +1,6 @@
-# Fiche « Terrain v3 » (à valider avant de coder)
+# Fiche « Terrain v3 » (validée, en place dans le jeu)
+
+La fiche garde les choix d'origine et les réglages faits après les tournois. L'état du projet est dans la [feuille de route](FEUILLE_DE_ROUTE.md).
 
 But : que le terrain compte vraiment dans les choix tactiques, sans rendre le jeu plus difficile à lire.
 
