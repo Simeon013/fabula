@@ -22,9 +22,9 @@ Pour ajouter une Légende : déposer l'illustration, tirer le buste, puis ajoute
 | Ochosi | ✅ | ✅ |
 | Tano | à créer | ✅ |
 | Yaa Asantewaa | à créer | ✅ |
-| Sasabonsam | à créer | à faire |
-| Anansi | à créer | à faire |
-| Asase Yaa | à créer | à faire |
+| Sasabonsam | à créer | ✅ |
+| Anansi | à créer | ✅ |
+| Asase Yaa | à créer | ✅ |
 
 ## Créer un personnage sur PixelLab (mis de côté pour l'instant)
 
