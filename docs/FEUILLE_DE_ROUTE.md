@@ -234,7 +234,7 @@ Décisions de l'étape :
 - ✅ Le soldat attaque maintenant avec la lance.
 - ✅ Victoires par chute du Foyer : environ la moitié des parties après l'équilibrage (étape 4, point 2). IA « économe » encore à vérifier.
 - ⏳ Valider le bonus du second joueur (+3 Offrandes, +4 Ferveur) avec de vraies parties à 2.
-- ⏳ Mettre à jour les fiches de la bible avec les valeurs des règles v2.
+- ✅ 24 décembre : la Bible reprend les règles et les chiffres du jeu pour les 12 Légendes ; les 37 autres y sont marquées « Proposition » (chiffres d'avant le rééquilibrage, à remonter avant de les ajouter).
 - ✅ Les Orishas gagnaient ~58 % des parties IA contre IA, le premier joueur aussi : voir étape 4, point 2 (tirage au cauri, nouvelles règles du Foyer).
 - ✅ L'IA utilise « Défricher » (Ogun).
 - ✅ Même Légende dans les deux camps : changement de couleur fait (étape 3) ; tenues alternatives dessinées plus tard.
