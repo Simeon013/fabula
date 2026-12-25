@@ -25,6 +25,13 @@ Pour ajouter une Légende : déposer l'illustration, tirer le buste, puis ajoute
 | Sasabonsam | à créer | ✅ |
 | Anansi | à créer | ✅ |
 | Asase Yaa | à créer | ✅ |
+| Horus, Isis, Osiris, Seth, Anubis, Sekhmet, Sobek | planche (voir plus bas) | à peindre |
+
+## Sprites de carte par planche (méthode actuelle, gratuite)
+
+1. Une image Z-Image Turbo 1280×720 : « pixel art sprite sheet », fond blanc uni, le même personnage dans 4 poses côte à côte : repos, marche, frappe, pouvoir.
+2. La ranger dans `tools/planches/<clé>.webp`, décrire les 4 cadres dans `FICHES` (`tools/planche.py`), puis `python3 tools/planche.py <clé>` : le fond est retiré, les poses sont réduites, un contour est ajouté, et la ligne à copier dans `REAL` (`jeu.js`) s'affiche.
+3. `python3 tools/bustes_planche.py <clé>` : petit portrait 48×48 en attendant l'illustration peinte. Ensuite, `tools/bustes.py` le remplace.
 
 ## Créer un personnage sur PixelLab (mis de côté pour l'instant)
 

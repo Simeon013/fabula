@@ -95,7 +95,7 @@ function drawBar(){bar.innerHTML="";bar.append(el("b",{},"IA contre IA"),btn(F.P
 let barK="";setInterval(()=>{const on=!!(F.G&&!F.G.over&&(F.AUTO||F.PAUSE)&&!tRun);bar.hidden=!on;const k=[on,F.PAUSE,F.SPD,F.fog,F.AUTO].join();if(on&&k!==barK)drawBar();barK=k},300);
 
 // ---------- Regarder une partie IA contre IA ----------
-const PANTH={Orishas:["shango","oya","yemoja","esu","ochosi"],"Orishas (autres)":["ogun","oshun","shango","oya","yemoja"],Akan:["tano","yaa","sasabonsam","anansi","asase"]};
+const PANTH={Orishas:["shango","oya","yemoja","esu","ochosi"],"Orishas (autres)":["ogun","oshun","shango","oya","yemoja"],Akan:["tano","yaa","sasabonsam","anansi","asase"],"Égypte":["horus","isis","osiris","seth","anubis"],"Égypte (autres)":["sekhmet","sobek","horus","isis","osiris"]};
 const styleSel=v=>{const s=el("select");s.append(el("option",{value:""},"équilibrée"));for(const k in F.STYLES)s.append(el("option",{value:k},k+" — "+F.STYLES[k].txt));s.value=v||"";return s};
 const SUR="Sur mesure";
 function teamPick(st,key){const ps=el("select");for(const k of [...Object.keys(PANTH),SUR])ps.append(el("option",{},k));ps.value=st[key];const slots=el("div",{cls:"dv-slots"});

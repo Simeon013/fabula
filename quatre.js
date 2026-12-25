@@ -2,7 +2,7 @@
 // Le moteur (carte, tours, élimination, victoire) est dans jeu.js, fonction newMulti.
 (()=>{
 const F=window.__fabula,$=id=>document.getElementById(id),el=(t,p={},...c)=>{const e=Object.assign(document.createElement(t),p);e.append(...c.filter(x=>x!=null));return e};
-const CLE="fabula-quatre",COINS=F.COINS,TOUS=[...F.ORISHAS,...F.AKAN],EQ={af:0,bl:0,ak:1,jn:1};
+const CLE="fabula-quatre",COINS=F.COINS,TOUS=F.TOUS(),EQ={af:0,bl:0,ak:1,jn:1};
 const R0={format:"solo",qui:{af:"h",ak:"h",jn:"o",bl:"o"},diff:"normal"};
 let R=Object.assign({},R0);try{const d=JSON.parse(localStorage.getItem(CLE));if(d&&d.qui)R=Object.assign({},R0,d)}catch(e){}
 const garder=()=>{try{localStorage.setItem(CLE,JSON.stringify(R))}catch(e){}};

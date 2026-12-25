@@ -16,7 +16,7 @@ const tousVaincus=()=>rouges()===0;
 const autelsBleus=n=>()=>F.G.turn>1&&F.altars.filter(a=>a.team==="af").length>=n;
 const enVie=i=>()=>F.G.turn>1&&!hors(cours.u[i]);
 const en=(i,x,y)=>()=>{const u=cours.u[i];return u.x===cours.X0+x&&u.y===cours.Y0+y};
-const elle=k=>["oshun","oya","yemoja","yaa","asase"].includes(k);
+const elle=k=>F.FEM.includes(k);
 
 // ---------- les leçons ----------
 // sur : ce qu'il faut toucher. [x,y] = une case, "#id" ou sélecteur = un bouton. Sans ok : simple explication, bouton Continuer.
@@ -151,11 +151,25 @@ const EPREUVES=[
  {k:"anansi",consigne:"Tano garde le grand autel et il est en pleine forme. Prends-le-lui pendant ce tour.",indice:"Approche Anansi à 3 cases ou moins, puis échange sa place avec celle de Tano.",
   autels:[[4,2,"ak",2]],unites:[af("anansi",0,5),ak("tano",4,2)],ok:autelsBleus(1),sol:[["m",0,2,3],["p",0,4,2],["fin"]]},
  {k:"asase",consigne:"Ton soldat blessé ne peut plus bouger. Cache-le jusqu'à ton prochain tour.",indice:"Asase Yaa fait pousser une forêt autour d'elle. En forêt, une unité n'est vue que par un ennemi collé à elle.",actif:true,
-  unites:[af("asase",1,6),af(null,2,4,{pv:1,fige:true}),ak("tano",5,1)],ok:enVie(1),perdu:()=>hors(cours.u[1]),sol:[["m",0,1,4],["p",0,null],["fin"]]}
+  unites:[af("asase",1,6),af(null,2,4,{pv:1,fige:true}),ak("tano",5,1)],ok:enVie(1),perdu:()=>hors(cours.u[1]),sol:[["m",0,1,4],["p",0,null],["fin"]]},
+ {k:"horus",consigne:"Vaincs Oshun, réfugiée de l'autre côté de l'eau, pendant ce tour.",indice:"Horus vole par-dessus tout, mais à 5 cases au plus. Rapproche-le d'abord de la rive.",
+  carte:["...w...","...w...","...w...","...w...","...w...","...w...","...w..."],unites:[af("horus",0,6),ak("oshun",5,2,{pv:2})],ok:tousVaincus,sol:[["m",0,2,4],["p",0,5,2]]},
+ {k:"isis",consigne:"Tes deux soldats n'ont plus qu'un point de vie et ne peuvent plus bouger. Garde-les en vie jusqu'à ton prochain tour.",indice:"Le bouclier d'Isis touche tous les alliés à 2 cases ou moins : place-la entre les deux.",actif:true,
+  unites:[af("isis",3,6),af(null,1,3,{pv:1,fige:true}),af(null,5,3,{pv:1,fige:true}),ak(null,1,2),ak(null,5,2)],ok:()=>enVie(1)()&&enVie(2)(),perdu:()=>hors(cours.u[1])||hors(cours.u[2]),sol:[["m",0,3,4],["p",0,null],["fin"]]},
+ {k:"osiris",consigne:"Vaincs Tano pendant ce tour. Shango est oublié… pour l'instant.",indice:"Renaissance ramène Shango à côté d'Osiris, et il peut agir tout de suite. Avance Osiris assez près de Tano.",
+  unites:[af("osiris",1,5),af("shango",0,0,{oubli:2}),ak("tano",4,2,{pv:3})],ok:tousVaincus,sol:[["m",0,3,4],["p",0,4,3],["a",1,4,2]]},
+ {k:"seth",consigne:"Élimine les quatre soldats pendant ce tour.",indice:"La tempête couvre 3 cases sur 3. Vise une case d'où tu les touches tous.",
+  unites:[af("seth",1,6),ak(null,3,1,{pv:1}),ak(null,5,1,{pv:1}),ak(null,4,2,{pv:1}),ak(null,3,3,{pv:1})],ok:tousVaincus,sol:[["m",0,2,3],["p",0,4,2]]},
+ {k:"anubis",consigne:"Vaincs Yaa Asantewaa, protégée par un bouclier, pendant ce tour.",indice:"La Pesée du cœur ignore les boucliers, si l'ennemi a 4 PV ou moins et se trouve à 2 cases ou moins.",
+  unites:[af("anubis",1,5),ak("yaa",4,2,{pv:4,bouclier:5})],ok:tousVaincus,sol:[["m",0,2,2],["p",0,4,2]]},
+ {k:"sekhmet",consigne:"Élimine les quatre soldats pendant ce tour.",indice:"Le souffle touche la case devant Sekhmet, puis 3 cases de large. Mets-toi bien en face.",
+  unites:[af("sekhmet",3,6),ak(null,3,2,{pv:2}),ak(null,2,1,{pv:2}),ak(null,3,1,{pv:2}),ak(null,4,1,{pv:2})],ok:tousVaincus,sol:[["m",0,3,3],["p",0,3,2]]},
+ {k:"sobek",consigne:"Yaa Asantewaa veut achever ton soldat, qui ne peut plus bouger. Garde-le en vie jusqu'à ton prochain tour.",indice:"Une victime des Mâchoires du Nil ne peut pas se déplacer à son prochain tour. Colle Sobek à la reine.",actif:true,
+  unites:[af("sobek",2,4),af(null,3,6,{pv:1,fige:true}),ak("yaa",3,2)],ok:enVie(1),perdu:()=>hors(cours.u[1]),sol:[["m",0,2,2],["p",0,3,2],["fin"]]}
 ].map(e=>Object.assign({id:"e_"+e.k,titre:L[e.k].name},e));
 // ---------- survie ----------
 const SURVIE={id:"survie",titre:"Survie",carte:["....f......","..h.....f..",".....m.....","...........",".f.......h.","...........","..h........",".....m...f.","..f........"],foyer:[5,4],solidite:10,equipe:true,actif:true,survie:true};
-const VAGUE_K=["tano","yaa","sasabonsam","anansi","shango","ogun","oya"];
+const VAGUE_K=["tano","yaa","sasabonsam","anansi","shango","ogun","oya","seth","sobek","sekhmet"];
 function vague(G){const n=G.turn,bords=[[0,0],[10,8],[10,0],[0,8],[0,4],[10,4],[5,0],[5,8]],vivants=G.units.filter(u=>u.team==="ak"&&!u.oubli).length;
  let nb=Math.min(1+Math.floor(n/2),14-vivants);const leg=n%3===0;
  for(let i=0;i<nb;i++){const b=bords[(n*3+i)%bords.length],p=F.freeNear(b[0]+cours.X0,b[1]+cours.Y0);if(!p)continue;const k=leg&&i===0?VAGUE_K[(Math.floor(n/3)-1)%VAGUE_K.length]:null,u=F.mkUnit("ak",k,p[0],p[1]);

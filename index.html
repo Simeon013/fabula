@@ -161,7 +161,7 @@ canvas{image-rendering:pixelated}
 /* cut-in */
 .cutin{position:absolute;left:0;right:0;top:45%;height:34%;transform:translate(-110%,-50%) skewY(-4deg);display:flex;align-items:center;gap:4%;padding-left:8%;pointer-events:none;
  background:linear-gradient(90deg,rgba(13,9,7,0),rgba(13,9,7,.94) 12%,rgba(13,9,7,.94) 70%,rgba(13,9,7,0));border-block:4px solid var(--or);opacity:0}
-.cutin.af{border-color:var(--allie)}.cutin.ak{border-color:var(--ennemi)}
+.cutin.jn{border-color:var(--or)}.cutin.af{border-color:var(--allie)}.cutin.ak{border-color:var(--ennemi)}
 .cutin.go{animation:cut 1.15s cubic-bezier(.2,.8,.2,1) forwards}
 @keyframes cut{0%{transform:translate(-110%,-50%) skewY(-4deg);opacity:1}22%{transform:translate(0,-50%) skewY(-4deg);opacity:1}78%{transform:translate(4%,-50%) skewY(-4deg);opacity:1}100%{transform:translate(120%,-50%) skewY(-4deg);opacity:0}}
 .cutin .cp{height:150%;width:auto;align-self:flex-end;filter:drop-shadow(0 0 10px rgba(242,193,78,.6))}
@@ -257,7 +257,8 @@ canvas{image-rendering:pixelated}
 .mis-c .mt{display:grid;gap:2px}.mis-c .mt b{font-size:1.05rem;color:var(--or)}.mis-c .mt small{color:var(--doux);font-size:.82rem}
 .mis-c .ms{color:var(--ferveur);font-weight:700;white-space:nowrap}
 .cam-foot{display:flex;align-items:center;gap:10px;flex-wrap:wrap}.cercle-l{color:var(--doux);font-size:.85rem}
-.cercle{display:flex;gap:4px;flex:1}.cercle canvas{width:40px;height:40px;border:2px solid var(--allie)}
+.lb i{font-style:normal}.eq-diff{white-space:pre}
+.cercle{display:flex;gap:4px;flex:1;flex-wrap:wrap}@media (max-width:520px){.cercle-l{order:-2}.cercle{flex:1 1 200px;order:-1}.cercle canvas{width:32px!important;height:32px!important}.cam-foot #camDiff{margin-left:auto}}.cercle canvas{width:40px;height:40px;flex:none;border:2px solid var(--allie)}
 /* ---------- veillée ---------- */
 #veillee{background:#0d0907 url(titre.jpg) center/cover no-repeat;display:grid;place-items:center;padding:max(16px,env(safe-area-inset-top)) 16px max(16px,env(safe-area-inset-bottom));overflow:hidden}
 #veillee::before{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(13,9,7,.75),rgba(13,9,7,.9))}
@@ -345,7 +346,7 @@ button.mcarte:hover,button.mcarte:focus-visible{filter:brightness(1.12);box-shad
 /* barre d'équipe : portraits à la taille de la case, noms courts quand la case est étroite */
 .rb .nc{display:none}@media (max-width:760px){.fiche canvas.pp{width:44px!important;height:44px!important}.rb canvas.p{width:38px!important;height:38px!important}.rb .nl{display:none}.rb .nc{display:inline}}
 @media (max-height:540px) and (orientation:landscape){.rb canvas.p{width:32px!important;height:32px!important}.rb .nl{display:none}.rb .nc{display:inline}.rb span{max-width:40px!important}
- #equipe.deux .eq-box>p,#equipe.deux .picks h3,#equipe.deux .pick small:not(.st){display:none}#equipe.deux .picks{gap:6px}#equipe.deux .pick canvas{width:44px!important;height:44px!important}}
+}
 @media (min-width:761px) and (max-width:1100px){.btns .btn2 small{display:none}}.fi .nm{flex-wrap:wrap}
 @media (max-width:760px),(max-height:540px) and (orientation:landscape){.bas #bFin{font-size:.8rem;white-space:nowrap}}
 @media (min-width:761px) and (max-width:1000px) and (min-height:541px){.bas{grid-template-columns:minmax(0,1fr) auto}#fiche{grid-column:1;grid-row:1}.bas #bFin{grid-column:2;grid-row:1}#btns{grid-column:1/-1;grid-row:2}}
@@ -472,7 +473,11 @@ body #enl p,body #enl label.l,body #enl input{font-family:var(--fp);font-weight:
 .tete{position:sticky;top:0;z-index:4;display:flex;align-items:center;gap:12px;background:var(--panneau);padding:0 0 8px}.tete h2{margin:0;flex:1;min-width:0;color:var(--or);font-size:clamp(1.2rem,3vw,1.6rem)}
 .ret{flex:none;width:44px;height:44px;padding:0 0 4px;display:grid;place-items:center;background:var(--contour);border:2px solid var(--reflet);color:var(--or);font:700 1.7rem/1 var(--f);cursor:pointer}.ret:hover,.ret:focus-visible{border-color:var(--or)}.ret[hidden]{display:none}.ret.fx{order:2;margin-left:auto}
 .eq-row,#quatre .cam-foot{position:sticky;bottom:0;z-index:3;background:var(--panneau);padding:8px 0 0}.eq-row{justify-content:flex-end}#quatre .cam-foot .btn2{flex:1}
-@media (max-width:520px){.eq-bas #commencer{grid-column:1/-1}}
+@media (max-width:520px){.eq-bas #commencer{grid-column:1/-1}.eq-bas{display:flex!important;flex-wrap:wrap}.eq-bas .eq-diff{flex:1 1 0;min-width:0;padding-left:4px;padding-right:4px;flex-direction:column;gap:0;line-height:1.15}.eq-bas .lb{font-size:.72rem;opacity:.75}.eq-bas .lb i{display:none}.eq-bas #commencer{flex:1 0 100%}}
+/* panthéons : tout s'affiche sur grand écran, des onglets ailleurs */
+.eq-pan{display:none;flex-wrap:nowrap}.eq-pan button{flex:1 1 0;min-width:0;min-height:40px;padding:6px 4px;white-space:nowrap}
+@media (max-width:899px),(max-height:699px){.eq-pan{display:flex}.picks h3{display:none}.picks[data-pan="0"]>:not([data-p="0"]),.picks[data-pan="1"]>:not([data-p="1"]),.picks[data-pan="2"]>:not([data-p="2"]){display:none}}
+@media (min-width:900px) and (min-height:700px){.eq-box{gap:8px}.pick{padding:4px 6px}.pick canvas{width:60px!important;height:60px!important}}
 @media (max-height:540px){.tete{padding-bottom:4px}.ret{width:38px;height:38px}}
 #bRefaire[hidden]{display:none}#partie.neuve #conseil{animation:consigne .5s steps(2) 5}@keyframes consigne{50%{background:#6b4310;border-color:#fff}}.reduit #partie.neuve #conseil{animation:none}
 #guide .g-n{display:block;padding-right:40px}#guide .g-q{position:absolute;top:4px;right:4px;width:36px;height:36px;padding:0 0 3px;border:0;background:none;color:#7a4a1c;font:700 1.5rem/1 var(--f);cursor:pointer}#guide .g-b:empty{display:none}
@@ -561,7 +566,7 @@ canvas[data-ic="Chemin"]{background:url(data:image/png;base64,iVBORw0KGgoAAAANSU
     </div>
   </div>
   <button type="button" class="btn2 t-k cpt-ico" id="bCompteIco" aria-label="Compte" title="Compte"><svg viewBox="0 0 16 16" width="20" height="20" shape-rendering="crispEdges" aria-hidden="true"><rect x="6" y="1" width="4" height="1" fill="currentColor"/><rect x="5" y="2" width="6" height="4" fill="currentColor"/><rect x="6" y="6" width="4" height="1" fill="currentColor"/><rect x="4" y="9" width="8" height="1" fill="currentColor"/><rect x="3" y="10" width="10" height="1" fill="currentColor"/><rect x="2" y="11" width="12" height="4" fill="currentColor"/></svg><span class="cpt-txt">Compte</span></button>
-  <p class="credit">Prototype · Sagas des Orishas et des Akan · <a href="confidentialite.html">Confidentialité</a></p>
+  <p class="credit">Prototype · Sagas des Orishas, des Akan et d’Égypte · <a href="confidentialite.html">Confidentialité</a></p>
  </section>
 
  <section id="ecole" class="ecran" hidden>
@@ -608,11 +613,12 @@ canvas[data-ic="Chemin"]{background:url(data:image/png;base64,iVBORw0KGgoAAAANSU
   <div class="panel2 eq-box">
    <div class="tete"><button type="button" class="ret" id="bRetour" aria-label="Retour">‹</button><h2>Choisis tes 5 Légendes</h2></div>
    <p>Les 3 premières entrent en jeu, les 2 autres attendent au Foyer.</p>
+   <div id="eqPan" class="seg eq-pan" role="group" aria-label="Panthéon"></div>
    <div id="picks" class="picks"></div>
    <div id="pickInfo" class="pick-info"></div>
-   <span class="vs">En face, l'ordinateur : Tano, Yaa Asantewaa, Sasabonsam, Anansi, Asase Yaa (Akan)</span>
+   <span class="vs"></span>
    <div class="eq-row">
-    <span class="eq-bas"><button type="button" class="btn2 t-k eq-diff" id="eqDiff" title="Difficulté">Normale</button><button type="button" class="btn2 t-k eq-diff" id="eqTaille" title="Taille de la carte">Carte : Petite</button><button type="button" class="btn2 t-a" id="commencer">Au combat</button></span>
+    <span class="eq-bas"><button type="button" class="btn2 t-k eq-diff" id="eqDiff" title="Difficulté">Normale</button><button type="button" class="btn2 t-k eq-diff" id="eqTaille" title="Taille de la carte">Carte : Petite</button><button type="button" class="btn2 t-k eq-diff" id="eqAdv" title="Panthéon adverse">En face : Akan</button><button type="button" class="btn2 t-a" id="commencer">Au combat</button></span>
    </div>
   </div>
  </section>
@@ -673,18 +679,18 @@ canvas[data-ic="Chemin"]{background:url(data:image/png;base64,iVBORw0KGgoAAAANSU
  <div id="fin" class="voile" hidden><div class="panel2 vbox fin-box" id="finBox"><h2 id="finT">Victoire</h2><p id="finP"></p><div id="finMvp" class="mvp" hidden></div><div id="finBar" class="fbar"></div><div class="stats" id="finS"></div><p id="finRev" aria-live="polite" hidden></p>
   <div style="display:flex;gap:8px;flex-wrap:wrap;justify-content:center"><button type="button" class="btn2 t-a" id="finCamp" hidden>Campagne</button><button type="button" class="btn2 t-a" id="bRevanche" hidden>Revanche</button><button type="button" class="btn2 t-k" id="rejouer">Rejouer</button><button type="button" class="btn2 t-k" id="finTitre">Écran titre</button></div></div></div>
 </div>
-<script src="v2.js?v=202612241511"></script>
-<script src="music.js?v=202612241511"></script>
-<script src="sfx.js?v=202612241511"></script>
+<script src="v2.js?v=202612252057"></script>
+<script src="music.js?v=202612252057"></script>
+<script src="sfx.js?v=202612252057"></script>
 <div id="reglages" class="voile" hidden><div class="panel2 vbox regbox" role="dialog" aria-labelledby="regT"><div class="tete"><h2 id="regT">Réglages</h2><button type="button" class="ret fx" id="regFermer" aria-label="Fermer">×</button></div><div id="regCorps"></div></div></div>
 <div id="demande" class="voile" hidden><div class="panel2 vbox dembox" role="alertdialog"><p id="demT"></p><div class="dem-b"><button type="button" class="btn2 t-k" id="demNon">Annuler</button><button type="button" class="btn2 t-a" id="demOui">Oui</button></div></div></div>
-<script src="titre.js?v=202612241511"></script>
-<script src="jeu.js?v=202612241511"></script>
-<script src="entrainement.js?v=202612241511"></script>
-<script src="quatre.js?v=202612241511"></script>
-<script src="enligne.js?v=202612241511"></script>
-<script src="enligne4.js?v=202612241511"></script>
-<script src="reactions.js?v=202612241511"></script>
-<script type="module" src="compte.js?v=202612241511"></script>
+<script src="titre.js?v=202612252057"></script>
+<script src="jeu.js?v=202612252057"></script>
+<script src="entrainement.js?v=202612252057"></script>
+<script src="quatre.js?v=202612252057"></script>
+<script src="enligne.js?v=202612252057"></script>
+<script src="enligne4.js?v=202612252057"></script>
+<script src="reactions.js?v=202612252057"></script>
+<script type="module" src="compte.js?v=202612252057"></script>
 </body>
 </html>

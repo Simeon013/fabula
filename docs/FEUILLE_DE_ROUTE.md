@@ -125,13 +125,19 @@ Décisions de l'étape :
 
 ## Étape 6 · Contenu ⏳
 
-- ⏳ Saga du Mandé (Soundiata Keita…) et saga d'Égypte : Légendes en PixelLab, puis missions.
-- ⏳ Plus de Légendes par panthéon (les Akan n'en ont que 5) pour de vrais choix en partie rapide.
+- ✅ 25 décembre : **saga d'Égypte**. 7 Légendes (Horus, Isis, Osiris, Seth, Anubis, Sekhmet, Sobek), 6 missions en 2 chapitres, 7 défis d'entraînement.
+  - Nouveaux objectifs : rejoindre un lieu, prendre des autels différents, protéger une Légende, affaiblir un chef avant de le vaincre (voile violet), prendre de l'avance en Ferveur.
+  - Sprites sans PixelLab : une planche de 4 poses par Légende (Hugging Face, gratuit), découpée par `tools/planche.py`. Méthode dans `docs/PORTRAITS.md`.
+  - Équilibre : tournois de 500 à 700 parties entre ordinateurs, équipes tirées parmi les 19. Chiffres dans « Équilibrage » ci-dessous.
+- ✅ Écran d'équipe : on mélange les trois panthéons en partie rapide et à deux, et on choisit le panthéon d'en face.
+- ⏳ Illustrations peintes des 7 Légendes d'Égypte (quota gratuit : quelques images par jour).
+- ⏳ Saga du Mandé (Soundiata Keita…).
+- ⏳ Plus de Légendes akan (5 seulement).
 - ⏳ Refaire Shango, Ogun et Oshun dans le style PixelLab ; finir Èṣù « touché », Ochosi « pouvoir » et « touché » (à vérifier).
 
 Décisions de l'étape :
 - ❓ Ordre des sagas, nombre de missions, Légendes à ajouter en premier.
-- ❓ Le joueur rouge en mode 2 joueurs : toujours les Akan, ou choix libre du panthéon quand il y en aura plus.
+- ✅ En mode 2 joueurs, chacun choisit librement dans les trois panthéons.
 
 ## Retours d'une partie entre amis (23 déc.)
 
@@ -148,6 +154,7 @@ Plan choisi : 1) lisibilité, 2) équilibre (statistiques plus hautes, Sasabonsa
 - Statistiques hautes et resserrées, la différence vient surtout des pouvoirs : PV 8 à 10 (4 à 9 avant), attaque 2 ou 3 (1 à 3 avant), déplacement 4 ou 5.
   - 10 PV, 2 ATQ : Ogun, Yemoja, Asase Yaa. 9 PV, 3 ATQ : Shango, Tano, Yaa Asantewaa, Sasabonsam. 9 PV, 2 ATQ, 5 DEP : Oya, Anansi. 8 PV, 2 ATQ : Èṣù (5 DEP), Ochosi (tir à 3 cases), Oshun (soin, frappe à 2 cases). Soldats : 4 PV, 1 ATQ.
 - Soins 4 PV (Oshun et Foyer), bouclier de Yemoja 5 PV, solidité du Foyer 10 (6 avant).
+- 25 décembre, avec les 19 Légendes : trois tournois (1 464 parties au total, avec de petites retouches entre chaque : Isis, Seth et Osiris). Victoires quand la Légende est sur la carte au départ : 42 à 58 %. Les plus faibles : Osiris et Ogun ; à surveiller avec de vrais joueurs.
 - Tournois ordinateur contre ordinateur, équipes de 5 tirées parmi les 12 Légendes. Avant (600 parties) : 40 à 57 % de victoires selon la Légende. Après (480 parties, marge d'environ ±5 points) : 44 à 53 %. Fins de partie : 57 % Ferveur, 43 % Foyer.
 - ✅ Avantage du premier joueur : le second reçoit maintenant **+3 Offrandes et +4 Ferveur** (2 joueurs, en ligne, et contre l'ordinateur sauf en facile). Tournoi de 1 500 parties : le premier gagne 58 % des parties sans la Ferveur, 56 % avec +2, 49 % avec +4 (±4 points). Autre cause corrigée : les renforts bleus arrivaient derrière leur Foyer et les rouges devant ; ils arrivent maintenant des deux côtés vers le centre (bleu 49 %, ±3). Dans ce tournoi, les 12 Légendes sont entre 48 et 52 %.
 - Missions de saga jouées par l'ordinateur (16 fois chacune) : toutes restent gagnables, à peu près au même rythme qu'avant. La dernière mission des Orishas (m5) semble plus facile (14 victoires sur 16, contre 5 sur 12 avant).

@@ -36,7 +36,7 @@ const L={
  shango:{arme:"lourd",voix:{f:110,vowel:"o"}},ogun:{arme:"lame",voix:{f:105,vowel:"u"}},oshun:{arme:"souffle",voix:{f:300,vowel:"e",drop:.7}},
  oya:{arme:"lame",voix:{f:250,vowel:"a"}},yemoja:{arme:"souffle",voix:{f:200,vowel:"o",drop:.75}},esu:{arme:"baton",voix:{f:190,vowel:"e"}},
  ochosi:{arme:"tir",voix:{f:140,vowel:"u"}},mami:{arme:"souffle",voix:{f:260,vowel:"o"}},anansi:{arme:"baton",voix:{f:220,vowel:"e"}},
- anubis:{arme:"baton",voix:{f:95,vowel:"o"}},
+ anubis:{arme:"baton",voix:{f:95,vowel:"o"}},horus:{arme:"lame",voix:{f:175,vowel:"a"}},isis:{arme:"souffle",voix:{f:270,vowel:"e"}},osiris:{arme:"baton",voix:{f:120,vowel:"o",drop:.8}},seth:{arme:"lame",voix:{f:85,vowel:"e",drop:.6}},sobek:{arme:"griffe",voix:{f:70,vowel:"o",drop:.5}},
  tano:{arme:"lourd",voix:{f:115,vowel:"o"}},yaa:{arme:"lame",voix:{f:235,vowel:"a"}},sasabonsam:{arme:"griffe",voix:{f:75,vowel:"u",drop:.5}},asase:{arme:"souffle",voix:{f:190,vowel:"o",drop:.8}},soldat:{arme:"lame",voix:{f:170,vowel:"a"}},sekhmet:{arme:"griffe",voix:{f:150,vowel:"a"}}};
 const POUVOIR={
  shango:t=>{noise(t,{ft:"lowpass",a:.8,f:120,f2:300,dec:.3,vol:.35});tone(t,{type:"sawtooth",f:40,f2:70,a:.8,dec:.2,vol:.12});
@@ -55,7 +55,14 @@ const POUVOIR={
  yaa:t=>{[220,277,330,440].forEach((f,i)=>tone(t+i*.09,{type:"sawtooth",f,dec:.3,vol:.05}));tone(t+.4,{type:"square",f:110,dec:.4,vol:.08});noise(t+.4,{f:1500,q:1,dec:.3,vol:.15})},
  sasabonsam:t=>{tone(t,{type:"sawtooth",f:70,f2:45,a:.2,dec:.6,vol:.18});for(let i=0;i<3;i++)noise(t+.5+i*.06,{f:2500,q:4,dec:.08,vol:.2});impact(t+.75,true)},
  asase:t=>{noise(t,{ft:"lowpass",a:.4,f:150,f2:400,dec:.8,vol:.35});for(let i=0;i<10;i++)noise(t+.4+i*.07,{f:2000+Math.random()*2000,q:3,dec:.05,vol:.07});[196,247,294].forEach(f=>tone(t+.5,{f,a:.2,dec:.9,vol:.05}))},
- anansi:t=>{[392,523,659,523].forEach((f,i)=>tone(t+i*.1,{type:"triangle",f,dec:.15,vol:.1}));noise(t+.5,{f:2000,q:2,dec:.2,vol:.1})}
+ anansi:t=>{[392,523,659,523].forEach((f,i)=>tone(t+i*.1,{type:"triangle",f,dec:.15,vol:.1}));noise(t+.5,{f:2000,q:2,dec:.2,vol:.1})},
+ horus:t=>{tone(t+.05,{type:"sawtooth",f:1500,f2:900,dec:.35,vol:.05});tone(t+.12,{type:"sawtooth",f:1700,f2:1000,dec:.3,vol:.04});noise(t+.3,{a:.15,f:700,f2:2600,q:1,dec:.45,vol:.25});impact(t+.9,true)},
+ isis:t=>{[330,415,494,659,831].forEach((f,i)=>tone(t+.1+i*.09,{f,a:.04,dec:.9,vol:.06}));noise(t+.1,{a:.3,f:1200,f2:2800,q:.7,dec:.6,vol:.12});tone(t+.8,{f:1661,dec:.6,vol:.05})},
+ osiris:t=>{[110,165,220].forEach(f=>tone(t,{f,a:.4,dec:1.1,vol:.09}));[392,494,587,784].forEach((f,i)=>tone(t+.7+i*.1,{type:"triangle",f,dec:.6,vol:.07}));noise(t+.3,{ft:"lowpass",a:.4,f:300,f2:800,dec:.6,vol:.15})},
+ seth:t=>{noise(t,{a:.4,f:400,f2:1800,q:.8,dec:1,vol:.38});noise(t+.2,{ft:"highpass",a:.3,f:3500,dec:.9,vol:.12});tone(t+.7,{type:"sawtooth",f:62,f2:40,dec:.6,vol:.14})},
+ anubis:t=>{[147,220].forEach(f=>tone(t,{type:"triangle",f,a:.1,dec:1,vol:.1}));for(let i=0;i<3;i++)tone(t+.2+i*.22,{type:"triangle",f:880-i*60,dec:.12,vol:.07});tone(t+1.05,{f:98,f2:49,dec:.9,vol:.4});noise(t+1.05,{ft:"lowpass",f:500,f2:120,dec:.5,vol:.25})},
+ sekhmet:t=>{tone(t,{type:"sawtooth",f:110,f2:70,a:.08,dec:.45,vol:.16});noise(t+.05,{ft:"lowpass",a:.1,f:500,f2:200,dec:.5,vol:.25});noise(t+.4,{a:.12,f:900,f2:300,q:.6,dec:.8,vol:.4});for(let i=0;i<8;i++)noise(t+.6+i*.08,{f:2600,q:6,dec:.03,vol:.1})},
+ sobek:t=>{noise(t,{ft:"lowpass",a:.15,f:300,f2:900,dec:.3,vol:.3});tone(t+.05,{type:"sawtooth",f:58,f2:44,dec:.4,vol:.18});impact(t+.47,true);noise(t+.47,{f:1800,q:2,dec:.08,vol:.3})}
 };
 const UI={
  select:t=>{tone(t,{type:"square",f:660,dec:.04,vol:.05});tone(t+.04,{type:"square",f:990,dec:.05,vol:.05})},
