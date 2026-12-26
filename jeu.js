@@ -140,12 +140,12 @@ function animFrame(u,H0,t){const key0=u.walking?"marche":(u.pose==="prep"||u.pos
  else if(key0==="pouvoir")i=Math.floor(e/85)%9;else i=Math.min(8,Math.floor(e/(key0==="attaque"?92:70)));return L[i]}
 function flipped(f){if(!f._m){const c=document.createElement("canvas");c.width=f.width;c.height=f.height;const g=c.getContext("2d");g.translate(c.width,0);g.scale(-1,1);g.drawImage(f,0,0);c.footX=f.width-(f.footX||12);c.bottom=f.bottom;c.ok=true;f._m=c}return f._m}
 // ---------- vues de face (PixelLab) et illustrations des fiches (Hugging Face) ----------
-const FACES={},ILLUS=new Set(["oya","yemoja","esu","ochosi","shango","ogun","oshun","tano","yaa","sasabonsam","anansi","asase"]);
+const FACES={},ILLUS=new Set(["oya","yemoja","esu","ochosi","shango","ogun","oshun","tano","yaa","sasabonsam","anansi","asase","horus","isis","osiris","seth","anubis","sekhmet","sobek"]);
 for(const k of ["oya","yemoja","esu","ochosi"]){const im=new Image();im.onload=()=>{const c=document.createElement("canvas");c.width=im.width;c.height=im.height;const g=c.getContext("2d");g.drawImage(im,0,0);
  let d;try{d=g.getImageData(0,0,c.width,c.height).data}catch(e){d=null}let top=1;if(d)find:for(let y=0;y<c.height;y++)for(let x=0;x<c.width;x++)if(d[(y*c.width+x)*4+3]>40){top=y;break find}
  im.top=top;FACES[k]=im;if(!$("equipe").hidden)renderPicks()};im.src=`img/faces/${k}.png`}
 // bustes pixel tirés des illustrations, ou des planches (48×48, voir tools/bustes.py et tools/bustes_planche.py)
-const BUSTES={};for(const k of [...ILLUS,"horus","isis","osiris","seth","anubis","sekhmet","sobek"]){const im=new Image();im.onload=()=>{BUSTES[k]=im;if(!$("equipe").hidden)renderPicks()};im.src=`img/bustes/${k}.png`}
+const BUSTES={};for(const k of ILLUS){const im=new Image();im.onload=()=>{BUSTES[k]=im;if(!$("equipe").hidden)renderPicks()};im.src=`img/bustes/${k}.png`}
 // copie adverse d'une Légende déjà jouée en face : mêmes traits, autre palette (la peau ne bouge pas)
 const VAR=new WeakMap();
 function variante(f,tm="ak"){if(!f||!f.width)return f;let vm=VAR.get(f);if(!vm){vm={};VAR.set(f,vm)}let v=vm[tm];if(v)return v;v=document.createElement("canvas");v.width=f.width;v.height=f.height;const g=v.getContext("2d");g.drawImage(f,0,0);

@@ -130,7 +130,7 @@ Décisions de l'étape :
   - Sprites sans PixelLab : une planche de 4 poses par Légende (Hugging Face, gratuit), découpée par `tools/planche.py`. Méthode dans `docs/PORTRAITS.md`.
   - Équilibre : tournois de 500 à 700 parties entre ordinateurs, équipes tirées parmi les 19. Chiffres dans « Équilibrage » ci-dessous.
 - ✅ Écran d'équipe : on mélange les trois panthéons en partie rapide et à deux, et on choisit le panthéon d'en face.
-- ⏳ Illustrations peintes des 7 Légendes d'Égypte (quota gratuit : quelques images par jour).
+- ✅ Illustrations peintes des 7 Légendes d'Égypte (26 décembre) : les 19 Légendes ont la leur.
 - ⏳ Saga du Mandé (Soundiata Keita…).
 - ⏳ Plus de Légendes akan (5 seulement).
 - ⏳ Refaire Shango, Ogun et Oshun dans le style PixelLab ; finir Èṣù « touché », Ochosi « pouvoir » et « touché » (à vérifier).

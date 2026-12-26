@@ -25,13 +25,13 @@ Pour ajouter une Légende : déposer l'illustration, tirer le buste, puis ajoute
 | Sasabonsam | à créer | ✅ |
 | Anansi | à créer | ✅ |
 | Asase Yaa | à créer | ✅ |
-| Horus, Isis, Osiris, Seth, Anubis, Sekhmet, Sobek | planche (voir plus bas) | à peindre |
+| Horus, Isis, Osiris, Seth, Anubis, Sekhmet, Sobek | planche (voir plus bas) | ✅ |
 
 ## Sprites de carte par planche (méthode actuelle, gratuite)
 
 1. Une image Z-Image Turbo 1280×720 : « pixel art sprite sheet », fond blanc uni, le même personnage dans 4 poses côte à côte : repos, marche, frappe, pouvoir.
 2. La ranger dans `tools/planches/<clé>.webp`, décrire les 4 cadres dans `FICHES` (`tools/planche.py`), puis `python3 tools/planche.py <clé>` : le fond est retiré, les poses sont réduites, un contour est ajouté, et la ligne à copier dans `REAL` (`jeu.js`) s'affiche.
-3. `python3 tools/bustes_planche.py <clé>` : petit portrait 48×48 en attendant l'illustration peinte. Ensuite, `tools/bustes.py` le remplace.
+3. `python3 tools/bustes_planche.py <clé>` : petit portrait 48×48 en attendant l'illustration peinte. Ensuite, `tools/bustes.py` peut le remplacer. Pour l'Égypte on a gardé les bustes de planche : plus lisibles, et Seth reste facile à distinguer d'Anubis.
 
 ## Créer un personnage sur PixelLab (mis de côté pour l'instant)
 
@@ -70,3 +70,5 @@ Modèle de prompt (format 864×1152, puis recadrage) :
 > Digital painting filling the entire canvas edge to edge, no frame, no border, no text. Front-facing bust portrait of *[Légende, description reprise du personnage]*, *[décor lié au mythe]* behind *[him/her]*, warm ember and gold rim light, rich painterly brushwork, stylized game character art, centered, head and shoulders
 
 Le modèle ajoute parfois un cadre ou une marge blanche malgré le prompt : on recadre à la main avant l'export en 480×640.
+
+Égypte (26 décembre) : mêmes réglages. Le modèle ajoute une barbe postiche tubulaire à presque tous les dieux ; celle d'Horus, sous le bec, a été effacée à la main (plumes voisines recopiées). À refaire si on veut mieux : Seth, trop proche d'Anubis (oreilles à bouts carrés, long museau courbe).
