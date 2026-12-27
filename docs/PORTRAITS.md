@@ -71,4 +71,6 @@ Modèle de prompt (format 864×1152, puis recadrage) :
 
 Le modèle ajoute parfois un cadre ou une marge blanche malgré le prompt : on recadre à la main avant l'export en 480×640.
 
-Égypte (26 décembre) : mêmes réglages. Le modèle ajoute une barbe postiche tubulaire à presque tous les dieux ; celle d'Horus, sous le bec, a été effacée à la main (plumes voisines recopiées). À refaire si on veut mieux : Seth, trop proche d'Anubis (oreilles à bouts carrés, long museau courbe).
+Égypte (26 décembre) : mêmes réglages. Le modèle ajoute une barbe postiche tubulaire à presque tous les dieux ; celle d'Horus, sous le bec, a été effacée à la main (plumes voisines recopiées).
+
+Seth et Anubis refaits le 27 décembre pour bien les distinguer. Ce qui marche : une vue de profil (« Side profile bust portrait ») et une description sans « Egyptian » ni « headcloth », qui évite la coiffe rayée et la barbe tubulaire.
