@@ -16,3 +16,5 @@ Commandes, depuis `tools/sculpte/` :
 Résultat : `<clé>/m.png` (12 × 5 cases de 80 px, pied en 36,68), `<clé>/repos.png` et `<clé>/pouvoir.png` (grandes images), `img/bustes/<clé>.png` (sauf pour les Akan et les Orishas : leurs bustes viennent des illustrations peintes).
 Dans `jeu.js`, ajouter la clé à la ligne `ANIM[k]={m:[36,68],...,n:12}`. Images 0 à 4 de l'attaque : élan ; 5 et 6 : frappe ; 7 à 11 : retour.
 Avant de publier : la liste de contrôle de `docs/PORTRAITS.md`.
+
+Après avoir refait des planches, relancer `python3 tools/gifs.py <clé>` pour mettre à jour les GIF de `docs/gifs`.

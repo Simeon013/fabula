@@ -11,6 +11,14 @@ Jeu de stratégie au tour par tour en pixel art, inspiré des mythologies d'Afri
 - **À plusieurs** : 2, 3 ou 4 joueurs, sur le même appareil ou en ligne (code ou lien ; adversaire au hasard à 2). Chacun pour soi ou 2 contre 2.
 - 19 Légendes jouables, chacune avec sa fiche.
 
+## Les Légendes en mouvement
+
+![Les 7 Orishas](docs/gifs/pantheon-orishas.gif)
+![Les 5 Akan](docs/gifs/pantheon-akan.gif)
+![Les 7 Légendes d'Égypte](docs/gifs/pantheon-egypte.gif)
+
+Un GIF par Légende dans [docs/gifs](docs/gifs), fabriqués par `python3 tools/gifs.py`.
+
 ## Lancer en local
 
 HTML et JavaScript purs, sans compilation :
