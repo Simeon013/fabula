@@ -58,15 +58,18 @@ def voile(X): # long voile clair : il tombe du turban, et s'enroule autour d'ell
     l=1.9-.75*k;X.add(lambda p:np.min([cone(p,Q[i],Q[i+1],l*(.75+.35*np.sin(np.pi*(i+.5)/n)),l*(.75+.35*np.sin(np.pi*(i+1.5)/n)))[0] for i in range(n-1)],0),'voile',.08)
 # ---------------- têtes
 def cou(X): # seul le cou est sculpté : la tête est dessinée à la main (profils.py)
-    K=X.C['peau'];r=1.3 if X.C.get('fem') else 2.25;a=X.h(-.7,-2.2,0);X.add(lambda p:cone(p,a,X.cou,r,r*1.15)[0],K,-.04)
+    # le cou part sous l'oreille et s'élargit jusqu'aux épaules (trapèzes), d'un seul tenant avec le buste
+    K=X.C['peau'];fem=X.C.get('fem');r=1.25 if fem else 1.75;a=X.h(.5,-1.6,0);y=11.4+X.resp;c=X.w(X.b(.2,y+.4,0))
+    E=[X.w(X.b(-.1,y-(.6 if fem else .2),s*(2.6 if fem else 4.4))) for s in(1,-1)];m=a*.45+c*.55
+    X.add(lambda p:smin(cone(p,a,c,r,r*1.3)[0],np.min([cone(p,m,e,r*.8,1.2)[0] for e in E],0),1.6),K,0.)
 def baudrier(X): # baudrier de cuir en travers du torse, et l'enclume du pouvoir
     B=[X.w(X.b(*v)) for v in((1.6,13.+X.resp,-3.6),(5.2,9.6+X.resp,-1.),(4.7,4.6,2.4),(2.6,1.6,4.8))];X.add(lambda p:np.min([cone(p,B[i],B[i+1],.8,.8)[0] for i in range(3)],0),'bois',-.05)
     enclume(X)
 ORISHAS=dict(
- shango=dict(peau='sombre',tenue='courte',tissu='drap',motif='perles',plis=.14,haut=None,muscles=1,pan=('creme','drap'),bijou='orfin',torse=1.1,bras=1.16,cou_h=.3,tete=cou,objet=oshe,collier=('drap','creme','drap','creme'),col=.95,oeil=0),
- ogun=dict(peau='sombre',tenue='courte',tissu='raphia',plis=.26,frange=1,bijou='fer',pan=None,muscles=1,torse=1.2,bras=1.32,jambes=1.14,cou_h=.3,tete=cou,objet=machette,dos=baudrier,collier=('fer','noir','fer','sombre'),col=.66,oeil=0),
- oshun=dict(fem=1,peau='brun',tenue='robe',tissu='orfin',plis=.2,haut='orfin',bijou='orfin',pan=None,bras=1.05,cou_h=.2,tete=cou,objet=miroir,dos=voile,collier=('orfin','brun','orfin','brun'),col=.72,oeil=0))
+ shango=dict(peau='sombre',tenue='courte',tissu='drap',motif='perles',plis=.14,haut=None,muscles=1,pan=('creme','drap'),bijou='orfin',torse=1.1,bras=1.16,cou_h=.4,cou_x=-.5,tete=cou,objet=oshe,collier=('drap','creme','drap','creme'),col=.95,oeil=0),
+ ogun=dict(peau='sombre',tenue='courte',tissu='raphia',plis=.26,frange=1,bijou='fer',pan=None,muscles=1,torse=1.2,bras=1.32,jambes=1.14,cou_h=.4,cou_x=-.5,tete=cou,objet=machette,dos=baudrier,collier=('fer','noir','fer','sombre'),col=.66,oeil=0),
+ oshun=dict(fem=1,peau='brun',tenue='robe',tissu='orfin',plis=.2,haut='orfin',bijou='orfin',pan=None,bras=1.05,cou_h=.4,cou_x=-.5,tete=cou,objet=miroir,dos=voile,collier=('orfin','brun','orfin','brun'),col=.72,oeil=0))
 RO=dict(
- shango=base(lean=0.,main_l=A(11.6,21.,-7),lance=A(.3,1,0),main_p=A(.6,19.4,9.6),pied_p=A(-3.8,0,3.4),pied_l=A(3.8,0,-3.1),nod=-2.),
- ogun=base(lean=6.,hip=A(0,19.6,0),main_l=A(8.,20.,-8),lance=A(.86,-.5,0),main_p=A(1.6,18.6,10.6),pied_p=A(-3.8,0,3.8),pied_l=A(4,0,-3.4),nod=3.),
- oshun=base(yaw=32.,lean=-2.,main_l=A(11.2,27.5,-5),lance=A(.34,1,0),main_p=A(1.2,20.6,7.6),pied_p=A(-1.9,0,2.4),pied_l=A(2.2,0,-2.3),nod=2.))
+ shango=base(yaw=17.,lean=0.,main_l=A(11.6,21.,-7),lance=A(.3,1,0),main_p=A(.6,19.4,9.6),pied_p=A(-3.8,0,3.4),pied_l=A(3.8,0,-3.1),nod=-2.),
+ ogun=base(yaw=17.,lean=5.,hip=A(0,19.6,0),main_l=A(8.,20.,-8),lance=A(.86,-.5,0),main_p=A(1.6,18.6,10.6),pied_p=A(-3.8,0,3.8),pied_l=A(4,0,-3.4),nod=3.),
+ oshun=base(yaw=18.,lean=-2.,main_l=A(11.2,27.5,-5),lance=A(.34,1,0),main_p=A(1.2,20.6,7.6),pied_p=A(-1.9,0,2.4),pied_l=A(2.2,0,-2.3),nod=2.))

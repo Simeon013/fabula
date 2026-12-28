@@ -1,103 +1,104 @@
 """Têtes de profil dessinées à la main, pixel par pixel, posées sur les corps sculptés.
 La 3D donne de beaux gestes, mais pas un beau visage en 10 pixels : front, nez, lèvres, oreille, cheveux se dessinent.
 Deux tailles : « g » (portrait, 132 px) et « p » (carte, 80 px). Regard vers la droite. Le contour noir est ajouté tout seul.
-Lettres : h H g cheveux ; b B barbe ; 0-5 peau ; e œil ; w blanc cassé ; s sourcil ; l L lèvres ; R r perles rouges ; C c perles crème ;
+Lettres : k h H g G cheveux, du bord sombre au reflet ; b B barbe ; 0-5 peau ; e œil ; w blanc cassé ; s sourcil ; l L lèvres ; R r perles rouges ; C c perles crème ;
 A-F étoffe d'or (sauf C) ; Y or ; M métal. « ancre » : (colonne, ligne) de l'oreille."""
 import numpy as np
 hx=lambda s:tuple(int(s[i:i+2],16) for i in(0,2,4))
-BASE=dict(h='120d12',H='251c20',g='43363a',b='140e12',B='2b2023',e='0c0709',w='bfa48e',s='1a0f11',l='6e2f2c',L='93473d',R='c22a2c',r='7c1722',C='efe2c8',c='b5a48e',Y='f2bd45',y='a86a1c',
+BASE=dict(k='140c13',h='20171a',H='34292a',g='4c3f3e',G='6d5b57',b='1b1218',B='35272e',e='0c0709',w='9c8573',s='1a0f11',l='6e2f2c',L='93473d',R='c22a2c',r='7c1722',C='efe2c8',c='b5a48e',Y='f2bd45',y='a86a1c',
     q='4c280f',Q='7f4a14',a='b4741d',A='dba035',E='f3cd66',F='ffeeb0',M='9aa3ae',T='2bb591')
 PEAUX=dict(sombre='1d0c0e 3c1c19 5a2d23 78402e 965941 b77c57',brun='280f12 4e2520 743c2c 95533a b4714a d59a6b')
 TETES=dict(
- ogun=dict(peau='sombre',g=(4,7,"""
-...hHhhH...
-.hHhgHhHh..
-hhHhHhgHhh.
-hHhhHhhHh3.
-hhhhhhh344.
-hhhhhh3345.
-.hhhh2sss3.
-.h4hh33we2.
-.h3h3332234
-..2h3443344
-..2bb3332l.
-...hbBb3lL.
-...hbBbbbb.
-....hbbbb..
+ ogun=dict(peau='sombre',g=(5,8,"""
+....kHHHk.....
+..kHHgGGHHk...
+.kHgHGgGgHHk..
+.HgHgHgHgHHh..
+kHHgHgHgHHh34.
+kHHHgHHHhh334.
+khHHhHHhh3333.
+khhHhhhh32111.
+.khhh44h33we3.
+.kkhh42h333333
+..kkh32b33333.
+....222bb3bbb.
+....122bBbb2b.
+.....12bBbbbb.
+.......bbbbb..
 """),p=(3,5,"""
-..hHhh..
-.hHhgHh.
-hhHhhHh.
-hHhhh34.
-hhhh2ss.
-.4hh3we.
-.3h33334
-..bb33l.
-..bBbbb.
-...bbb..
+..HgGH...
+.HgHgHk..
+kHgHgHh3.
+kHHgHh33.
+khhhh211.
+.kh4h3we.
+..k2h3333
+...2bb33.
+...1bBbb.
+....bbb..
 """)),
- shango=dict(peau='sombre',g=(5,8,"""
-.....hH.gh...
-....hHhgHh...
-.....hHhh.Y..
-..CrCrCrCrYY.
-.RCRRCRRCRCY.
-.hcRcRcRcRc..
-hHhhhhh334...
-hhHhhh2sss3..
-.hHh4h33we2..
-hHhY3h3332234
-hhHhCh3443344
-.hHhhbb3332l.
-hhHhbBbbb3lL.
-hHghhbBbbbbb.
-.hhHhhbbBbbb.
-.hHh..bbbbb..
-..h....bb....
-"""),p=(4,6,"""
-...hH.h...
-...HhgH.Y.
-..CrCrCrY.
-.hRcRcRc..
-hHhhhh34..
-hhHhh2ss..
-.hHYh3we..
-hhHhh33334
-hHhhbb33l.
-.hHhbBbbb.
-hhHh.bbb..
-.hh...b...
+ shango=dict(peau='sombre',g=(7,10,"""
+.....kHgHk.....
+....kHgGgHk....
+....hHgHGHh....
+.....khHhk.....
+....kHhHrCRCY..
+...HgHrCRCRrCY.
+..kHrCRCRcRcRr.
+.kHgCRcRrHh333.
+.HgHhrhHhh3334.
+kgHHgHhHh32111.
+hHgHhgk44h3we3.
+HgHhHgk42h33333
+kHgHgHhYhb3333.
+hHgHhgHhbB3bbb.
+HgHhHgHhbBbb2b.
+kHgHgHkbBbBbbb.
+hHHgHhk.bbBbBb.
+.kHhHk...bbbb..
+..kHk..........
+"""),p=(4,7,"""
+...HgH....
+...hHgh...
+...HrCRCY.
+.HrCRCRrC.
+.gHRrHh33.
+kHgHhH333.
+HgHhHh211.
+kHgHY43we.
+HgHhgh3333
+kHgHhbb33.
+HhHgkbBbb.
+.kHh..bbb.
+..k.......
 """)),
- oshun=dict(peau='brun',g=(5,10,"""
-....aAEAa...
-..aAEFFEAa..
-.aEFFEAaAEa.
-QaEEAaQAEFEa
-QaAaQaEFFEAa
-qQaQaAEFEAaQ
-.qQaAEEAaQa.
-..QaAAaQQa..
-...hhhh334..
-...hhh2sss..
-...h4h33we..
-...hh3333234
-....Y3443334
-....Yy3333l.
-......2333L.
-.......1233.
-"""),p=(4,8,"""
-..aAEAa..
-.aEFEEAa.
-QaEAaAEEa
-QaAQAEFAa
-.QQAEEAQ.
-..QaAaQ..
-...hhh34.
-...hh2ss.
-...4h3we.
-...Y33334
-....233l.
-.....23..
+ oshun=dict(peau='brun',g=(7,10,"""
+..aAEAa.......
+.AEFFEEAa.....
+aEFFEAaAEAa...
+AEFEAaQaEEAa..
+aEEAaQaAEFEAa.
+QaEAaQaAEFEAQ.
+qQaAaQaAEEAaQ.
+.qQaAaQaAa333.
+..qQaAaQQ3334.
+...kqQaQh2111.
+....khh4h3we3.
+.....kh4233333
+......2Y23333.
+......1Yy3332.
+........23333.
+"""),p=(4,7,"""
+.aEAa....
+aEFEAEa..
+AEFAaEEa.
+aEAaQAEQ.
+qaAaQAa3.
+..qQaQ33.
+...qh211.
+....43we.
+....Y3333
+.....333.
 """),face=(4,6,"""
 ..aAEAa..
 .aAEFEAa.
@@ -143,9 +144,12 @@ def poser(im,Z,X,pj,k,big):
     pose=[]
     for (x,y),c in px.items():
         if ins(x,y) and not dev(x,y):im[y,x]=(*c,255);pose.append((x,y))
+    P0=set(px);ombre={}
     for x,y in pose:
-        for q in((x+1,y),(x-1,y),(x,y+1),(x,y-1)):
-            if q in px or not ins(*q):continue
-            if not im[q[1],q[0],3]:im[q[1],q[0]]=(13,8,18,255)
-            elif not dev(*q) and Z[q[1],q[0]]>-90:im[q[1],q[0],:3]=(im[q[1],q[0],:3]*.5).astype(np.uint8) # ombre portée sur le cou
+        for q,v in(((x+1,y),.6),((x-1,y),.6),((x,y-1),.6),((x,y+1),.3),((x,y+2),.72),((x,y+3),.86)): # sous le menton : trait sombre, puis cou dans l'ombre
+            if q in P0 or not ins(*q):continue
+            if not im[q[1],q[0],3]:
+                if v in(.6,.3):im[q[1],q[0]]=(13,8,18,255)
+            elif not dev(*q) and Z[q[1],q[0]]>-90:ombre[q]=min(v,ombre.get(q,1))
+    for (x,y),v in ombre.items():im[y,x,:3]=(im[y,x,:3]*np.array([v,v**1.25,v**1.35])).astype(np.uint8)
     return pose

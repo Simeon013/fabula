@@ -89,8 +89,8 @@ POU={
  'sasabonsam':_sol('sasabonsam',yaw=42.,hip=A(-1,26,0),lean=34.,pied_p=A(-10,15,3.4),pied_l=A(-6,13,-3.4),tp=70.,tl=60.,aile=1.,main_p=A(16,29,9),main_l=A(17,33,-8),nod=-20.),
  'anansi':_sol('anansi',yaw=56.,hip=A(0,17.5,0),lean=0.,pied_p=A(6.5,13,-3.2),pied_l=A(6.5,12,3.2),main_p=A(6.4,30,9.5),main_l=A(6.4,30,-9.5),pu=A(9,-17.3,14.5),pd=A(-10,-17.3,12.5),nod=3.),
  'asase':_sol('asase',yaw=34.,hip=A(-2.4,10.6,0),lean=34.,twist=-14.,pied_p=A(-10,.8,2.6),pied_l=A(4,0,-2.8),tp=62.,main_p=A(13.5,3.4,6),main_l=A(5.6,14.4,-6.4),nod=16.),
- 'shango':_sol('shango',yaw=48.,lean=-7.,hip=A(0,18.8,0),pied_p=A(-5.4,0,4.8),pied_l=A(5.4,0,-4.6),main_l=A(3.4,42.5,-7.5),lance=A(.1,1,-.05),main_p=A(3.4,21.5,12),nod=-10.),
- 'ogun':_sol('ogun',yaw=26.,hip=A(-1.5,16.6,0),lean=27.,pied_p=A(-7.5,0,4),pied_l=A(5.4,0,-4),tp=14.,main_l=A(11.4,15.2,-4),lance=A(1,.0,.12),main_p=A(6,38,9),nod=14.,chaud=1.,forge=1.),
+ 'shango':_sol('shango',yaw=26.,lean=-7.,hip=A(0,18.8,0),pied_p=A(-5.4,0,4.8),pied_l=A(5.4,0,-4.6),main_l=A(3.4,42.5,-7.5),lance=A(.1,1,-.05),main_p=A(3.4,21.5,12),nod=-10.),
+ 'ogun':_sol('ogun',yaw=18.,hip=A(-1.5,16.6,0),lean=27.,pied_p=A(-7.5,0,4),pied_l=A(5.4,0,-4),tp=14.,main_l=A(11.4,15.2,-4),lance=A(1,.0,.12),main_p=A(6,38,9),nod=14.,chaud=1.,forge=1.),
  'oshun':_sol('oshun',yaw=30.,hip=A(0,20.2,0),lean=0.,pied_p=A(-1.4,0,2.),pied_l=A(1.6,1.4,-2.),tl=-14.,main_l=A(2.6,42,-5.5),lance=A(.06,1,0),main_p=A(3.5,35.,14),nod=-6.,danse=1.)}
 def pouvoir(k,t): # 4 images d'élan, puis 8 images en boucle
     i=t*N;v=POU[k];r=R[k];b=bas(k)
