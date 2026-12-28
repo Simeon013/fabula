@@ -21,7 +21,17 @@ RAMPES={'magenta':'260a22 4f1238 86204f b8355f dc5f74 f7a08c','lame':'3a140c 7a3
 'membrane':'240a18 4c1424 7a2430 a63d35 d2683f f2a566','palme':'2c3114 566020 8d9330 c2bd4d eae086 fefacb',
 'voile':'5e3b2c 9c7040 cfa662 ecd394 fbeec4 ffffff','palmier':'0c231d 14392a 1f5a33 348044 5cad54 a5d67c',
 'azur':'0c2a4a 12507c 1a80ac 2fb3cf 74dfe0 d2faf0','noir':'0a0812 0f0c1a 171426 221e38 322d50 4a4470'}
-RAMPES={k:hexa(v) for k,v in RAMPES.items()};MATS=list(RAMPES);MI={k:i for i,k in enumerate(MATS)}
+# teints : un par Légende (les deux mêmes bruns pour tous donnaient un air de famille)
+TEINTS={'p_shango':'210e0e 48201a 6b3021 87422b a35a3a c07c55','p_ogun':'160b0d 2e1718 47251f 5e3528 764837 936350','p_oshun':'2a120f 54281d 7a3f2d 99553a b26f4b cf9668','p_yaa':'26110f 4c251d 6e3b29 885038 a0694c bd8a69',
+'p_asase':'1e0f0c 40231a 5c3524 774a31 916243 b08464','p_tano':'180d12 351d22 4e2d2e 673f3a 80544a 9f7465','p_anansi':'2c1510 5c3020 854c2d a2643b b97f52 d3a47a','p_isis':'2e170f 5e351f 865230 a36c40 b98655 d3aa7c',
+'p_oya':'291112 502325 6a322c 7e4133 90533a a8643f','p_yemoja':'3b1014 531e22 763026 8d412e a95a38 c67d52','p_ochosi':'1c0c10 42171d 5b2622 6f3228 81452d 98583a','p_esu':'220e0e 471a1f 64261f 7a321d 904524 ad6135'}
+# étoffes d'Oya, Yemoja, Èṣù et Ochosi : couleurs relevées sur leurs premières planches
+TISSUS={'o_rose':'2c072a 4b1244 73194f a11e4d b5344f cf5a50','o_prune':'1a0812 2c0a2a 3f0e3e 56164b 6b1c54 852056','o_cuivre':'5a2420 8a3d2c b8552f e0803f f4b873 fcefd2','o_tresse':'050405 0f0d10 1f1b20 332e33 4e4746 625957',
+'y_mer':'0f1c3c 1a3269 284c88 3574b7 42a4d9 7fd5f5','y_ecume':'4f6b97 8094b4 b2cae0 dfeff7 f5fbfa ffffff','h_bleu':'121b2c 1d2f4a 2a4a6c 376283 4c8397 74a5b0','e_rouge':'2a0c16 4f0b1f 710b1e 931720 b52a26 cf4a35','e_noir':'08070b 11111a 1b1d28 282d35 3e4647 5c666c'}
+import colorsys
+def sobre(c): # les étoffes vives perdent un peu d'éclat ; les tons éteints ne bougent pas
+    h,s,v=colorsys.rgb_to_hsv(*[x/255 for x in c]);k=s*v;return tuple(int(round(255*x)) for x in colorsys.hsv_to_rgb(h,s*(1-.14*min(1,k*1.5)),v*(1-.15*min(1,k*1.5)-.04*v)))
+RAMPES={k:hexa(v) if k in('orfin','voile') else [sobre(c) for c in hexa(v)] for k,v in RAMPES.items()};RAMPES.update({k:hexa(v) for k,v in {**TEINTS,**TISSUS}.items()});MATS=list(RAMPES);MI={k:i for i,k in enumerate(MATS)}
 PAL=np.array([RAMPES[k] for k in MATS],np.uint8)
 def norme(v):return v/(np.linalg.norm(v)+1e-9)
 def rx(a):c,s=np.cos(a),np.sin(a);return A(1,0,0,0,c,-s,0,s,c).reshape(3,3)
@@ -72,18 +82,18 @@ def rendu(parts,sz,ech,pied,ss=4):
     k=np.clip(N@L1,-.3,1);v=.23+.6*np.maximum(k,0)*(.62+.38*omb)+.2*ao+.12*np.maximum(N[:,1],0)+.22*np.maximum(N@L2,0)**2+dv
     # vote par pixel
     px=(ix//n)//ss*sz+(ix%n)//ss;G=dict(mat=np.full(sz*sz,-1),v=np.zeros(sz*sz),q=np.full(sz*sz,-1),z=np.full(sz*sz,-99.))
-    cnt=np.bincount(px,minlength=sz*sz);code=q*64+mat;ordre=np.lexsort((code,px));pxs=px[ordre];cs=code[ordre]
+    cnt=np.bincount(px,minlength=sz*sz);code=q*128+mat;ordre=np.lexsort((code,px));pxs=px[ordre];cs=code[ordre]
     deb=np.flatnonzero(np.r_[True,(pxs[1:]!=pxs[:-1])|(cs[1:]!=cs[:-1])]);fin=np.r_[deb[1:],len(pxs)]
     best={}
     sv=np.add.reduceat(v[ordre],deb);szp=np.add.reduceat(p[ordre,2],deb);nb=fin-deb
     bonus={MI['or']:1.25,MI['bec']:1.3,MI['lin']:1.1}
     for a,c,w,zz,nn in zip(pxs[deb],cs[deb],sv,szp,nb):
         if cnt[a]<ss*ss*.45:continue
-        sc=nn*bonus.get(c%64,1)
+        sc=nn*bonus.get(c%128,1)
         if a not in best or sc>best[a][0]:best[a]=(sc,c,w/nn,zz/nn)
-    for a,(_,c,w,zz) in best.items():G['mat'][a]=c%64;G['q'][a]=c//64;G['v'][a]=w;G['z'][a]=zz
+    for a,(_,c,w,zz) in best.items():G['mat'][a]=c%128;G['q'][a]=c//128;G['v'][a]=w;G['z'][a]=zz
     return {k:x.reshape(sz,sz) for k,x in G.items()}
-SEUILS=np.array([.27,.42,.58,.76,.93])
+SEUILS=np.array([.31,.47,.64,.82,.98])
 def pixels(G,parts,contour=(13,8,18)):
     m,v,q,z=G['mat'],G['v'],G['q'],G['z'];sz=len(m);ok=m>=0
     r=np.digitize(v,SEUILS)

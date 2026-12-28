@@ -35,6 +35,15 @@ Têtes : la 3D ne sait pas faire un beau profil en 10 pixels. Pour les 13 Légen
 
 La tête suit l'angle réel du corps : `poser` choisit la vue (profil, trois quarts, face, trois quarts dos, dos) selon l'orientation. Oshun et Oya ont les 5 vues (elles tournent sur elles-mêmes), Anansi, Isis et Èṣù ont le profil et le trois quarts. Les autres n'ont que le profil : leur corps ne pivote donc jamais de plus de 26°. Si une nouvelle pose fait tourner une Légende davantage, il faut d'abord dessiner les vues qui manquent. Les têtes d'animaux et Sasabonsam restent sculptés en 3D et tournent avec le corps.
 
+**Visages, teints et couleurs (28 décembre, deuxième version).** Les premières têtes sculptées se ressemblaient toutes : même grille de sourcil et d'œil, deux teints en tout, étoffes trop vives. Règles depuis :
+
+- un teint par Légende (`TEINTS` dans `tools/sculpte/moteur.py`) ;
+- un visage dessiné pour chacune : front, nez, bouche, mâchoire, âge, barbe ou parure propres. Ne pas recopier les lignes du visage d'une autre ;
+- Oya, Yemoja et Ochosi reprennent **la vraie tête de leur première planche** (`tools/sculpte/tetes/`, une image par angle) ; leurs étoffes suivent les couleurs relevées sur ces planches (`TISSUS`) ;
+- les étoffes vives passent par `sobre()`, qui baisse un peu l'éclat.
+
+Pour comparer : `?anciens` montre les toutes premières planches, `?v1` la première version sculptée (dossiers `<clé>/v1/`).
+
 Les 19 Légendes sont sculptées depuis le 28 décembre. Les anciennes planches PixelLab d'Oya, Yemoja, Èṣù et Ochosi sont gardées dans `<clé>/pixellab/` et visibles avec `?anciens`.
 
 `python3 tools/sculpte/verif.py` contrôle aussi le repos : la tête respire sans plonger, les pieds ne glissent pas (l'ancien Èṣù descendait de 5 pixels puis remontait d'un coup).

@@ -116,7 +116,7 @@ function makeSprite(h){const c=document.createElement("canvas");c.width=24;c.hei
  if(h.col.s===P.black){r(P.red,10,11,1,1);r(P.red,12,11,1,1)}h.acc(r);return c}
 for(const k in HEROES)HEROES[k].sprite=makeSprite(HEROES[k]);
 // Anciennes images gardées pour comparer : ajouter ?anciens à l'adresse. Shango, Oshun, Ogun (Gemini + pixeliseur), Égypte (planches) ; les Akan n'avaient qu'un dessin en code.
-const SCULPTEES=["horus","isis","osiris","seth","anubis","sekhmet","sobek","tano","yaa","sasabonsam","anansi","asase","shango","ogun","oshun","oya","yemoja","esu","ochosi"],ANCIENS=/[?&]anciens(?!=0)/.test(location.search);
+const SCULPTEES=["horus","isis","osiris","seth","anubis","sekhmet","sobek","tano","yaa","sasabonsam","anansi","asase","shango","ogun","oshun","oya","yemoja","esu","ochosi"],ANCIENS=/[?&]anciens(?!=0)/.test(location.search),SCULPT1=/[?&]v1(?!=0)/.test(location.search); // ?anciens : premières planches ; ?v1 : première version sculptée
 // Oya, Yemoja, Èṣù et Ochosi avaient des planches PixelLab, rangées dans <clé>/pixellab/ (voir ANIM).
 const REAL={shango:{36:{repos:[9.6,38],prep:[11,40],frappe:[10.9,35],pouvoir:[9.25,40],touche:[14.4,36],marche1:[10.8,38],marche2:[10.15,38]},64:{repos:[15.9,66],pouvoir:[14.9,70]}},
  oshun:{36:{repos:[10.2,38],prep:[13.3,37],frappe:[14.2,37],pouvoir:[16,39],touche:[14.9,37],marche1:[11.3,37],marche2:[11.2,37]},64:{repos:[19.1,66],pouvoir:[26.6,67]}},
@@ -133,7 +133,7 @@ if(ANCIENS)for(const hk in REAL){const H0=HEROES[hk];H0.frames={};H0.big={};cons
  for(const s of [36,64])for(const k in R[s]){const im=new Image();im.onload=()=>{im.ok=true;onImg()};im.footX=R[s][k][0];im.bottom=R[s][k][1];im.src=`${hk}/${k}${s}.png`;(s===36?H0.frames:H0.big)[k]=im}}
 const ANIM={oya:{d:"/pixellab",m:[26,46],g:[41,72],sz:53},yemoja:{d:"/pixellab",m:[26,45],g:[41,71],sz:53},esu:{d:"/pixellab",m:[29,49],g:[46,78],sz:58,idle:[0,1,2,3,4,4,3,2,1]},ochosi:{d:"/pixellab",m:[29,49],g:[46,78],sz:58,k:["repos","marche","attaque"],idle:[0,1,2,3,4,3,2,1]}},ANIM_K=["repos","marche","attaque","pouvoir","touche"];
 // Légendes sculptées en code (tools/sculpte) : 12 images par mouvement ; « haut » = vide au-dessus de la tête
-if(!ANCIENS)for(const k of SCULPTEES)ANIM[k]={m:[36,68],g:[60,112],sz:80,n:12,haut:22};
+if(!ANCIENS)for(const k of SCULPTEES)ANIM[k]={m:[36,68],g:[60,112],sz:80,n:12,haut:22,d:SCULPT1?"/v1":""};
 for(const hk in ANIM){const H0=HEROES[hk],A0=ANIM[hk];H0.anim={};H0.big={};const ks=A0.k||ANIM_K;
  const sh=new Image();sh.onload=()=>{ks.forEach((k,r)=>{H0.anim[k]=[];for(let i=0;i<(A0.n||9);i++){const c=document.createElement("canvas");c.width=c.height=A0.sz;c.getContext("2d").drawImage(sh,i*A0.sz,r*A0.sz,A0.sz,A0.sz,0,0,A0.sz,A0.sz);c.footX=A0.m[0];c.bottom=A0.m[1];c.ok=true;H0.anim[k].push(c)}})};sh.src=`${hk}${A0.d||""}/m.png`;
  for(const n of ["repos","pouvoir"]){const im=new Image();im.footX=A0.g[0];im.bottom=A0.g[1];im.onload=()=>{im.ok=true;onImg()};im.src=`${hk}${A0.d||""}/${n}.png`;H0.big[n]=im}}

@@ -9,23 +9,27 @@ BASE=dict(k='140c13',h='20171a',H='34292a',g='4c3f3e',G='6d5b57',b='1b1218',B='3
     q='4c280f',Q='7f4a14',a='b4741d',A='dba035',E='f3cd66',F='ffeeb0',M='9aa3ae',T='2bb591',t='14706c',U='7be3c0',n='1f5a2e',N='3f8f3c',O='86c552',p='5d6320',P='97993a',V='d3d27c',x='8a849c',W='cfc9d0',X='f7f1e6',i='22307e',I='3f62c8',
     d='8a3b1c',D='d9783a',f='ffc890',j='451510',J='7c2c1c',K='ad4a2b',S='5a9fe2',u='a9d6f8',o='ef6a4c',
     m='11101f',v='1d1b33',z='312f50',Z='4d4c74')
+from moteur import RAMPES,sobre
 PEAUX=dict(cuivre='2c1410 5a2b1c 8a4629 b0643c cb8453 e6ad7c',osiris='0f241d 1b4736 2b6f4e 429467 69ba84 a5dfab',sombre='1d0c0e 3c1c19 5a2d23 78402e 965941 b77c57',brun='280f12 4e2520 743c2c 95533a b4714a d59a6b')
+PEAUX.update({k[2:]:' '.join('%02x%02x%02x'%tuple(c) for c in v) for k,v in RAMPES.items() if k.startswith('p_')})
+TONS={k:sobre(hx(v)) if k not in 'khHgGbBewslL' else hx(v) for k,v in BASE.items()}
 TETES=dict(
- ogun=dict(peau='sombre',g=(5,8,"""
+ ogun=dict(peau='ogun',g=(5,8,"""
 ....kHHHk.....
 ..kHHgGGHHk...
 .kHgHGgGgHHk..
 .HgHgHgHgHHh..
-kHHgHgHgHHh34.
-kHHHgHHHhh334.
-khHHhHHhh3333.
-khhHhhhh32111.
-.khhh44h33we3.
-.kkhh42h333333
-..kkh32b33333.
-....222bb3bbb.
-....122bBbb2b.
-.....12bBbbbb.
+kHHgHgHgHh33.
+kHHHgHHHhh333.
+khHHhHHhh32222
+khhHhhhh322111
+.khhh44h342e3.
+.kkhh42h333342
+..kkh32b3b3332
+....2BbBbbbbb.
+....bBbBbBb22.
+....bBbBbBbbbb
+.....bbBbBbbb.
 .......bbbbb..
 """),p=(3,5,"""
 ..HgGH...
@@ -33,13 +37,14 @@ khhHhhhh32111.
 kHgHgHh3.
 kHHgHh33.
 khhhh211.
-.kh4h3we.
+.kh4h31e.
 ..k2h3333
-...2bb33.
-...1bBbb.
+...bBbbb.
+...bBb2b.
+...bbBbb.
 ....bbb..
 """)),
- shango=dict(peau='sombre',g=(7,10,"""
+ shango=dict(peau='shango',g=(7,10,"""
 .....kHgHk.....
 ....kHgGgHk....
 ....hHgHGHh....
@@ -47,34 +52,34 @@ khhhh211.
 ....kHhHrCRCY..
 ...HgHrCRCRrCY.
 ..kHrCRCRcRcRr.
-.kHgCRcRrHh333.
-.HgHhrhHhh3334.
-kgHHgHhHh32111.
-hHgHhgk44h3we3.
-HgHhHgk42h33333
-kHgHgHhYhb3333.
-hHgHhgHhbB3bbb.
-HgHhHgHhbBbb2b.
-kHgHgHkbBbBbbb.
-hHHgHhk.bbBbBb.
-.kHhHk...bbbb..
+.kHgCRcRrHh344.
+.HgHhrhHhh3344.
+kgHHgHhHhh3221.
+hHgHhgk44h3321.
+HgHhHgk42h32e13
+kHgHgHhYhb33444
+hHgHhgHh2b3344.
+HgHhHgHh.b3bbbb
+kHgHgHk..b22LL.
+hHHgHhk..bB2bb.
+.kHhHk....bBbb.
 ..kHk..........
 """),p=(4,7,"""
 ...HgH....
 ...hHgh...
 ...HrCRCY.
 .HrCRCRrC.
-.gHRrHh33.
-kHgHhH333.
-HgHhHh211.
-kHgHY43we.
-HgHhgh3333
-kHgHhbb33.
-HhHgkbBbb.
-.kHh..bbb.
+.gHRrHh34.
+kHgHhH344.
+HgHhHh322.
+kHgHY432e3
+HgHhgh3344
+kHgHhb3bb.
+HhHgk.b2L.
+.kHh..bBb.
 ..k.......
 """)),
- oshun=dict(peau='brun',g=(7,10,"""
+ oshun=dict(peau='oshun',g=(7,10,"""
 ..aAEAa.......
 .AEFFEEAa.....
 aEFFEAaAEAa...
@@ -82,14 +87,14 @@ AEFEAaQaEEAa..
 aEEAaQaAEFEAa.
 QaEAaQaAEFEAQ.
 qQaAaQaAEEAaQ.
-.qQaAaQaAa333.
-..qQaAaQQ3334.
-...kqQaQh2111.
-....khh4h3we3.
-.....kh4233333
-......2Y23333.
-......1Yy3332.
-........23333.
+.qQaAaQaAa444.
+..qQaAaQQ4444.
+...kqQaQh4332.
+....khh4h4Yee.
+.....kh4344444
+......2Y344443
+......1Yy34lL.
+........2334..
 """),p=(4,7,"""
 .aEAa....
 aEFEAEa..
@@ -97,10 +102,10 @@ AEFAaEEa.
 aEAaQAEQ.
 qaAaQAa3.
 ..qQaQ33.
-...qh211.
-....43we.
-....Y3333
-.....333.
+...qh432.
+....44Ye.
+....Y3444
+.....34L.
 """),
   tq_g=(6,10,"""
 ...aAEAa.....
@@ -113,7 +118,7 @@ qQaAaQaAEEAaQ
 .qQaAaQaAaaQ.
 ..qQaQ333443.
 ...hh3113311.
-...h43we34e3.
+...h43Y234Y2.
 ...h23333433.
 ....Y3333233.
 ....Y1333223.
@@ -130,11 +135,11 @@ qQaAaQaAaQq
 .qQaQaQaQq.
 ..3334333..
 ..3113113..
-.h33e3e33h.
+.h32e4e23h.
 .433343334.
 .Y3332333Y.
 ...32223...
-....333....
+....3L3....
 """),
   dq_g=(6,10,"""
 ..aAEEAa.....
@@ -216,35 +221,36 @@ QaQAEAaQ.
 ..Y333Y..
 ...232...
 """)),
- yaa=dict(peau='brun',g=(5,9,"""
+ yaa=dict(peau='yaa',g=(5,9,"""
 ...kHHgHk.....
 ..HgHGgHgHk...
 .HgGgHgGgHgH..
-kHgHgGgHgHgHh.
-HgHgHgHgHHaAE.
-kHgHgHaAEFEAQ.
-hHgHaAEFAQ334.
-khHgHaQhh3333.
-.khHhhhh32111.
-.khhh44h33we3.
-..khh42h333333
-...kkY2333333.
-.....Y2233332.
+kGgHgGgHgHgHh.
+GxGgHgHgHHaAE.
+gGxGgHaAEFEAQ.
+xGgHaAEFAQ344.
+gxGgHaQhh3343.
+.xGghhhh32222.
+.kghh44h321e13
+..khh42h334433
+...kkY2342333.
+.....Y23322l1.
+......2233332.
 .......233333.
 """),
   p=(3,6,"""
 ..HgHg...
 .HgGgHgk.
 HgHgHgaA.
-kHgHaEFA.
-HgHaEAQ3.
-khhhh211.
-.kh4h3we.
-..kY23333
-...Y2332.
-....233..
+kGgHaEFA.
+GxGaEAQ3.
+gGghh322.
+.xh4h31e.
+..kY34333
+...Y2321.
+....2333.
 """)),
- asase=dict(peau='sombre',g=(6,11,"""
+ asase=dict(peau='asase',g=(6,11,"""
 ....nN.NO.....
 ...nNONONn....
 ....nNaONn....
@@ -254,13 +260,14 @@ QNOaAENOaAEAQ.
 nNaAENOaAENOa.
 QaAENOaAENOAQ.
 qQAnNaAEnNaQ..
-.qQnNQaAnQ334.
-..kqQQQh32111.
-...khh44h3we3.
-....kh42333333
-......y233333.
-......yy33332.
-........2333..
+.qQnNQaAnQ344.
+..kqQQQh33443.
+...khh44h3322.
+....kh42431113
+......y3443344
+......yy34443.
+.......234lLL.
+.......23333..
 """),
   p=(4,8,"""
 ..nN.N...
@@ -270,12 +277,13 @@ QNOaNOAa.
 nOaAOaEO.
 QaNOaNaQ.
 .qQnQ333.
-..khh211.
-...h43we.
-...y23333
-....2333.
+..khh343.
+...h4311.
+...y34443
+....34LL.
+....233..
 """)),
- tano=dict(peau='sombre',g=(7,14,"""
+ tano=dict(peau='tano',g=(7,14,"""
 ........V.........
 ....V...V...V.....
 ....PV..V..VP.....
@@ -287,15 +295,15 @@ QaNOaNaQ.
 .....pPVpVPp......
 ....kWXWcXWcXW....
 ...kHXcWXcWXcWX...
-...HgHhHhHh3344...
-..kHgHhHhhh3333...
-..HgHhHhhh32111...
-..kHgHh44h33we3...
-..HgHkh42h333333..
-..kHgHkX2333333...
-..HgHkhX2233332...
-..kHgHk..123333...
-...Hgh....222.....
+...HgHhHhHh3443...
+..kHgHhHhhh3443...
+..HgHhHhhhh3322...
+..kHgHh44h332e3...
+..HgHkh42h33333...
+..kHgHkX23WW33334.
+..HgHkhX22333333..
+..kHgHk..2233L....
+...Hgh...222333...
 ...kHk............
 """),
   p=(5,9,"""
@@ -307,41 +315,42 @@ QaNOaNaQ.
 ..kXWXcXW..
 .HgHhh333..
 .gHhhh333..
-.HgHhh211..
-.gHh4h3we..
-.HgkX23333.
-.gHk.2332..
-.Hg...22...
+.HgHhh332..
+.gHh4h32e..
+.HgkX3W333.
+.gHk.2333..
+.Hg..233...
 ..k........
 """)),
- anansi=dict(peau='brun',g=(5,8,"""
+ anansi=dict(peau='anansi',g=(5,8,"""
 ....kHkHk.....
 ..kHgHgHgHk...
 .kHgGgHgHgHk..
 .HgHgHgHgHHh..
 kHgHgHHHHh334.
-khHhHhhh33334.
-.khhhhh333333.
-.khhhhh332111.
-..kh443h33we3.
-..k4442h333333
-...k422332333.
-....222333213.
-.....2233333..
-.......2bbb...
-........bb....
+khHhHhhh33344.
+.khhhhh333213.
+.khhhhh331332.
+..kh443h33eYe.
+..k4442h333343
+...k4223324333
+....2223133l..
+.....222311l..
+......22333...
+........bbb...
+.........bb...
 """),
   p=(3,5,"""
 ..HkHk...
 .HgGgHk..
 kHgHgHh..
 kHhHh333.
-.khhh211.
-.k44h3we.
-..42h3333
-...22321.
-....2bb..
-.....b...
+.khhh321.
+.k44h3Ye.
+..42h3334
+...2231l.
+....223..
+.....bb..
 """),
   tq_g=(5,8,"""
 ...kHkHkH....
@@ -352,7 +361,7 @@ kHhHh333.
 .hhH3334433h.
 .hh33334433h.
 .kh31133113..
-.443we334e3..
+.4432Y33Y23..
 .4233334333..
 ..223332333..
 ...23211123..
@@ -372,7 +381,7 @@ kHhHh333.
 ...3b3...
 ....b....
 """)),
- isis=dict(peau='cuivre',g=(6,12,"""
+ isis=dict(peau='isis',g=(6,12,"""
 ...aAE........
 ...aAE........
 ...aAE........
@@ -384,11 +393,11 @@ kHhHh333.
 .aAEFEAEFEAEa.
 mvzZvzvzvv334.
 vzZvzvzvv3333.
-vzvzvzvv32111.
-mvzvzvvv31we3.
-vzvzvzvY333333
-mvzvzvvY33333.
-vzvzvzv.23332.
+vzvzvzvv34332.
+mvzvzvvv33114.
+vzvzvzvY3ee1e4
+mvzvzvvY344444
+vzvzvzv.2344LL
 mvzvzvm..2333.
 vzvzvzv.......
 aAaAaAa.......
@@ -402,10 +411,10 @@ aAaAaAa.......
 aAEFAEAE.
 vzvzv333.
 zvzvv333.
-vzvzv211.
-zvzvv3we.
-vzvzY3333
-zvzv.233.
+vzvzv343.
+zvzvv3ee.
+vzvzYe344
+zvzv.24L.
 vzvz.....
 aAaA.....
 """),
@@ -421,11 +430,11 @@ aAaA.....
 .aAEFEAEFEAEa
 .vzvz33443zv.
 vzvz3333333vz
-vzv31133113vz
-vzv3we334e3vz
+vzv33433433vz
+vzv3ee344ee3z
 vzvY3334333zv
 mvzY3332333vm
-vzvz332233vzv
+vzvz33LL33vzv
 mvzvz2332vzvm
 vzvz.....vzvz
 aAaA.....aAaA
@@ -440,7 +449,7 @@ aAaA.....aAaA
 .vz333zv.
 vz33333vz
 vz31131vz
-zv3e3e3zv
+zv3e4e3zv
 vzY343Yvz
 zvz323zvz
 vz.....vz
@@ -461,12 +470,12 @@ aA.....aA
 ..aAEFEAEFEAE.
 .mvzvzvzvv334.
 .vzvzvzvv3333.
-.zvzvzvv32111.
-.vzvz44v33we3.
-.mvzv42v333333
-..mvzv2233333.
-...mvz2233332.
-........23333.
+.zvzvzvv33222.
+.vzvz44v33113.
+.mvzv42v3ee1e3
+..mvzv2233344.
+...mvz2232333.
+........22111.
 ..........iI..
 ..........iI..
 ...........I..
@@ -481,9 +490,9 @@ aA.....aA
 .aAEFEAE.
 .vzvzv33.
 .zvzv211.
-.vz4v3we.
-.mv4v3333
-..mz2332.
+.vz4v3ee.
+.mv4ve334
+..mz2321.
 ....2333.
 ......I..
 ......I..
@@ -665,7 +674,7 @@ SuIkX3333
 uSIi2332.
 SIi..333.
 """)),
- esu=dict(peau='sombre',g=(6,10,"""
+ esu=dict(peau='esu',g=(6,10,"""
 ......oRRr.....
 ....koRRRRr....
 ...kHrRoRRRr...
@@ -674,14 +683,15 @@ SIi..333.
 .HHk.rrRRRRRRR.
 .HHk.rrrRRRRRR.
 .kHk.CXcCXcCXc.
-.kXk.khhh33334.
-.XCX.hhhh32111.
-..X..h44h33we3.
-.....h42h333333
-......k2333333.
-......22332233.
-......1223333..
-.......122333..
+.kXk.khhh33444.
+.XCX.hhhh33213.
+..X..h44h31321.
+.....h42h33ee3.
+......k2333344.
+......223333443
+......12231332.
+.......122lL2..
+.........233...
 """),p=(3,7,"""
 ....oRr..
 ..kRRRRr.
@@ -689,12 +699,12 @@ SIi..333.
 kHkRRRRRr
 HH.rrRRRR
 kH.CcXcCc
-XX.hh333.
-.C.hh211.
-...4h3we.
-...k23333
-....2323.
-.....33..
+XX.hh334.
+.C.hh321.
+...4h33e.
+...k23344
+....231l.
+.....23..
 """),
   tq_g=(6,10,"""
 ......RkHk....
@@ -707,11 +717,11 @@ XX.hh333.
 ..CXcCXcCXcCXc
 ..hh3334433hkk
 ..hh311331133C
-..443we34we3XX
+..4432e34e23XX
 ..42333343333.
 ...h233323333
 ...223323323..
-....1233333...
+....12lLl33...
 .....122222...
 """),tq_p=(4,7,"""
 ...oRHk..
@@ -763,6 +773,13 @@ jCXjCXjC..
 ....33....
 """))
 )
+# Têtes reprises telles quelles des premières planches (Oya, Yemoja, Ochosi) : image et ancre (oreille)
+import os
+IMAGES={'oya_g':(7,8),'oya_tq_g':(7,8),'oya_face_g':(7,8),'oya_dos_g':(6,9),'oya_dq_g':(7,8),'oya_p':(4,5),'oya_tq_p':(6,5),'oya_face_p':(4,5),'oya_dos_p':(4,5),'oya_dq_p':(4,5),'yemoja_g':(12,8),'yemoja_tq_g':(12,8),'yemoja_face_g':(11,8),'yemoja_p':(9,5),'yemoja_tq_p':(9,5),'yemoja_face_p':(7,5),'ochosi_g':(6,10),'ochosi_tq_g':(6,10),'ochosi_p':(6,6)}
+def _image(n):
+    from PIL import Image
+    a=np.array(Image.open(os.path.dirname(os.path.abspath(__file__))+'/tetes/%s.png'%n).convert('RGBA'));return [[tuple(int(v) for v in c[:3]) if c[3] else None for c in l] for l in a]
+for _k in('oya','yemoja','ochosi'):TETES[_k]={n[len(_k)+1:]:(*a,n) for n,a in IMAGES.items() if n.startswith(_k+'_')}
 def grille(t):
     L=[l for l in t.strip('\n').split('\n')];n=max(map(len,L));return [l.replace(' ','').ljust(n,'.') for l in L]
 def poser(im,Z,X,pj,k,big):
@@ -772,15 +789,17 @@ def poser(im,Z,X,pj,k,big):
     o=np.degrees(np.arctan2(abs(f[2]),abs(f[0])));av=f[2]>0
     for q,mini in((('face_' if av else 'dos_'),67.5),(('tq_' if av else 'dq_'),28)):
         if o>mini and q+v in T:v=q+v;break
-    cx,cy,t=T[v];L=grille(t);P=[hx(c) for c in PEAUX[T['peau']].split()];sz=len(im)
+    cx,cy,t=T[v];sz=len(im)
+    if t in IMAGES:L=_image(t)
+    else:P=[hx(c) for c in PEAUX[T['peau']].split()];L=[[None if ch=='.' else P[int(ch)] if ch.isdigit() else TONS[ch] for ch in l] for l in grille(t)]
     u=X.Rh@np.array([0,1.,0]);sg=1 if f[0]>=0 else -1;a=np.arctan2(u[0],u[1])
     if abs(a)<.1:a=0
     ox,oy=pj(X.C0);px={}
     for j,l in enumerate(L):
         for i,ch in enumerate(l):
-            if ch=='.':continue
+            if ch is None:continue
             dx=(i-cx)*sg;dy=j-cy;dx-=int(round(np.tan(a)*dy));dy+=int(round(np.sin(a)*dx))
-            px[(ox+dx,oy+dy)]=P[int(ch)] if ch.isdigit() else hx(BASE[ch])
+            px[(ox+dx,oy+dy)]=ch
     dev=lambda x,y:Z[y,x]>X.C0[2]+3.6
     ins=lambda x,y:0<=x<sz and 0<=y<sz
     for (x,y) in list(px): # trous laissés par l'inclinaison

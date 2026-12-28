@@ -61,9 +61,9 @@ def baudrier(X): # baudrier de cuir en travers du torse, et l'enclume du pouvoir
     B=[X.w(X.b(*v)) for v in((1.6,13.+X.resp,-3.6),(5.2,9.6+X.resp,-1.),(4.7,4.6,2.4),(2.6,1.6,4.8))];X.add(lambda p:np.min([cone(p,B[i],B[i+1],.8,.8)[0] for i in range(3)],0),'bois',-.05)
     enclume(X)
 ORISHAS=dict(
- shango=dict(peau='sombre',tenue='courte',tissu='drap',motif='perles',plis=.14,haut=None,muscles=1,pan=('creme','drap'),bijou='orfin',torse=1.1,bras=1.16,cou_h=.4,cou_x=-.5,tete=cou,objet=oshe,collier=('drap','creme','drap','creme'),col=.95,oeil=0),
- ogun=dict(peau='sombre',tenue='courte',tissu='raphia',plis=.26,frange=1,bijou='fer',pan=None,muscles=1,torse=1.2,bras=1.32,jambes=1.14,cou_h=.4,cou_x=-.5,tete=cou,objet=machette,dos=baudrier,collier=('fer','noir','fer','sombre'),col=.66,oeil=0),
- oshun=dict(fem=1,peau='brun',tenue='robe',tissu='orfin',plis=.2,haut='orfin',bijou='orfin',pan=None,bras=1.05,cou_h=.4,cou_x=-.5,tete=cou,objet=miroir,dos=voile,collier=('orfin','brun','orfin','brun'),col=.72,oeil=0))
+ shango=dict(peau='p_shango',tenue='courte',tissu='drap',motif='perles',plis=.14,haut=None,muscles=1,pan=('creme','drap'),bijou='orfin',torse=1.1,bras=1.16,cou_h=.4,cou_x=-.5,tete=cou,objet=oshe,collier=('drap','creme','drap','creme'),col=.95,oeil=0),
+ ogun=dict(peau='p_ogun',tenue='courte',tissu='raphia',plis=.26,frange=1,bijou='fer',pan=None,muscles=1,torse=1.2,bras=1.32,jambes=1.14,cou_h=.4,cou_x=-.5,tete=cou,objet=machette,dos=baudrier,collier=('fer','noir','fer','p_ogun'),col=.66,oeil=0),
+ oshun=dict(fem=1,peau='p_oshun',tenue='robe',tissu='orfin',plis=.2,haut='orfin',bijou='orfin',pan=None,bras=1.05,cou_h=.4,cou_x=-.5,tete=cou,objet=miroir,dos=voile,collier=('orfin','p_oshun','orfin','p_oshun'),col=.72,oeil=0))
 RO=dict(
  shango=base(yaw=17.,lean=0.,main_l=A(11.6,21.,-7),lance=A(.3,1,0),main_p=A(.6,19.4,9.6),pied_p=A(-3.8,0,3.4),pied_l=A(3.8,0,-3.1),nod=-2.),
  ogun=base(yaw=17.,lean=5.,hip=A(0,19.6,0),main_l=A(8.,20.,-8),lance=A(.86,-.5,0),main_p=A(1.6,18.6,10.6),pied_p=A(-3.8,0,3.8),pied_l=A(4,0,-3.4),nod=3.),

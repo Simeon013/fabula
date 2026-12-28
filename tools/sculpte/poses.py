@@ -72,8 +72,8 @@ ATT={
         _fente('ogun',yaw=22.,twist=-30.,lean=12.,main_l=A(16.8,27.,-5),lance=A(1,-.02,-.12),main_p=A(-7,24,10),hip=A(4.8,17,0),pied_l=A(11.4,0,-3.4))),
  'oya':(_recul('oya',yaw=10.,twist=18.,main_p=A(-7.5,25,11),fl=A(-.35,.95,.3),main_l=A(8,27,-6),hip=A(-2.6,17.8,0)),
         _fente('oya',yaw=377.,twist=-26.,lean=11.,main_p=A(16.,27.,4),fl=A(1,.08,0),main_l=A(-6,26,-11),hip=A(4,17.4,0),pied_l=A(10,0,-3),danse=.8)),
- 'yemoja':(_recul('yemoja',yaw=24.,main_p=A(-4.,31,10.5),fl=A(-.45,1,0),main_l=A(8,25,-7),pied_p=A(-4,0,2.8),pied_l=A(2.6,0,-2.6),hip=A(-1.8,19.7,0),lean=-3.,twist=20.),
-        _fente('yemoja',main_p=A(14.6,27,5),fl=A(.95,.42,0),main_l=A(-3,22,-10),pied_p=A(-4.6,0,2.8),pied_l=A(5.4,0,-2.7),hip=A(1.8,19.2,0),lean=9.,tp=16.,nod=2.,twist=-26.)),
+ 'yemoja':(_recul('yemoja',yaw=24.,ouvre=1.,main_p=A(-4.,31,10.5),fl=A(-.45,1,0),main_l=A(8,25,-7),pied_p=A(-4,0,2.8),pied_l=A(2.6,0,-2.6),hip=A(-1.8,19.7,0),lean=-3.,twist=20.),
+        _fente('yemoja',ouvre=1.,main_p=A(14.6,27,5),fl=A(.95,.42,0),main_l=A(-3,22,-10),pied_p=A(-4.6,0,2.8),pied_l=A(5.4,0,-2.7),hip=A(1.8,19.2,0),lean=9.,tp=16.,nod=2.,twist=-26.)),
  'esu':(_recul('esu',yaw=26.,hip=A(-3.4,17,0),main_l=A(3.4,24.6,-1),prise=1.,ecart=4.5,lance=A(.55,.84,0),lc=0.,lean=2.),
         _fente('esu',yaw=26.,hip=A(4.6,14.2,0),lean=30.,main_l=A(16.4,17.5,-2.5),prise=1.,ecart=10.,lance=A(.94,-.3,0),lc=-1.,nod=-14.)),
  'ochosi':None,
@@ -98,7 +98,7 @@ def _sol(k,**d):P=V_(k);P.update(d);return P
 bas=lambda k:_sol(k,yaw=44.,hip=R[k]['hip']+A(-.5,-3.6,0),lean=16.,pied_p=A(-3.6,0,3.4),pied_l=A(3.6,0,-3.2),nod=12.)
 POU={
  'oya':_sol('oya',yaw=34.,hip=A(0,27.5,0),lean=-6.,pied_p=A(-5.4,8.6,2.8),pied_l=A(1.6,10.4,-2.6),tp=52.,tl=44.,main_p=A(12.5,41.,4.),fl=A(.42,1,0),main_l=A(8.6,33,-12.5),nod=-8.,danse=1.,pan=-1.4),
- 'yemoja':_sol('yemoja',yaw=24.,lean=-4.,main_p=A(-5.5,36.,12.5),fl=A(-.3,1,0),main_l=A(12.4,27.5,-8.6),nod=-3.),
+ 'yemoja':_sol('yemoja',yaw=24.,ouvre=1.,lean=-4.,main_p=A(-5.5,36.,12.5),fl=A(-.3,1,0),main_l=A(12.4,27.5,-8.6),nod=-3.),
  'esu':_sol('esu',yaw=40.,hip=A(0,20.5,0),lean=4.,pied_p=A(6.4,16.6,-3.4),pied_l=A(6.4,15.4,3.4),main_l=A(8.,42.,-8.),lance=A(0,1,0),lc=1.5,main_p=A(6.6,22.4,8.6),nod=-2.),
  'ochosi':_sol('ochosi',yaw=44.,ty=-30.,hip=A(-1.4,12.6,0),lean=-6.,pied_p=A(-9,.8,3),pied_l=A(5.6,0,-3.2),tp=62.,main_l=A(11.6,25.6,-6.4),main_p=A(-2.4,22.2,6.6),lance=A(-.24,1,0),fl=A(1,.2,0),corde=1.,fleche=1.,nod=-8.),
  'horus':_sol('horus',yaw=62.,hip=A(0,27.4,0),lean=-3.,pied_p=A(-3.2,6.6,2.8),pied_l=A(1.2,8.8,-2.6),tp=48.,tl=42.,main_p=A(4,22,14.5),main_l=A(5,39.5,-10),lance=A(.1,1,-.05),lc=-4.,aile=1.,nod=-6.),

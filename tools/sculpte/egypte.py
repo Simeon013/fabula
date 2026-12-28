@@ -1,7 +1,7 @@
 from corps import *
 FICHES=dict(
  horus=dict(peau='peau',tete=faucon,objet=lance,ailes=('lapis','turq','or','nuit'),oeil='faucon'),
- isis=dict(fem=1,peau='cuivre',cou_h=.4,cou_x=-.5,tenue='robe',tissu='azur',haut='azur',plis=.06,pan=('or','rouge'),tete=cou,objet=ankh,ailes=('azur','or','rouge','lapis'),ailes_magie=1,ailes_plat=1,oeil=0),
+ isis=dict(fem=1,peau='p_isis',cou_h=.4,cou_x=-.5,tenue='robe',tissu='azur',haut='azur',plis=.06,pan=('or','rouge'),tete=cou,objet=ankh,ailes=('azur','or','rouge','lapis'),ailes_magie=1,ailes_plat=1,oeil=0),
  osiris=dict(peau='vert',cou_h=.4,cou_x=-.5,tenue='linceul',tissu='lin',haut='lin',plis=0,pan=('turq','or'),tete=cou,objet=heka,objet2=fleau,collier=('or','lapis','or','rouge'),oeil=0),
  seth=dict(peau='sang',tissu='noir',plis=.1,pan=('rouge','or'),tete=seth,objet=khopesh,collier=('or','noir','or','rouge'),dos=cape,oeil=(255,226,90)),
  anubis=dict(peau='ebene',tissu='or',plis=.16,pan=('lapis','or'),tete=chacal,objet=was,collier=('or','lapis','or','turq'),oeil=(255,205,60)),

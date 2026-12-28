@@ -3,49 +3,50 @@ from orishas import *
 from corps import _axes,_baton
 # ---------------- Oya
 def sabre(X): # sabre courbe de cuivre, dans la main du spectateur
-    m=X.mains[0];u=norme(X.P['fl']);f=norme(A(u[1],-u[0],0));R=np.stack([X.w(f),X.w(u),X.w(np.cross(f,u))],1);L=17.5
+    m=X.mains[0];u=norme(X.P['fl']);f=norme(A(u[1],-u[0],0));R=np.stack([X.w(f),X.w(u),X.w(np.cross(f,u))],1);L=15.5
     h0,h1,g0=X.w(m-u*2.8),X.w(m+u*2.),X.w(m+u*2.4);po=X.w(m-u*3.2);c=X.w(m+u*2.4)
     X.add(lambda p:cone(p,h0,h1,.7,.65)[0],'noir',.12)
-    X.add(lambda p:np.minimum(cone(p,po,po+.01,1.05,1.05)[0],ell(p,g0,R,A(2.4,.75,1.5))),'or',.05)
+    X.add(lambda p:np.minimum(cone(p,po,po+.01,1.05,1.05)[0],ell(p,g0,R,A(2.,.7,1.3))),'o_cuivre',-.1)
     ax=lambda t:3.4*t-5.8*t*t
     def fo(p):
-        g,a,n=((p-c)@R).T;t=np.clip(a/L,0,1);w=(1.05+.95*t)*np.clip((1-t)*4.2,0,1)**.6;return np.maximum(np.maximum(np.abs(g-ax(t))-w,np.maximum(-a,a-L)),np.abs(n)-.62)*.75
-    def ma(p):g,a,n=((p-c)@R).T;t=np.clip(a/L,0,1);return uni(p,'lame'),np.where(g-ax(t)>.25,.24,-.06)
+        g,a,n=((p-c)@R).T;t=np.clip(a/L,0,1);w=(.95+.7*t)*np.clip((1-t)*4.2,0,1)**.6;return np.maximum(np.maximum(np.abs(g-ax(t))-w,np.maximum(-a,a-L)),np.abs(n)-.6)*.75
+    def ma(p):g,a,n=((p-c)@R).T;t=np.clip(a/L,0,1);return uni(p,'o_cuivre'),np.where(g-ax(t)>.25,.26,-.04)
     X.add(fo,ma);X.pointe=m+u*(2.4+L)-f*2;X.mid=m+u*5
-def oya_dos(X): # drapé violet, queue de cheval tressée que le vent emporte, chasse-mouches (ìrùkẹ̀rẹ̀) à la ceinture
-    B=[X.w(X.b(*v)) for v in((-1.6,12.2+X.resp,4.2),(2.4,11.3+X.resp,3.4),(4.3,7.6+X.resp,.4),(3.6,3.4,-3.))];X.add(lambda p:np.min([cone(p,B[i],B[i+1],1.25,1.25)[0] for i in range(3)],0),'violet',.1)
+def oya_dos(X): # pan drapé sur une épaule, tresse que le vent emporte, chasse-mouches (ìrùkẹ̀rẹ̀) à la ceinture
+    B=[X.w(X.b(*v)) for v in((2.6,7.6+X.resp,3.6),(4.,9.6+X.resp,.8),(2.9,11.4+X.resp,-2.6),(-.6,12.4+X.resp,-4.6),(-3.,9.,-3.4))]
+    X.add(lambda p:np.min([cone(p,B[i],B[i+1],1.15,1.15)[0] for i in range(4)],0),lambda p:(np.where(np.floor((p@A(.7,1,0))*.62)%3==0,MI['o_cuivre'],MI['o_rose']),np.full(len(p),.02)),.02)
     k=X.P['danse'];pn=X.P['pan'];n=9;Q=[];o=X.h(-2.9,-.6,0)
     for i in range(n):
-        u=i/(n-1);r=X.h(-3.2-2.6*np.sin(u*1.9)-.7*abs(pn)*u,-1.-12.5*u,.5*np.sin(u*4+pn));v=X.h(-3.-13*u,-.6+2.6*np.sin(u*2.6+pn*1.5),6.5*u*u);Q.append(r*(1-k)+v*k)
-    X.add(lambda p:np.min([cone(p,Q[i],Q[i+1],1.75-.12*i,1.75-.12*(i+1))[0] for i in range(n-1)],0),lambda p:(uni(p,'noir'),.16+.16*np.sin(np.stack([cone(p,Q[i],Q[i+1],1,1)[0] for i in range(n-1)]).argmin(0)*np.pi)+.2*(np.floor(np.hypot(*(p-Q[0]).T[:2])*.75)%2)))
-    b_=Q[-2];X.add(lambda p:cone(p,b_,b_+.01,1.15,1.15)[0],'lame',.1)
-    c=X.w(X.hip+A(-2.6,1.6,4.2));d=X.w(X.hip+A(-3.4-.6*pn-3*k,-1.2,4.8));e=X.w(X.hip+A(-4.4-1.4*pn-6*k,-7.4+3*k,5.2))
-    X.add(lambda p:cone(p,c,d,.75,.75)[0],'bois',.1);X.add(lambda p:cone(p,d,e,.9,1.5)[0],'lin',-.02)
+        u=i/(n-1);r=X.h(-3.4-5.2*u-.7*abs(pn)*u,-2.6-9.6*u,.5*np.sin(u*4+pn));v=X.h(-3.-13*u,-1.6+2.6*np.sin(u*2.6+pn*1.5),6.5*u*u);Q.append(r*(1-k)+v*k)
+    S=lambda p,q:np.stack([cone(p,Q[i],Q[i+1],q[0]-q[1]*i,q[0]-q[1]*(i+1))[0] for i in range(n-1)])
+    X.add(lambda p:S(p,(1.75,.14)).min(0),lambda p:(uni(p,'o_tresse'),.02+.2*np.sin(S(p,(1,0)).argmin(0)*np.pi+.5)+.26*(np.floor((p[:,0]-p[:,1])*.7)%2==0)),0)
+    c=X.w(X.hip+A(3.4,1.4,3.2));d=X.w(X.hip+A(4.2-.5*pn,-.4,3.6));e=X.w(X.hip+A(4.6-1.2*pn-3*k,-3.6+1.6*k,3.8))
+    X.add(lambda p:cone(p,c,d,.55,.6)[0],'o_cuivre');X.add(lambda p:cone(p,d,e,.75,1.05)[0],'y_ecume',-.1)
 # ---------------- Yemoja
 def eventail(X): # grand éventail plissé, ouvert, tourné vers le joueur
-    m=X.mains[0];u=X.w(norme(X.P['fl']));o=X.w(m)+A(0,0,.9);n=norme(A(.12,.12,1)-u*(u@A(.12,.12,1)));s=np.cross(u,n);R=np.stack([s,u,n],1);r=8.6
+    m=X.mains[0];u=X.w(norme(X.P['fl']));o=X.w(m)+A(0,0,.9);n=norme(A(.12,.12,1)-u*(u@A(.12,.12,1)));s=np.cross(u,n);R=np.stack([s,u,n],1);k=X.P['ouvre'];r=8.6-1.2*(1-k);O=6+66*k
     def loc(p):q=(p-o)@R;return np.hypot(q[:,0],q[:,1]),np.degrees(np.arctan2(q[:,0],q[:,1])),q[:,2]
     def fo(p):
-        d,a,z=loc(p);bo=r-.35*np.abs(np.sin(np.radians(a*6)));return np.maximum(np.maximum(d-bo,(np.abs(a)-72)*.0175*np.maximum(d,.6)),np.abs(z)-.55)*.7
+        d,a,z=loc(p);bo=r-.35*np.abs(np.sin(np.radians(a*6)));return np.maximum(np.maximum(d-bo,(np.abs(a)-O)*.0175*np.maximum(d,.6)),np.abs(z)-.55)*.7
     def ma(p):
-        d,a,z=loc(p);M=uni(p,'mer');pl=np.floor((a+72)/12)%2;dv=np.where(pl==0,.16,-.1);i=d<3.9;M[i]=MI['creme'];dv[i]=np.where(pl[i]==0,.12,-.16);i=(d>7.5);M[i]=MI['lin'];dv[i]=.05;return M,dv
+        d,a,z=loc(p);M=uni(p,'y_ecume');pl=np.floor((a+O)/12)%2;dv=np.where(pl==0,.1,-.2);i=d<3.9;M[i]=MI['y_mer'];dv[i]=np.where(pl[i]==0,.12,-.16);i=(d>7.5);M[i]=MI['y_ecume'];dv[i]=.05;return M,dv
     X.add(fo,ma);w=X.V.T@u;X.pointe=m+w*8;X.mid=m+w*3
-def manteau(X): # voile de mer : il part de la couronne, couvre le dos et finit en traîne
+def manteau(X): # nœud dans le dos et traîne de la robe, bord d'écume ; le voile fait partie de la tête
     pn=X.P['pan'];S=[]
-    for z,rec in((-3.6,0),(-1.8,.35),(0,1),(1.8,.35),(3.6,0)):
-        q=[]
-        for u in np.linspace(0,1,8):
-            h=X.w(X.b(-2.6-1.3*np.sin(u*2.6),20.-17*u,z*(.75+.4*u)));g=X.w(X.hip+A(-3.6-(4.2+1.6*rec)*u**2.2-(1.2*abs(pn)+.4*rec)*u-.5*np.sin(u*6+pn),1.5-19.6*u,z*(1.15+.55*u)));q.append(h*(1-u)**1.4+g*(1-(1-u)**1.4))
-        S+=[(q[i],q[i+1],1.5+.12*i,1.5+.12*(i+1)) for i in range(7)]
+    for z in(-3.4,-1.2,1.2,3.4):
+        q=[X.w(X.hip+A(-2.4-(8.6+.9*abs(pn)-.35*abs(z))*u**1.25-.5*np.sin(u*5+pn),3.-(19.4-.35*abs(z))*u,z*(.7+.6*u))) for u in np.linspace(0,1,8)]
+        S+=[(q[i],q[i+1],1.3+.22*i,1.3+.22*(i+1)) for i in range(7)]
     def ma(p):
-        j=np.stack([cone(p,*q)[0] for q in S]).argmin(0);M=uni(p,'mer');M[j%7==6]=MI['lin'];return M,np.where((j//7)%2==0,.12,-.08)
-    X.add(lambda p:np.min([cone(p,*q)[0] for q in S],0),ma,-.02)
-    B=[X.w(X.b(*v)) for v in((-1.5,10.6+X.resp,5.6),(2.9,9.4+X.resp,3.7),(4.4,9.+X.resp,0),(2.9,9.4+X.resp,-3.7))];X.add(lambda p:np.min([cone(p,B[i],B[i+1],1.25,1.25)[0] for i in range(3)],0),'lin',-.06) # volant des épaules
+        D=np.stack([cone(p,*q)[0] for q in S]);j=D.argmin(0);u=(j%7)/6.;M=uni(p,'y_mer');h=np.sin(p[:,0]*4.3+np.floor(p[:,1])*2.1)*.5+.5;o=h<np.clip((u-.62)*1.9,0,.8);M[o]=MI['y_ecume'];return M,np.where(o,.0,np.where((j//7)%2==0,-.04,-.24))
+    X.add(lambda p:np.min([cone(p,*q)[0] for q in S],0),ma,0)
+    for z in(1.6,-1.6):
+        a,b_=X.w(X.hip+A(-2.6,3.4,z*.4)),X.w(X.hip+A(-6.2-.6*abs(pn),5.,z));X.add(lambda p,a=a,b_=b_:cone(p,a,b_,.8,1.6)[0],'y_mer',-.1)
+    B=[X.w(X.b(*v)) for v in((-1.2,10.4+X.resp,4.6),(2.6,9.9+X.resp,3.2),(4.2,9.9+X.resp,0),(2.6,9.9+X.resp,-3.2))];X.add(lambda p:np.min([cone(p,B[i],B[i+1],.62,.62)[0] for i in range(3)],0),'y_ecume',-.06)
 # ---------------- Èṣù
 def crochu(X): # bâton noueux, taillé dans une branche, qui finit en crochet
     c=X.P['lc'];u,f=_axes(X);q=lambda a,g,z=0:X.w(X.ma+u*(a+c)+f*g+A(0,0,z));Q=[(q(-24.8,0),.5),(q(-14,.45),.62),(q(-7,-.35),.58),(q(0,0),.62),(q(7,.5),.66),(q(13,-.3),.75),(q(17.4,-.1),.9),(q(20.4,.9),1.0),(q(21.6,3.2),.95),(q(20.4,5.6),.8),(q(17.8,6.4),.55)]
     X.add(lambda p:np.min([cone(p,Q[i][0],Q[i+1][0],Q[i][1],Q[i+1][1])[0] for i in range(len(Q)-1)],0),lambda p:(uni(p,'bois'),np.full(len(p),.16)))
-    B=[q(9,.3),q(10.4,.3)];X.add(lambda p:cone(p,*B,1.05,1.05)[0],'rouge',.1);C_=[q(9.2,-1.,.6),q(6.2,-1.6,.8)];X.add(lambda p:cone(p,*C_,.5,.75)[0],'lin')
+    B=[q(9,.3),q(10.4,.3)];X.add(lambda p:cone(p,*B,1.05,1.05)[0],'e_rouge',.1);C_=[q(9.2,-1.,.6),q(6.2,-1.6,.8)];X.add(lambda p:cone(p,*C_,.5,.75)[0],'lin')
     X.pointe=X.ma+u*(20+c)+f*5;X.mid=X.ma+u*(9+c)
 def cauris(X): # écharpe de cauris en travers de la tunique
     P_=[A(1.2,12.6+X.resp,3.9),A(4.4,9.8+X.resp,1.8),A(4.9,6.4,-.4),A(4.,3.,-2.6)];n=7;K=[]
@@ -54,7 +55,7 @@ def cauris(X): # écharpe de cauris en travers de la tunique
     X.add(lambda p:np.min([cone(p,o,o+.01,.92,.92)[0] for o in K],0),'lin',.06)
     # pan de tunique qui flotte derrière : noir au-dehors, rouge au-dedans
     pn=X.P['pan'];S=[(X.w(X.b(-3.2,9.5,z)),X.w(X.hip+A(-4.2-.9*abs(pn),0,z*1.2)),X.w(X.hip+A(-5.8-1.8*abs(pn),-6.4+.7*pn,z*1.3))) for z in(-2.2,0,2.2)]
-    X.add(lambda p:np.min([np.minimum(cone(p,a,b_,1.0,1.2)[0],cone(p,b_,c,1.2,1.15)[0]) for a,b_,c in S],0),lambda p:(np.where((p-X.w(X.hip))@X.V[:,2]<.4,MI['ebene'],MI['rouge']),np.full(len(p),-.02)))
+    X.add(lambda p:np.min([np.minimum(cone(p,a,b_,1.0,1.2)[0],cone(p,b_,c,1.2,1.15)[0]) for a,b_,c in S],0),lambda p:(np.where((p-X.w(X.hip))@X.V[:,2]<.4,MI['e_noir'],MI['e_rouge']),np.full(len(p),-.02)))
 # ---------------- Ochosi
 def arc(X): # arc de chasse à double courbure ; la corde et la flèche partent de la main qui tire
     u,f=_axes(X);q=lambda a,g:X.w(X.ma+u*a+f*g);t=X.P['corde'];S=[]
@@ -76,12 +77,12 @@ def carquois(X): # carquois de cuir et ses flèches empennées, baudrier, bandes
     baudrier(X)
 G_=lambda **k:dict(cou_h=.4,cou_x=-.5,tete=cou,oeil=0,**k)
 ORISHAS2=dict(
- oya=G_(fem=1,peau='brun',tissu='magenta',plis=.2,haut='magenta',bijou='lame',pan=('drap','lame'),bras=1.08,jambes=1.05,objet=sabre,dos=oya_dos,collier=None),
- yemoja=G_(fem=1,peau='sombre',tenue='robe',tissu='mer',motif='vagues',plis=.12,haut='mer',bijou='argent',pan=None,ampleur=1.22,evase=.42,bras=1.32,objet=eventail,dos=manteau,collier=('lin','argent','lin','sombre'),col=.74),
- esu=G_(peau='sombre',tenue='courte',tissu='rouge',motif='moitie',plis=0,haut='rouge',haut_max=20,court=1,bijou='ebene',pan=None,torse=.88,bras=.88,jambes=.9,objet=crochu,dos=cauris,collier=('lin','rouge','lin','sombre'),col=.66),
- ochosi=G_(peau='sombre',tenue='courte',tissu='lapis',plis=.16,haut=None,muscles=1,bijou='cuir',pan=('lapis','or'),torse=.98,bras=1.05,objet=arc,dos=carquois,collier=('bec','sang','bec','sombre'),col=.66))
+ oya=dict(cou_h=-1.1,cou_x=-.3,tete=cou,oeil=0,fem=1,peau='p_oya',tissu='o_rose',plis=.12,long=11.5,fuite=.5,fondu='oya',haut='o_rose',bandeau=(5.4,10.9),sous=('o_prune',7.4),bijou='o_cuivre',ceinture='o_prune',fin=1,pan=None,ampleur=1.12,bras=1.04,jambes=1.04,objet=sabre,dos=oya_dos,collier=None),
+ yemoja=G_(fem=1,peau='p_yemoja',tenue='robe',tissu='y_mer',fondu='yemoja',plis=.1,haut='y_mer',haut_max=8.4,bijou='y_ecume',ceinture='y_mer',fin=1,pan=None,ampleur=1.26,evase=.62,bras=1.34,objet=eventail,dos=manteau,collier=('y_ecume','p_yemoja','p_yemoja','p_yemoja'),col=.74),
+ esu=G_(peau='p_esu',tenue='courte',tissu='e_rouge',motif='moitie',plis=0,haut='e_rouge',haut_max=20,court=1,bijou='e_noir',pan=None,torse=.88,bras=.88,jambes=.9,objet=crochu,dos=cauris,collier=('lin','e_rouge','lin','p_esu'),col=.66),
+ ochosi=G_(peau='p_ochosi',tenue='courte',tissu='h_bleu',plis=.16,haut=None,muscles=1,bijou='cuir',pan=('h_bleu','orfin'),torse=.98,bras=1.05,objet=arc,dos=carquois,collier=('orfin','cuir','orfin','p_ochosi'),col=.66))
 RO2=dict(
  oya=base(yaw=17.,lean=2.,main_p=A(1.4,18.4,9.),fl=A(.72,-.7,.1),main_l=A(4.6,20.,-7.4),pied_p=A(-3.2,0,2.8),pied_l=A(3.2,0,-2.6)),
- yemoja=base(yaw=18.,lean=-1.,main_p=A(6.6,22.4,8.4),fl=A(.42,1,0),main_l=A(5.4,18.6,-8.2),pied_p=A(-1.9,0,2.6),pied_l=A(2.2,0,-2.5),nod=1.),
+ yemoja=base(yaw=18.,lean=-1.,ouvre=0.,main_p=A(1.8,18.6,9.8),fl=A(.5,-1,0),main_l=A(5.4,18.6,-8.2),pied_p=A(-1.9,0,2.6),pied_l=A(2.2,0,-2.5),nod=1.),
  esu=base(yaw=18.,lean=1.,main_l=A(9.8,24.5,-6.4),lance=A(.05,1,0),lc=2.,main_p=A(-.4,20.6,8.6),pied_p=A(-3.4,0,2.8),pied_l=A(4.,0,-2.4),nod=-3.),
  ochosi=base(yaw=17.,lean=2.,main_l=A(11.6,24.6,-6.6),lance=A(.06,1,0),main_p=A(-1.4,18.8,9.4),pied_p=A(-3.4,0,3.2),pied_l=A(3.6,0,-2.9),fl=A(1,.0,0)))

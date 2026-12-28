@@ -6,7 +6,7 @@ def ik(a,t,l1,l2,pole):
     w=norme(pole-u*(pole@u));return a+u*x+w*h,a+u*d
 def base(**k):
     P=dict(yaw=32.,hip=A(0,20.3,0),lean=3.,twist=0.,pied_p=A(-3.0,0,3.0),pied_l=A(3.0,0,-2.9),tp=0.,tl=0.,
-    main_p=A(-1.2,18.4,9.4),main_l=A(8.6,26,-6.8),lance=A(0.03,1,0),lc=2.,nod=0.,ty=0.,aile=0.,batt=0.,pan=0.,respire=0.,queue=0.,gueule=0.,prise=0.,ecart=13.,fl=A(-.35,1,0),fm=A(-.55,-.8,0),pu=A(-13,9,11),pd=A(-11,-4,9),chaud=0.,forge=0.,danse=0.,corde=0.,fleche=0.)
+    main_p=A(-1.2,18.4,9.4),main_l=A(8.6,26,-6.8),lance=A(0.03,1,0),lc=2.,nod=0.,ty=0.,aile=0.,batt=0.,pan=0.,respire=0.,queue=0.,gueule=0.,prise=0.,ecart=13.,fl=A(-.35,1,0),fm=A(-.55,-.8,0),pu=A(-13,9,11),pd=A(-11,-4,9),chaud=0.,forge=0.,danse=0.,ouvre=1.,corde=0.,fleche=0.)
     P.update(k);return P
 class Ctx:pass
 def motif(nom,M,dv,th,y): # étoffes : th angle autour du corps, y hauteur
@@ -16,10 +16,17 @@ def motif(nom,M,dv,th,y): # étoffes : th angle autour du corps, y hauteur
         o=f(y/5.6+.15,.27);M[o]=MI['or'];o2=o&f(th*1.3,.4);M[o2]=MI['vert'];o3=(~o)&f(th*1.3+.5,.16);M[o3]=MI['noir'];dv[o3]=.2
     elif nom=='galon':o=f(th*.75+.1,.17);M[o]=MI['or']
     elif nom=='perles':o=f(th*.95+.2,.2);M[o]=MI['lin'];dv[o]=np.where(np.floor(y[o]*.8)%2==0,.06,-.14)
-    elif nom=='moitie':o=th<0;M[o]=MI['ebene'] # rouge d'un côté, noir de l'autre
+    elif nom=='moitie':o=th<0;M[o]=MI['e_noir'] # rouge d'un côté, noir de l'autre
     elif nom=='vagues':
         o=np.abs(((y+.9*np.sin(th*6))/3.6)%1-.5)<.13;M[o]=MI['lin'];dv[o]=-.02;o2=(~o)&f(th*1.6,.2)&f(y/3.6+.12,.3);M[o2]=MI['argent']
     elif nom=='feuilles':o=np.sin(th*3.1+y*.85)>.3;M[o]=MI['feuille'];dv[o]=.05
+def fondu(M,dv,x,t,nom,L): # étoffes d'Oya et de Yemoja : dépendent de l'avant et de l'arrière
+    if nom=='oya': # prune dans le dos, rose devant, galon de cuivre au bord et en biais
+        g=x*1.05+t*L*.62;M[:]=MI['o_rose'];o=(g%5.6)>3.4;M[o]=MI['o_prune'];o=(g%5.6)>4.7;M[o]=MI['o_cuivre'];dv[o]=-.06
+        o=x<-1.2;M[o]=MI['o_prune'];dv[o]=.12;o=(x<-1.2)&((g%6.6)<.9);M[o]=MI['o_rose']
+    elif nom=='yemoja': # la mer descend vers l'écume : semis blanc de plus en plus serré
+        h=np.sin(x*4.1+np.floor(t*L*.95)*2.3)*.5+.5;d=np.clip((t+.05*x-.42)*1.25,0,.62);o=(h<d);M[o]=MI['y_ecume'];dv[o]=0.
+        g=x*.55-t*L*.5;o=((g%4.4)<1.1)&(t<.72);dv[o]=-.2;o=(x>1.6)&(x*.085+t>1.08);M[o]=MI['y_ecume'];dv[o]=np.where(np.floor(x[o]*1.1)%2==0,-.2,.04);o=t>.95;M[o]=MI['y_ecume'];dv+=.1
 def uni(p,m):return np.full(len(p),MI[m])
 def modele(P,C):
     V=rx(rad(9))@ry(rad(P['yaw']));w=lambda v:V@v;T=ry(rad(P['twist']))@rz(-rad(P['lean']));hip=P['hip'];b=lambda *v:hip+T@A(*v)
@@ -27,7 +34,7 @@ def modele(P,C):
     def add(f,m,dv=0.):parts.append(Part(f,m if callable(m) else fixe(m),dv))
     if fem:gb*=.84;gj*=.88
     if C.get('tenue') in('robe','linceul'):gj*=.84
-    bijou=C.get('bijou','or')
+    bijou=C.get('bijou','or');fin=C.get('fin')
     # jambes
     gen=[];X0=Ctx();X0.pieds=[]
     for s,pied,inc,dv in((1,P['pied_p'],P['tp'],0),(-1,P['pied_l'],P['tl'],-.2)):
@@ -37,7 +44,7 @@ def modele(P,C):
             d=smin(cone(p,W[0],W[1],2.6*gj,1.75*gj)[0],cone(p,W[1],W[2],1.65*gj,1.05*gj)[0],.8);d=smin(d,cone(p,mol,W[2],1.55*gj,.9*gj)[0],1.)
             return smin(d,cone(p,W[3],W[4],1.05,.75)[0],.8)
         def m(p,W=W):
-            d,h=cone(p,W[1],W[2],1.7*gj,1.1*gj);M=uni(p,peau);M[(h>.72)&(h<.98)&(cone(p,W[3],W[4],1.05,.75)[0]>d-.1)]=MI[bijou];return M,np.zeros(len(p))
+            d,h=cone(p,W[1],W[2],1.7*gj,1.1*gj);M=uni(p,peau);M[(h>(.84 if fin else .72))&(h<(.97 if fin else .98))&(cone(p,W[3],W[4],1.05,.75)[0]>d-.1)]=MI[bijou];return M,np.zeros(len(p))
         add(f,m,dv)
         X0.pieds.append((or_,Rp))
     # tenue du bas
@@ -45,19 +52,22 @@ def modele(P,C):
     if te in('robe','linceul'):
         f1,f2=P['pied_p'],P['pied_l'];ec=abs(f1[0]-f2[0]);cx=(f1[0]+f2[0])/2;c1=A(hip[0]+(cx-hip[0])*.85-.3,min(f1[1],f2[1])+3.4,0);ev=.36
     else:
-        ec=abs(gen[0][0]-gen[1][0]);cx=(gen[0][0]+gen[1][0])/2;c1=A(hip[0]+(cx-hip[0])*.75,hip[1]-(3.6 if C.get('court') else 7.6 if te=='pagne' else 6.6),0);ev=.42
+        ec=abs(gen[0][0]-gen[1][0]);cx=(gen[0][0]+gen[1][0])/2;c1=A(hip[0]+(cx-hip[0])*.75,hip[1]-C.get('long',3.6 if C.get('court') else 7.6 if te=='pagne' else 6.6),0);ev=.42
     axe=c1-c0;L=np.linalg.norm(axe);C0=w(c0);nt=C.get('tissu','lin');pl=C.get('plis',.13)
     def loc(p):q=(p-C0)@V;t=-q[:,1]/L;return q[:,0]-axe[0]*np.clip(t,0,1),t,q[:,2]
     def jupe(p):
         x,t,z=loc(p);tt=np.clip(t,0,1)
         if te in('robe','linceul'):a=np.interp(tt,[0,.2,1],[2.9,3.6,2.9+ec*ev]);bb=np.interp(tt,[0,.2,1],[3.4 if fem else 4.8,5.0 if fem else 5.5,4.6 if fem else 5.0])
         else:a=3.3+(1.6+ec*ev)*tt;bb=(4.2 if fem else 4.95)*(1+.18*tt)*(1.08 if gj>1.1 else 1)
-        ev_=am*(1+C.get('evase',0)*tt*tt);a=a*ev_;bb=bb*ev_;k=1+.035*np.sin(np.arctan2(z,x)*13)*tt*(pl>0);bout=.13*np.abs(np.sin(np.arctan2(z,x)*5.5)) if C.get('frange') else 0;return np.maximum((np.sqrt((x/(a*k))**2+(z/(bb*k))**2)-1)*np.minimum(a,bb),np.maximum(-t,t-1+bout)*L)*(.65 if C.get('frange') else .8)
+        ev_=am*(1+C.get('evase',0)*tt*tt);a=a*ev_;bb=bb*ev_;k=1+.035*np.sin(np.arctan2(z,x)*13)*tt*(pl>0);bout=.13*np.abs(np.sin(np.arctan2(z,x)*5.5)) if C.get('frange') else 0;bout=bout+C.get('fuite',0)*np.clip((x+1.5)/5.5,0,1);return np.maximum((np.sqrt((x/(a*k))**2+(z/(bb*k))**2)-1)*np.minimum(a,bb),np.maximum(-t,t-1+bout)*L)*(.65 if C.get('frange') else .8)
     def jm(p):
         x,t,z=loc(p);M=uni(p,nt);th=np.arctan2(z,x);dv=pl*np.sin(th*13)*np.clip(t*1.6,0,1);hh=2.0/L
         if te=='linceul':dv=np.where(np.floor(t*L*.55+th*.5)%2==0,-.13,.04)
         if C.get('motif'):motif(C['motif'],M,dv,th,t*L)
-        o=(t<hh*.85)|((t>1-hh*.5)&(not C.get('frange')));M[o]=MI[bijou];dv[o]=0;return M,dv
+        if C.get('fondu'):fondu(M,dv,x,t,C['fondu'],L)
+        o=(t<hh*.85)|((t>1-hh*.5-C.get('fuite',0)*np.clip((x+1.5)/5.5,0,1))&(not C.get('frange'))&(C.get('fondu')!='yemoja'));M[o]=MI[C.get('ceinture',bijou)];dv[o]=0;
+        if C.get('fondu')=='oya':o2=o&(t>.4);M[o2]=MI['o_cuivre'];dv[o2]=-.06
+        return M,dv
     add(jupe,jm)
     pc=C.get('pan',('turq','or'))
     if pc:
@@ -80,8 +90,10 @@ def modele(P,C):
         q=(p-tail)@Rb;M=uni(p,peau);dv=np.zeros(len(p))
         if hb:
             s_=q[:,1]<(C.get('haut_max',8.6) if te!='linceul' else 20)
+            if C.get('bandeau'):s_=(q[:,1]>C['bandeau'][0]+.25*q[:,0])&(q[:,1]<C['bandeau'][1]);dv=np.where((np.abs(q[:,2])<.42)&(q[:,0]>0)&(q[:,1]<C['bandeau'][0]),-.14,0.)
             if C.get('toge'):s_=(q[:,1]<5.7-.95*q[:,2])|((q[:,1]<8.4) if fem else False)
             M[s_]=MI[hb]
+            if C.get('sous'):o=s_&(q[:,1]<C['sous'][1]);M[o]=MI[C['sous'][0]]
             if C.get('motif'):M2,d2=M.copy(),dv.copy();motif(C['motif'],M2,d2,np.arctan2(q[:,2],q[:,0]),q[:,1]+1);M[s_]=M2[s_];dv[s_]=d2[s_]
             if te=='linceul':dv[s_]=np.where(np.floor(q[s_,1]*.55+q[s_,2]*.12)%2==0,-.13,.04)
         elif C.get('muscles'): # pectoraux, abdominaux, flancs : creux d'ombre, bosses de lumière
@@ -111,7 +123,7 @@ def modele(P,C):
         def f(p,W=W,mi=mi):
             d=smin(cone(p,W[0],W[1],2.15*gb,1.35*gb)[0],cone(p,W[1],W[2],1.45*gb,.95*gb)[0],.6);d=smin(d,cone(p,mi,mi+.01,1.75*gb,1.75*gb)[0],.6);return smin(d,cone(p,W[2],W[2]+.01,1.35*gb,1.35*gb)[0],.35)
         def m(p,W=W):
-            d1,h1=cone(p,W[0],W[1],2.15*gb,1.35*gb);d2,h2=cone(p,W[1],W[2],1.45*gb,.95*gb);M=uni(p,peau);a=d1<d2;M[a&(h1>.52)&(h1<.74)]=MI[bijou];M[~a&(h2>.52)&(h2<.86)]=MI[bijou];return M,np.zeros(len(p))
+            d1,h1=cone(p,W[0],W[1],2.15*gb,1.35*gb);d2,h2=cone(p,W[1],W[2],1.45*gb,.95*gb);M=uni(p,peau);a=d1<d2;M[a&(h1>.52)&(h1<(.68 if fin else .74))]=MI[bijou];M[~a&(h2>(.66 if fin else .52))&(h2<.86)]=MI[bijou];return M,np.zeros(len(p))
         add(f,m,dv)
     X=X0;X.P,X.C,X.V,X.w,X.b,X.T,X.add=P,C,V,w,b,T,add;X.mains=mains;X.ma=mains[1];X.axl=axl;X.pointe=X.ma;X.mid=X.ma;X.mpp=mpp;X.hip=hip;X.resp=resp;X.Rb=Rb
     Rh=V@ry(rad(P['twist']*.4+P['ty']))@rz(-rad(P['nod']));tc=b(1.0+C.get('cou_x',0),18.6+resp+C.get('cou_h',0),0);X.C0=w(tc);X.Rh=Rh;X.h=lambda *v:X.C0+Rh@A(*v);X.cou=w(b(.3,12.8+resp,0));X.oeil=X.h(2.35,.75,3.25)
