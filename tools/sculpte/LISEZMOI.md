@@ -1,4 +1,17 @@
-# Personnages sculptés en code (essai du 28 décembre, pas encore dans le jeu)
-`moteur.py` : volumes 3D -> pixel art (palettes, ombres, contour). `horus.py` : le corps d'Horus. `anims.py` : poses et effets.
-Depuis un dossier de travail : `PYTHONPATH=<dépôt>/tools/sculpte python3 <dépôt>/tools/sculpte/feuille.py` (45 images, 35 s environ).
-Résultat : `tools/planches/anim/horus_sculpte.png`, 9 × 5 cases de 84 px, au format ANIM de jeu.js : `horus:{m:[38,72],g:[44,94],sz:84}`.
+# Personnages sculptés en code
+
+- `moteur.py` : volumes 3D -> pixel art (palettes, ombres, contour).
+- `corps.py` : le corps articulé, les vêtements, les armes, les têtes, les ailes.
+- `egypte.py` : la fiche de chaque Légende (peau, tenue, tête, objet, pose de repos).
+- `poses.py` : les mouvements, par poses clés. 12 images chacun ; le pouvoir a 4 images d'entrée puis 8 en boucle.
+- `effets.py` : yeux, traînées d'arme, effets de pouvoir. `buste.py` : petit portrait.
+
+Commandes, depuis `tools/sculpte/` :
+
+    python3 voir.py sortie.png 4 horus,isis attaque:5 pouvoir:8   # planche de contrôle
+    python3 verif.py horus                                        # cohérence des mouvements
+    python3 feuilles.py horus                                     # images du jeu (30 s par Légende)
+
+Résultat : `<clé>/m.png` (12 × 5 cases de 80 px, pied en 36,68), `<clé>/repos.png` et `<clé>/pouvoir.png` (grandes images), `img/bustes/<clé>.png`.
+Dans `jeu.js`, ajouter la clé à la ligne `ANIM[k]={m:[36,68],...,n:12}`. Images 0 à 4 de l'attaque : élan ; 5 et 6 : frappe ; 7 à 11 : retour.
+Avant de publier : la liste de contrôle de `docs/PORTRAITS.md`.

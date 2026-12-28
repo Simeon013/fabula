@@ -128,12 +128,14 @@ Décisions de l'étape :
 - ✅ 25 décembre : **saga d'Égypte**. 7 Légendes (Horus, Isis, Osiris, Seth, Anubis, Sekhmet, Sobek), 6 missions en 2 chapitres, 7 défis d'entraînement.
   - Nouveaux objectifs : rejoindre un lieu, prendre des autels différents, protéger une Légende, affaiblir un chef avant de le vaincre (voile violet), prendre de l'avance en Ferveur.
   - Sprites sans PixelLab : une planche de 4 poses par Légende (Hugging Face, gratuit), découpée par `tools/planche.py`. Méthode dans `docs/PORTRAITS.md`.
+  - ✅ 28 décembre : ces sprites sont remplacés par des personnages **sculptés en code** (`tools/sculpte/`), 12 images par mouvement. Méthode retenue pour toutes les Légendes, avec une liste de contrôle dans `docs/PORTRAITS.md`.
   - Équilibre : tournois de 500 à 700 parties entre ordinateurs, équipes tirées parmi les 19. Chiffres dans « Équilibrage » ci-dessous.
 - ✅ Écran d'équipe : on mélange les trois panthéons en partie rapide et à deux, et on choisit le panthéon d'en face.
 - ✅ Illustrations peintes des 7 Légendes d'Égypte (26 décembre) : les 19 Légendes ont la leur.
 - ⏳ Saga du Mandé (Soundiata Keita…).
 - ⏳ Plus de Légendes akan (5 seulement).
-- ⏳ Refaire Shango, Ogun et Oshun dans le style PixelLab ; finir Èṣù « touché », Ochosi « pouvoir » et « touché » (à vérifier).
+- ⏳ Sculpter en code les 5 Akan, puis Shango, Ogun et Oshun, puis Oya, Yemoja, Èṣù et Ochosi.
+- ❓ Différencier les facultés identiques : Yemoja = Sobek, Oya = Horus, Asase Yaa = Sekhmet, Oshun = Isis, Ochosi ≈ Anubis (avec un tournoi d'équilibre après).
 
 Décisions de l'étape :
 - ❓ Ordre des sagas, nombre de missions, Légendes à ajouter en premier.

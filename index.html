@@ -164,10 +164,10 @@ canvas{image-rendering:pixelated}
 .cutin.jn{border-color:var(--or)}.cutin.af{border-color:var(--allie)}.cutin.ak{border-color:var(--ennemi)}
 .cutin.go{animation:cut 1.15s cubic-bezier(.2,.8,.2,1) forwards}
 @keyframes cut{0%{transform:translate(-110%,-50%) skewY(-4deg);opacity:1}22%{transform:translate(0,-50%) skewY(-4deg);opacity:1}78%{transform:translate(4%,-50%) skewY(-4deg);opacity:1}100%{transform:translate(120%,-50%) skewY(-4deg);opacity:0}}
-.cutin .cp{height:150%;width:auto;align-self:flex-end;filter:drop-shadow(0 0 10px rgba(242,193,78,.6))}
-.cutin .ct{display:grid;transform:skewY(4deg)}
+.cutin .cp{height:150%;width:auto;max-width:42%;object-fit:contain;object-position:50% 100%;flex:none;align-self:flex-end;filter:drop-shadow(0 0 10px rgba(242,193,78,.6))}
+.cutin .ct{flex:1;min-width:0;padding-right:12px;display:grid;transform:skewY(4deg)}
 .cutin .ct small{font-size:clamp(.8rem,2vw,1.1rem);color:var(--doux);letter-spacing:.06em}
-.cutin .ct b{font-size:clamp(1.6rem,6vw,3.6rem);color:var(--or);line-height:1;text-shadow:4px 4px 0 var(--contour)}
+.cutin .ct b{font-size:clamp(1rem,5.4vw,3.6rem);color:var(--or);line-height:1;text-shadow:4px 4px 0 var(--contour)}
 /* voiles : menu, aide, fin */
 .voile{position:absolute;inset:0;background:rgba(8,5,4,.78);display:grid;place-items:center;padding:16px;z-index:10}
 .vbox{width:min(560px,100%);max-height:100%;overflow:auto;display:grid;gap:12px}
@@ -679,18 +679,18 @@ canvas[data-ic="Chemin"]{background:url(data:image/png;base64,iVBORw0KGgoAAAANSU
  <div id="fin" class="voile" hidden><div class="panel2 vbox fin-box" id="finBox"><h2 id="finT">Victoire</h2><p id="finP"></p><div id="finMvp" class="mvp" hidden></div><div id="finBar" class="fbar"></div><div class="stats" id="finS"></div><p id="finRev" aria-live="polite" hidden></p>
   <div style="display:flex;gap:8px;flex-wrap:wrap;justify-content:center"><button type="button" class="btn2 t-a" id="finCamp" hidden>Campagne</button><button type="button" class="btn2 t-a" id="bRevanche" hidden>Revanche</button><button type="button" class="btn2 t-k" id="rejouer">Rejouer</button><button type="button" class="btn2 t-k" id="finTitre">Écran titre</button></div></div></div>
 </div>
-<script src="v2.js?v=202612272118"></script>
-<script src="music.js?v=202612272118"></script>
-<script src="sfx.js?v=202612272118"></script>
+<script src="v2.js?v=202612280440"></script>
+<script src="music.js?v=202612280440"></script>
+<script src="sfx.js?v=202612280440"></script>
 <div id="reglages" class="voile" hidden><div class="panel2 vbox regbox" role="dialog" aria-labelledby="regT"><div class="tete"><h2 id="regT">Réglages</h2><button type="button" class="ret fx" id="regFermer" aria-label="Fermer">×</button></div><div id="regCorps"></div></div></div>
 <div id="demande" class="voile" hidden><div class="panel2 vbox dembox" role="alertdialog"><p id="demT"></p><div class="dem-b"><button type="button" class="btn2 t-k" id="demNon">Annuler</button><button type="button" class="btn2 t-a" id="demOui">Oui</button></div></div></div>
-<script src="titre.js?v=202612272118"></script>
-<script src="jeu.js?v=202612272118"></script>
-<script src="entrainement.js?v=202612272118"></script>
-<script src="quatre.js?v=202612272118"></script>
-<script src="enligne.js?v=202612272118"></script>
-<script src="enligne4.js?v=202612272118"></script>
-<script src="reactions.js?v=202612272118"></script>
-<script type="module" src="compte.js?v=202612272118"></script>
+<script src="titre.js?v=202612280440"></script>
+<script src="jeu.js?v=202612280440"></script>
+<script src="entrainement.js?v=202612280440"></script>
+<script src="quatre.js?v=202612280440"></script>
+<script src="enligne.js?v=202612280440"></script>
+<script src="enligne4.js?v=202612280440"></script>
+<script src="reactions.js?v=202612280440"></script>
+<script type="module" src="compte.js?v=202612280440"></script>
 </body>
 </html>

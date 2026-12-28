@@ -25,9 +25,20 @@ Pour ajouter une Légende : déposer l'illustration, tirer le buste, puis ajoute
 | Sasabonsam | à créer | ✅ |
 | Anansi | à créer | ✅ |
 | Asase Yaa | à créer | ✅ |
-| Horus, Isis, Osiris, Seth, Anubis, Sekhmet, Sobek | planche (voir plus bas) | ✅ |
+| Horus, Isis, Osiris, Seth, Anubis, Sekhmet, Sobek | sculpté en code (voir plus bas) | ✅ |
 
-## Sprites de carte par planche (méthode actuelle, gratuite)
+## Personnages sculptés en code (méthode actuelle, choisie le 28 décembre)
+
+Chaque Légende est un modèle 3D articulé, écrit en code et rendu en pixel art : 12 images par mouvement (repos, marche, attaque, pouvoir, touché), sans quota ni abonnement. Mode d'emploi : `tools/sculpte/LISEZMOI.md`. Fait : les 7 d'Égypte. À faire : les 5 Akan, puis Shango, Ogun, Oshun, puis Oya, Yemoja, Èṣù et Ochosi pour l'uniformité.
+
+**À vérifier pour chaque Légende, avant de publier :**
+
+- L'arme garde sa forme et son sens pendant tout le geste (lame, crosse, pointe), et les mains restent dessus.
+- Le coup porte au moment où le jeu compte les dégâts ; les pieds ne passent pas sous le sol ; aucun saut entre deux images (`verif.py`).
+- La taille est la même que celle des autres (environ 44 px, coiffe comprise).
+- Elle ne ressemble à aucune autre : silhouette, tenue, couleur dominante, façon de frapper, pose et effet du pouvoir, et aussi pouvoir, passif et faculté.
+
+## Sprites de carte par planche (ancienne méthode)
 
 1. Une image Z-Image Turbo 1280×720 : « pixel art sprite sheet », fond blanc uni, le même personnage dans 4 poses côte à côte : repos, marche, frappe, pouvoir.
 2. La ranger dans `tools/planches/<clé>.webp`, décrire les 4 cadres dans `FICHES` (`tools/planche.py`), puis `python3 tools/planche.py <clé>` : le fond est retiré, les poses sont réduites, un contour est ajouté, et la ligne à copier dans `REAL` (`jeu.js`) s'affiche.

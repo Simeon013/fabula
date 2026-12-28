@@ -12,7 +12,11 @@ RAMPES={ # sombre -> clair, la teinte tourne (ombres froides, lumières chaudes)
 'nuit':'0e0c1b 191831 28294d 3c4472 5b6fa2 95add2',
 'bois':'1a0f22 381c2b 5f3233 8d5340 ba8058 e0b07f',
 'bec':'5a2a10 a35a16 e09a22 ffc93c ffe98a fffbe0',
-'noir':'0a0812 0f0c1a 171426 221e38 322d50 4a4470'}
+'ebene':'110d1d 1f1a33 353052 545083 8683b4 c3c6e4',
+'sang':'300a1c 5c152a 932633 c43d36 e96a4a ffae7c','acier':'20222f 3f4458 6b7389 9fa9b8 d5dde0 ffffff',
+'fauve':'4a1f1a 81401f bb6c2b e5a042 f9cd74 fff0bb','croco':'0c2422 164a3a 247850 4ca552 90cd62 dcf0a0',
+'ventre':'4b4a2c 7d7a3e b0a855 dccf7a f4eaa6 fffbdc','vert':'0f2a2c 1c4f43 33805a 5caf6c 98d68a d8f5b8',
+'azur':'0c2a4a 12507c 1a80ac 2fb3cf 74dfe0 d2faf0','noir':'0a0812 0f0c1a 171426 221e38 322d50 4a4470'}
 RAMPES={k:hexa(v) for k,v in RAMPES.items()};MATS=list(RAMPES);MI={k:i for i,k in enumerate(MATS)}
 PAL=np.array([RAMPES[k] for k in MATS],np.uint8)
 def norme(v):return v/(np.linalg.norm(v)+1e-9)
@@ -26,6 +30,8 @@ def cone(p,a,b,r1,r2):
 def ell(p,c,R,r):
     q=(p-c)@R;k0=np.sqrt(((q/r)**2).sum(1));k1=np.sqrt(((q/(r*r))**2).sum(1))+1e-9
     return np.where(k0<.02,-min(r),k0*(k0-1)/k1)
+def boite(p,c,R,h,r=.25):
+    q=np.abs((p-c)@R)-(np.array(h)-r);return np.sqrt((np.maximum(q,0)**2).sum(1))+np.minimum(q.max(1),0)-r
 def smin(a,b,k):
     h=np.maximum(k-np.abs(a-b),0)/k;return np.minimum(a,b)-h*h*k*.25
 class Part:
@@ -62,7 +68,7 @@ def rendu(parts,sz,ech,pied,ss=4):
     deb=np.flatnonzero(np.r_[True,(pxs[1:]!=pxs[:-1])|(cs[1:]!=cs[:-1])]);fin=np.r_[deb[1:],len(pxs)]
     best={}
     sv=np.add.reduceat(v[ordre],deb);szp=np.add.reduceat(p[ordre,2],deb);nb=fin-deb
-    bonus={MI['or']:1.25,MI['bec']:1.3}
+    bonus={MI['or']:1.25,MI['bec']:1.3,MI['lin']:1.1}
     for a,c,w,zz,nn in zip(pxs[deb],cs[deb],sv,szp,nb):
         if cnt[a]<ss*ss*.45:continue
         sc=nn*bonus.get(c%64,1)
