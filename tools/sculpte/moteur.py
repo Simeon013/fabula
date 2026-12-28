@@ -1,0 +1,91 @@
+"""Moteur : volumes 3D (distances signées) -> pixel art. Repère écran : x droite, y haut, z vers le spectateur."""
+import numpy as np
+A=lambda *v:np.array(v,float)
+def hexa(s):return [tuple(int(c[i:i+2],16) for i in(0,2,4)) for c in s.split()]
+RAMPES={ # sombre -> clair, la teinte tourne (ombres froides, lumières chaudes)
+'peau':'3d1522 6b2a28 9a432b c56634 e58f4b fbc27c',
+'or':'43200f 85451a c4761b eeac29 ffdc62 fff8cc',
+'lin':'494567 7b7798 b0abc0 dcd5d1 f7efdd ffffff',
+'lapis':'10102f 1a2059 23388b 2e5bc2 4b90e8 9bd4fa',
+'turq':'0b2c3d 10515a 168274 2bb591 68e0ae c8fad9',
+'rouge':'340a22 640f2b 9b1a2d d03030 f05c3d ff9f66',
+'nuit':'0e0c1b 191831 28294d 3c4472 5b6fa2 95add2',
+'bois':'1a0f22 381c2b 5f3233 8d5340 ba8058 e0b07f',
+'bec':'5a2a10 a35a16 e09a22 ffc93c ffe98a fffbe0',
+'noir':'0a0812 0f0c1a 171426 221e38 322d50 4a4470'}
+RAMPES={k:hexa(v) for k,v in RAMPES.items()};MATS=list(RAMPES);MI={k:i for i,k in enumerate(MATS)}
+PAL=np.array([RAMPES[k] for k in MATS],np.uint8)
+def norme(v):return v/(np.linalg.norm(v)+1e-9)
+def rx(a):c,s=np.cos(a),np.sin(a);return A(1,0,0,0,c,-s,0,s,c).reshape(3,3)
+def ry(a): # avant (1,0,0) -> (c,0,s)
+    c,s=np.cos(a),np.sin(a);return A(c,0,-s,0,1,0,s,0,c).reshape(3,3)
+def rz(a):c,s=np.cos(a),np.sin(a);return A(c,-s,0,s,c,0,0,0,1).reshape(3,3)
+def cone(p,a,b,r1,r2):
+    pa=p-a;ba=b-a;h=np.clip(pa@ba/(ba@ba+1e-9),0,1);d=pa-h[:,None]*ba
+    return np.sqrt((d*d).sum(1))-(r1+(r2-r1)*h),h
+def ell(p,c,R,r):
+    q=(p-c)@R;k0=np.sqrt(((q/r)**2).sum(1));k1=np.sqrt(((q/(r*r))**2).sum(1))+1e-9
+    return np.where(k0<.02,-min(r),k0*(k0-1)/k1)
+def smin(a,b,k):
+    h=np.maximum(k-np.abs(a-b),0)/k;return np.minimum(a,b)-h*h*k*.25
+class Part:
+    def __init__(s,f,mat,z=0,ligne=1):s.f,s.mat,s.dv,s.ligne=f,mat,z,ligne   # f(p)->d ; mat(p)->(indices, décalage de valeur)
+def fixe(m,dv=0.):return lambda p:(np.full(len(p),MI[m]),np.full(len(p),dv))
+def scene(parts,p,qui=False):
+    D=np.stack([q.f(p) for q in parts]);return (D.min(0),D.argmin(0)) if qui else D.min(0)
+L1=norme(A(.35,.85,.55));L2=norme(A(-.8,.25,-.15))
+def rendu(parts,sz,ech,pied,ss=4):
+    """sz : côté en pixels ; ech : pixels par unité ; pied=(x,y) du sol dans l'image. Rend mat, valeur, partie, profondeur par pixel."""
+    n=sz*ss;xs=((np.arange(n)+.5)/ss-pied[0])/ech;ys=(pied[1]-(np.arange(n)+.5)/ss)/ech
+    X,Y=np.meshgrid(xs,ys);o=np.stack([X.ravel(),Y.ravel(),np.full(n*n,45.)],1)
+    t=np.zeros(n*n);act=np.arange(n*n);hit=np.zeros(n*n,bool)
+    for _ in range(70):
+        p=o[act].copy();p[:,2]-=t[act];d=scene(parts,p)
+        h=d<.03;hit[act[h]]=True;t[act]+=np.maximum(d,.02)*.85
+        act=act[(~h)&(t[act]<90)]
+        if not len(act):break
+    ix=np.flatnonzero(hit);p=o[ix].copy();p[:,2]-=t[ix]
+    _,q=scene(parts,p,True);e=.08;N=np.zeros_like(p);mat=np.zeros(len(ix),int);dv=np.zeros(len(ix))
+    for k in range(len(parts)):
+        m=q==k
+        if not m.any():continue
+        f=parts[k].f;pp=p[m];N[m]=np.stack([f(pp+e*np.eye(3)[i])-f(pp-e*np.eye(3)[i]) for i in range(3)],1)
+        mat[m],dv[m]=parts[k].mat(pp);dv[m]+=parts[k].dv
+    N/=np.linalg.norm(N,axis=1)[:,None]+1e-9
+    ao=np.clip(scene(parts,p+N*1.6)/1.6,0,1)*.6+np.clip(scene(parts,p+N*3.5)/3.5,0,1)*.4
+    s=p+N*.3;omb=np.ones(len(p))
+    for a in(1.,2.2,4.,7.):omb=np.minimum(omb,np.clip(scene(parts,s+L1*a)/(a*.35)+.15,0,1))
+    k=np.clip(N@L1,-.3,1);v=.23+.6*np.maximum(k,0)*(.62+.38*omb)+.2*ao+.12*np.maximum(N[:,1],0)+.22*np.maximum(N@L2,0)**2+dv
+    # vote par pixel
+    px=(ix//n)//ss*sz+(ix%n)//ss;G=dict(mat=np.full(sz*sz,-1),v=np.zeros(sz*sz),q=np.full(sz*sz,-1),z=np.full(sz*sz,-99.))
+    cnt=np.bincount(px,minlength=sz*sz);code=q*64+mat;ordre=np.lexsort((code,px));pxs=px[ordre];cs=code[ordre]
+    deb=np.flatnonzero(np.r_[True,(pxs[1:]!=pxs[:-1])|(cs[1:]!=cs[:-1])]);fin=np.r_[deb[1:],len(pxs)]
+    best={}
+    sv=np.add.reduceat(v[ordre],deb);szp=np.add.reduceat(p[ordre,2],deb);nb=fin-deb
+    bonus={MI['or']:1.25,MI['bec']:1.3}
+    for a,c,w,zz,nn in zip(pxs[deb],cs[deb],sv,szp,nb):
+        if cnt[a]<ss*ss*.45:continue
+        sc=nn*bonus.get(c%64,1)
+        if a not in best or sc>best[a][0]:best[a]=(sc,c,w/nn,zz/nn)
+    for a,(_,c,w,zz) in best.items():G['mat'][a]=c%64;G['q'][a]=c//64;G['v'][a]=w;G['z'][a]=zz
+    return {k:x.reshape(sz,sz) for k,x in G.items()}
+SEUILS=np.array([.27,.42,.58,.76,.93])
+def pixels(G,parts,contour=(13,8,18)):
+    m,v,q,z=G['mat'],G['v'],G['q'],G['z'];sz=len(m);ok=m>=0
+    r=np.digitize(v,SEUILS)
+    # nettoyage : un pixel isolé prend la valeur de ses voisins du même matériau
+    for _ in range(2):
+        r2=r.copy()
+        for y,x in zip(*np.nonzero(ok)):
+            w=[r[b,a] for b,a in((y-1,x),(y+1,x),(y,x-1),(y,x+1)) if 0<=b<sz and 0<=a<sz and m[b,a]==m[y,x] and q[b,a]==q[y,x]]
+            if len(w)>=3 and all(k!=r[y,x] for k in w):r2[y,x]=int(np.median(w))
+        r=r2
+    # séparation des volumes : ce qui passe derrière s'assombrit
+    r2=r.copy()
+    for dy,dx in((0,1),(0,-1),(1,0),(-1,0)):
+        zz=np.roll(z,(dy,dx),(0,1));qq=np.roll(q,(dy,dx),(0,1));oo=np.roll(ok,(dy,dx),(0,1))
+        s=ok&oo&(qq!=q)&(zz-z>1.3);r2[s]=np.minimum(r2[s],np.maximum(r[s]-2,0))
+    r=r2;im=np.zeros((sz,sz,4),np.uint8);im[ok,:3]=PAL[m[ok],r[ok]];im[ok,3]=255
+    b=np.zeros_like(ok)
+    for dy,dx in((0,1),(0,-1),(1,0),(-1,0)):b|=np.roll(ok,(dy,dx),(0,1))
+    b&=~ok;im[b]=(*contour,255);return im
