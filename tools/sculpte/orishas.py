@@ -57,11 +57,6 @@ def voile(X): # long voile clair : il tombe du turban, et s'enroule autour d'ell
         X.add(lambda p:np.min([cone(p,*q)[0] for q in L_],0),lambda p:(uni(p,'voile'),np.where(np.stack([cone(p,*q)[0] for q in L_]).argmin(0)//6==1,-.12,.08)),.04);return
     l=1.9-.75*k;X.add(lambda p:np.min([cone(p,Q[i],Q[i+1],l*(.75+.35*np.sin(np.pi*(i+.5)/n)),l*(.75+.35*np.sin(np.pi*(i+1.5)/n)))[0] for i in range(n-1)],0),'voile',.08)
 # ---------------- têtes
-def cou(X): # seul le cou est sculpté : la tête est dessinée à la main (profils.py)
-    # le cou part sous l'oreille et s'élargit jusqu'aux épaules (trapèzes), d'un seul tenant avec le buste
-    K=X.C['peau'];fem=X.C.get('fem');r=1.25 if fem else 1.75;a=X.h(.5,-1.6,0);y=11.4+X.resp;c=X.w(X.b(.2,y+.4,0))
-    E=[X.w(X.b(-.1,y-(.6 if fem else .2),s*(2.6 if fem else 4.4))) for s in(1,-1)];m=a*.45+c*.55
-    X.add(lambda p:smin(cone(p,a,c,r,r*1.3)[0],np.min([cone(p,m,e,r*.8,1.2)[0] for e in E],0),1.6),K,0.)
 def baudrier(X): # baudrier de cuir en travers du torse, et l'enclume du pouvoir
     B=[X.w(X.b(*v)) for v in((1.6,13.+X.resp,-3.6),(5.2,9.6+X.resp,-1.),(4.7,4.6,2.4),(2.6,1.6,4.8))];X.add(lambda p:np.min([cone(p,B[i],B[i+1],.8,.8)[0] for i in range(3)],0),'bois',-.05)
     enclume(X)

@@ -78,11 +78,11 @@ def sasa_t(X):
         o=[h(-1.,.6,s*3.4),h(-4.2,3.4,s*6.6)];X.add(lambda p,o=o:cone(p,*o,1.4,.2)[0],K,.02 if s>0 else -.1)
     X.oeil=h(3.2,.7,2.7);X.bouche=h(6,-2.6,0)
 AKAN=dict(
- tano=dict(peau='cacao',tissu='lapis',motif='grille',plis=0,haut='lapis',toge='lin',pan=None,tete=tano_t,objet=lance_fer,collier=('or','or','bois','or'),col=.82,oeil='humain'),
- yaa=dict(fem=1,peau='cacao',tissu='rouge',motif='kente',plis=0,haut='rouge',toge='rouge',pan=None,tete=yaa_t,objet=epee,collier=('or','or','bois','or'),col=.8,oeil='humain',jambes=1.1,bras=1.1),
+ tano=dict(peau='sombre',cou_h=.4,cou_x=-.5,tissu='lapis',motif='grille',plis=0,haut='lapis',toge='lin',pan=None,tete=cou,objet=lance_fer,collier=('or','or','bois','or'),col=.82,oeil=0),
+ yaa=dict(fem=1,peau='brun',cou_h=.4,cou_x=-.5,tissu='rouge',motif='kente',plis=0,haut='rouge',toge='rouge',pan=None,tete=cou,objet=epee,collier=('or','or','bois','or'),col=.8,oeil=0,jambes=1.1,bras=1.1),
  sasabonsam=dict(peau='suie',tenue='courte',tissu='noir',plis=.3,court=1,bijou='suie',pan=None,torse=1.14,bras=1.2,jambes=1.05,tete=sasa_t,collier=None,dos=ailes_cs,oeil=(255,62,48)),
- anansi=dict(peau='cacao',tissu='violet',motif='galon',plis=.08,haut='violet',toge='or',pan=None,bras=.86,jambes=.86,torse=.92,tete=anansi_t,dos=pattes,collier=('or','or','noir','or'),col=.66,oeil='humain'),
- asase=dict(fem=1,peau='cacao',tenue='robe',tissu='ocre',motif='feuilles',plis=0,haut='ocre',pan=None,bras=1.15,tete=asase_t,objet=calebasse,collier=('bois','bois','bois','or'),col=.86,oeil='humain'))
+ anansi=dict(peau='brun',cou_h=.4,cou_x=-.5,tissu='violet',motif='galon',plis=.08,haut='violet',toge='or',pan=None,bras=.86,jambes=.86,torse=.92,tete=cou,dos=pattes,collier=('or','or','noir','or'),col=.66,oeil=0),
+ asase=dict(fem=1,peau='sombre',cou_h=.4,cou_x=-.5,tenue='robe',tissu='ocre',motif='feuilles',plis=0,haut='ocre',pan=None,bras=1.15,tete=cou,objet=calebasse,collier=('bois','bois','bois','or'),col=.86,oeil=0))
 RA=dict(
  tano=base(yaw=36.,lean=5.,main_l=A(9.,25,-7),lance=A(.36,.93,0),lc=2.5,main_p=A(-2.4,20.5,10)),
  yaa=base(lean=2.,main_l=A(8.4,20.4,-6.6),lance=A(.62,.78,0),main_p=A(.4,20.4,8.6),pied_p=A(-3.2,0,3),pied_l=A(3.4,0,-2.6)),

@@ -62,9 +62,9 @@ ATT={
         _fente('anansi',lean=22.,main_p=A(-3,18,11),main_l=A(1,18,-10),pu=A(21,13,2.5),pd=A(19,4.5,3))),
  'asase':(_recul('asase',main_p=A(-7,27,10),pied_p=A(-4,0,2.6),pied_l=A(2.6,0,-2.4),hip=A(-1.8,19.7,0),main_l=A(5,23.6,-3.6),lean=0.,twist=22.),
         _fente('asase',main_p=A(15.5,30.5,4),main_l=A(6.4,22.6,-5),pied_p=A(-4.6,0,2.6),pied_l=A(5.4,0,-2.5),hip=A(1.8,19.2,0),lean=9.,tp=16.,nod=0.,twist=-24.)),
- 'shango':(_recul('shango',hip=A(-3,16.2,0),lean=8.,main_l=A(1.5,34.5,-3),prise=1.,ecart=5.,lance=A(-.6,.8,0)),
+ 'shango':(_recul('shango',yaw=26.,hip=A(-3,16.2,0),lean=8.,main_l=A(1.5,34.5,-3),prise=1.,ecart=5.,lance=A(-.6,.8,0)),
         _fente('shango',hip=A(6.4,13.8,0),lean=30.,main_l=A(18.,17.5,-2.5),prise=1.,ecart=6.,lance=A(.95,-.32,0),nod=-6.)),
- 'ogun':(_recul('ogun',yaw=30.,hip=A(-3,17.4,0),twist=34.,lean=8.,main_l=A(.5,25.,6),lance=A(-.3,.2,.9),main_p=A(-7,22,9)),
+ 'ogun':(_recul('ogun',yaw=24.,hip=A(-3,17.4,0),twist=34.,lean=8.,main_l=A(.5,25.,6),lance=A(-.3,.2,.9),main_p=A(-7,22,9)),
         _fente('ogun',yaw=22.,twist=-30.,lean=12.,main_l=A(16.8,27.,-5),lance=A(1,-.02,-.12),main_p=A(-7,24,10),hip=A(4.8,17,0),pied_l=A(11.4,0,-3.4))),
  'oshun':(_recul('oshun',main_l=A(4.,33,-1),main_p=A(-1.,27,9),pied_p=A(-4,0,2.6),pied_l=A(2.6,0,-2.4),hip=A(-1.8,19.7,0),lance=A(-.12,1,0),lean=-4.),
         _fente('oshun',main_l=A(14.2,31.,-4),main_p=A(-8,31,9),pied_p=A(-4.6,0,2.6),pied_l=A(5.4,0,-2.5),hip=A(1.8,19.2,0),lance=A(.28,1,0),lean=7.,tp=16.,nod=0.,twist=-22.))}
@@ -124,7 +124,7 @@ def pouvoir(k,t): # 4 images d'élan, puis 8 images en boucle
     else:P['respire']=.5*s;P['main_p']=P['main_p']+A(0,.5*s,0);P['main_l']=P['main_l']+A(0,.4*s,0)
     return P
 def touche(k,t):
-    r=R[k];lg=FICHES[k].get('tenue') in('robe','linceul');c=dict(r);c.update(yaw=46.,hip=A(-4.8,r['hip'][1]-2.4,0) if not lg else A(-3.4,19.2,0),lean=-22.,twist=14.,pied_p=A(-8.6,0,3.2) if not lg else A(-5.6,0,3),pied_l=A(3.4,1.8,-3) if not lg else A(1,1.2,-2.6),tl=-22.,main_p=A(-9,28,13),main_l=A(5.4,28.5,-8),nod=-20.,pan=2.4,queue=4.,gueule=24. if k=='sobek' else 0.)
+    r=R[k];lg=FICHES[k].get('tenue') in('robe','linceul');c=dict(r);c.update(yaw=26. if k in('shango','ogun') else 46.,hip=A(-4.8,r['hip'][1]-2.4,0) if not lg else A(-3.4,19.2,0),lean=-22.,twist=14.,pied_p=A(-8.6,0,3.2) if not lg else A(-5.6,0,3),pied_l=A(3.4,1.8,-3) if not lg else A(1,1.2,-2.6),tl=-22.,main_p=A(-9,28,13),main_l=A(5.4,28.5,-8),nod=-20.,pan=2.4,queue=4.,gueule=24. if k=='sobek' else 0.)
     if FICHES[k].get('objet') in HAMPES:c.update(lance=A(-.34,1,0),lc=0.)
     if k=='horus':c['aile']=.3
     if k=='sasabonsam':c.update(aile=.5,batt=.5)
@@ -132,4 +132,9 @@ def touche(k,t):
     if k=='asase':c['main_l']=A(3,25,-6)
     return cles([(0,r),(.16,c),(.36,c),(1,r)],t)
 F=dict(repos=repos,marche=marche,attaque=attaque,pouvoir=pouvoir,touche=touche);ORDRE=list(F)
-def pose(k,m,t):return F[m](k,t)
+# tête dessinée de profil : le corps reste presque de profil aussi (sauf ceux qui ont une tête de trois quarts)
+for k_ in('yaa','asase','tano','anansi','isis','osiris'):R[k_]['yaw']=min(R[k_]['yaw'],17.)
+def pose(k,m,t):
+    P=F[m](k,t)
+    if k in('yaa','asase','tano','osiris','shango','ogun'):P['yaw']=min(P['yaw'],26.)
+    return P

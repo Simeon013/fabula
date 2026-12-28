@@ -168,11 +168,11 @@ function variante(f,tm="ak"){if(!f||!f.width)return f;let vm=VAR.get(f);if(!vm){
   d[i]=(q[0]+m)*255;d[i+1]=(q[1]+m)*255;d[i+2]=(q[2]+m)*255}
  g.putImageData(im,0,0);v.footX=f.footX;v.bottom=f.bottom;v.ok=true;vm[tm]=v;return v}
 const estVariante=u=>{if(!u||!u.k||!G)return false;const nat=HEROES[u.k].team;if(MULTI())return G.units.some(v=>v!==u&&v.k===u.k&&v.team!==u.team);return u.team!==nat&&G.units.some(v=>v!==u&&v.k===u.k&&v.team!==u.team&&(v.team===nat||nat==="jn"&&u.team==="ak"))};
-function portrait(k,size,tm0,vari){const h=k?HEROES[k]:null,bu=k&&BUSTES[k],face=k&&!bu&&FACES[k],big=h&&h.big&&h.big.repos&&h.big.repos.ok?h.big.repos:null,S0=bu?48:face?34:big?48:32;
+function portrait(k,size,tm0,vari){const h=k?HEROES[k]:null,bu=k&&BUSTES[k],face=k&&!bu&&FACES[k],big=h&&h.big&&h.big.repos&&h.big.repos.ok?h.big.repos:null,S0=bu?(vari?48:bu.width):face?34:big?48:32;
  const c=document.createElement("canvas");c.width=c.height=S0;const g=c.getContext("2d");g.imageSmoothingEnabled=false;const tm=tm0||(h?h.team:"af");
  g.fillStyle=CFOND[tm][0];g.fillRect(0,0,S0,S0);g.fillStyle=CFOND[tm][1];for(let i=0;i<S0;i+=4)g.fillRect(i,0,2,S0);
  if(!h){const sp=soldierSprite(tm,false,false),k0=S0/sp.height*1.05;g.drawImage(sp,Math.round((S0-sp.width*k0)/2),Math.round(S0*.04),Math.round(sp.width*k0),Math.round(sp.height*k0))}
- else if(bu){g.drawImage(bu,0,0);if(vari){g.fillStyle=P[tm]||P.ak;g.fillRect(0,0,48,2);g.fillRect(0,46,48,2);g.fillRect(0,0,2,48);g.fillRect(46,0,2,48);
+ else if(bu){g.drawImage(bu,0,0,S0,S0);if(vari){g.fillStyle=P[tm]||P.ak;g.fillRect(0,0,48,2);g.fillRect(0,46,48,2);g.fillRect(0,0,2,48);g.fillRect(46,0,2,48);
   g.fillRect(36,2,10,9);g.fillStyle="#f6ebdc";g.fillRect(38,4,2,5);g.fillRect(42,4,2,5)}}
  else if(face){const src=vari?variante(face,tm):face;g.drawImage(src,15,Math.max(0,face.top-3),34,34,0,1,34,34)}
  else if(big&&h.anim){const s=36,sx=Math.round(big.footX-s/2+2);g.drawImage(big,sx,8,s,s,0,2,S0,S0)}

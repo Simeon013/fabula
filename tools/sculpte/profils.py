@@ -6,8 +6,9 @@ A-F étoffe d'or (sauf C) ; Y or ; M métal. « ancre » : (colonne, ligne) de l
 import numpy as np
 hx=lambda s:tuple(int(s[i:i+2],16) for i in(0,2,4))
 BASE=dict(k='140c13',h='20171a',H='34292a',g='4c3f3e',G='6d5b57',b='1b1218',B='35272e',e='0c0709',w='9c8573',s='1a0f11',l='6e2f2c',L='93473d',R='c22a2c',r='7c1722',C='efe2c8',c='b5a48e',Y='f2bd45',y='a86a1c',
-    q='4c280f',Q='7f4a14',a='b4741d',A='dba035',E='f3cd66',F='ffeeb0',M='9aa3ae',T='2bb591')
-PEAUX=dict(sombre='1d0c0e 3c1c19 5a2d23 78402e 965941 b77c57',brun='280f12 4e2520 743c2c 95533a b4714a d59a6b')
+    q='4c280f',Q='7f4a14',a='b4741d',A='dba035',E='f3cd66',F='ffeeb0',M='9aa3ae',T='2bb591',t='14706c',U='7be3c0',n='1f5a2e',N='3f8f3c',O='86c552',p='5d6320',P='97993a',V='d3d27c',x='8a849c',W='cfc9d0',X='f7f1e6',i='22307e',I='3f62c8',
+    m='11101f',v='1d1b33',z='312f50',Z='4d4c74')
+PEAUX=dict(cuivre='2c1410 5a2b1c 8a4629 b0643c cb8453 e6ad7c',osiris='0f241d 1b4736 2b6f4e 429467 69ba84 a5dfab',sombre='1d0c0e 3c1c19 5a2d23 78402e 965941 b77c57',brun='280f12 4e2520 743c2c 95533a b4714a d59a6b')
 TETES=dict(
  ogun=dict(peau='sombre',g=(5,8,"""
 ....kHHHk.....
@@ -99,34 +100,403 @@ qaAaQAa3.
 ....43we.
 ....Y3333
 .....333.
-"""),face=(4,6,"""
-..aAEAa..
-.aAEFEAa.
-aEAaEFEAa
-.QaAEFAQ.
+"""),
+  tq_g=(6,10,"""
+...aAEAa.....
+.aAEFFEEAa...
+aAEFFEAaAEa..
+AEFFEAaAEEAa.
+aEFEAaQAEFEAa
+QaEAaQaAEFEAa
+qQaAaQaAEEAaQ
+.qQaAaQaAaaQ.
+..qQaQ333443.
+...hh3113311.
+...h43we34e3.
+...h23333433.
+....Y3333233.
+....Y1333223.
+.....123333..
+"""),
+  face_g=(5,10,"""
+...aAEAa...
+.aAEFFEAa..
+aAEFFEAAEa.
+AEFFEAaAEEa
+aEFEAaQaEEA
+QaEAaQaAEAa
+qQaAaQaAaQq
+.qQaQaQaQq.
+..3334333..
+..3113113..
+.h33e3e33h.
+.433343334.
+.Y3332333Y.
+...32223...
+....333....
+"""),
+  dq_g=(6,10,"""
+..aAEEAa.....
+.aEFFEEAa....
+aEFFEEAaAa...
+AEFFEAaQAEa..
+AEFEAaQaAEEa.
+aEEAaQaAEEAa.
+QaAaQaAEEAaQ.
+qQaQaAEEAaQ..
+.qQQaAAaaQ3..
+..qqQaaQQ33..
+...khhhh423..
+....khhh333..
+....2333Y33..
+.....12332...
+"""),
+  dos_g=(5,10,"""
+...aAEAa...
+.aAEFFEAa..
+aAEFFEEAAa.
+AEFFEEAaAEa
+AEFEEAaAEEA
+aAEEAaAEFEa
+QaAAaAEFEAQ
+qQaaAEFEAaq
+.qQaAEEAaq.
+..qQaAAQq..
+.4khhhhhk4.
+.4hhkhkhh4.
+..Y33333Y..
+...23332...
+"""),
+  tq_p=(4,7,"""
+..aEAa...
+.AEFEAa..
+aEFEAAEa.
+aEEAaAEEa
+QaAaQAEAa
+.qQaQaaQ.
+..h31131.
+..43e34e.
+..Y33333.
+....333..
+"""),
+  face_p=(4,7,"""
+...aEa...
+..AEFEa..
+.aEFEAEa.
+.AEEAaEA.
+.QaAaQAQ.
+..QaQaQ..
+..31313..
+.h3e3e3h.
+.Y33433Y.
+...323...
+"""),
+  dq_p=(4,7,"""
+..aEAa...
+.aEFEAa..
+aEFEAAEa.
+AEFAaAEA.
+aEAaAEEa.
+QaQAEAaQ.
+.qQaAaQ3.
+..khhh43.
+...hhY33.
+....233..
+"""),
+  dos_p=(4,7,"""
+...aEa...
+..AEFEa..
+.aEFEEAa.
+.AEFEAEA.
+.aEEAEEa.
+.QaAEAaQ.
 ..QaAaQ..
-..h334h..
-..hs3sh..
+..hhhhh..
 ..Y333Y..
-...3l3...
 ...232...
-"""),dos=(4,6,"""
-..aAEAa..
-.aAEFEAa.
-aEFAaAEEa
-.QaAEFAQ.
-..QAEaQ..
-..hhhhh..
-..hhhhh..
-...333...
-...232...
-""")))
+""")),
+ yaa=dict(peau='brun',g=(5,9,"""
+...kHHgHk.....
+..HgHGgHgHk...
+.HgGgHgGgHgH..
+kHgHgGgHgHgHh.
+HgHgHgHgHHaAE.
+kHgHgHaAEFEAQ.
+hHgHaAEFAQ334.
+khHgHaQhh3333.
+.khHhhhh32111.
+.khhh44h33we3.
+..khh42h333333
+...kkY2333333.
+.....Y2233332.
+.......233333.
+"""),
+  p=(3,6,"""
+..HgHg...
+.HgGgHgk.
+HgHgHgaA.
+kHgHaEFA.
+HgHaEAQ3.
+khhhh211.
+.kh4h3we.
+..kY23333
+...Y2332.
+....233..
+""")),
+ asase=dict(peau='sombre',g=(6,11,"""
+....nN.NO.....
+...nNONONn....
+....nNaONn....
+..QaAENOaAQ...
+.QNOAEANOAEa..
+QNOaAENOaAEAQ.
+nNaAENOaAENOa.
+QaAENOaAENOAQ.
+qQAnNaAEnNaQ..
+.qQnNQaAnQ334.
+..kqQQQh32111.
+...khh44h3we3.
+....kh42333333
+......y233333.
+......yy33332.
+........2333..
+"""),
+  p=(4,8,"""
+..nN.N...
+..NONO...
+.QaAOaA..
+QNOaNOAa.
+nOaAOaEO.
+QaNOaNaQ.
+.qQnQ333.
+..khh211.
+...h43we.
+...y23333
+....2333.
+""")),
+ tano=dict(peau='sombre',g=(7,14,"""
+........V.........
+....V...V...V.....
+....PV..V..VP.....
+.V..pV..V..Vp..V..
+.PV..PV.V.VP..VP..
+..PV.pV.V.Vp.VP...
+...PVpPVVVPpVP....
+....PVpPVPpVP.....
+.....pPVpVPp......
+....kWXWcXWcXW....
+...kHXcWXcWXcWX...
+...HgHhHhHh3344...
+..kHgHhHhhh3333...
+..HgHhHhhh32111...
+..kHgHh44h33we3...
+..HgHkh42h333333..
+..kHgHkX2333333...
+..HgHkhX2233332...
+..kHgHk..123333...
+...Hgh....222.....
+...kHk............
+"""),
+  p=(5,9,"""
+.....V.....
+..V..V..V..
+.V.V.V.V.V.
+.PV.VVV.VP.
+..PVpVpVP..
+..kXWXcXW..
+.HgHhh333..
+.gHhhh333..
+.HgHhh211..
+.gHh4h3we..
+.HgkX23333.
+.gHk.2332..
+.Hg...22...
+..k........
+""")),
+ anansi=dict(peau='brun',g=(5,8,"""
+....kHkHk.....
+..kHgHgHgHk...
+.kHgGgHgHgHk..
+.HgHgHgHgHHh..
+kHgHgHHHHh334.
+khHhHhhh33334.
+.khhhhh333333.
+.khhhhh332111.
+..kh443h33we3.
+..k4442h333333
+...k422332333.
+....222333213.
+.....2233333..
+.......2bbb...
+........bb....
+"""),
+  p=(3,5,"""
+..HkHk...
+.HgGgHk..
+kHgHgHh..
+kHhHh333.
+.khhh211.
+.k44h3we.
+..42h3333
+...22321.
+....2bb..
+.....b...
+"""),
+  tq_g=(5,8,"""
+...kHkHkH....
+..HgHgHgHgH..
+.HgGgHgHgHgH.
+.HgHgHgHgHgH.
+.hHgHHHHHHHh.
+.hhH3334433h.
+.hh33334433h.
+.kh31133113..
+.443we334e3..
+.4233334333..
+..223332333..
+...23211123..
+....233332...
+.....2bbb....
+......bb.....
+"""),
+  tq_p=(4,5,"""
+..HkHkH..
+.HgGgHgH.
+.hHgHHHh.
+.h33433h.
+.h31131h.
+.43e34e3.
+.4233333.
+..32113..
+...3b3...
+....b....
+""")),
+ isis=dict(peau='cuivre',g=(6,12,"""
+...aAE........
+...aAE........
+...aAE........
+...aAEAAE.....
+...aAAAAE.....
+...QaAAAA.....
+..mvzZzzvm....
+.mvzZvzZvzvm..
+.aAEFEAEFEAEa.
+mvzZvzvzvv334.
+vzZvzvzvv3333.
+vzvzvzvv32111.
+mvzvzvvv31we3.
+vzvzvzvY333333
+mvzvzvvY33333.
+vzvzvzv.23332.
+mvzvzvm..2333.
+vzvzvzv.......
+aAaAaAa.......
+"""),
+  p=(4,9,"""
+..AE.....
+..AE.....
+..AEAE...
+..AAAA...
+.vzZzv...
+aAEFAEAE.
+vzvzv333.
+zvzvv333.
+vzvzv211.
+zvzvv3we.
+vzvzY3333
+zvzv.233.
+vzvz.....
+aAaA.....
+"""),
+  tq_g=(6,12,"""
+....aAE......
+....aAE......
+....aAE......
+....aAEAE....
+....aAAAE....
+....QaAAA....
+...vzZzzvm...
+..vzZvzZvzv..
+.aAEFEAEFEAEa
+.vzvz33443zv.
+vzvz3333333vz
+vzv31133113vz
+vzv3we334e3vz
+vzvY3334333zv
+mvzY3332333vm
+vzvz332233vzv
+mvzvz2332vzvm
+vzvz.....vzvz
+aAaA.....aAaA
+"""),
+  tq_p=(4,9,"""
+...AE....
+...AE....
+...AEAE..
+...AAAA..
+..vzZzv..
+.aEFEAEA.
+.vz333zv.
+vz33333vz
+vz31131vz
+zv3e3e3zv
+vzY343Yvz
+zvz323zvz
+vz.....vz
+aA.....aA
+""")),
+ osiris=dict(peau='osiris',g=(5,15,"""
+......XX......
+.....WXXX.....
+......XX......
+...UTWXXWTU...
+..UTtWXXWtTU..
+..UTtWXXXtTU..
+..UTxWXXXWTU..
+..TtxWXXXWtT..
+..TtWXXXXXtT..
+..tTWXXXXXWt..
+...xWXXXXXXW..
+..aAEFEAEFEAE.
+.mvzvzvzvv334.
+.vzvzvzvv3333.
+.zvzvzvv32111.
+.vzvz44v33we3.
+.mvzv42v333333
+..mvzv2233333.
+...mvz2233332.
+........23333.
+..........iI..
+..........iI..
+...........I..
+"""),
+  p=(3,9,"""
+...XX....
+...WX....
+.UTXXTU..
+.UTWXXTU.
+.TWXXXtT.
+.tWXXXXt.
+.aAEFEAE.
+.vzvzv33.
+.zvzv211.
+.vz4v3we.
+.mv4v3333
+..mz2332.
+....2333.
+......I..
+......I..
+"""))
+)
 def grille(t):
     L=[l for l in t.strip('\n').split('\n')];n=max(map(len,L));return [l.replace(' ','').ljust(n,'.') for l in L]
 def poser(im,Z,X,pj,k,big):
     """Pose la tête sur l'image d'un corps. Ce qui est nettement devant (arme, bras, miroir) reste devant."""
     f=X.Rh@np.array([1.,0,0]);T=TETES[k];v='g' if big else 'p'
-    if 'face' in T and not big and abs(f[0])<.4:v='face' if f[2]>0 else 'dos'
+    # la tête suit l'angle réel du corps : profil, trois quarts, face, trois quarts dos, dos (selon les vues dessinées)
+    o=np.degrees(np.arctan2(abs(f[2]),abs(f[0])));av=f[2]>0
+    for q,mini in((('face_' if av else 'dos_'),67.5),(('tq_' if av else 'dq_'),28)):
+        if o>mini and q+v in T:v=q+v;break
     cx,cy,t=T[v];L=grille(t);P=[hx(c) for c in PEAUX[T['peau']].split()];sz=len(im)
     u=X.Rh@np.array([0,1.,0]);sg=1 if f[0]>=0 else -1;a=np.arctan2(u[0],u[1])
     if abs(a)<.1:a=0

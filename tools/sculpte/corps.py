@@ -218,6 +218,11 @@ def croco(X):
     for s,x in((1,-.6),(-1,-2.8)):
         P_=[h(x,4.5,0),h(x+.3*s,11.8,0)];X.add(lambda p,P_=P_:cone(p,*P_,1.15,1.35)[0],lambda p,P_=P_:(np.where(cone(p,*P_,1,1)[1]>.8,MI['turq'],MI['lapis']),np.zeros(len(p))),.05)
     d=h(-1.7,6.0,1.2);X.add(lambda p:cone(p,d,d+.01,1.7,1.7)[0],'rouge',.1);X.oeil=h(1.7,2.6,3.0);X.bouche=h(9,-2,0)
+def cou(X): # seul le cou est sculpté : la tête est dessinée à la main (profils.py)
+    # le cou part sous l'oreille et s'élargit jusqu'aux épaules (trapèzes), d'un seul tenant avec le buste
+    K=X.C['peau'];fem=X.C.get('fem');r=1.25 if fem else 1.75;a=X.h(.5,-1.6,0);y=11.4+X.resp;c=X.w(X.b(.2,y+.4,0))
+    E=[X.w(X.b(-.1,y-(.6 if fem else .2),s*(2.6 if fem else 4.4)*min(1.,X.C.get('torse',1.)))) for s in(1,-1)];m=a*.45+c*.55
+    X.add(lambda p:smin(cone(p,a,c,r,r*1.3)[0],np.min([cone(p,m,e,r*.8,1.2)[0] for e in E],0),1.6),K,0.)
 def humain(X,perruque=True):
     h,Rh=X.h,X.Rh;K=X.C['peau'];X.add(lambda p:smin(smin(ell(p,h(0,.3,0),Rh,A(3.7,4.0,3.4)),ell(p,h(1.0,-1.9,0),Rh,A(2.7,2.3,2.5)),.8),smin(cone(p,h(-.4,-2.5,0),X.cou,1.7,1.9)[0],cone(p,h(3.3,-.2,0),h(4.25,-.9,0),.6,.55)[0],.3),.4),lambda p:(uni(p,K),np.full(len(p),.08)))
     X.oeil=h(2.3,.1,2.6);X.bouche=h(4,-2,0)
