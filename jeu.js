@@ -115,16 +115,25 @@ function makeSprite(h){const c=document.createElement("canvas");c.width=24;c.hei
  BODY.forEach((row,y)=>[...row.padEnd(16,".")].forEach((ch,x)=>{if(map0[ch])r(map0[ch],x+4,y+8)}));
  if(h.col.s===P.black){r(P.red,10,11,1,1);r(P.red,12,11,1,1)}h.acc(r);return c}
 for(const k in HEROES)HEROES[k].sprite=makeSprite(HEROES[k]);
-// vraies images : Shango, Oshun, Ogun (Gemini + pixeliseur) ; Oya, Yemoja, Èṣù, Ochosi (PixelLab, image par image)
+// Anciennes images gardées pour comparer : ajouter ?anciens à l'adresse. Shango, Oshun, Ogun (Gemini + pixeliseur), Égypte (planches) ; les Akan n'avaient qu'un dessin en code.
+const SCULPTEES=["horus","isis","osiris","seth","anubis","sekhmet","sobek","tano","yaa","sasabonsam","anansi","asase","shango","ogun","oshun"],ANCIENS=/[?&]anciens(?!=0)/.test(location.search);
+// vraies images : Oya, Yemoja, Èṣù, Ochosi (PixelLab, image par image)
 const REAL={shango:{36:{repos:[9.6,38],prep:[11,40],frappe:[10.9,35],pouvoir:[9.25,40],touche:[14.4,36],marche1:[10.8,38],marche2:[10.15,38]},64:{repos:[15.9,66],pouvoir:[14.9,70]}},
  oshun:{36:{repos:[10.2,38],prep:[13.3,37],frappe:[14.2,37],pouvoir:[16,39],touche:[14.9,37],marche1:[11.3,37],marche2:[11.2,37]},64:{repos:[19.1,66],pouvoir:[26.6,67]}},
- ogun:{36:{repos:[8.3,38],prep:[17.9,37],frappe:[13.1,35],pouvoir:[10.7,39],touche:[20.4,33],marche1:[11.8,34],marche2:[8.3,38]},64:{repos:[13.3,66],pouvoir:[18.3,68]}}};
+ ogun:{36:{repos:[8.3,38],prep:[17.9,37],frappe:[13.1,35],pouvoir:[10.7,39],touche:[20.4,33],marche1:[11.8,34],marche2:[8.3,38]},64:{repos:[13.3,66],pouvoir:[18.3,68]}},
+ anubis:{36:{repos:[12.0,43],marche1:[11.0,43],frappe:[13.5,40],pouvoir:[10.0,46],prep:[16.0,44],touche:[18.5,45]},64:{repos:[20.0,74],pouvoir:[16.5,79]}},
+ horus:{36:{repos:[10.0,44],marche1:[11.0,42],frappe:[13.0,34],pouvoir:[14.0,41],prep:[15.0,45],touche:[19.5,44]},64:{repos:[16.0,76],pouvoir:[23.5,71]}},
+ isis:{36:{repos:[7.5,43],marche1:[10.0,43],frappe:[10.0,43],pouvoir:[18.5,43],prep:[10.5,43],touche:[15.5,43]},64:{repos:[13.0,74],pouvoir:[32.0,74]}},
+ seth:{36:{repos:[8.0,43],marche1:[10.0,40],frappe:[12.0,33],pouvoir:[13.5,44],prep:[12.5,44],touche:[15.5,43]},64:{repos:[14.0,74],pouvoir:[22.5,76]}},
+ osiris:{36:{repos:[11.5,45],marche1:[10.5,45],frappe:[17.5,44],pouvoir:[11.5,44],prep:[17.0,45],touche:[21.0,45]},64:{repos:[18.5,77],pouvoir:[19.5,76]}},
+ sekhmet:{36:{repos:[11.5,44],marche1:[13.5,43],frappe:[16.0,33],pouvoir:[16.0,39],prep:[12.5,45],touche:[17.0,44]},64:{repos:[19.5,76],pouvoir:[28.0,68]}},
+ sobek:{36:{repos:[12.0,40],marche1:[14.0,40],frappe:[16.5,33],pouvoir:[17.0,35],prep:[12.5,40],touche:[13.5,40]},64:{repos:[20.0,68],pouvoir:[29.0,59]}}};
 const onImg=()=>{if(!$("equipe").hidden)renderPicks();if(G)updatePanel()};
-for(const hk in REAL){const H0=HEROES[hk];H0.frames={};H0.big={};const R=REAL[hk];
+if(ANCIENS)for(const hk in REAL){const H0=HEROES[hk];H0.frames={};H0.big={};const R=REAL[hk];
  for(const s of [36,64])for(const k in R[s]){const im=new Image();im.onload=()=>{im.ok=true;onImg()};im.footX=R[s][k][0];im.bottom=R[s][k][1];im.src=`${hk}/${k}${s}.png`;(s===36?H0.frames:H0.big)[k]=im}}
 const ANIM={oya:{m:[26,46],g:[41,72],sz:53},yemoja:{m:[26,45],g:[41,71],sz:53},esu:{m:[29,49],g:[46,78],sz:58,idle:[0,1,2,3,4,4,3,2,1]},ochosi:{m:[29,49],g:[46,78],sz:58,k:["repos","marche","attaque"],idle:[0,1,2,3,4,3,2,1]}},ANIM_K=["repos","marche","attaque","pouvoir","touche"];
 // Légendes sculptées en code (tools/sculpte) : 12 images par mouvement ; « haut » = vide au-dessus de la tête
-for(const k of ["horus","isis","osiris","seth","anubis","sekhmet","sobek","tano","yaa","sasabonsam","anansi","asase"])ANIM[k]={m:[36,68],g:[60,112],sz:80,n:12,haut:22};
+if(!ANCIENS)for(const k of SCULPTEES)ANIM[k]={m:[36,68],g:[60,112],sz:80,n:12,haut:22};
 for(const hk in ANIM){const H0=HEROES[hk],A0=ANIM[hk];H0.anim={};H0.big={};const ks=A0.k||ANIM_K;
  const sh=new Image();sh.onload=()=>{ks.forEach((k,r)=>{H0.anim[k]=[];for(let i=0;i<(A0.n||9);i++){const c=document.createElement("canvas");c.width=c.height=A0.sz;c.getContext("2d").drawImage(sh,i*A0.sz,r*A0.sz,A0.sz,A0.sz,0,0,A0.sz,A0.sz);c.footX=A0.m[0];c.bottom=A0.m[1];c.ok=true;H0.anim[k].push(c)}})};sh.src=`${hk}/m.png`;
  for(const n of ["repos","pouvoir"]){const im=new Image();im.footX=A0.g[0];im.bottom=A0.g[1];im.onload=()=>{im.ok=true;onImg()};im.src=`${hk}/${n}.png`;H0.big[n]=im}}
@@ -1185,6 +1194,7 @@ function runFx(t){if(!fx)return;const e=Math.max(0,(t-fx.t0)*SPD),u=fx.u,ox=-cam
    if(k<1){const x=sx+(tx-sx)*k,y=sy+(ty-sy)*k-Math.sin(k*3.14)*10;
     if(fl2==="fleche"){const q2=Math.max(0,k-.06),x2=sx+(tx-sx)*q2,y2=sy+(ty-sy)*q2-Math.sin(q2*3.14)*10;ctx.strokeStyle="#6b4a2e";ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(x2,y2);ctx.lineTo(x,y);ctx.stroke();ctx.fillStyle="#f6ebdc";ctx.fillRect(Math.round(x)-1,Math.round(y)-1,3,3)}
     else if(u.k==="asase"){for(let i=0;i<9;i++){const q=Math.max(0,k-(i%3)*.05),a=i*2.4+k*9,r=2+i*.7,xx=Math.round(sx+(tx-sx)*q+Math.cos(a)*r),yy=Math.round(sy+(ty-sy)*q-Math.sin(q*3.14)*12+Math.sin(a)*r);ctx.fillStyle="#1c4a2a";ctx.fillRect(xx-1,yy-1,4,3);ctx.fillStyle=["#7fc24e","#4d9a3c","#f6c44e"][i%3];ctx.fillRect(xx,yy-1,2,2)}}
+    else if(u.k==="oshun"){const q0=Math.max(0,k-.45),L=14;for(let i=0;i<=L;i++){const q=q0+(k-q0)*i/L,xx=Math.round(sx+(tx-sx)*q),yy=Math.round(sy-6+(ty-sy+6)*q),h=2+Math.round(3*i/L);ctx.fillStyle="#eeac29";ctx.fillRect(xx-2,yy-h,4,2*h);ctx.fillStyle="#fffbdc";ctx.fillRect(xx-2,yy-h+2,4,2*h-3)}}
     else if(u.k==="isis"){for(const[r,c]of[[6,"#2f8fb8"],[4.5,"#7fdfe6"],[2.5,"#f0fffb"]]){ctx.fillStyle=c;ctx.beginPath();ctx.arc(Math.round(x),Math.round(y),r,0,7);ctx.fill()}}
     else for(let i=0;i<5;i++){const q=Math.max(0,k-i*.05),xx=sx+(tx-sx)*q,yy=sy+(ty-sy)*q-Math.sin(q*3.14)*10;ctx.strokeStyle=(u.k==="asase"?"rgba(143,224,138,":"rgba(242,210,122,")+(1-i*.18)+")";ctx.lineWidth=2;ctx.beginPath();ctx.arc(xx,yy,6-i,-1.2,1.2);ctx.stroke()}
     if(Math.random()<.8)parts.push({x:x-ox,y:y-oy,vx:(Math.random()-.5),vy:(Math.random()-.5),life:.5,c:Math.random()<.5?"#f2d27a":"#9cc3dd"})}
@@ -1199,8 +1209,8 @@ function runFx(t){if(!fx)return;const e=Math.max(0,(t-fx.t0)*SPD),u=fx.u,ox=-cam
    shake(k>.3&&k<.7)}
   else if(e<tp+ts+320){const l=.55*(1-(e-tp-ts)/320);u.px=u.x+dx*l;u.py=u.y+dy*l;if(v.k&&v.px!==undefined){v.px=v.x+(v.px-v.x)*.9;v.py=v.y+(v.py-v.y)*.9}}
   else end()}
- else if(fx.k==="shango"){const cx=u.x*T+16+ox,cy=u.y*T+oy+6,f=HEROES.shango.frames.pouvoir,CH=1000;
-  const axe=f&&f.ok?[u.x*T+16-f.footX+f.width*.78+ox,u.y*T+28-f.bottom+3+oy]:[cx+6,cy-16];u.pose="pouvoir";
+ else if(fx.k==="shango"){const cx=u.x*T+16+ox,cy=u.y*T+oy+6,f=HEROES.shango.frames?.pouvoir,CH=1000;
+  const axe=f&&f.ok?[u.x*T+16-f.footX+f.width*.78+ox,u.y*T+28-f.bottom+3+oy]:ANIM.shango?[u.x*T+16+7*u.face+ox,u.y*T-19+oy]:[cx+6,cy-16];u.pose="pouvoir";
   const dk=Math.min(1,e/400)*Math.max(0,Math.min(1,1-(e-CH-900)/500));
   if(dk>0){const g=ctx.createRadialGradient(cx,cy,10,cx,cy,150);g.addColorStop(0,"rgba(8,10,30,0)");g.addColorStop(.3,"rgba(8,10,30,"+(.35*dk)+")");g.addColorStop(1,"rgba(8,10,30,"+(.62*dk)+")");ctx.fillStyle=g;ctx.fillRect(-ox,-oy,W*T,H*T)}
   if(e<CH+700){const pulse=.5+.5*Math.sin(e/55),r=18+6*pulse;const ag=ctx.createRadialGradient(cx,cy,2,cx,cy,r+12);ag.addColorStop(0,"rgba(190,220,255,"+(.5*Math.min(1,e/300))+")");ag.addColorStop(1,"rgba(120,170,255,0)");ctx.fillStyle=ag;ctx.fillRect(cx-r-14,cy-r-14,2*r+28,2*r+28);

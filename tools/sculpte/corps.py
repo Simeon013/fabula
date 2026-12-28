@@ -6,7 +6,7 @@ def ik(a,t,l1,l2,pole):
     w=norme(pole-u*(pole@u));return a+u*x+w*h,a+u*d
 def base(**k):
     P=dict(yaw=32.,hip=A(0,20.3,0),lean=3.,twist=0.,pied_p=A(-3.0,0,3.0),pied_l=A(3.0,0,-2.9),tp=0.,tl=0.,
-    main_p=A(-1.2,18.4,9.4),main_l=A(8.6,26,-6.8),lance=A(0.03,1,0),lc=2.,nod=0.,ty=0.,aile=0.,batt=0.,pan=0.,respire=0.,queue=0.,gueule=0.,prise=0.,ecart=13.,fl=A(-.35,1,0),fm=A(-.55,-.8,0),pu=A(-13,9,11),pd=A(-11,-4,9))
+    main_p=A(-1.2,18.4,9.4),main_l=A(8.6,26,-6.8),lance=A(0.03,1,0),lc=2.,nod=0.,ty=0.,aile=0.,batt=0.,pan=0.,respire=0.,queue=0.,gueule=0.,prise=0.,ecart=13.,fl=A(-.35,1,0),fm=A(-.55,-.8,0),pu=A(-13,9,11),pd=A(-11,-4,9),chaud=0.,forge=0.,danse=0.)
     P.update(k);return P
 class Ctx:pass
 def motif(nom,M,dv,th,y): # étoffes : th angle autour du corps, y hauteur
@@ -15,6 +15,7 @@ def motif(nom,M,dv,th,y): # étoffes : th angle autour du corps, y hauteur
     elif nom=='kente':
         o=f(y/5.6+.15,.27);M[o]=MI['or'];o2=o&f(th*1.3,.4);M[o2]=MI['vert'];o3=(~o)&f(th*1.3+.5,.16);M[o3]=MI['noir'];dv[o3]=.2
     elif nom=='galon':o=f(th*.75+.1,.17);M[o]=MI['or']
+    elif nom=='perles':o=f(th*.95+.2,.2);M[o]=MI['lin'];dv[o]=np.where(np.floor(y[o]*.8)%2==0,.06,-.14)
     elif nom=='feuilles':o=np.sin(th*3.1+y*.85)>.3;M[o]=MI['feuille'];dv[o]=.05
 def uni(p,m):return np.full(len(p),MI[m])
 def modele(P,C):
@@ -48,12 +49,12 @@ def modele(P,C):
         x,t,z=loc(p);tt=np.clip(t,0,1)
         if te in('robe','linceul'):a=np.interp(tt,[0,.2,1],[2.9,3.6,2.9+ec*ev]);bb=np.interp(tt,[0,.2,1],[3.4 if fem else 4.8,5.0 if fem else 5.5,4.6 if fem else 5.0])
         else:a=3.3+(1.6+ec*ev)*tt;bb=(4.2 if fem else 4.95)*(1+.18*tt)*(1.08 if gj>1.1 else 1)
-        k=1+.035*np.sin(np.arctan2(z,x)*13)*tt*(pl>0);return np.maximum((np.sqrt((x/(a*k))**2+(z/(bb*k))**2)-1)*np.minimum(a,bb),np.maximum(-t,t-1)*L)*.8
+        k=1+.035*np.sin(np.arctan2(z,x)*13)*tt*(pl>0);bout=.13*np.abs(np.sin(np.arctan2(z,x)*5.5)) if C.get('frange') else 0;return np.maximum((np.sqrt((x/(a*k))**2+(z/(bb*k))**2)-1)*np.minimum(a,bb),np.maximum(-t,t-1+bout)*L)*(.65 if C.get('frange') else .8)
     def jm(p):
         x,t,z=loc(p);M=uni(p,nt);th=np.arctan2(z,x);dv=pl*np.sin(th*13)*np.clip(t*1.6,0,1);hh=2.0/L
         if te=='linceul':dv=np.where(np.floor(t*L*.55+th*.5)%2==0,-.13,.04)
         if C.get('motif'):motif(C['motif'],M,dv,th,t*L)
-        o=(t<hh*.85)|(t>1-hh*.5);M[o]=MI[bijou];dv[o]=0;return M,dv
+        o=(t<hh*.85)|((t>1-hh*.5)&(not C.get('frange')));M[o]=MI[bijou];dv[o]=0;return M,dv
     add(jupe,jm)
     pc=C.get('pan',('turq','or'))
     if pc:
@@ -108,8 +109,12 @@ def modele(P,C):
     if C.get('ailes') and (P['aile']>.12 or not C.get('ailes_magie')):ailes(X,C['ailes'])
     if C.get('dos'):C['dos'](X)
     # tête
-    Rh=V@ry(rad(P['twist']*.4+P['ty']))@rz(-rad(P['nod']));tc=b(1.0,18.6+resp,0);X.C0=w(tc);X.Rh=Rh;X.h=lambda *v:X.C0+Rh@A(*v);X.cou=w(b(.3,12.8+resp,0));X.oeil=X.h(2.35,.75,3.25)
-    C['tete'](X)
+    Rh=V@ry(rad(P['twist']*.4+P['ty']+C.get('regard',0)))@rz(-rad(P['nod']));tc=b(1.0,18.6+resp,0);X.C0=w(tc);X.Rh=Rh;X.h=lambda *v:X.C0+Rh@A(*v);X.cou=w(b(.3,12.8+resp,0));X.oeil=X.h(2.35,.75,3.25)
+    kt=C.get('tete_k',1.);X.tf=lambda q:q
+    if kt!=1: # tête agrandie autour du cou : le visage se lit mieux à la taille du jeu
+        pv=w(b(.4,13.6+resp,0));X.tf=lambda q:pv+(q-pv)*kt;inv=lambda p:pv+(p-pv)/kt
+        X.add=lambda f,m,dv=0.:add(lambda p:f(inv(p))*kt,(lambda p:m(inv(p))) if callable(m) else m,dv)
+    C['tete'](X);X.add=add;X.oeil=X.tf(X.oeil)
     X.pointe,X.mid,X.main,X.mainp,X.centre,X.sol=w(X.pointe),w(X.mid),w(mains[1]),w(mains[0]),w(b(0,9,0)),w(A(hip[0],0,0));X.bouche=getattr(X,'bouche',X.h(5,-1,0));return parts,X
 # ---------------- objets (main avant)
 def _axes(X):

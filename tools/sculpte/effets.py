@@ -2,7 +2,7 @@ from poses import *
 from PIL import Image,ImageDraw
 CR,OR,AM=(255,250,214),(255,220,98),(238,172,41);NO=(14,10,26)
 R3=lambda m,*i:[tuple(int(v) for v in PAL[MI[m]][j]) for j in i]
-COUL=dict(horus=(CR,OR,AM),anubis=(CR,OR,AM),osiris=R3('vert',5,4,3),seth=((255,255,255),(255,214,170),(233,106,74)),sekhmet=((255,250,214),(255,180,84),(233,90,50)),sobek=((255,255,255),(200,240,170),(144,205,98)),isis=R3('azur',5,4,3),tano=((255,255,255),(190,236,248),(75,144,232)),yaa=((255,250,214),(255,196,84),(208,48,48)),sasabonsam=((255,220,200),(240,92,61),(122,36,48)),anansi=((255,255,255),(232,226,240),(255,214,100)),asase=((226,248,150),(127,194,78),(47,112,51)))
+COUL=dict(horus=(CR,OR,AM),anubis=(CR,OR,AM),osiris=R3('vert',5,4,3),seth=((255,255,255),(255,214,170),(233,106,74)),sekhmet=((255,250,214),(255,180,84),(233,90,50)),sobek=((255,255,255),(200,240,170),(144,205,98)),isis=R3('azur',5,4,3),tano=((255,255,255),(190,236,248),(75,144,232)),yaa=((255,250,214),(255,196,84),(208,48,48)),sasabonsam=((255,220,200),(240,92,61),(122,36,48)),anansi=((255,255,255),(232,226,240),(255,214,100)),asase=((226,248,150),(127,194,78),(47,112,51)),shango=((255,255,255),(186,212,255),(124,112,238)),ogun=((255,246,206),(255,164,58),(206,66,32)),oshun=((255,252,220),(255,220,98),(116,212,224)))
 SZ,PIED,ECH=80,(36,68),.84;GR=(132,(60,112),1.4)
 def oeil(im,X,C,pj,k,m,t,ech):
     sz=len(im);x,y=pj(X.oeil);big=ech>1.2
@@ -38,6 +38,55 @@ def oeil(im,X,C,pj,k,m,t,ech):
             for a in range(-2,3):v(x+a,y-1,NO)
             v(x-2,y,NO);v(x-1,y,T);v(x,y,c);v(x+1,y,T);v(x+2,y,NO);v(x,y+1,NO);v(x-1,y+1,NO)
         else:v(x-1,y-1,NO);v(x,y-1,NO);v(x-1,y,NO);v(x,y,c);v(x+1,y,T)
+def visage(im,X,k,m,i,t,pj,ech,Zp):
+    """Visage lisible : deux yeux, sourcils et bouche, avec une expression par mouvement."""
+    sz=len(im);G=ech>1.2;g=tuple(COUL[k][0]);BL,RO,PE=(255,252,244),(176,38,44),(74,26,34);poil=(20,16,30)
+    def v(a,b,c):
+        if 0<=a<sz and 0<=b<sz and im[b,a,3]:im[b,a,:3]=c
+    def pt(*q): # rien n'est dessiné si un bras ou un objet passe devant
+        w_=X.tf(X.h(*q));x,y=pj(w_);r=X.Rh@A(*q)
+        if not(0<=x<sz and 0<=y<sz) or Zp[y,x]>w_[2]+2.2:r=r*0
+        return r,(x,y)
+    e='calme'
+    if m=='repos':e='sourire' if k=='oshun' else 'calme'
+    elif m=='attaque':e=('vise' if k=='oshun' else 'colere') if t<.38 else ('sourire' if k=='oshun' else 'cri') if t<.72 else 'calme'
+    elif m=='pouvoir' and i>=2:e={'shango':'cri','ogun':'effort','oshun':'joie'}.get(k,'colere')
+    elif m=='touche' and .05<t<.6:e='mal'
+    ferme=m=='repos' and .55<t<.62;brille=e=='cri' and k=='shango' and m=='pouvoir'
+    for z in(1.75,-1.75): # œil proche, puis œil du fond ; dv : côté extérieur du visage
+        r,(x,y)=pt(3.15,.35,z)
+        if r[2]<.45:continue
+        o=-1 if z>0 else 1
+        if e in('joie',) or ferme: # yeux clos, en arc
+            v(x,y,NO);v(x+o,y+(0 if ferme else 1)*(not G),NO)
+            if G:v(x-o,y,NO);v(x+o,y+1,NO);v(x-o,y+1,NO) if not ferme else None
+            continue
+        if e=='mal': # yeux plissés
+            v(x,y,NO);v(x+o,y-1,NO)
+            if G:v(x+o,y+1,NO);v(x+2*o,y-1,NO)
+            continue
+        c=g if brille else NO
+        if G:
+            v(x,y,c);v(x,y+1,c);v(x+o,y,BL);v(x+o,y+1,BL);v(x-o,y,BL if e!='vise' else PE)
+            h=-1 if e in('colere','cri','effort') else -2
+            v(x-o,y+h+(0 if h==-1 else 0),poil);v(x,y+h-(h==-1 and 0),poil);v(x+o,y+h-(1 if h==-1 else 0),poil);v(x+2*o,y+h-(1 if h==-1 else -1),poil)
+        else:
+            v(x,y,c);v(x+o,y,BL if not brille else g)
+            if e in('colere','cri','effort'):v(x,y-1,poil);v(x+o,y-2,poil)
+            else:v(x,y-2,poil);v(x+o,y-2,poil)
+    r,(x,y)=pt(3.7,-2.55,0)
+    if r[2]>.6:
+        if e in('cri','mal'):
+            for a in range(-1-G,2):v(x+a,y,BL);v(x+a,y+1,RO)
+            if G:
+                for a in range(-1,1):v(x+a,y+2,PE)
+        elif e in('colere','effort'):
+            for a in range(-1-G,2):v(x+a,y,BL if (a+1)%2==0 or not G else (190,184,196))
+        elif e in('sourire','joie'):
+            for a in range(-1-G,2):v(x+a,y,BL if e=='joie' or G else (168,60,52))
+            v(x-2-G,y-1,PE);v(x+2,y-1,PE)
+        else:
+            for a in range(-1,1+G):v(x+a,y,(150,62,58))
 def effets(im,X,k,m,t,pj,ech):
     sz=len(im);e=ech/.84;i=int(round(t*N));Z=COUL[k]
     def d(x,y,c,sous=False,a=255):
@@ -66,8 +115,8 @@ def effets(im,X,k,m,t,pj,ech):
                         if abs(b)<=w:d(a,y+b,Z[0] if abs(b)<=w-1.2 or b==0 else Z[1],a<x-9)
                 for q in range(3,[8,5][j]):
                     for sx,sy in((1,1),(1,-1),(-.3,1),(-.3,-1)):d(x+2+sx*q*.8,y+sy*q*.8,Z[0] if q<5 else Z[2])
-        elif k in('anubis','osiris','seth','sekhmet','yaa','sasabonsam') and .38<t<.68:
-            t0,t1=max(.38 if k=='sekhmet' else .27,t-.15),min(t,.53)
+        elif k in('anubis','osiris','seth','sekhmet','yaa','sasabonsam','shango','ogun') and .38<t<.68:
+            t0,t1=max(.38 if k in('sekhmet','shango') else .27,t-.15),min(t,.53)
             if t1>t0:
                 P1,P2=[],[]
                 for s in np.linspace(t0,t1,14):
@@ -86,6 +135,27 @@ def effets(im,X,k,m,t,pj,ech):
                         D.polygon([q(j,0),q(j+1,0),q(j+1,f*.8),q(j,f*.7)],fill=(*(Z[2] if u<.35 else Z[1]),255))
                         if u>.4:D.polygon([q(j,0),q(j+1,0),q(j+1,f*.4),q(j,f*.35)],fill=(*Z[0],255))
                 Lm=np.array(L);ok=(Lm[...,3]>0);ok&=~((im[...,3]==255)) if k!='sekhmet' else ok;im[ok]=Lm[ok]
+            if k=='shango' and .5<t: # la foudre court dans le sol à l'impact
+                x,y=pj(X.pointe);y=PIED_[1];rng=np.random.RandomState(i)
+                for sg in(-1,1,1):
+                    a,b_=x,y-3*e
+                    for q in range(5):
+                        a2=a+sg*(1.5+rng.rand()*3)*e;b2=y-(rng.rand()*7)*e
+                        for u in np.linspace(0,1,9):d(a+(a2-a)*u,b_+(b2-b_)*u,Z[0] if q<3 else Z[1]);d(a+(a2-a)*u,b_+(b2-b_)*u+1,Z[2],True)
+                        a,b_=a2,b2
+        elif k=='oshun' and .2<t<.8: # le miroir prend la lumière, puis la renvoie
+            x,y=pj(X.pointe);rng_=np.random.RandomState(1)
+            if t<.42:
+                for j in range(6):
+                    a=j*np.pi/3+t*4;r=(11-20*t)*e
+                    for q in(0,1.4):d(x+np.cos(a)*(r+q),y+np.sin(a)*(r+q),Z[0] if q<1 else Z[1])
+            else:
+                l=(33 if t<.6 else 22 if t<.7 else 10)*e;dq=0 if t<.6 else (12 if t<.7 else 24)*e
+                for a in np.arange(3.5*e+dq,min(3.5*e+dq+l,sz-x)):
+                    w_=(1.+a/e*.11)*e*(1 if t<.6 else .55)
+                    for bb in np.arange(-w_,w_+.9):d(x+a,y+bb+a*.05,Z[0] if abs(bb)<w_*.5 else Z[1],True,0 if a>min(3.5*e+dq+l,sz-x)-8*e and rng_.rand()<.2+(a-min(3.5*e+dq+l,sz-x)+8*e)/(9*e) else 255)
+                for q in range(2,int(8*e)):
+                    for sx,sy in((0,1),(0,-1),(-.7,.7),(-.7,-.7)):d(x+sx*q,y+sy*q,Z[0] if q<4*e else Z[1])
         elif k=='anansi' and .44<t<.7:
             x,y=pj(X.pointe);j=0 if t<.5 else 1
             for dy in(0,int(7*e)):
@@ -176,6 +246,57 @@ def effets(im,X,k,m,t,pj,ech):
                     l=(1.1 if q>2.5*e else 1.9)*e*max(.6,R0/5.5)*hf
                     for a in np.arange(-l,l+.9,.8):d(x+a+w_*(q/h)**2,y0-q,NO if abs(a)>l-.2 and q<0 else T_[1] if a>0 else T_[0],True)
             motes(8,cx,sy_,26,34)
+        elif k=='shango': # l'orage au-dessus de lui, la foudre tombe sur la hache
+            x,y=pj(X.pointe);x=int(round((x+pj(X.main)[0])/2));y-=int(4*e);rng=np.random.RandomState(b*7+i);ny=sy_-70*ech;hf=min(1,(i-1)/3);nu=[(34,30,58),(62,56,98),(104,98,150)]
+            for bx,by,br in((-13,1,5),(-6,-1,6.5),(2,-2,7),(10,-.5,6),(16,1.5,4.2)):
+                for yy in np.arange(-br,br*.65,.5):
+                    for xx in np.arange(-br*1.3,br*1.3,.5):
+                        q=np.hypot(xx/1.3,yy)
+                        if q<br*hf:d(x+(bx+xx)*e+np.sin(b*np.pi/4)*e,ny+(by+yy)*e,nu[2] if yy<-br*.45 else nu[1] if yy<br*.2 else nu[0],True)
+            if i>=3 and b not in(3,7):
+                a,h=x+(rng.rand()*6-3)*e,ny+3*e;n=5
+                for q in range(n):
+                    a2=x+(rng.rand()*9-4.5)*e if q<n-1 else x;h2=h+(y-h)/(n-q)
+                    for u in np.linspace(0,1,14):
+                        for o in(0,1):d(a+(a2-a)*u+o,h+(h2-h)*u,Z[0])
+                        d(a+(a2-a)*u-1,h+(h2-h)*u,Z[1],True);d(a+(a2-a)*u+2,h+(h2-h)*u,Z[2],True)
+                    a,h=a2,h2
+            for j in range(4):
+                a=rng.rand()*6.3;r=8*e;x1,y1=x+np.cos(a)*4*e,y+4*e+np.sin(a)*4*e
+                for q in range(3):
+                    a+=rng.rand()-.5;x2,y2=x1+np.cos(a)*3.2*e,y1+np.sin(a)*3.2*e
+                    for u in np.linspace(0,1,6):d(x1+(x2-x1)*u,y1+(y2-y1)*u,Z[1] if j%2 else Z[0])
+                    x1,y1=x2,y2
+            for sg in(-1,1):
+                a,h=sx_+sg*7*e,sy_
+                for q in range(4):
+                    a2=a+sg*(2+rng.rand()*3)*e;h2=sy_-rng.rand()*5*e
+                    for u in np.linspace(0,1,8):d(a+(a2-a)*u,h+(h2-h)*u,Z[1],True)
+                    a,h=a2,h2
+        elif k=='ogun' and hasattr(X,'choc'): # étincelles de la forge
+            x,y=pj(X.choc);rng=np.random.RandomState(11);j=(b-3)%8
+            for q in range(22):
+                a=-np.pi*(.08+.84*rng.rand());v_=(4+rng.rand()*7)*e;tt=j/2.6
+                if j<6 and i>=4 and rng.rand()>j*.12:
+                    px,py=x+np.cos(a)*v_*(.35+tt),y+np.sin(a)*v_*(.35+tt)+1.7*tt*tt*e
+                    if py<sy_+2:d(px,py,Z[0] if j<2 else Z[1] if j<4 else Z[2]);j<3 and d(px-np.cos(a),py-np.sin(a),Z[1])
+            if j==0 and i>=4:
+                for q in range(2,int(8*e)):
+                    for sx,sy in((1,0),(-1,0),(.7,-.7),(-.7,-.7),(0,-1)):d(x+sx*q,y+sy*q,Z[0] if q<5*e else Z[1])
+            motes(6,x,y+4*e,9,26)
+        elif k=='oshun': # la rivière d'or à ses pieds, le miroir brille comme un petit soleil
+            for r,c in((15,Z[2]),(21,Z[1]),(26,Z[2])):
+                r=(r+1.2*np.sin(b*np.pi/4+r))*e*min(1,(i-1)/3)
+                for a in np.linspace(0,2*np.pi,200):
+                    if int(a*5-b*.625+r)%4:d(sx_+np.cos(a)*r,sy_+np.sin(a)*r*.24,c,True)
+            x,y=pj(X.pointe)
+            for j in range(8):
+                a=j*np.pi/4+b*np.pi/16
+                for q in np.arange(5.5*e,(9 if (j+b)%2 else 7.2)*e):d(x+np.cos(a)*q,y+np.sin(a)*q,Z[0] if q<7*e else Z[1],True)
+            rng=np.random.RandomState(4)
+            for j in range(9): # gouttes de miel et d'eau
+                a=rng.rand()*6.3+b*np.pi/4;h=((rng.rand()+b/8)%1);r=(16+rng.rand()*7)*e;q,w_=sx_+np.cos(a)*r,sy_-h*38*e+np.sin(a)*r*.2;c=Z[1] if j%3 else Z[2]
+                d(q,w_,Z[0],np.sin(a)<0);d(q,w_+1,c,np.sin(a)<0);d(q+1,w_+1,c,np.sin(a)<0)
         elif k=='osiris':
             for j in range(3):
                 r=((b/8+j/3)%1)*20*e
@@ -229,5 +350,5 @@ def effets(im,X,k,m,t,pj,ech):
 def cadre(a):
     global PIED_
     k,m,i=a[:3];sz,pied,ech=GR if len(a)>3 else(SZ,PIED,ECH);PIED_=pied;t=i/N if m in('repos','marche','pouvoir') else i/(N-1);C=FICHES[k]
-    parts,X=modele(pose(k,m,t),C);im=pixels(rendu(parts,sz,ech,pied),parts);pj=lambda v:(int(np.floor(pied[0]+v[0]*ech)),int(np.floor(pied[1]-v[1]*ech)))
-    oeil(im,X,C,pj,k,m,t,ech);return effets(im,X,k,m,t,pj,ech)
+    parts,X=modele(pose(k,m,t),C);G_=rendu(parts,sz,ech,pied);im=pixels(G_,parts);pj=lambda v:(int(np.floor(pied[0]+v[0]*ech)),int(np.floor(pied[1]-v[1]*ech)))
+    visage(im,X,k,m,i,t,pj,ech,G_['z'].reshape(sz,sz)) if C.get('regard') else oeil(im,X,C,pj,k,m,t,ech);return effets(im,X,k,m,t,pj,ech)

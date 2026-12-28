@@ -18,6 +18,7 @@ RAMPES={ # sombre -> clair, la teinte tourne (ombres froides, lumières chaudes)
 'ventre':'4b4a2c 7d7a3e b0a855 dccf7a f4eaa6 fffbdc','vert':'0f2a2c 1c4f43 33805a 5caf6c 98d68a d8f5b8',
 'cacao':'2a0f1a 4b1d22 74342a a04d33 cc7443 f0a972','violet':'180a2c 2f1252 4f1f7a 742fa2 9d4cc6 cf8be8','ocre':'4a1f12 86400f bd6d14 e39a26 f6c44e fde595','feuille':'10291f 1c4a2a 2f7033 4d9a3c 7fc24e bfe684','suie':'0a0d14 12181f 1d2a30 2e4245 4c6863 86a493',
 'membrane':'240a18 4c1424 7a2430 a63d35 d2683f f2a566','palme':'2c3114 566020 8d9330 c2bd4d eae086 fefacb',
+'voile':'5e3b2c 9c7040 cfa662 ecd394 fbeec4 ffffff','palmier':'0c231d 14392a 1f5a33 348044 5cad54 a5d67c',
 'azur':'0c2a4a 12507c 1a80ac 2fb3cf 74dfe0 d2faf0','noir':'0a0812 0f0c1a 171426 221e38 322d50 4a4470'}
 RAMPES={k:hexa(v) for k,v in RAMPES.items()};MATS=list(RAMPES);MI={k:i for i,k in enumerate(MATS)}
 PAL=np.array([RAMPES[k] for k in MATS],np.uint8)

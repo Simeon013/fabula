@@ -1,7 +1,8 @@
 """Mouvements : poses clés (temps, pose) lissées, t de 0 à 1. 12 images par mouvement."""
 from egypte import *
 from akan import *
-FICHES.update(AKAN);R.update(RA)
+from orishas import *
+FICHES.update(AKAN);R.update(RA);FICHES.update(ORISHAS);R.update(RO)
 HAMPES=(lance,was,heka,lance_fer) # armes longues tenues debout
 N=12
 ANG=('lance','fl','fm') # directions : on tourne, en passant toujours par le haut ou l'avant, jamais à travers la main
@@ -28,7 +29,9 @@ def marche(k,t):
     if 'ailes' in C and 'ailes_magie' not in C:P['aile']=.05+.035*np.sin(2*f)
     if k=='sasabonsam':P.update(aile=.14+.06*np.sin(2*f),main_l=A(10+4*c_,17.4,-8.4),main_p=A(4-5*c_,15.2,11),nod=-12.)
     if k=='anansi':P.update(pu=r['pu']+A(3*c_,2*np.sin(f),0),pd=r['pd']+A(-3*c_,-2*np.sin(f),0))
-    if k=='asase':P['main_l']=r['main_l']+A(.3*c_,-.6,0)
+    if k in('asase','oshun'):P['main_l']=r['main_l']+A(.3*c_,-.6,0)
+    if k=='ogun':P.update(lance=A(.9,-.3+.12*c_,0),main_l=r['main_l']+A(1.6*c_,.4*abs(c_),0))
+    if k=='shango':P['main_l']=r['main_l']+A(1.5*c_,-.6+.5*abs(c_),0)
     return P
 def _fente(k,**d):
     P=V_(k,yaw=20.,hip=A(5.4,16.6,0),lean=17.,twist=-20.,pied_p=A(-7.6,0,3),pied_l=A(12.2,0,-3),tp=26.,pan=-2.2,nod=8.,ty=8.,main_p=A(-3,20,10),queue=-3.);P.update(d);return P
@@ -58,9 +61,17 @@ ATT={
  'anansi':(_recul('anansi',hip=A(-3.2,17.2,0),lean=6.,main_p=A(-1,22,10),main_l=A(7,25,-8),pu=A(-10,25,10),pd=A(-20,10,10)),
         _fente('anansi',lean=22.,main_p=A(-3,18,11),main_l=A(1,18,-10),pu=A(21,13,2.5),pd=A(19,4.5,3))),
  'asase':(_recul('asase',main_p=A(-7,27,10),pied_p=A(-4,0,2.6),pied_l=A(2.6,0,-2.4),hip=A(-1.8,19.7,0),main_l=A(5,23.6,-3.6),lean=0.,twist=22.),
-        _fente('asase',main_p=A(15.5,30.5,4),main_l=A(6.4,22.6,-5),pied_p=A(-4.6,0,2.6),pied_l=A(5.4,0,-2.5),hip=A(1.8,19.2,0),lean=9.,tp=16.,nod=0.,twist=-24.))}
+        _fente('asase',main_p=A(15.5,30.5,4),main_l=A(6.4,22.6,-5),pied_p=A(-4.6,0,2.6),pied_l=A(5.4,0,-2.5),hip=A(1.8,19.2,0),lean=9.,tp=16.,nod=0.,twist=-24.)),
+ 'shango':(_recul('shango',hip=A(-3,16.2,0),lean=8.,main_l=A(1.5,34.5,-3),prise=1.,ecart=5.,lance=A(-.6,.8,0)),
+        _fente('shango',hip=A(6.4,13.8,0),lean=30.,main_l=A(18.,17.5,-2.5),prise=1.,ecart=6.,lance=A(.95,-.32,0),nod=-6.)),
+ 'ogun':(_recul('ogun',yaw=30.,hip=A(-3,17.4,0),twist=34.,lean=8.,main_l=A(.5,25.,6),lance=A(-.3,.2,.9),main_p=A(-7,22,9)),
+        _fente('ogun',yaw=22.,twist=-30.,lean=12.,main_l=A(16.8,27.,-5),lance=A(1,-.02,-.12),main_p=A(-7,24,10),hip=A(4.8,17,0),pied_l=A(11.4,0,-3.4))),
+ 'oshun':(_recul('oshun',main_l=A(4.,33,-1),main_p=A(-1.,27,9),pied_p=A(-4,0,2.6),pied_l=A(2.6,0,-2.4),hip=A(-1.8,19.7,0),lance=A(-.12,1,0),lean=-4.),
+        _fente('oshun',main_l=A(14.2,31.,-4),main_p=A(-8,31,9),pied_p=A(-4.6,0,2.6),pied_l=A(5.4,0,-2.5),hip=A(1.8,19.2,0),lance=A(.28,1,0),lean=7.,tp=16.,nod=0.,twist=-22.))}
 def attaque(k,t):
     a,f=ATT[k];r=R[k];g=dict(f,hip=f['hip']+A(.5,-.2,0))
+    if k=='shango': # il saute, puis la hache tombe avec lui
+        sa=_fente(k,hip=A(1.6,25.5,0),lean=4.,twist=0.,pied_p=A(-5.5,7.5,3),pied_l=A(6.5,9,-3),tp=40.,tl=10.,main_l=A(5,43,-3),prise=1.,ecart=6.,lance=A(-.25,1,0),nod=0.);return cles([(0,r),(.18,a),(.24,a),(.37,sa),(.53,f),(.66,g),(1,r)],t)
     if k=='sobek':return cles([(0,r),(.2,a),(.27,a),(.46,dict(f,gueule=36.,hip=a['hip']*.25+f['hip']*.75,nod=-8.)),(.55,f),(.68,g),(1,r)],t)
     return cles([(0,r),(.2,a),(.27,a),(.52,f),(.64,g),(1,r)],t)
 def _sol(k,**d):P=V_(k);P.update(d);return P
@@ -77,7 +88,10 @@ POU={
  'yaa':_sol('yaa',yaw=30.,lean=-3.,hip=A(.6,19.4,0),pied_p=A(-5,0,3.4),pied_l=A(5,0,-3.2),main_l=A(13,33.5,-5),lance=A(1,.3,0),main_p=A(4.6,27.5,5.4),nod=-7.),
  'sasabonsam':_sol('sasabonsam',yaw=42.,hip=A(-1,26,0),lean=34.,pied_p=A(-10,15,3.4),pied_l=A(-6,13,-3.4),tp=70.,tl=60.,aile=1.,main_p=A(16,29,9),main_l=A(17,33,-8),nod=-20.),
  'anansi':_sol('anansi',yaw=56.,hip=A(0,17.5,0),lean=0.,pied_p=A(6.5,13,-3.2),pied_l=A(6.5,12,3.2),main_p=A(6.4,30,9.5),main_l=A(6.4,30,-9.5),pu=A(9,-17.3,14.5),pd=A(-10,-17.3,12.5),nod=3.),
- 'asase':_sol('asase',yaw=34.,hip=A(-2.4,10.6,0),lean=34.,twist=-14.,pied_p=A(-10,.8,2.6),pied_l=A(4,0,-2.8),tp=62.,main_p=A(13.5,3.4,6),main_l=A(5.6,14.4,-6.4),nod=16.)}
+ 'asase':_sol('asase',yaw=34.,hip=A(-2.4,10.6,0),lean=34.,twist=-14.,pied_p=A(-10,.8,2.6),pied_l=A(4,0,-2.8),tp=62.,main_p=A(13.5,3.4,6),main_l=A(5.6,14.4,-6.4),nod=16.),
+ 'shango':_sol('shango',yaw=48.,lean=-7.,hip=A(0,18.8,0),pied_p=A(-5.4,0,4.8),pied_l=A(5.4,0,-4.6),main_l=A(3.4,42.5,-7.5),lance=A(.1,1,-.05),main_p=A(3.4,21.5,12),nod=-10.),
+ 'ogun':_sol('ogun',yaw=26.,hip=A(-1.5,16.6,0),lean=27.,pied_p=A(-7.5,0,4),pied_l=A(5.4,0,-4),tp=14.,main_l=A(11.4,15.2,-4),lance=A(1,.0,.12),main_p=A(6,38,9),nod=14.,chaud=1.,forge=1.),
+ 'oshun':_sol('oshun',yaw=30.,hip=A(0,20.2,0),lean=0.,pied_p=A(-1.4,0,2.),pied_l=A(1.6,1.4,-2.),tl=-14.,main_l=A(2.6,42,-5.5),lance=A(.06,1,0),main_p=A(3.5,35.,14),nod=-6.,danse=1.)}
 def pouvoir(k,t): # 4 images d'élan, puis 8 images en boucle
     i=t*N;v=POU[k];r=R[k];b=bas(k)
     if k=='sekhmet':b=_recul(k,main_p=A(-2,22,10),main_l=A(4,22,-8),lean=-10.,nod=-16.)
@@ -101,6 +115,10 @@ def pouvoir(k,t): # 4 images d'élan, puis 8 images en boucle
         d=A(0,.7*s,0);P['pu']=P['pu']-d;P['pd']=P['pd']-d
         for q in('hip','pied_p','pied_l'):P[q]=P[q]+d
         P['main_p']=P['main_p']+A(1.2*c,1.6*s,0);P['main_l']=P['main_l']+A(-1.2*c,-1.6*s,0)
+    elif k=='ogun': # le poing monte, puis tombe sur la lame rougie
+        u=[0,.06,.42,1,.92,.6,.25,.05][int(round(i-4))%8];P['main_p']=P['main_p']*(1-u)+A(16.8,19.2,1.5)*u;P['lean']+=5*u;P['twist']=8-20*u;P['nod']-=2*u
+    elif k=='oshun':P['yaw']=30+360*(i-4)/8;P['hip']=P['hip']+A(0,.5*np.cos(2*a),0);P['main_p']=P['main_p']+A(0,1.*s,0)
+    elif k=='shango':P['main_l']=P['main_l']+A(0,.7*s,0);P['respire']=.7*s;P['pan']=1.4*np.sin(2*a)
     elif k=='asase':P['respire']=.6*s;P['nod']+=2*c
     elif k=='sekhmet':P['hip']=P['hip']+A(.3*np.sin(4*a),0,0)
     else:P['respire']=.5*s;P['main_p']=P['main_p']+A(0,.5*s,0);P['main_l']=P['main_l']+A(0,.4*s,0)
