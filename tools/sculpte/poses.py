@@ -2,8 +2,9 @@
 from egypte import *
 from akan import *
 from orishas import *
-FICHES.update(AKAN);R.update(RA);FICHES.update(ORISHAS);R.update(RO)
-HAMPES=(lance,was,heka,lance_fer) # armes longues tenues debout
+from orishas2 import *
+FICHES.update(AKAN);R.update(RA);FICHES.update(ORISHAS);R.update(RO);FICHES.update(ORISHAS2);R.update(RO2)
+HAMPES=(lance,was,heka,lance_fer,crochu) # armes longues tenues debout
 N=12
 ANG=('lance','fl','fm') # directions : on tourne, en passant toujours par le haut ou l'avant, jamais à travers la main
 def tourne(a,b,t):
@@ -31,6 +32,9 @@ def marche(k,t):
     if k=='anansi':P.update(pu=r['pu']+A(3*c_,2*np.sin(f),0),pd=r['pd']+A(-3*c_,-2*np.sin(f),0))
     if k in('asase','oshun'):P['main_l']=r['main_l']+A(.3*c_,-.6,0)
     if k=='ogun':P.update(lance=A(.9,-.3+.12*c_,0),main_l=r['main_l']+A(1.6*c_,.4*abs(c_),0))
+    if k=='oya':P['main_p']=r['main_p']+A(-3.6*c_-.6,.6*abs(c_),0);P['fl']=A(.72,-.7+.16*c_,.1);P['danse']=.22+.08*np.sin(2*f)
+    if k=='yemoja':P['main_p']=r['main_p']+A(-.8*c_,.3*abs(c_),0)
+    if k=='ochosi':P['main_l']=r['main_l']+A(1.2*c_,-.6+.4*abs(c_),0);P['lance']=A(.3,1,0)
     if k=='shango':P['main_l']=r['main_l']+A(1.5*c_,-.6+.5*abs(c_),0)
     return P
 def _fente(k,**d):
@@ -66,17 +70,37 @@ ATT={
         _fente('shango',hip=A(6.4,13.8,0),lean=30.,main_l=A(18.,17.5,-2.5),prise=1.,ecart=6.,lance=A(.95,-.32,0),nod=-6.)),
  'ogun':(_recul('ogun',yaw=24.,hip=A(-3,17.4,0),twist=34.,lean=8.,main_l=A(.5,25.,6),lance=A(-.3,.2,.9),main_p=A(-7,22,9)),
         _fente('ogun',yaw=22.,twist=-30.,lean=12.,main_l=A(16.8,27.,-5),lance=A(1,-.02,-.12),main_p=A(-7,24,10),hip=A(4.8,17,0),pied_l=A(11.4,0,-3.4))),
+ 'oya':(_recul('oya',yaw=10.,twist=18.,main_p=A(-7.5,25,11),fl=A(-.35,.95,.3),main_l=A(8,27,-6),hip=A(-2.6,17.8,0)),
+        _fente('oya',yaw=377.,twist=-26.,lean=11.,main_p=A(16.,27.,4),fl=A(1,.08,0),main_l=A(-6,26,-11),hip=A(4,17.4,0),pied_l=A(10,0,-3),danse=.8)),
+ 'yemoja':(_recul('yemoja',yaw=24.,main_p=A(-4.,31,10.5),fl=A(-.45,1,0),main_l=A(8,25,-7),pied_p=A(-4,0,2.8),pied_l=A(2.6,0,-2.6),hip=A(-1.8,19.7,0),lean=-3.,twist=20.),
+        _fente('yemoja',main_p=A(14.6,27,5),fl=A(.95,.42,0),main_l=A(-3,22,-10),pied_p=A(-4.6,0,2.8),pied_l=A(5.4,0,-2.7),hip=A(1.8,19.2,0),lean=9.,tp=16.,nod=2.,twist=-26.)),
+ 'esu':(_recul('esu',yaw=26.,hip=A(-3.4,17,0),main_l=A(3.4,24.6,-1),prise=1.,ecart=4.5,lance=A(.55,.84,0),lc=0.,lean=2.),
+        _fente('esu',yaw=26.,hip=A(4.6,14.2,0),lean=30.,main_l=A(16.4,17.5,-2.5),prise=1.,ecart=10.,lance=A(.94,-.3,0),lc=-1.,nod=-14.)),
+ 'ochosi':None,
  'oshun':(_recul('oshun',main_l=A(4.,33,-1),main_p=A(-1.,27,9),pied_p=A(-4,0,2.6),pied_l=A(2.6,0,-2.4),hip=A(-1.8,19.7,0),lance=A(-.12,1,0),lean=-4.),
         _fente('oshun',main_l=A(14.2,31.,-4),main_p=A(-8,31,9),pied_p=A(-4.6,0,2.6),pied_l=A(5.4,0,-2.5),hip=A(1.8,19.2,0),lance=A(.28,1,0),lean=7.,tp=16.,nod=0.,twist=-22.))}
 def attaque(k,t):
+    if k=='ochosi': # encocher, bander, lâcher
+        r=R[k];v=dict(yaw=44.,ty=-30.,lean=0.,pied_p=A(-5.6,0,3.6),pied_l=A(6.,0,-3.4),hip=A(-.6,19.4,0),fl=A(1,.02,0))
+        a=_sol(k,**v);a.update(main_l=A(9.5,26,-6.),main_p=A(5.6,24.5,3.),lance=A(.04,1,0),fleche=1.)
+        b=dict(a);b.update(main_l=A(12.4,30.2,-6.2),main_p=A(-1.6,30.6,6.6),lance=A(0,1,0),corde=1.,lean=-3.,nod=0.)
+        c=dict(b);c.update(corde=0.,fleche=0.,main_p=A(-6.4,30.4,9.),lean=-4.)
+        a0=dict(a,main_p=A(-3.6,32,8.5),main_l=A(9.6,22.5,-6.4),fleche=0.) # la main prend une flèche dans le carquois
+        return cles([(0,r),(.1,a0),(.2,a),(.36,b),(.44,b),(.4401,dict(b,fleche=0.,corde=0.)),(.5,c),(.66,c),(1,r)],t)
     a,f=ATT[k];r=R[k];g=dict(f,hip=f['hip']+A(.5,-.2,0))
     if k=='shango': # il saute, puis la hache tombe avec lui
         sa=_fente(k,hip=A(1.6,25.5,0),lean=4.,twist=0.,pied_p=A(-5.5,7.5,3),pied_l=A(6.5,9,-3),tp=40.,tl=10.,main_l=A(5,43,-3),prise=1.,ecart=6.,lance=A(-.25,1,0),nod=0.);return cles([(0,r),(.18,a),(.24,a),(.37,sa),(.53,f),(.66,g),(1,r)],t)
+    if k=='oya':return cles([(0,r),(.18,a),(.22,a),(.5,f),(.66,g),(1,dict(r,yaw=r['yaw']+360))],t)
+    if k=='esu':return cles([(0,r),(.2,a),(.27,a),(.5,f),(.58,f),(.76,dict(f,hip=A(-2.,17,0),lean=4.,main_l=A(8.,22,-3),lance=A(.9,.42,0),pied_l=A(6.,0,-3),nod=-4.)),(1,r)],t) # il croche la cheville, puis tire
     if k=='sobek':return cles([(0,r),(.2,a),(.27,a),(.46,dict(f,gueule=36.,hip=a['hip']*.25+f['hip']*.75,nod=-8.)),(.55,f),(.68,g),(1,r)],t)
     return cles([(0,r),(.2,a),(.27,a),(.52,f),(.64,g),(1,r)],t)
 def _sol(k,**d):P=V_(k);P.update(d);return P
 bas=lambda k:_sol(k,yaw=44.,hip=R[k]['hip']+A(-.5,-3.6,0),lean=16.,pied_p=A(-3.6,0,3.4),pied_l=A(3.6,0,-3.2),nod=12.)
 POU={
+ 'oya':_sol('oya',yaw=34.,hip=A(0,27.5,0),lean=-6.,pied_p=A(-5.4,8.6,2.8),pied_l=A(1.6,10.4,-2.6),tp=52.,tl=44.,main_p=A(12.5,41.,4.),fl=A(.42,1,0),main_l=A(8.6,33,-12.5),nod=-8.,danse=1.,pan=-1.4),
+ 'yemoja':_sol('yemoja',yaw=24.,lean=-4.,main_p=A(-5.5,36.,12.5),fl=A(-.3,1,0),main_l=A(12.4,27.5,-8.6),nod=-3.),
+ 'esu':_sol('esu',yaw=40.,hip=A(0,20.5,0),lean=4.,pied_p=A(6.4,16.6,-3.4),pied_l=A(6.4,15.4,3.4),main_l=A(8.,42.,-8.),lance=A(0,1,0),lc=1.5,main_p=A(6.6,22.4,8.6),nod=-2.),
+ 'ochosi':_sol('ochosi',yaw=44.,ty=-30.,hip=A(-1.4,12.6,0),lean=-6.,pied_p=A(-9,.8,3),pied_l=A(5.6,0,-3.2),tp=62.,main_l=A(11.6,25.6,-6.4),main_p=A(-2.4,22.2,6.6),lance=A(-.24,1,0),fl=A(1,.2,0),corde=1.,fleche=1.,nod=-8.),
  'horus':_sol('horus',yaw=62.,hip=A(0,27.4,0),lean=-3.,pied_p=A(-3.2,6.6,2.8),pied_l=A(1.2,8.8,-2.6),tp=48.,tl=42.,main_p=A(4,22,14.5),main_l=A(5,39.5,-10),lance=A(.1,1,-.05),lc=-4.,aile=1.,nod=-6.),
  'isis':_sol('isis',yaw=60.,hip=A(-1,12.4,0),lean=-2.,pied_p=A(-9,.8,2.6),pied_l=A(3.6,0,-2.6),tp=62.,main_p=A(2,25.5,16),main_l=A(2,25.5,-16),lance=A(.05,1,0),aile=1.,nod=2.),
  'osiris':_sol('osiris',yaw=46.,lean=-3.,main_l=A(6.5,34,-8),main_p=A(7,31,8.5),lc=-3.,nod=-8.),
@@ -98,7 +122,17 @@ def pouvoir(k,t): # 4 images d'élan, puis 8 images en boucle
     if k=='sobek':b=_recul(k,hip=A(-2,17.4,0),nod=-10.,gueule=10.)
     if i<4:return cles([(0,r),(1.4,b),(1.7,b),(4.25,v)],i)
     a=2*np.pi*(i-4)/8;s,c=np.sin(a),np.cos(a);P=dict(v);P['pan']=.8*s;P['queue']=P['queue']+1.8*c
-    if k=='isis':P['batt']=.7*c;P['main_p']=P['main_p']+A(0,.7*c,0);P['main_l']=P['main_l']+A(0,.7*c,0);P['respire']=.4*s
+    if k=='oya':
+        d=A(.6*c,1.1*s,0)
+        for q in('hip','pied_p','pied_l','main_p','main_l'):P[q]=P[q]+d
+        P['pan']=-1.4+.7*s;P['yaw']+=7*c
+    elif k=='yemoja':P['main_p']=P['main_p']+A(1.1*c,.7*s,0);P['fl']=A(-.3+.28*c,1,0);P['main_l']=P['main_l']+A(0,.8*s,0);P['respire']=.5*s
+    elif k=='esu':
+        d=A(0,.9*s,0)
+        for q in('hip','pied_p','pied_l','main_p'):P[q]=P[q]+d
+        w_=rad(90-45*(i-4));P['lance']=A(np.cos(w_),np.sin(w_),0);P['main_l']=P['main_l']+d*.5
+    elif k=='ochosi':P['respire']=.45*s;P['main_p']=P['main_p']+A(-.35*c,0,0)
+    elif k=='isis':P['batt']=.7*c;P['main_p']=P['main_p']+A(0,.7*c,0);P['main_l']=P['main_l']+A(0,.7*c,0);P['respire']=.4*s
     elif k=='horus':
         d=A(0,1.0*s,0);P['batt']=.8*c-.1
         for q in('hip','pied_p','pied_l','main_p'):P[q]=P[q]+d
@@ -124,17 +158,20 @@ def pouvoir(k,t): # 4 images d'élan, puis 8 images en boucle
     else:P['respire']=.5*s;P['main_p']=P['main_p']+A(0,.5*s,0);P['main_l']=P['main_l']+A(0,.4*s,0)
     return P
 def touche(k,t):
-    r=R[k];lg=FICHES[k].get('tenue') in('robe','linceul');c=dict(r);c.update(yaw=26. if k in('shango','ogun') else 46.,hip=A(-4.8,r['hip'][1]-2.4,0) if not lg else A(-3.4,19.2,0),lean=-22.,twist=14.,pied_p=A(-8.6,0,3.2) if not lg else A(-5.6,0,3),pied_l=A(3.4,1.8,-3) if not lg else A(1,1.2,-2.6),tl=-22.,main_p=A(-9,28,13),main_l=A(5.4,28.5,-8),nod=-20.,pan=2.4,queue=4.,gueule=24. if k=='sobek' else 0.)
+    r=R[k];lg=FICHES[k].get('tenue') in('robe','linceul');c=dict(r);c.update(yaw=26. if k in('shango','ogun','yemoja','ochosi') else 46.,hip=A(-4.8,r['hip'][1]-2.4,0) if not lg else A(-3.4,19.2,0),lean=-22.,twist=14.,pied_p=A(-8.6,0,3.2) if not lg else A(-5.6,0,3),pied_l=A(3.4,1.8,-3) if not lg else A(1,1.2,-2.6),tl=-22.,main_p=A(-9,28,13),main_l=A(5.4,28.5,-8),nod=-20.,pan=2.4,queue=4.,gueule=24. if k=='sobek' else 0.)
     if FICHES[k].get('objet') in HAMPES:c.update(lance=A(-.34,1,0),lc=0.)
     if k=='horus':c['aile']=.3
     if k=='sasabonsam':c.update(aile=.5,batt=.5)
     if k=='anansi':c.update(pu=A(6,20,13),pd=A(-12,14,14))
     if k=='asase':c['main_l']=A(3,25,-6)
+    if k=='oya':c.update(danse=.5,fl=A(.5,-.8,.2),main_p=A(-6,24,12))
+    if k=='yemoja':c.update(main_p=A(2,27,10),fl=A(.1,1,0))
+    if k=='ochosi':c['lance']=A(-.2,1,0)
     return cles([(0,r),(.16,c),(.36,c),(1,r)],t)
 F=dict(repos=repos,marche=marche,attaque=attaque,pouvoir=pouvoir,touche=touche);ORDRE=list(F)
 # tête dessinée de profil : le corps reste presque de profil aussi (sauf ceux qui ont une tête de trois quarts)
 for k_ in('yaa','asase','tano','anansi','isis','osiris'):R[k_]['yaw']=min(R[k_]['yaw'],17.)
 def pose(k,m,t):
     P=F[m](k,t)
-    if k in('yaa','asase','tano','osiris','shango','ogun'):P['yaw']=min(P['yaw'],26.)
+    if k in('yaa','asase','tano','osiris','shango','ogun','yemoja'):P['yaw']=min(P['yaw'],26.)
     return P

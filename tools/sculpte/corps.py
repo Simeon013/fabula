@@ -6,7 +6,7 @@ def ik(a,t,l1,l2,pole):
     w=norme(pole-u*(pole@u));return a+u*x+w*h,a+u*d
 def base(**k):
     P=dict(yaw=32.,hip=A(0,20.3,0),lean=3.,twist=0.,pied_p=A(-3.0,0,3.0),pied_l=A(3.0,0,-2.9),tp=0.,tl=0.,
-    main_p=A(-1.2,18.4,9.4),main_l=A(8.6,26,-6.8),lance=A(0.03,1,0),lc=2.,nod=0.,ty=0.,aile=0.,batt=0.,pan=0.,respire=0.,queue=0.,gueule=0.,prise=0.,ecart=13.,fl=A(-.35,1,0),fm=A(-.55,-.8,0),pu=A(-13,9,11),pd=A(-11,-4,9),chaud=0.,forge=0.,danse=0.)
+    main_p=A(-1.2,18.4,9.4),main_l=A(8.6,26,-6.8),lance=A(0.03,1,0),lc=2.,nod=0.,ty=0.,aile=0.,batt=0.,pan=0.,respire=0.,queue=0.,gueule=0.,prise=0.,ecart=13.,fl=A(-.35,1,0),fm=A(-.55,-.8,0),pu=A(-13,9,11),pd=A(-11,-4,9),chaud=0.,forge=0.,danse=0.,corde=0.,fleche=0.)
     P.update(k);return P
 class Ctx:pass
 def motif(nom,M,dv,th,y): # étoffes : th angle autour du corps, y hauteur
@@ -16,11 +16,14 @@ def motif(nom,M,dv,th,y): # étoffes : th angle autour du corps, y hauteur
         o=f(y/5.6+.15,.27);M[o]=MI['or'];o2=o&f(th*1.3,.4);M[o2]=MI['vert'];o3=(~o)&f(th*1.3+.5,.16);M[o3]=MI['noir'];dv[o3]=.2
     elif nom=='galon':o=f(th*.75+.1,.17);M[o]=MI['or']
     elif nom=='perles':o=f(th*.95+.2,.2);M[o]=MI['lin'];dv[o]=np.where(np.floor(y[o]*.8)%2==0,.06,-.14)
+    elif nom=='moitie':o=th<0;M[o]=MI['ebene'] # rouge d'un côté, noir de l'autre
+    elif nom=='vagues':
+        o=np.abs(((y+.9*np.sin(th*6))/3.6)%1-.5)<.13;M[o]=MI['lin'];dv[o]=-.02;o2=(~o)&f(th*1.6,.2)&f(y/3.6+.12,.3);M[o2]=MI['argent']
     elif nom=='feuilles':o=np.sin(th*3.1+y*.85)>.3;M[o]=MI['feuille'];dv[o]=.05
 def uni(p,m):return np.full(len(p),MI[m])
 def modele(P,C):
     V=rx(rad(9))@ry(rad(P['yaw']));w=lambda v:V@v;T=ry(rad(P['twist']))@rz(-rad(P['lean']));hip=P['hip'];b=lambda *v:hip+T@A(*v)
-    resp=P['respire'];parts=[];fem=C.get('fem',0);peau=C['peau'];gb,gj,gt=C.get('bras',1.),C.get('jambes',1.),C.get('torse',1.)
+    resp=P['respire'];parts=[];fem=C.get('fem',0);peau=C['peau'];gb,gj,gt=C.get('bras',1.),C.get('jambes',1.),C.get('torse',1.);am=C.get('ampleur',1.)
     def add(f,m,dv=0.):parts.append(Part(f,m if callable(m) else fixe(m),dv))
     if fem:gb*=.84;gj*=.88
     if C.get('tenue') in('robe','linceul'):gj*=.84
@@ -49,7 +52,7 @@ def modele(P,C):
         x,t,z=loc(p);tt=np.clip(t,0,1)
         if te in('robe','linceul'):a=np.interp(tt,[0,.2,1],[2.9,3.6,2.9+ec*ev]);bb=np.interp(tt,[0,.2,1],[3.4 if fem else 4.8,5.0 if fem else 5.5,4.6 if fem else 5.0])
         else:a=3.3+(1.6+ec*ev)*tt;bb=(4.2 if fem else 4.95)*(1+.18*tt)*(1.08 if gj>1.1 else 1)
-        k=1+.035*np.sin(np.arctan2(z,x)*13)*tt*(pl>0);bout=.13*np.abs(np.sin(np.arctan2(z,x)*5.5)) if C.get('frange') else 0;return np.maximum((np.sqrt((x/(a*k))**2+(z/(bb*k))**2)-1)*np.minimum(a,bb),np.maximum(-t,t-1+bout)*L)*(.65 if C.get('frange') else .8)
+        ev_=am*(1+C.get('evase',0)*tt*tt);a=a*ev_;bb=bb*ev_;k=1+.035*np.sin(np.arctan2(z,x)*13)*tt*(pl>0);bout=.13*np.abs(np.sin(np.arctan2(z,x)*5.5)) if C.get('frange') else 0;return np.maximum((np.sqrt((x/(a*k))**2+(z/(bb*k))**2)-1)*np.minimum(a,bb),np.maximum(-t,t-1+bout)*L)*(.65 if C.get('frange') else .8)
     def jm(p):
         x,t,z=loc(p);M=uni(p,nt);th=np.arctan2(z,x);dv=pl*np.sin(th*13)*np.clip(t*1.6,0,1);hh=2.0/L
         if te=='linceul':dv=np.where(np.floor(t*L*.55+th*.5)%2==0,-.13,.04)
@@ -65,8 +68,8 @@ def modele(P,C):
         add(lambda p:np.minimum(cone(p,pa[0],pa[1],1.0,1.2)[0],cone(p,pa[1],pa[2],1.2,1.35)[0]),pm)
     # buste
     Rb=V@T;tail,chest=w(b(0,2.2,0)),w(b(.2,9.4+resp,0));ab=w(b(1.2,4.5,0))
-    pe=[w(b(2.4 if fem else 2.0,8.9+resp if fem else 9.9+resp,s*2.0)) for s in(1,-1)];rp=A(1.9,1.75,1.75) if fem else A(1.6,1.6,2.1)*gt
-    rc=A(2.9,4.0,4.3) if fem else A(3.4,4.3,5.5)*gt;rt=A(2.3,3.6,2.9) if fem else A(2.7,3.6,3.5)*gt
+    pe=[w(b(2.4 if fem else 2.0,8.9+resp if fem else 9.9+resp,s*2.0)) for s in(1,-1)];rp=A(1.9,1.75,1.75)*am if fem else A(1.6,1.6,2.1)*gt
+    rc=A(2.9,4.0,4.3)*A(am,1,am) if fem else A(3.4,4.3,5.5)*gt;rt=A(2.3,3.6,2.9)*A(am,1,am) if fem else A(2.7,3.6,3.5)*gt
     def torse(p):
         d=smin(ell(p,chest,Rb,rc),ell(p,tail,Rb,rt),2.4)
         if not fem:d=smin(d,ell(p,ab,Rb,A(1.9,3.4,2.4)*gt),1.)
@@ -76,7 +79,7 @@ def modele(P,C):
     def tm(p):
         q=(p-tail)@Rb;M=uni(p,peau);dv=np.zeros(len(p))
         if hb:
-            s_=q[:,1]<(8.6 if te!='linceul' else 20)
+            s_=q[:,1]<(C.get('haut_max',8.6) if te!='linceul' else 20)
             if C.get('toge'):s_=(q[:,1]<5.7-.95*q[:,2])|((q[:,1]<8.4) if fem else False)
             M[s_]=MI[hb]
             if C.get('motif'):M2,d2=M.copy(),dv.copy();motif(C['motif'],M2,d2,np.arctan2(q[:,2],q[:,0]),q[:,1]+1);M[s_]=M2[s_];dv[s_]=d2[s_]
@@ -111,12 +114,12 @@ def modele(P,C):
             d1,h1=cone(p,W[0],W[1],2.15*gb,1.35*gb);d2,h2=cone(p,W[1],W[2],1.45*gb,.95*gb);M=uni(p,peau);a=d1<d2;M[a&(h1>.52)&(h1<.74)]=MI[bijou];M[~a&(h2>.52)&(h2<.86)]=MI[bijou];return M,np.zeros(len(p))
         add(f,m,dv)
     X=X0;X.P,X.C,X.V,X.w,X.b,X.T,X.add=P,C,V,w,b,T,add;X.mains=mains;X.ma=mains[1];X.axl=axl;X.pointe=X.ma;X.mid=X.ma;X.mpp=mpp;X.hip=hip;X.resp=resp;X.Rb=Rb
+    Rh=V@ry(rad(P['twist']*.4+P['ty']))@rz(-rad(P['nod']));tc=b(1.0+C.get('cou_x',0),18.6+resp+C.get('cou_h',0),0);X.C0=w(tc);X.Rh=Rh;X.h=lambda *v:X.C0+Rh@A(*v);X.cou=w(b(.3,12.8+resp,0));X.oeil=X.h(2.35,.75,3.25)
     if C.get('objet'):C['objet'](X)
     if C.get('objet2'):C['objet2'](X)
     if C.get('ailes') and (P['aile']>.12 or not C.get('ailes_magie')):ailes(X,C['ailes'])
     if C.get('dos'):C['dos'](X)
     # tête
-    Rh=V@ry(rad(P['twist']*.4+P['ty']))@rz(-rad(P['nod']));tc=b(1.0+C.get('cou_x',0),18.6+resp+C.get('cou_h',0),0);X.C0=w(tc);X.Rh=Rh;X.h=lambda *v:X.C0+Rh@A(*v);X.cou=w(b(.3,12.8+resp,0));X.oeil=X.h(2.35,.75,3.25)
     C['tete'](X)
     X.pointe,X.mid,X.main,X.mainp,X.centre,X.sol=w(X.pointe),w(X.mid),w(mains[1]),w(mains[0]),w(b(0,9,0)),w(A(hip[0],0,0));X.bouche=getattr(X,'bouche',X.h(5,-1,0));return parts,X
 # ---------------- objets (main avant)

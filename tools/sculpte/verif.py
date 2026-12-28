@@ -1,10 +1,10 @@
-"""Contrôle de cohérence des mouvements : mains sur l'arme, pieds au-dessus du sol, pas de saut d'une image à l'autre."""
+"""Contrôle de cohérence des mouvements : mains sur l'arme, pieds au-dessus du sol, pas de saut d'une image à l'autre, repos stable (la tête respire, les pieds ne glissent pas)."""
 from poses import *
 import sys
 def verif(k):
     C=FICHES[k];pb=[]
     for m in ORDRE:
-        S=[]
+        S=[];Te=[]
         for i in range(N):
             t=i/N if m in('repos','marche','pouvoir') else i/(N-1);P=pose(k,m,t);_,X=modele(P,C);inv=X.V.T;pt=inv@X.pointe
             for n,c,v in(('main avant',X.mains[1],P['main_l']),('main arrière',X.mains[0],X.mpp)):
@@ -13,7 +13,12 @@ def verif(k):
             if C.get('objet') in HAMPES:
                 y=min((X.ma-X.axl*(21.5-P['lc']))[1],pt[1])
                 if y<-1.2:pb.append(f'{k} {m} {i} : arme dans le sol ({y:.1f})')
+            Te.append((inv@X.C0)[1])
             S.append((X.mains[0],X.mains[1],P['pied_p'],P['pied_l'],P['hip'],pt))
+        if m in('repos','marche'): # le corps respire, il ne plonge pas ; au repos les pieds ne glissent pas
+            sa=max(abs(Te[a]-Te[(a+1)%N]) for a in range(N))
+            if max(Te)-min(Te)>(1.6 if m=='repos' else 2.6) or sa>1.2:pb.append(f'{k} {m} : la tête monte et descend de {max(Te)-min(Te):.1f} (saut {sa:.1f})')
+            if m=='repos' and max(np.linalg.norm(q[j]-S[0][j]) for q in S for j in(2,3))>.01:pb.append(f'{k} repos : les pieds glissent')
         Lp=[(i,(i+1)%N) for i in range(N if m in('repos','marche') else N-1)]+([(11,4)] if m=='pouvoir' else [])
         for a,b in Lp:
             vol=S[a][2][1]>6 or S[b][2][1]>6 # un saut ou un vol déplace vite tout le corps

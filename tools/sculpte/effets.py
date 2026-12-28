@@ -3,7 +3,7 @@ from profils import TETES,poser
 from PIL import Image,ImageDraw
 CR,OR,AM=(255,250,214),(255,220,98),(238,172,41);NO=(14,10,26)
 R3=lambda m,*i:[tuple(int(v) for v in PAL[MI[m]][j]) for j in i]
-COUL=dict(horus=(CR,OR,AM),anubis=(CR,OR,AM),osiris=R3('vert',5,4,3),seth=((255,255,255),(255,214,170),(233,106,74)),sekhmet=((255,250,214),(255,180,84),(233,90,50)),sobek=((255,255,255),(200,240,170),(144,205,98)),isis=R3('azur',5,4,3),tano=((255,255,255),(190,236,248),(75,144,232)),yaa=((255,250,214),(255,196,84),(208,48,48)),sasabonsam=((255,220,200),(240,92,61),(122,36,48)),anansi=((255,255,255),(232,226,240),(255,214,100)),asase=((226,248,150),(127,194,78),(47,112,51)),shango=((255,255,255),(186,212,255),(124,112,238)),ogun=((255,246,206),(255,164,58),(206,66,32)),oshun=((255,252,220),(255,220,98),(116,212,224)))
+COUL=dict(oya=((255,255,255),(226,204,248),(158,116,206)),yemoja=((255,255,255),(159,208,247),(58,122,208)),esu=((255,226,190),(240,80,58),(58,40,72)),ochosi=((255,255,236),(196,240,140),(86,170,92)),horus=(CR,OR,AM),anubis=(CR,OR,AM),osiris=R3('vert',5,4,3),seth=((255,255,255),(255,214,170),(233,106,74)),sekhmet=((255,250,214),(255,180,84),(233,90,50)),sobek=((255,255,255),(200,240,170),(144,205,98)),isis=R3('azur',5,4,3),tano=((255,255,255),(190,236,248),(75,144,232)),yaa=((255,250,214),(255,196,84),(208,48,48)),sasabonsam=((255,220,200),(240,92,61),(122,36,48)),anansi=((255,255,255),(232,226,240),(255,214,100)),asase=((226,248,150),(127,194,78),(47,112,51)),shango=((255,255,255),(186,212,255),(124,112,238)),ogun=((255,246,206),(255,164,58),(206,66,32)),oshun=((255,252,220),(255,220,98),(116,212,224)))
 SZ,PIED,ECH=80,(36,68),.84;GR=(132,(60,112),1.4)
 def oeil(im,X,C,pj,k,m,t,ech):
     sz=len(im);x,y=pj(X.oeil);big=ech>1.2
@@ -58,6 +58,19 @@ def effets(im,X,k,m,t,pj,ech):
         for j in range(n):
             a,v=rng.rand()*2-1,rng.rand();ph=((i-4)/8*(1+j%2)+v)%1;d(cx+a*l*e,cy-h*e*ph,Z[0]);d(cx+a*l*e,cy-h*e*ph+1,Z[1],True)
     if m=='attaque':
+        if k=='yemoja' and .4<t<.8: # l'éventail lance une lame d'eau
+            x,y=pj(X.pointe);j=0 if t<.5 else 1 if t<.6 else 2 if t<.68 else 3;x0=x+(2+j*5)*e;r=(9+j*2.2)*e
+            for q in range(3):
+                for a in np.linspace(-1.05,1.05,int(60*e)):
+                    w_=(2.4-abs(a)*1.6)*(1 if j<3 else .5)
+                    for bb in np.arange(0,max(w_,.6)*e,.5):d(x0-r+q*3.4*e+np.cos(a)*(r-q*2*e)-bb,y+np.sin(a)*(r-q*2*e),Z[0] if bb<.8*e else Z[1] if bb<1.6*e else Z[2],True)
+            rng=np.random.RandomState(j)
+            for q in range(9):d(x0+(2+rng.rand()*12)*e,y+(rng.rand()*2-1)*11*e,Z[q%2],True)
+        elif k=='ochosi' and .44<t<.62: # la flèche est partie : un trait d'air
+            x,y=pj(X.pointe);j=0 if t<.5 else 1
+            for a in range(int((4+j*9)*e),int(sz-x)):
+                if j==0 or a%3:d(x+a,y,Z[0] if j==0 else Z[1])
+                if j==0 and a<14*e:d(x+a,y-1,Z[1]);d(x+a,y+1,Z[1])
         if k in('horus','tano') and .44<t<.72:
             x,y=pj(X.pointe);j=0 if t<.5 else 1 if t<.6 else 2;g=[12,8,4][j];x0=x-[26,15,6][j]
             if j<2:
@@ -67,7 +80,7 @@ def effets(im,X,k,m,t,pj,ech):
                         if abs(b)<=w:d(a,y+b,Z[0] if abs(b)<=w-1.2 or b==0 else Z[1],a<x-9)
                 for q in range(3,[8,5][j]):
                     for sx,sy in((1,1),(1,-1),(-.3,1),(-.3,-1)):d(x+2+sx*q*.8,y+sy*q*.8,Z[0] if q<5 else Z[2])
-        elif k in('anubis','osiris','seth','sekhmet','yaa','sasabonsam','shango','ogun') and .38<t<.68:
+        elif k in('anubis','osiris','seth','sekhmet','yaa','sasabonsam','shango','ogun','oya','esu') and .38<t<.68:
             t0,t1=max(.38 if k in('sekhmet','shango') else .27,t-.15),min(t,.53)
             if t1>t0:
                 P1,P2=[],[]
@@ -133,7 +146,82 @@ def effets(im,X,k,m,t,pj,ech):
             for j in range(8):a=j*np.pi/4+t*3;d(x+np.cos(a)*(r+3),y+np.sin(a)*(r+3),Z[0])
     if m=='pouvoir' and i>=2:
         cx,cy=pj(X.centre);sx_,sy_=pj(X.sol);b=(i-4)%8
-        if k=='horus':disque(cx,cy-3*e,[4,11][i-2] if i<4 else (17+1.5*np.sin(b*np.pi/4))*e);motes(9,cx,cy+22*e,24,42)
+        if k=='oya': # l'ouragan : un entonnoir de vent qui tourne autour d'elle, poussières et éclairs pris dedans
+            hf=min(1,(i-1)/3);H=60*hf;rng=np.random.RandomState(9)
+            for h in np.arange(1,H,4.6):
+                r=(6+h*.36+1.6*np.sin(h*.35+b*np.pi/4))*e;ox=2.2*np.sin(h*.11-b*np.pi/4)*e;a0=b*np.pi/4*2+h*.55
+                for a in np.arange(0,5.3,.035):
+                    y_=sy_-h*e+np.sin(a0+a)*r*.24;av=np.sin(a0+a)>0
+                    c=Z[0] if a>4.5 else Z[1] if a>2.6 else Z[2]
+                    if av and h>20:continue # devant : seulement sous elle
+                    if a<1.6 and int(a*12)%2:continue
+                    d(sx_+ox+np.cos(a0+a)*r,y_,c,not av);a>3.2 and d(sx_+ox+np.cos(a0+a)*r,y_+1,Z[2],True)
+            for j in range(14):
+                h=(rng.rand()*56+b*4)%56;r=(8+h*.36)*e;a=rng.rand()*6.3+b*np.pi/4;x_,y_=sx_+np.cos(a)*r,sy_-h*e+np.sin(a)*r*.24;c=(184,53,95) if j%3==0 else (234,148,64) if j%3==1 else Z[0]
+                d(x_,y_,c,True);d(x_+1,y_,c,True)
+            if i>=4 and b%3!=2:
+                rg=np.random.RandomState(b+20)
+                for sg in(-1,1):
+                    a,h=sx_+sg*(20+rg.rand()*5)*e,sy_-(48+rg.rand()*8)*e
+                    for q in range(5):
+                        a2,h2=a-sg*(rg.rand()*5-1)*e,h+(4+rg.rand()*3)*e
+                        for u in np.linspace(0,1,12):d(a+(a2-a)*u,h+(h2-h)*u,Z[0],True);d(a+(a2-a)*u+1,h+(h2-h)*u,Z[2],True)
+                        a,h=a2,h2
+        elif k=='yemoja': # deux bras d'eau se lèvent et se referment autour d'elle, comme pour serrer un enfant
+            hf=min(1,(i-1)/3);w_=np.sin(b*np.pi/4)
+            for sg in(-1,1):
+                C_=[A(12,0),A(30,6),A(37,34),A(27,58),A(10.5+1.5*w_,49+w_),A(13,40)];n=130
+                def bz(u):
+                    P_=C_
+                    while len(P_)>1:P_=[P_[q]*(1-u)+P_[q+1]*u for q in range(len(P_)-1)]
+                    return P_[0]
+                for u in np.linspace(0,hf,int(n*hf*e)+2):
+                    q0=bz(u);t_=norme(bz(min(u+.01,1.01))-bz(u-.01));nx,ny=t_[1],-t_[0];l=8.4*(1-u)**.75+1.7+.7*np.sin(u*11-b*np.pi/4)
+                    for v_ in np.arange(-l/2,l/2,.45/e):
+                        z=(v_+l/2)/l;c=Z[0] if z>.84 else Z[1] if z>.62 else (90,159,226) if int(z*7+u*16-b*.5)%3 else Z[2]
+                        if z<.14:c=(27,63,134)
+                        d(sx_+sg*(q0[0]+v_*nx)*e,sy_-(q0[1]+v_*ny)*e,c,True)
+                if i>=4: # l'écume au bout des doigts
+                    rng=np.random.RandomState(b+sg+3)
+                    for q in range(9):d(sx_+sg*(7+rng.rand()*13)*e,sy_-(45+rng.rand()*9)*e,Z[q%2],True)
+            for r,c in((26,Z[2]),(20,Z[1]),(13,Z[2])):
+                r=r*hf*e
+                for a in np.linspace(0,2*np.pi,220):
+                    if int(a*6-b*.75+r)%4:d(sx_+np.cos(a)*r,sy_+np.sin(a)*r*.22,c,True)
+        elif k=='esu': # le carrefour s'ouvre sous lui : quatre chemins, braise d'un côté, nuit de l'autre
+            hf=min(1,(i-1)/3);V_n=(150,120,190)
+            for sg in(-1,1):
+                for tt in(-1,1):
+                    for q in np.arange(0,27*hf*e,.5):
+                        w_=(3.2-1.9*q/(27*e))*e
+                        for v_ in np.arange(-w_,w_+.1,.5):
+                            bo=abs(v_)>w_-.9;c=(Z[1] if sg>0 else V_n) if bo else ((255,176,92) if sg>0 else (92,70,128)) if int(q/e*.5-b*.75)%4==0 else ((122,30,34) if sg>0 else (34,26,48))
+                            d(sx_+sg*q,sy_+tt*q*.3+v_*.55-1,c,not(tt>0 and q>8*e))
+            rng=np.random.RandomState(12)
+            for j in range(9): # volutes rouges et noires qui montent en se tordant
+                a=(j-4)/4.4+.06;h0=((rng.rand()+b/8)%1)*30;lg=9+rng.rand()*9;C1,C2=((255,176,92),Z[1]) if a>0 else (V_n,(58,40,72))
+                for h in np.arange(0,lg,.4):
+                    x_=sx_+(a*24+2.6*np.sin(h*.38+j+b*np.pi/4))*e;y_=sy_-(h0+h)*e*hf-3*e;l=1.7*np.sin(np.pi*h/lg)*e
+                    for xx in np.arange(-l,l+.1,.7):d(x_+xx,y_,C1 if xx<-l*.2 else C2,True)
+        elif k=='ochosi': # la forêt entière se concentre dans la pointe de la flèche
+            x,y=pj(X.pointe);rng=np.random.RandomState(6);hf=min(1,(i-1)/3)
+            for j in range(14):
+                a=rng.rand()*6.3;ph=(rng.rand()-b/8)%1;r=(4+ph*20)*e;l=(1.5+3*ph)*e
+                for q in np.arange(0,l,.6):d(x+np.cos(a)*(r+q),y+np.sin(a)*(r+q),Z[0] if ph<.35 else Z[1] if ph<.75 else Z[2],True)
+            r=(2.2+.6*np.sin(b*np.pi/2))*e*hf
+            for yy in range(-6,7):
+                for xx in range(-6,7):
+                    q=np.hypot(xx,yy)
+                    if q<r:d(x+xx,y+yy,Z[0] if q<r*.65 else Z[1])
+            for sx,sy in((1,0),(-1,0),(0,1),(0,-1)):
+                for q in np.arange(r,r+(4 if b%2 else 6)*e,.6):d(x+sx*q,y+sy*q,Z[0] if q<r+2*e else Z[1])
+            for j in range(3): # l'œil du chasseur : un repère de visée qui se resserre
+                a0=j*2.094+b*np.pi/12
+                for a in np.linspace(a0,a0+1.25,40):d(x+np.cos(a)*11.5*e,y+np.sin(a)*11.5*e,Z[1],True)
+            F_=R3('feuille',2,3,4)
+            for j in range(9): # feuilles soulevées
+                ph=(rng.rand()+b/8)%1;x_=sx_+((rng.rand()*2-1)*22+4*np.sin(ph*6+j))*e;y_=sy_-ph*26*e;d(x_,y_,F_[j%3],True);d(x_+1,y_,F_[(j+1)%3],True)
+        elif k=='horus':disque(cx,cy-3*e,[4,11][i-2] if i<4 else (17+1.5*np.sin(b*np.pi/4))*e);motes(9,cx,cy+22*e,24,42)
         elif k=='isis':
             if i>=4:
                 for r,c in((29+np.sin(b*np.pi/4),Z[1]),(27+np.sin(b*np.pi/4),Z[2])):

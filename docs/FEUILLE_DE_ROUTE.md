@@ -137,7 +137,7 @@ Décisions de l'étape :
 - ✅ 28 décembre : les 5 Akan sculptés en code (Tano, Yaa Asantewaa, Sasabonsam, Anansi, Asase Yaa).
 - ✅ 28 décembre : Shango, Ogun et Oshun sculptés en code, têtes de profil dessinées à la main. Anciennes versions gardées (`?anciens`).
 - ✅ 28 décembre : la tête tourne avec le corps (danse d'Oshun). Têtes redessinées aussi pour Yaa, Asase, Tano, Anansi, Isis et Osiris ; les têtes d'animaux et Sasabonsam vérifiés et gardés.
-- ⏳ Sculpter en code Oya, Yemoja, Èṣù et Ochosi.
+- ✅ Sculpter en code Oya, Yemoja, Èṣù et Ochosi (28 décembre) : les 19 Légendes ont 12 images par mouvement, dans le même style. Pouvoir et touché d'Ochosi dessinés pour la première fois. Anciennes planches gardées dans `<clé>/pixellab/`.
 - ❓ Différencier les facultés identiques : Yemoja = Sobek, Oya = Horus, Asase Yaa = Sekhmet, Oshun = Isis, Ochosi ≈ Anubis (avec un tournoi d'équilibre après).
 
 Décisions de l'étape :

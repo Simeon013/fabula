@@ -2,7 +2,7 @@
 import numpy as np
 A=lambda *v:np.array(v,float)
 def hexa(s):return [tuple(int(c[i:i+2],16) for i in(0,2,4)) for c in s.split()]
-RAMPES={'cuivre':'2c1410 5a2b1c 8a4629 b0643c cb8453 e6ad7c','brun':'280f12 4e2520 743c2c 95533a b4714a d59a6b','sombre':'1d0c0e 3c1c19 5a2d23 78402e 965941 b77c57','raphia':'0b1814 13271c 1e3d27 2f5a34 4a7a3e 7da25a','fer':'14161d 2b303b 4a525f 6f7884 a3adb5 e4eaec','drap':'2a0a16 510f22 7e1724 a8232a cf3d31 ef7a50','creme':'3f3a48 6d6470 a2968f cfc0a8 eadcc0 fbf4e2','orfin':'3a1c0c 6d3e12 a56c1c d69a34 f0c65e fdebaa',
+RAMPES={'magenta':'260a22 4f1238 86204f b8355f dc5f74 f7a08c','lame':'3a140c 7a3315 bf5f22 ea9440 ffc780 fff0cf','mer':'0d1f4a 1b3f86 2c6cc0 5a9fe2 9fd0f7 e9f8ff','argent':'2c3350 525c80 8993b0 bcc5d6 e4eaf2 ffffff','cuir':'1f0e0c 3e1c14 6a3220 95502f bd7446 e0a472','cuivre':'2c1410 5a2b1c 8a4629 b0643c cb8453 e6ad7c','brun':'280f12 4e2520 743c2c 95533a b4714a d59a6b','sombre':'1d0c0e 3c1c19 5a2d23 78402e 965941 b77c57','raphia':'0b1814 13271c 1e3d27 2f5a34 4a7a3e 7da25a','fer':'14161d 2b303b 4a525f 6f7884 a3adb5 e4eaec','drap':'2a0a16 510f22 7e1724 a8232a cf3d31 ef7a50','creme':'3f3a48 6d6470 a2968f cfc0a8 eadcc0 fbf4e2','orfin':'3a1c0c 6d3e12 a56c1c d69a34 f0c65e fdebaa',
 # sombre -> clair, la teinte tourne (ombres froides, lumières chaudes)
 'peau':'3d1522 6b2a28 9a432b c56634 e58f4b fbc27c',
 'or':'43200f 85451a c4761b eeac29 ffdc62 fff8cc',
