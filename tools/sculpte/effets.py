@@ -1,48 +1,10 @@
 from poses import *
+from profils import TETES,poser
 from PIL import Image,ImageDraw
 CR,OR,AM=(255,250,214),(255,220,98),(238,172,41);NO=(14,10,26)
 R3=lambda m,*i:[tuple(int(v) for v in PAL[MI[m]][j]) for j in i]
 COUL=dict(horus=(CR,OR,AM),anubis=(CR,OR,AM),osiris=R3('vert',5,4,3),seth=((255,255,255),(255,214,170),(233,106,74)),sekhmet=((255,250,214),(255,180,84),(233,90,50)),sobek=((255,255,255),(200,240,170),(144,205,98)),isis=R3('azur',5,4,3),tano=((255,255,255),(190,236,248),(75,144,232)),yaa=((255,250,214),(255,196,84),(208,48,48)),sasabonsam=((255,220,200),(240,92,61),(122,36,48)),anansi=((255,255,255),(232,226,240),(255,214,100)),asase=((226,248,150),(127,194,78),(47,112,51)),shango=((255,255,255),(186,212,255),(124,112,238)),ogun=((255,246,206),(255,164,58),(206,66,32)),oshun=((255,252,220),(255,220,98),(116,212,224)))
 SZ,PIED,ECH=80,(36,68),.84;GR=(132,(60,112),1.4)
-def profil(im,X,C,pj,k,m,t,ech,G):
-    """Visage subtil : tout se fait dans les tons de la peau, jamais de blanc ni de noir.
-    Ombre de l'arcade, œil à peine plus sombre, joue éclairée, nez d'un pixel, bouche brune."""
-    sz=len(im);big=ech>1.2;c=MI[C['peau']];mat=G['mat'].reshape(sz,sz);z=G['z'].reshape(sz,sz);R=PAL[c].astype(int)
-    f=X.Rh@A(1,0,0);sg=1 if f[0]>=0 else -1
-    if f[2]<-.45 or abs(f[0])<.12:return # le visage n'est pas vers nous
-    def peau(x,y):return 0<=x<sz and 0<=y<sz and mat[y,x]==c and z[y,x]>X.C0[2]-3.5 and z[y,x]<X.C0[2]+6
-    def v(x,y,q):
-        if peau(x,y):im[y,x,:3]=q
-    def bord(p): # dernier pixel de peau du visage, côté profil, sur la ligne du point p
-        x,y=pj(p)
-        if not peau(x,y):
-            if peau(x-sg,y):x-=sg
-            else:return None,y
-        while peau(x+sg,y) and abs(x+sg-pj(X.C0)[0])<7*ech:x+=sg
-        return x,y
-    mi=lambda i,j,u=.5:tuple((R[i]*(1-u)+R[j]*u).astype(int))
-    cx=lambda h:X.h(2.2,h,1.6 if f[2]>-.2 else 0)
-    x,y=bord(cx(.75))
-    if x is not None:
-        for q in range(0,4 if big else 3):v(x-sg*q,y-1,R[1] if q<2+big else mi(1,2)) # arcade
-        if big:
-            v(x,y,mi(1,2));v(x-sg,y,R[0]);v(x-2*sg,y,R[0]);v(x-3*sg,y,mi(1,2))
-            if not(m=='touche' and t<.5):v(x-2*sg,y+1,mi(1,2))
-        else:v(x,y,mi(1,2));v(x-sg,y,mi(0,1,.35))
-        # nez : un pixel de peau à la place du contour, puis le contour
-        yn=y+1+big;xn=x
-        while peau(xn+sg,yn):xn+=sg
-        while not peau(xn,yn) and abs(xn-x)<3:xn-=sg
-        if abs(xn-x)<2 and 1<xn+2*sg<sz-1:
-            for yy in range(yn,yn+1+big*0):
-                a,b=xn+sg,xn+2*sg
-                if im[yy,a,3] and mat[yy,a]<0 and not im[yy,b,3]:im[yy,b]=im[yy,a];im[yy,a,:3]=R[2]
-        for q in range(1,3):v(x-sg*(q+big),y+1+big,mi(3,4,.35)) # joue
-        if big:v(x-3*sg,y+3,R[3])
-    x,y=bord(cx(-2.9 if big else -2.7))
-    if x is not None:
-        v(x,y,mi(0,1,.7) if big else R[1])
-        if big:v(x-sg,y,R[1])
 def oeil(im,X,C,pj,k,m,t,ech):
     sz=len(im);x,y=pj(X.oeil);big=ech>1.2
     def v(a,b,c):
@@ -335,10 +297,13 @@ def effets(im,X,k,m,t,pj,ech):
         x,y=pj(X.centre+A(6,2,0));j=t>.15
         for q in range(2,8 if j else 7):
             for sx,sy in((1,0),(.8,.8),(.8,-.8),(0,1),(0,-1)):
-                if not j or q>5:d(x+sx*q*e,y+sy*q*e,CR if q<5 else (240,92,61))
+                if (not j or q>5) and not(k in TETES and np.hypot(x+sx*q*e-pj(X.C0)[0],y+sy*q*e-pj(X.C0)[1])<8.5*e):d(x+sx*q*e,y+sy*q*e,CR if q<5 else (240,92,61))
     return im
 def cadre(a):
     global PIED_
     k,m,i=a[:3];sz,pied,ech=GR if len(a)>3 else(SZ,PIED,ECH);PIED_=pied;t=i/N if m in('repos','marche','pouvoir') else i/(N-1);C=FICHES[k]
     parts,X=modele(pose(k,m,t),C);G_=rendu(parts,sz,ech,pied);im=pixels(G_,parts);pj=lambda v:(int(np.floor(pied[0]+v[0]*ech)),int(np.floor(pied[1]-v[1]*ech)))
-    profil(im,X,C,pj,k,m,t,ech,G_) if C['oeil']=='profil' else oeil(im,X,C,pj,k,m,t,ech);return effets(im,X,k,m,t,pj,ech)
+    if k not in TETES:oeil(im,X,C,pj,k,m,t,ech);return effets(im,X,k,m,t,pj,ech)
+    T=poser(im,G_['z'].reshape(sz,sz),X,pj,k,ech>1.2);av=im.copy();im=effets(im,X,k,m,t,pj,ech)
+    for x,y in T:im[y,x]=av[y,x] # aucun effet ne passe sur le visage
+    return im

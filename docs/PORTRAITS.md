@@ -31,7 +31,7 @@ Pour ajouter une Légende : déposer l'illustration, tirer le buste, puis ajoute
 
 Chaque Légende est un modèle 3D articulé, écrit en code et rendu en pixel art : 12 images par mouvement (repos, marche, attaque, pouvoir, touché), sans quota ni abonnement. Mode d'emploi : `tools/sculpte/LISEZMOI.md`. Fait : les 7 d'Égypte et les 5 Akan, Shango, Ogun et Oshun (28 décembre). Les anciennes images sont gardées : `?anciens` à la fin de l'adresse du jeu les affiche, et la Bible montre l'avant et l'après.
 
-Visage : subtil, comme chez PixelLab, et seulement dans les tons de la peau (`oeil='profil'`, fonction `profil` dans `effets.py`) : ombre de l'arcade, œil à peine plus sombre, joue éclairée, nez d'un pixel, bouche brune. Jamais de grands yeux blancs, de dents ni de tête grossie : essai fait et refusé le 28 décembre. Fait pour Shango, Ogun et Oshun ; les 12 autres gardent leur œil d'origine pour l'instant.
+Têtes : la 3D ne sait pas faire un beau profil en 10 pixels. Pour Shango, Ogun et Oshun, la tête est donc **dessinée à la main, pixel par pixel** (`tools/sculpte/profils.py`), en vrai profil : front, arcade, nez, lèvres, oreille, ligne de cheveux, barbe qui suit la mâchoire. Le corps reste sculpté en 3D. Règles tirées de la comparaison avec PixelLab et Gemini : peau brune et mate (`brun`, `sombre`), cheveux presque noirs avec du grain, cou visible, **tête petite : environ un quart de la hauteur, jamais plus** (demande du 28 décembre), muscles dessinés en creux d'ombre, aucun effet ni objet devant le visage au repos. Refusés le 28 décembre : grands yeux et dents visibles, puis têtes en 3D aux cheveux lisses. Les 12 autres sculptées gardent leur tête 3D pour l'instant.
 
 À faire : Oya, Yemoja, Èṣù et Ochosi pour l'uniformité.
 

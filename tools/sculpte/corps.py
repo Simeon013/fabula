@@ -81,6 +81,13 @@ def modele(P,C):
             M[s_]=MI[hb]
             if C.get('motif'):M2,d2=M.copy(),dv.copy();motif(C['motif'],M2,d2,np.arctan2(q[:,2],q[:,0]),q[:,1]+1);M[s_]=M2[s_];dv[s_]=d2[s_]
             if te=='linceul':dv[s_]=np.where(np.floor(q[s_,1]*.55+q[s_,2]*.12)%2==0,-.13,.04)
+        elif C.get('muscles'): # pectoraux, abdominaux, flancs : creux d'ombre, bosses de lumière
+            x_,y_,z_=q[:,0],q[:,1],np.abs(q[:,2]);g_=C.get('torse',1.);av=x_>-.6;dv=np.zeros(len(p))
+            dv[av&(np.abs(y_-(5.9-.12*z_))<.5)&(z_<4.4*g_)]=-.3          # sous les pectoraux
+            dv[av&(z_<.45)&(y_>-1)&(y_<9.6)]=-.2                         # sillon central
+            dv[av&(z_<2.5)&(z_>.45)&(y_<5.4)&(np.abs(((y_+.7)%2.05)-1.02)>.72)]=-.17 # abdominaux
+            dv[av&(np.abs(z_-2.8)<.4)&(y_<5.4)]=-.2                      # flanc
+            dv[av&(y_>6.6)&(y_<8.6)&(z_>1.)&(z_<3.6)]=.1
         else:dv=np.where((np.abs(q[:,2])<.42)&(q[:,0]>0)&(q[:,1]<7.5),-.14,0.)
         if C.get('ventre'):
             v=(q[:,0]>.6)&(np.abs(q[:,2])<3.0);M[v]=MI[C['ventre']];dv[v]=np.where(np.floor(q[v,1]*.7)%2==0,-.12,.04)
@@ -109,7 +116,7 @@ def modele(P,C):
     if C.get('ailes') and (P['aile']>.12 or not C.get('ailes_magie')):ailes(X,C['ailes'])
     if C.get('dos'):C['dos'](X)
     # tête
-    Rh=V@ry(rad(P['twist']*.4+P['ty']))@rz(-rad(P['nod']));tc=b(1.0,18.6+resp,0);X.C0=w(tc);X.Rh=Rh;X.h=lambda *v:X.C0+Rh@A(*v);X.cou=w(b(.3,12.8+resp,0));X.oeil=X.h(2.35,.75,3.25)
+    Rh=V@ry(rad(P['twist']*.4+P['ty']))@rz(-rad(P['nod']));tc=b(1.0,18.6+resp+C.get('cou_h',0),0);X.C0=w(tc);X.Rh=Rh;X.h=lambda *v:X.C0+Rh@A(*v);X.cou=w(b(.3,12.8+resp,0));X.oeil=X.h(2.35,.75,3.25)
     C['tete'](X)
     X.pointe,X.mid,X.main,X.mainp,X.centre,X.sol=w(X.pointe),w(X.mid),w(mains[1]),w(mains[0]),w(b(0,9,0)),w(A(hip[0],0,0));X.bouche=getattr(X,'bouche',X.h(5,-1,0));return parts,X
 # ---------------- objets (main avant)

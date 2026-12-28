@@ -2,6 +2,7 @@
 
 - `moteur.py` : volumes 3D -> pixel art (palettes, ombres, contour).
 - `corps.py` : le corps articulé, les vêtements, les armes, les têtes, les ailes.
+- `profils.py` : les têtes de profil dessinées à la main (grilles de lettres, une grande et une petite par Légende)
 - `egypte.py`, `akan.py`, `orishas.py` : la fiche de chaque Légende (peau, tenue, tête, objet, pose de repos).
 - `poses.py` : les mouvements, par poses clés. 12 images chacun ; le pouvoir a 4 images d'entrée puis 8 en boucle.
 - `effets.py` : yeux, traînées d'arme, effets de pouvoir. `buste.py` : petit portrait.

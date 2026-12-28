@@ -2,7 +2,8 @@
 import numpy as np
 A=lambda *v:np.array(v,float)
 def hexa(s):return [tuple(int(c[i:i+2],16) for i in(0,2,4)) for c in s.split()]
-RAMPES={ # sombre -> clair, la teinte tourne (ombres froides, lumières chaudes)
+RAMPES={'brun':'280f12 4e2520 743c2c 95533a b4714a d59a6b','sombre':'1d0c0e 3c1c19 5a2d23 78402e 965941 b77c57','raphia':'0b1814 13271c 1e3d27 2f5a34 4a7a3e 7da25a','fer':'14161d 2b303b 4a525f 6f7884 a3adb5 e4eaec','drap':'2a0a16 510f22 7e1724 a8232a cf3d31 ef7a50','creme':'3f3a48 6d6470 a2968f cfc0a8 eadcc0 fbf4e2','orfin':'3a1c0c 6d3e12 a56c1c d69a34 f0c65e fdebaa',
+# sombre -> clair, la teinte tourne (ombres froides, lumières chaudes)
 'peau':'3d1522 6b2a28 9a432b c56634 e58f4b fbc27c',
 'or':'43200f 85451a c4761b eeac29 ffdc62 fff8cc',
 'lin':'494567 7b7798 b0abc0 dcd5d1 f7efdd ffffff',

@@ -10,7 +10,7 @@ def oshe(X): # double hache du tonnerre : deux lames en croissant, dos à dos
     def f(p):
         g,a,n=((p-c)@R).T;g=np.abs(g);lim=1.4+.15*np.clip(g,0,8)**1.95
         return np.maximum(np.maximum(np.abs(a)-lim,g-7.2+.05*a*a),np.abs(n)-(1.0-.11*g))*.72
-    def m(p):g=np.abs(((p-c)@R)[:,0]);return np.where(g<1.4,MI['or'],MI['acier']),np.where(g>5.7,.24,np.where(g<1.4,.05,-.03))
+    def m(p):g=np.abs(((p-c)@R)[:,0]);return np.where(g<1.4,MI['orfin'],MI['fer']),np.where(g>5.7,.24,np.where(g<1.4,.05,-.03))
     X.add(f,m);X.pointe=X.ma+u*11.5+_axes(X)[1]*7;X.mid=X.ma+u*7
 def machette(X): # large lame de fer qui s'élargit jusqu'au bout, coupé en biais
     u=X.axl;h0,h1=X.w(X.ma-u*3.4),X.w(X.ma+u*3.2);c,R=_plat(X,3.2);hot=X.P['chaud']
@@ -19,7 +19,7 @@ def machette(X): # large lame de fer qui s'élargit jusqu'au bout, coupé en bia
         g,a,n=((p-c)@R).T;t=np.clip(a/17,0,1);av=1.7+2.3*t**1.3
         return np.maximum(np.maximum(np.maximum(g-av,-g-1.15),np.maximum(-a,a-17.4+.42*(g+1.1))),np.abs(n)-.75)*.8
     def m(p):
-        g,a,n=((p-c)@R).T;M=uni(p,'acier');dv=np.where(g>.8+2.3*np.clip(a/17,0,1)**1.3,.2,-.1)
+        g,a,n=((p-c)@R).T;M=uni(p,'fer');dv=np.where(g>.8+2.3*np.clip(a/17,0,1)**1.3,.2,-.1)
         if hot>.4:o=a>3.2;M[o]=MI['sang'];o=a>5.5;M[o]=MI['bec'];dv=np.where(a>3.2,.12+.1*np.sin(a),dv)
         return M,dv
     X.add(f,m);X.pointe=X.ma+u*20;X.mid=X.ma+u*6
@@ -57,28 +57,16 @@ def voile(X): # long voile clair : il tombe du turban, et s'enroule autour d'ell
         X.add(lambda p:np.min([cone(p,*q)[0] for q in L_],0),lambda p:(uni(p,'voile'),np.where(np.stack([cone(p,*q)[0] for q in L_]).argmin(0)//6==1,-.12,.08)),.04);return
     l=1.9-.75*k;X.add(lambda p:np.min([cone(p,Q[i],Q[i+1],l*(.75+.35*np.sin(np.pi*(i+.5)/n)),l*(.75+.35*np.sin(np.pi*(i+1.5)/n)))[0] for i in range(n-1)],0),'voile',.08)
 # ---------------- têtes
-def shango_t(X):
-    humain(X);h,Rh=X.h,X.Rh;S=[(h(-2.4,.6,s*1.8),X.w(X.b(-3.4,8.6,s*3.)),2.2,1.3) for s in(1,-1)]+[(h(-2.2,-.6,s*2.8),X.w(X.b(-2.4,11.,s*4.6)),1.4,1.) for s in(1,-1)]
-    X.add(lambda p:np.minimum(np.maximum(ell(p,h(-1.,1.2,0),Rh,A(4.3,4.1,4.1)),q_(X,p)[:,0]+.7),np.min([cone(p,*s)[0] for s in S],0)),lambda p:(uni(p,'noir'),np.where(np.floor(p[:,1]*.6+p[:,0]*.4)%2==0,.16,.02)))
-    X.add(lambda p:smin(np.maximum(ell(p,h(1.,-3.,0),Rh,A(3.2,2.,2.9)),(q_(X,p)[:,1]+2.1)),cone(p,h(2.3,-3.6,0),h(2.9,-7.2,0),2.3,.7)[0],.8),'noir',.1) # barbe
-    ca,cb=h(-.6,3.,0),h(-.8,6.,0)
-    def m(p):x,y,z=q_(X,p).T;th=np.arctan2(z,x);r=np.floor((y-1.3)/1.35);bl=r%2==0;return np.where(bl,MI['lin'],MI['rouge']),np.where(np.floor(th*3.2)%2==0,-.1,.06)
-    X.add(lambda p:np.maximum(cone(p,ca,cb,4.15,3.9)[0],np.abs(q_(X,p)[:,1]-4.05)-2.05),m)
-    pe=h(3.9,4.6,0);X.add(lambda p:np.minimum(cone(p,pe,pe+.01,1.15,1.15)[0],cone(p,h(3.,6,0),h(2.6,8.4,0),1.,.5)[0]),'or',.1)
-    T_=[(h(-1.2,5.4,0),h(-1.4+4.6*np.sin(a),11.2-1.6*abs(np.sin(a)),3.*np.cos(3*a))) for a in(-1.1,-.6,-.1,.4,.85)];X.add(lambda p:np.min([cone(p,*t,1.6,.45)[0] for t in T_],0),'noir',.14);_boucles(X,'lin')
-def ogun_t(X):
-    humain(X);h,Rh=X.h,X.Rh;_cheveux(X,A(4.,3.7,3.7),(-1.,2.,0),.6)
-    X.add(lambda p:np.maximum(ell(p,h(1.1,-2.7,0),Rh,A(3.1,2.1,2.7)),np.maximum(q_(X,p)[:,1]+2.2,-1.2-q_(X,p)[:,0])),'noir',.1)
-def oshun_t(X):
-    humain(X);h,Rh=X.h,X.Rh;_boucles(X);k=h(-3.4,7.6,0)
-    def m(p):x,y,z=q_(X,p).T;o=np.sin(y*1.15-x*.95+np.abs(z)*.35);return np.where(y+x*.35<1.6,MI['bois'],MI['or']),np.where(o>.35,.1,np.where(o<-.55,-.2,0))
-    X.add(lambda p:np.minimum(np.maximum(smin(ell(p,h(-1.3,3.3,0),Rh,A(5.,4.3,4.9)),ell(p,k,Rh,A(4.6,4.,4.7)),1.4),-(q_(X,p)[:,1]-.4)+.8*(q_(X,p)[:,0]>-1.4)),cone(p,h(3.1,4.2,0),h(3.6,5.4,0),1.5,1.2)[0]),m)
-    j=h(4.6,4.9,0);X.add(lambda p:cone(p,j,j+.01,.8,.8)[0],'turq',.2)
+def cou(X): # seul le cou est sculpté : la tête est dessinée à la main (profils.py)
+    K=X.C['peau'];r=1.3 if X.C.get('fem') else 2.25;a=X.h(-.7,-2.2,0);X.add(lambda p:cone(p,a,X.cou,r,r*1.15)[0],K,-.04)
+def baudrier(X): # baudrier de cuir en travers du torse, et l'enclume du pouvoir
+    B=[X.w(X.b(*v)) for v in((1.6,13.+X.resp,-3.6),(5.2,9.6+X.resp,-1.),(4.7,4.6,2.4),(2.6,1.6,4.8))];X.add(lambda p:np.min([cone(p,B[i],B[i+1],.8,.8)[0] for i in range(3)],0),'bois',-.05)
+    enclume(X)
 ORISHAS=dict(
- shango=dict(peau='cacao',tenue='courte',tissu='rouge',motif='perles',plis=.1,haut=None,pan=('lin','rouge'),torse=1.06,bras=1.1,tete=shango_t,objet=oshe,collier=('rouge','lin','rouge','lin'),col=1.02,oeil='profil'),
- ogun=dict(peau='cacao',tenue='courte',tissu='palmier',plis=.24,frange=1,bijou='acier',pan=None,torse=1.16,bras=1.24,jambes=1.12,tete=ogun_t,objet=machette,dos=palmes_ep,collier=('acier','noir','acier','cacao'),col=.62,oeil='profil'),
- oshun=dict(fem=1,peau='cacao',tenue='robe',tissu='or',plis=.16,haut='or',pan=None,bras=1.05,tete=oshun_t,objet=miroir,dos=voile,collier=('or','bois','or','cacao'),col=.72,oeil='profil'))
+ shango=dict(peau='sombre',tenue='courte',tissu='drap',motif='perles',plis=.14,haut=None,muscles=1,pan=('creme','drap'),bijou='orfin',torse=1.1,bras=1.16,cou_h=.3,tete=cou,objet=oshe,collier=('drap','creme','drap','creme'),col=.95,oeil=0),
+ ogun=dict(peau='sombre',tenue='courte',tissu='raphia',plis=.26,frange=1,bijou='fer',pan=None,muscles=1,torse=1.2,bras=1.32,jambes=1.14,cou_h=.3,tete=cou,objet=machette,dos=baudrier,collier=('fer','noir','fer','sombre'),col=.66,oeil=0),
+ oshun=dict(fem=1,peau='brun',tenue='robe',tissu='orfin',plis=.2,haut='orfin',bijou='orfin',pan=None,bras=1.05,cou_h=.2,tete=cou,objet=miroir,dos=voile,collier=('orfin','brun','orfin','brun'),col=.72,oeil=0))
 RO=dict(
- shango=base(lean=0.,main_l=A(9.6,24.5,-7),lance=A(.14,1,0),main_p=A(.6,19.4,9.6),pied_p=A(-3.8,0,3.4),pied_l=A(3.8,0,-3.1),nod=-2.),
+ shango=base(lean=0.,main_l=A(11.6,21.,-7),lance=A(.3,1,0),main_p=A(.6,19.4,9.6),pied_p=A(-3.8,0,3.4),pied_l=A(3.8,0,-3.1),nod=-2.),
  ogun=base(lean=6.,hip=A(0,19.6,0),main_l=A(8.,20.,-8),lance=A(.86,-.5,0),main_p=A(1.6,18.6,10.6),pied_p=A(-3.8,0,3.8),pied_l=A(4,0,-3.4),nod=3.),
- oshun=base(yaw=32.,lean=-2.,main_l=A(8.6,30,-5),lance=A(.2,1,0),main_p=A(1.2,20.6,7.6),pied_p=A(-1.9,0,2.4),pied_l=A(2.2,0,-2.3),nod=2.))
+ oshun=base(yaw=32.,lean=-2.,main_l=A(11.2,27.5,-5),lance=A(.34,1,0),main_p=A(1.2,20.6,7.6),pied_p=A(-1.9,0,2.4),pied_l=A(2.2,0,-2.3),nod=2.))
