@@ -135,8 +135,8 @@ Décisions de l'étape :
 - ⏳ Saga du Mandé (Soundiata Keita…).
 - ⏳ Plus de Légendes akan (5 seulement).
 - ✅ 28 décembre : les 5 Akan sculptés en code (Tano, Yaa Asantewaa, Sasabonsam, Anansi, Asase Yaa).
-- ✅ 28 décembre : Shango, Ogun et Oshun sculptés en code, avec des visages lisibles et une expression par mouvement. Anciennes versions gardées (`?anciens`).
-- ❓ Étendre ces visages aux 12 Légendes sculptées avant (Égypte et Akan).
+- ✅ 28 décembre : Shango, Ogun et Oshun sculptés en code, avec un visage subtil de profil, dans les tons de la peau (inspiré de PixelLab). Anciennes versions gardées (`?anciens`).
+- ❓ Étendre ce visage de profil aux 12 Légendes sculptées avant (Égypte et Akan).
 - ⏳ Sculpter en code Oya, Yemoja, Èṣù et Ochosi.
 - ❓ Différencier les facultés identiques : Yemoja = Sobek, Oya = Horus, Asase Yaa = Sekhmet, Oshun = Isis, Ochosi ≈ Anubis (avec un tournoi d'équilibre après).
 

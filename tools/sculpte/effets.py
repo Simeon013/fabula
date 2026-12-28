@@ -4,6 +4,45 @@ CR,OR,AM=(255,250,214),(255,220,98),(238,172,41);NO=(14,10,26)
 R3=lambda m,*i:[tuple(int(v) for v in PAL[MI[m]][j]) for j in i]
 COUL=dict(horus=(CR,OR,AM),anubis=(CR,OR,AM),osiris=R3('vert',5,4,3),seth=((255,255,255),(255,214,170),(233,106,74)),sekhmet=((255,250,214),(255,180,84),(233,90,50)),sobek=((255,255,255),(200,240,170),(144,205,98)),isis=R3('azur',5,4,3),tano=((255,255,255),(190,236,248),(75,144,232)),yaa=((255,250,214),(255,196,84),(208,48,48)),sasabonsam=((255,220,200),(240,92,61),(122,36,48)),anansi=((255,255,255),(232,226,240),(255,214,100)),asase=((226,248,150),(127,194,78),(47,112,51)),shango=((255,255,255),(186,212,255),(124,112,238)),ogun=((255,246,206),(255,164,58),(206,66,32)),oshun=((255,252,220),(255,220,98),(116,212,224)))
 SZ,PIED,ECH=80,(36,68),.84;GR=(132,(60,112),1.4)
+def profil(im,X,C,pj,k,m,t,ech,G):
+    """Visage subtil : tout se fait dans les tons de la peau, jamais de blanc ni de noir.
+    Ombre de l'arcade, œil à peine plus sombre, joue éclairée, nez d'un pixel, bouche brune."""
+    sz=len(im);big=ech>1.2;c=MI[C['peau']];mat=G['mat'].reshape(sz,sz);z=G['z'].reshape(sz,sz);R=PAL[c].astype(int)
+    f=X.Rh@A(1,0,0);sg=1 if f[0]>=0 else -1
+    if f[2]<-.45 or abs(f[0])<.12:return # le visage n'est pas vers nous
+    def peau(x,y):return 0<=x<sz and 0<=y<sz and mat[y,x]==c and z[y,x]>X.C0[2]-3.5 and z[y,x]<X.C0[2]+6
+    def v(x,y,q):
+        if peau(x,y):im[y,x,:3]=q
+    def bord(p): # dernier pixel de peau du visage, côté profil, sur la ligne du point p
+        x,y=pj(p)
+        if not peau(x,y):
+            if peau(x-sg,y):x-=sg
+            else:return None,y
+        while peau(x+sg,y) and abs(x+sg-pj(X.C0)[0])<7*ech:x+=sg
+        return x,y
+    mi=lambda i,j,u=.5:tuple((R[i]*(1-u)+R[j]*u).astype(int))
+    cx=lambda h:X.h(2.2,h,1.6 if f[2]>-.2 else 0)
+    x,y=bord(cx(.75))
+    if x is not None:
+        for q in range(0,4 if big else 3):v(x-sg*q,y-1,R[1] if q<2+big else mi(1,2)) # arcade
+        if big:
+            v(x,y,mi(1,2));v(x-sg,y,R[0]);v(x-2*sg,y,R[0]);v(x-3*sg,y,mi(1,2))
+            if not(m=='touche' and t<.5):v(x-2*sg,y+1,mi(1,2))
+        else:v(x,y,mi(1,2));v(x-sg,y,mi(0,1,.35))
+        # nez : un pixel de peau à la place du contour, puis le contour
+        yn=y+1+big;xn=x
+        while peau(xn+sg,yn):xn+=sg
+        while not peau(xn,yn) and abs(xn-x)<3:xn-=sg
+        if abs(xn-x)<2 and 1<xn+2*sg<sz-1:
+            for yy in range(yn,yn+1+big*0):
+                a,b=xn+sg,xn+2*sg
+                if im[yy,a,3] and mat[yy,a]<0 and not im[yy,b,3]:im[yy,b]=im[yy,a];im[yy,a,:3]=R[2]
+        for q in range(1,3):v(x-sg*(q+big),y+1+big,mi(3,4,.35)) # joue
+        if big:v(x-3*sg,y+3,R[3])
+    x,y=bord(cx(-2.9 if big else -2.7))
+    if x is not None:
+        v(x,y,mi(0,1,.7) if big else R[1])
+        if big:v(x-sg,y,R[1])
 def oeil(im,X,C,pj,k,m,t,ech):
     sz=len(im);x,y=pj(X.oeil);big=ech>1.2
     def v(a,b,c):
@@ -38,55 +77,6 @@ def oeil(im,X,C,pj,k,m,t,ech):
             for a in range(-2,3):v(x+a,y-1,NO)
             v(x-2,y,NO);v(x-1,y,T);v(x,y,c);v(x+1,y,T);v(x+2,y,NO);v(x,y+1,NO);v(x-1,y+1,NO)
         else:v(x-1,y-1,NO);v(x,y-1,NO);v(x-1,y,NO);v(x,y,c);v(x+1,y,T)
-def visage(im,X,k,m,i,t,pj,ech,Zp):
-    """Visage lisible : deux yeux, sourcils et bouche, avec une expression par mouvement."""
-    sz=len(im);G=ech>1.2;g=tuple(COUL[k][0]);BL,RO,PE=(255,252,244),(176,38,44),(74,26,34);poil=(20,16,30)
-    def v(a,b,c):
-        if 0<=a<sz and 0<=b<sz and im[b,a,3]:im[b,a,:3]=c
-    def pt(*q): # rien n'est dessiné si un bras ou un objet passe devant
-        w_=X.tf(X.h(*q));x,y=pj(w_);r=X.Rh@A(*q)
-        if not(0<=x<sz and 0<=y<sz) or Zp[y,x]>w_[2]+2.2:r=r*0
-        return r,(x,y)
-    e='calme'
-    if m=='repos':e='sourire' if k=='oshun' else 'calme'
-    elif m=='attaque':e=('vise' if k=='oshun' else 'colere') if t<.38 else ('sourire' if k=='oshun' else 'cri') if t<.72 else 'calme'
-    elif m=='pouvoir' and i>=2:e={'shango':'cri','ogun':'effort','oshun':'joie'}.get(k,'colere')
-    elif m=='touche' and .05<t<.6:e='mal'
-    ferme=m=='repos' and .55<t<.62;brille=e=='cri' and k=='shango' and m=='pouvoir'
-    for z in(1.75,-1.75): # œil proche, puis œil du fond ; dv : côté extérieur du visage
-        r,(x,y)=pt(3.15,.35,z)
-        if r[2]<.45:continue
-        o=-1 if z>0 else 1
-        if e in('joie',) or ferme: # yeux clos, en arc
-            v(x,y,NO);v(x+o,y+(0 if ferme else 1)*(not G),NO)
-            if G:v(x-o,y,NO);v(x+o,y+1,NO);v(x-o,y+1,NO) if not ferme else None
-            continue
-        if e=='mal': # yeux plissés
-            v(x,y,NO);v(x+o,y-1,NO)
-            if G:v(x+o,y+1,NO);v(x+2*o,y-1,NO)
-            continue
-        c=g if brille else NO
-        if G:
-            v(x,y,c);v(x,y+1,c);v(x+o,y,BL);v(x+o,y+1,BL);v(x-o,y,BL if e!='vise' else PE)
-            h=-1 if e in('colere','cri','effort') else -2
-            v(x-o,y+h+(0 if h==-1 else 0),poil);v(x,y+h-(h==-1 and 0),poil);v(x+o,y+h-(1 if h==-1 else 0),poil);v(x+2*o,y+h-(1 if h==-1 else -1),poil)
-        else:
-            v(x,y,c);v(x+o,y,BL if not brille else g)
-            if e in('colere','cri','effort'):v(x,y-1,poil);v(x+o,y-2,poil)
-            else:v(x,y-2,poil);v(x+o,y-2,poil)
-    r,(x,y)=pt(3.7,-2.55,0)
-    if r[2]>.6:
-        if e in('cri','mal'):
-            for a in range(-1-G,2):v(x+a,y,BL);v(x+a,y+1,RO)
-            if G:
-                for a in range(-1,1):v(x+a,y+2,PE)
-        elif e in('colere','effort'):
-            for a in range(-1-G,2):v(x+a,y,BL if (a+1)%2==0 or not G else (190,184,196))
-        elif e in('sourire','joie'):
-            for a in range(-1-G,2):v(x+a,y,BL if e=='joie' or G else (168,60,52))
-            v(x-2-G,y-1,PE);v(x+2,y-1,PE)
-        else:
-            for a in range(-1,1+G):v(x+a,y,(150,62,58))
 def effets(im,X,k,m,t,pj,ech):
     sz=len(im);e=ech/.84;i=int(round(t*N));Z=COUL[k]
     def d(x,y,c,sous=False,a=255):
@@ -274,16 +264,16 @@ def effets(im,X,k,m,t,pj,ech):
                     for u in np.linspace(0,1,8):d(a+(a2-a)*u,h+(h2-h)*u,Z[1],True)
                     a,h=a2,h2
         elif k=='ogun' and hasattr(X,'choc'): # étincelles de la forge
-            x,y=pj(X.choc);rng=np.random.RandomState(11);j=(b-3)%8
+            x,y=pj(X.choc);rng=np.random.RandomState(11);j=(b-3)%8;tx_,ty_=pj(X.C0) # rien sur le visage
             for q in range(22):
                 a=-np.pi*(.08+.84*rng.rand());v_=(4+rng.rand()*7)*e;tt=j/2.6
                 if j<6 and i>=4 and rng.rand()>j*.12:
                     px,py=x+np.cos(a)*v_*(.35+tt),y+np.sin(a)*v_*(.35+tt)+1.7*tt*tt*e
-                    if py<sy_+2:d(px,py,Z[0] if j<2 else Z[1] if j<4 else Z[2]);j<3 and d(px-np.cos(a),py-np.sin(a),Z[1])
+                    if py<sy_+2 and np.hypot(px-tx_,py-ty_)>9*e:d(px,py,Z[0] if j<2 else Z[1] if j<4 else Z[2]);j<3 and d(px-np.cos(a),py-np.sin(a),Z[1])
             if j==0 and i>=4:
                 for q in range(2,int(8*e)):
                     for sx,sy in((1,0),(-1,0),(.7,-.7),(-.7,-.7),(0,-1)):d(x+sx*q,y+sy*q,Z[0] if q<5*e else Z[1])
-            motes(6,x,y+4*e,9,26)
+            motes(4,x+9*e,y+4*e,8,16)
         elif k=='oshun': # la rivière d'or à ses pieds, le miroir brille comme un petit soleil
             for r,c in((15,Z[2]),(21,Z[1]),(26,Z[2])):
                 r=(r+1.2*np.sin(b*np.pi/4+r))*e*min(1,(i-1)/3)
@@ -351,4 +341,4 @@ def cadre(a):
     global PIED_
     k,m,i=a[:3];sz,pied,ech=GR if len(a)>3 else(SZ,PIED,ECH);PIED_=pied;t=i/N if m in('repos','marche','pouvoir') else i/(N-1);C=FICHES[k]
     parts,X=modele(pose(k,m,t),C);G_=rendu(parts,sz,ech,pied);im=pixels(G_,parts);pj=lambda v:(int(np.floor(pied[0]+v[0]*ech)),int(np.floor(pied[1]-v[1]*ech)))
-    visage(im,X,k,m,i,t,pj,ech,G_['z'].reshape(sz,sz)) if C.get('regard') else oeil(im,X,C,pj,k,m,t,ech);return effets(im,X,k,m,t,pj,ech)
+    profil(im,X,C,pj,k,m,t,ech,G_) if C['oeil']=='profil' else oeil(im,X,C,pj,k,m,t,ech);return effets(im,X,k,m,t,pj,ech)

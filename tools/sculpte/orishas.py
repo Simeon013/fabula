@@ -75,9 +75,9 @@ def oshun_t(X):
     X.add(lambda p:np.minimum(np.maximum(smin(ell(p,h(-1.3,3.3,0),Rh,A(5.,4.3,4.9)),ell(p,k,Rh,A(4.6,4.,4.7)),1.4),-(q_(X,p)[:,1]-.4)+.8*(q_(X,p)[:,0]>-1.4)),cone(p,h(3.1,4.2,0),h(3.6,5.4,0),1.5,1.2)[0]),m)
     j=h(4.6,4.9,0);X.add(lambda p:cone(p,j,j+.01,.8,.8)[0],'turq',.2)
 ORISHAS=dict(
- shango=dict(peau='cacao',tenue='courte',tissu='rouge',motif='perles',plis=.1,haut=None,pan=('lin','rouge'),torse=1.06,bras=1.1,tete=shango_t,objet=oshe,collier=('rouge','lin','rouge','lin'),col=1.02,oeil='humain',regard=26.,tete_k=1.24),
- ogun=dict(peau='cacao',tenue='courte',tissu='palmier',plis=.24,frange=1,bijou='acier',pan=None,torse=1.16,bras=1.24,jambes=1.12,tete=ogun_t,objet=machette,dos=palmes_ep,collier=('acier','noir','acier','cacao'),col=.62,oeil='humain',regard=26.,tete_k=1.24),
- oshun=dict(fem=1,peau='cacao',tenue='robe',tissu='or',plis=.16,haut='or',pan=None,bras=1.05,tete=oshun_t,objet=miroir,dos=voile,collier=('or','bois','or','cacao'),col=.72,oeil='humain',regard=26.,tete_k=1.18))
+ shango=dict(peau='cacao',tenue='courte',tissu='rouge',motif='perles',plis=.1,haut=None,pan=('lin','rouge'),torse=1.06,bras=1.1,tete=shango_t,objet=oshe,collier=('rouge','lin','rouge','lin'),col=1.02,oeil='profil'),
+ ogun=dict(peau='cacao',tenue='courte',tissu='palmier',plis=.24,frange=1,bijou='acier',pan=None,torse=1.16,bras=1.24,jambes=1.12,tete=ogun_t,objet=machette,dos=palmes_ep,collier=('acier','noir','acier','cacao'),col=.62,oeil='profil'),
+ oshun=dict(fem=1,peau='cacao',tenue='robe',tissu='or',plis=.16,haut='or',pan=None,bras=1.05,tete=oshun_t,objet=miroir,dos=voile,collier=('or','bois','or','cacao'),col=.72,oeil='profil'))
 RO=dict(
  shango=base(lean=0.,main_l=A(9.6,24.5,-7),lance=A(.14,1,0),main_p=A(.6,19.4,9.6),pied_p=A(-3.8,0,3.4),pied_l=A(3.8,0,-3.1),nod=-2.),
  ogun=base(lean=6.,hip=A(0,19.6,0),main_l=A(8.,20.,-8),lance=A(.86,-.5,0),main_p=A(1.6,18.6,10.6),pied_p=A(-3.8,0,3.8),pied_l=A(4,0,-3.4),nod=3.),

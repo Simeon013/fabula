@@ -109,12 +109,8 @@ def modele(P,C):
     if C.get('ailes') and (P['aile']>.12 or not C.get('ailes_magie')):ailes(X,C['ailes'])
     if C.get('dos'):C['dos'](X)
     # tête
-    Rh=V@ry(rad(P['twist']*.4+P['ty']+C.get('regard',0)))@rz(-rad(P['nod']));tc=b(1.0,18.6+resp,0);X.C0=w(tc);X.Rh=Rh;X.h=lambda *v:X.C0+Rh@A(*v);X.cou=w(b(.3,12.8+resp,0));X.oeil=X.h(2.35,.75,3.25)
-    kt=C.get('tete_k',1.);X.tf=lambda q:q
-    if kt!=1: # tête agrandie autour du cou : le visage se lit mieux à la taille du jeu
-        pv=w(b(.4,13.6+resp,0));X.tf=lambda q:pv+(q-pv)*kt;inv=lambda p:pv+(p-pv)/kt
-        X.add=lambda f,m,dv=0.:add(lambda p:f(inv(p))*kt,(lambda p:m(inv(p))) if callable(m) else m,dv)
-    C['tete'](X);X.add=add;X.oeil=X.tf(X.oeil)
+    Rh=V@ry(rad(P['twist']*.4+P['ty']))@rz(-rad(P['nod']));tc=b(1.0,18.6+resp,0);X.C0=w(tc);X.Rh=Rh;X.h=lambda *v:X.C0+Rh@A(*v);X.cou=w(b(.3,12.8+resp,0));X.oeil=X.h(2.35,.75,3.25)
+    C['tete'](X)
     X.pointe,X.mid,X.main,X.mainp,X.centre,X.sol=w(X.pointe),w(X.mid),w(mains[1]),w(mains[0]),w(b(0,9,0)),w(A(hip[0],0,0));X.bouche=getattr(X,'bouche',X.h(5,-1,0));return parts,X
 # ---------------- objets (main avant)
 def _axes(X):
