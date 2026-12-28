@@ -20,16 +20,16 @@ Pour ajouter une Légende : déposer l'illustration, tirer le buste, puis ajoute
 | Yemoja | ✅ | ✅ |
 | Èṣù | ✅ | ✅ |
 | Ochosi | ✅ | ✅ |
-| Tano | à créer | ✅ |
-| Yaa Asantewaa | à créer | ✅ |
-| Sasabonsam | à créer | ✅ |
-| Anansi | à créer | ✅ |
-| Asase Yaa | à créer | ✅ |
+| Tano | sculpté en code | ✅ |
+| Yaa Asantewaa | sculpté en code | ✅ |
+| Sasabonsam | sculpté en code | ✅ |
+| Anansi | sculpté en code | ✅ |
+| Asase Yaa | sculpté en code | ✅ |
 | Horus, Isis, Osiris, Seth, Anubis, Sekhmet, Sobek | sculpté en code (voir plus bas) | ✅ |
 
 ## Personnages sculptés en code (méthode actuelle, choisie le 28 décembre)
 
-Chaque Légende est un modèle 3D articulé, écrit en code et rendu en pixel art : 12 images par mouvement (repos, marche, attaque, pouvoir, touché), sans quota ni abonnement. Mode d'emploi : `tools/sculpte/LISEZMOI.md`. Fait : les 7 d'Égypte. À faire : les 5 Akan, puis Shango, Ogun, Oshun, puis Oya, Yemoja, Èṣù et Ochosi pour l'uniformité.
+Chaque Légende est un modèle 3D articulé, écrit en code et rendu en pixel art : 12 images par mouvement (repos, marche, attaque, pouvoir, touché), sans quota ni abonnement. Mode d'emploi : `tools/sculpte/LISEZMOI.md`. Fait : les 7 d'Égypte et les 5 Akan (28 décembre). À faire : Shango, Ogun, Oshun, puis Oya, Yemoja, Èṣù et Ochosi pour l'uniformité.
 
 **À vérifier pour chaque Légende, avant de publier :**
 

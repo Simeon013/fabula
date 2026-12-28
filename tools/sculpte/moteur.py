@@ -16,6 +16,8 @@ RAMPES={ # sombre -> clair, la teinte tourne (ombres froides, lumières chaudes)
 'sang':'300a1c 5c152a 932633 c43d36 e96a4a ffae7c','acier':'20222f 3f4458 6b7389 9fa9b8 d5dde0 ffffff',
 'fauve':'4a1f1a 81401f bb6c2b e5a042 f9cd74 fff0bb','croco':'0c2422 164a3a 247850 4ca552 90cd62 dcf0a0',
 'ventre':'4b4a2c 7d7a3e b0a855 dccf7a f4eaa6 fffbdc','vert':'0f2a2c 1c4f43 33805a 5caf6c 98d68a d8f5b8',
+'cacao':'2a0f1a 4b1d22 74342a a04d33 cc7443 f0a972','violet':'180a2c 2f1252 4f1f7a 742fa2 9d4cc6 cf8be8','ocre':'4a1f12 86400f bd6d14 e39a26 f6c44e fde595','feuille':'10291f 1c4a2a 2f7033 4d9a3c 7fc24e bfe684','suie':'0a0d14 12181f 1d2a30 2e4245 4c6863 86a493',
+'membrane':'240a18 4c1424 7a2430 a63d35 d2683f f2a566','palme':'2c3114 566020 8d9330 c2bd4d eae086 fefacb',
 'azur':'0c2a4a 12507c 1a80ac 2fb3cf 74dfe0 d2faf0','noir':'0a0812 0f0c1a 171426 221e38 322d50 4a4470'}
 RAMPES={k:hexa(v) for k,v in RAMPES.items()};MATS=list(RAMPES);MI={k:i for i,k in enumerate(MATS)}
 PAL=np.array([RAMPES[k] for k in MATS],np.uint8)
@@ -30,6 +32,10 @@ def cone(p,a,b,r1,r2):
 def ell(p,c,R,r):
     q=(p-c)@R;k0=np.sqrt(((q/r)**2).sum(1));k1=np.sqrt(((q/(r*r))**2).sum(1))+1e-9
     return np.where(k0<.02,-min(r),k0*(k0-1)/k1)
+def tri(p,a,b,c,e): # triangle d'épaisseur e (membranes)
+    ba,cb,ac=b-a,c-b,a-c;pa,pb,pc=p-a,p-b,p-c;n=np.cross(ba,ac);dd=lambda v:(v*v).sum(1)
+    s=np.sign(pa@np.cross(ba,n))+np.sign(pb@np.cross(cb,n))+np.sign(pc@np.cross(ac,n));g=lambda q,v:dd(np.clip(q@v/(v@v+1e-9),0,1)[:,None]*v-q)
+    return np.sqrt(np.where(s<2,np.minimum(np.minimum(g(pa,ba),g(pb,cb)),g(pc,ac)),(pa@n)**2/(n@n+1e-9)))-e
 def boite(p,c,R,h,r=.25):
     q=np.abs((p-c)@R)-(np.array(h)-r);return np.sqrt((np.maximum(q,0)**2).sum(1))+np.minimum(q.max(1),0)-r
 def smin(a,b,k):

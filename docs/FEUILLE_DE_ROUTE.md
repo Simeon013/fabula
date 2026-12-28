@@ -134,7 +134,8 @@ Décisions de l'étape :
 - ✅ Illustrations peintes des 7 Légendes d'Égypte (26 décembre) : les 19 Légendes ont la leur.
 - ⏳ Saga du Mandé (Soundiata Keita…).
 - ⏳ Plus de Légendes akan (5 seulement).
-- ⏳ Sculpter en code les 5 Akan, puis Shango, Ogun et Oshun, puis Oya, Yemoja, Èṣù et Ochosi.
+- ✅ 28 décembre : les 5 Akan sculptés en code (Tano, Yaa Asantewaa, Sasabonsam, Anansi, Asase Yaa).
+- ⏳ Sculpter en code Shango, Ogun et Oshun, puis Oya, Yemoja, Èṣù et Ochosi.
 - ❓ Différencier les facultés identiques : Yemoja = Sobek, Oya = Horus, Asase Yaa = Sekhmet, Oshun = Isis, Ochosi ≈ Anubis (avec un tournoi d'équilibre après).
 
 Décisions de l'étape :

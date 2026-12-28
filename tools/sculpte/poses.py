@@ -1,5 +1,8 @@
 """Mouvements : poses clés (temps, pose) lissées, t de 0 à 1. 12 images par mouvement."""
 from egypte import *
+from akan import *
+FICHES.update(AKAN);R.update(RA)
+HAMPES=(lance,was,heka,lance_fer) # armes longues tenues debout
 N=12
 ANG=('lance','fl','fm') # directions : on tourne, en passant toujours par le haut ou l'avant, jamais à travers la main
 def tourne(a,b,t):
@@ -11,18 +14,21 @@ def cles(K,t):
     return dict(K[-1][1])
 def V_(k,**d):P=dict(R[k]);P.update(d);return P
 def repos(k,t):
-    a=2*np.pi*t;s=np.sin(a);r=R[k];return V_(k,respire=.45*s,hip=r['hip']+A(0,.12*s,0),pan=.35*np.sin(a-1),aile=.015+.015*np.sin(a-.6) if 'ailes_magie' not in FICHES[k] else 0.,nod=1.5*np.sin(a-.8),main_p=r['main_p']+A(0,.4*s,0),main_l=r['main_l']+A(0,.35*s,0),lc=r['lc']-.35*s,queue=1.3*np.sin(a-.5))
+    a=2*np.pi*t;s=np.sin(a);r=R[k];return V_(k,respire=.45*s,hip=r['hip']+A(0,.12*s,0),pan=.35*np.sin(a-1),aile=r['aile']+.015+.015*np.sin(a-.6) if 'ailes_magie' not in FICHES[k] else 0.,nod=1.5*np.sin(a-.8),main_p=r['main_p']+A(0,.4*s,0),main_l=r['main_l']+A(0,.35*s,0),lc=r['lc']-.35*s,queue=1.3*np.sin(a-.5),pu=r['pu']+A(1.1*np.sin(a),.9*np.sin(a+1),0),pd=r['pd']+A(.9*np.sin(a+2.2),.7*np.sin(a+3),0))
 def marche(k,t):
     f=2*np.pi*t;C=FICHES[k];r=R[k];lg=C.get('tenue') in('robe','linceul');Lp=4.4 if lg else 6.4;c_=np.cos(f)
     def pied(ph,z):
         c,s=np.cos(ph),np.sin(ph);return A(Lp*c+.3,(2.2 if lg else 3.4)*max(0,-s),z),(26. if lg else 38.)*max(0,-c)*(1 if s<=.35 else .4)-16.*max(0,c)*(s<.2)
-    zz=abs(r['pied_p'][2])-.3;p1,t1=pied(f,zz);p2,t2=pied(f+np.pi,-zz);arme=C.get('objet') in(lance,was,heka)
+    zz=abs(r['pied_p'][2])-.3;p1,t1=pied(f,zz);p2,t2=pied(f+np.pi,-zz);arme=C.get('objet') in HAMPES
     P=V_(k,yaw=24.,pied_p=p1,pied_l=p2,tp=t1,tl=t2,hip=A(.4,r['hip'][1]-(.45 if lg else .8)+(.35 if lg else .55)*np.cos(2*f+np.pi),0),lean=r['lean']+(3 if lg else 5),twist=(-7 if lg else -11)*c_,pan=.9*np.sin(2*f),nod=2.,ty=5*c_,queue=3.2*np.sin(f),
       main_p=A(r['main_p'][0]*.4-.6-(4. if lg else 6.)*c_,18.6+.9*abs(c_),r['main_p'][2]-.6))
     if k=='osiris':P['fm']=A(-.55+.25*np.sin(2*f),-.8,0);P['main_p']=r['main_p']+A(0,.3*np.cos(2*f),0)
     if arme:P.update(main_l=r['main_l']+A(.9*c_,-.7+.4*np.cos(2*f),.2),lance=A(.16,1,0),lc=.5)
     else:P['main_l']=A(3.6+5.2*c_*(.55 if k in('seth','isis') else 1),r['main_l'][1]-1+.6*abs(c_),r['main_l'][2])
     if 'ailes' in C and 'ailes_magie' not in C:P['aile']=.05+.035*np.sin(2*f)
+    if k=='sasabonsam':P.update(aile=.14+.06*np.sin(2*f),main_l=A(10+4*c_,17.4,-8.4),main_p=A(4-5*c_,15.2,11),nod=-12.)
+    if k=='anansi':P.update(pu=r['pu']+A(3*c_,2*np.sin(f),0),pd=r['pd']+A(-3*c_,-2*np.sin(f),0))
+    if k=='asase':P['main_l']=r['main_l']+A(.3*c_,-.6,0)
     return P
 def _fente(k,**d):
     P=V_(k,yaw=20.,hip=A(5.4,16.6,0),lean=17.,twist=-20.,pied_p=A(-7.6,0,3),pied_l=A(12.2,0,-3),tp=26.,pan=-2.2,nod=8.,ty=8.,main_p=A(-3,20,10),queue=-3.);P.update(d);return P
@@ -42,7 +48,17 @@ ATT={
  'sobek':(_recul('sobek',hip=A(-3,17.2,0),main_l=A(5,29,-9),main_p=A(-3,26,12),nod=-14.,gueule=34.,lean=-2.),
          _fente('sobek',hip=A(5,15.4,0),main_l=A(15,21,-7),main_p=A(9,18,10),nod=6.,gueule=2.,lean=27.,ty=-6.)),
  'isis':(_recul('isis',main_l=A(3.5,24,2),main_p=A(-2,24,8),pied_p=A(-4,0,2.6),pied_l=A(2.6,0,-2.4),hip=A(-1.8,19.7,0),lance=A(.2,1,0),lean=0.),
-         _fente('isis',main_l=A(14.6,30,-4),main_p=A(-5,25,9),pied_p=A(-4.6,0,2.6),pied_l=A(5.4,0,-2.5),hip=A(1.8,19.2,0),lance=A(.35,1,0),lean=8.,tp=16.,nod=2.))}
+         _fente('isis',main_l=A(14.6,30,-4),main_p=A(-5,25,9),pied_p=A(-4.6,0,2.6),pied_l=A(5.4,0,-2.5),hip=A(1.8,19.2,0),lance=A(.35,1,0),lean=8.,tp=16.,nod=2.)),
+ 'tano':(_recul('tano',main_l=A(-4,33.5,-6),main_p=A(10,30.5,7),lance=A(1,.1,-.06),lc=-1.),
+         _fente('tano',main_l=A(17,31,-3.5),main_p=A(-5,22,11),lance=A(1,-.2,-.06),lc=-7.,lean=20.)),
+ 'yaa':(_recul('yaa',hip=A(-2.4,17.4,0),twist=24.,main_l=A(1.5,19.5,-7),lance=A(.62,-.78,0),main_p=A(8,27,7),lean=8.),
+        _fente('yaa',main_l=A(15.2,29.5,-3.5),lance=A(.86,.5,0),main_p=A(-7,21,10),lean=10.,hip=A(4.6,17.8,0),pied_l=A(11,0,-3))),
+ 'sasabonsam':(_recul('sasabonsam',hip=A(-3.6,14.6,0),lean=26.,aile=.55,batt=.7,main_p=A(-2,18,13),main_l=A(7,22,-11),nod=-22.),
+        _fente('sasabonsam',hip=A(4,25,0),lean=-30.,twist=0.,pied_p=A(18.5,15.5,3),pied_l=A(19,21,-3),tp=-48.,tl=-48.,aile=.95,batt=-.6,main_p=A(-6,30,14),main_l=A(4,37,-12),nod=-14.,ty=0.)),
+ 'anansi':(_recul('anansi',hip=A(-3.2,17.2,0),lean=6.,main_p=A(-1,22,10),main_l=A(7,25,-8),pu=A(-10,25,10),pd=A(-20,10,10)),
+        _fente('anansi',lean=22.,main_p=A(-3,18,11),main_l=A(1,18,-10),pu=A(21,13,2.5),pd=A(19,4.5,3))),
+ 'asase':(_recul('asase',main_p=A(-7,27,10),pied_p=A(-4,0,2.6),pied_l=A(2.6,0,-2.4),hip=A(-1.8,19.7,0),main_l=A(5,23.6,-3.6),lean=0.,twist=22.),
+        _fente('asase',main_p=A(15.5,30.5,4),main_l=A(6.4,22.6,-5),pied_p=A(-4.6,0,2.6),pied_l=A(5.4,0,-2.5),hip=A(1.8,19.2,0),lean=9.,tp=16.,nod=0.,twist=-24.))}
 def attaque(k,t):
     a,f=ATT[k];r=R[k];g=dict(f,hip=f['hip']+A(.5,-.2,0))
     if k=='sobek':return cles([(0,r),(.2,a),(.27,a),(.46,dict(f,gueule=36.,hip=a['hip']*.25+f['hip']*.75,nod=-8.)),(.55,f),(.68,g),(1,r)],t)
@@ -56,7 +72,12 @@ POU={
  'seth':_sol('seth',yaw=52.,lean=-6.,hip=A(0,19.6,0),pied_p=A(-4.4,0,4.6),pied_l=A(4.4,0,-4.4),main_l=A(3,41,-8),main_p=A(2,40,10),lance=A(.2,1,-.35),nod=-12.),
  'anubis':_sol('anubis',yaw=40.,lean=-2.,main_p=A(9.5,28.5,7.5),main_l=A(7,30,-8),nod=2.),
  'sekhmet':_sol('sekhmet',yaw=16.,hip=A(3.2,17,0),lean=30.,pied_p=A(-7,0,3),pied_l=A(9,0,-3),tp=22.,main_p=A(-7,22,10),main_l=A(-3,20,-10),nod=2.,queue=-3.),
- 'sobek':_sol('sobek',yaw=22.,hip=A(3.4,16,0),lean=24.,pied_p=A(-7,0,4),pied_l=A(9.6,0,-4),tp=22.,main_p=A(12,24,9),main_l=A(14,27,-9),nod=-6.,gueule=44.,queue=2.)}
+ 'sobek':_sol('sobek',yaw=22.,hip=A(3.4,16,0),lean=24.,pied_p=A(-7,0,4),pied_l=A(9.6,0,-4),tp=22.,main_p=A(12,24,9),main_l=A(14,27,-9),nod=-6.,gueule=44.,queue=2.),
+ 'tano':_sol('tano',yaw=44.,hip=A(0,20,0),lean=10.,pied_p=A(-7,6.5,4),pied_l=A(7.5,5.5,-4),main_l=A(-2,37,-7),lance=A(1,-.16,-.06),lc=-2.,main_p=A(11.5,31,8),nod=2.),
+ 'yaa':_sol('yaa',yaw=30.,lean=-3.,hip=A(.6,19.4,0),pied_p=A(-5,0,3.4),pied_l=A(5,0,-3.2),main_l=A(13,33.5,-5),lance=A(1,.3,0),main_p=A(4.6,27.5,5.4),nod=-7.),
+ 'sasabonsam':_sol('sasabonsam',yaw=42.,hip=A(-1,26,0),lean=34.,pied_p=A(-10,15,3.4),pied_l=A(-6,13,-3.4),tp=70.,tl=60.,aile=1.,main_p=A(16,29,9),main_l=A(17,33,-8),nod=-20.),
+ 'anansi':_sol('anansi',yaw=56.,hip=A(0,17.5,0),lean=0.,pied_p=A(6.5,13,-3.2),pied_l=A(6.5,12,3.2),main_p=A(6.4,30,9.5),main_l=A(6.4,30,-9.5),pu=A(9,-17.3,14.5),pd=A(-10,-17.3,12.5),nod=3.),
+ 'asase':_sol('asase',yaw=34.,hip=A(-2.4,10.6,0),lean=34.,twist=-14.,pied_p=A(-10,.8,2.6),pied_l=A(4,0,-2.8),tp=62.,main_p=A(13.5,3.4,6),main_l=A(5.6,14.4,-6.4),nod=16.)}
 def pouvoir(k,t): # 4 images d'élan, puis 8 images en boucle
     i=t*N;v=POU[k];r=R[k];b=bas(k)
     if k=='sekhmet':b=_recul(k,main_p=A(-2,22,10),main_l=A(4,22,-8),lean=-10.,nod=-16.)
@@ -69,13 +90,28 @@ def pouvoir(k,t): # 4 images d'élan, puis 8 images en boucle
         for q in('hip','pied_p','pied_l','main_p'):P[q]=P[q]+d
         P['main_l']=P['main_l']+d*.6
     elif k=='sobek':P['gueule']=[44,30,6,2,20,40,46,46][int(round(i-4))%8]*1.;P['hip']=P['hip']+A([0,1.2,2,2,1,0,0,0][int(round(i-4))%8],0,0)
+    elif k=='tano':
+        d=A(.5*c,.8*s,0)
+        for q in('hip','pied_p','pied_l','main_p','main_l'):P[q]=P[q]+d
+        P['lean']+=2*c
+    elif k=='sasabonsam':
+        d=A(0,1.2*s,0);P['batt']=.9*c
+        for q in('hip','pied_p','pied_l','main_p','main_l'):P[q]=P[q]+d
+    elif k=='anansi':
+        d=A(0,.7*s,0);P['pu']=P['pu']-d;P['pd']=P['pd']-d
+        for q in('hip','pied_p','pied_l'):P[q]=P[q]+d
+        P['main_p']=P['main_p']+A(1.2*c,1.6*s,0);P['main_l']=P['main_l']+A(-1.2*c,-1.6*s,0)
+    elif k=='asase':P['respire']=.6*s;P['nod']+=2*c
     elif k=='sekhmet':P['hip']=P['hip']+A(.3*np.sin(4*a),0,0)
     else:P['respire']=.5*s;P['main_p']=P['main_p']+A(0,.5*s,0);P['main_l']=P['main_l']+A(0,.4*s,0)
     return P
 def touche(k,t):
     r=R[k];lg=FICHES[k].get('tenue') in('robe','linceul');c=dict(r);c.update(yaw=46.,hip=A(-4.8,r['hip'][1]-2.4,0) if not lg else A(-3.4,19.2,0),lean=-22.,twist=14.,pied_p=A(-8.6,0,3.2) if not lg else A(-5.6,0,3),pied_l=A(3.4,1.8,-3) if not lg else A(1,1.2,-2.6),tl=-22.,main_p=A(-9,28,13),main_l=A(5.4,28.5,-8),nod=-20.,pan=2.4,queue=4.,gueule=24. if k=='sobek' else 0.)
-    if FICHES[k].get('objet') in(lance,was,heka):c.update(lance=A(-.34,1,0),lc=0.)
+    if FICHES[k].get('objet') in HAMPES:c.update(lance=A(-.34,1,0),lc=0.)
     if k=='horus':c['aile']=.3
+    if k=='sasabonsam':c.update(aile=.5,batt=.5)
+    if k=='anansi':c.update(pu=A(6,20,13),pd=A(-12,14,14))
+    if k=='asase':c['main_l']=A(3,25,-6)
     return cles([(0,r),(.16,c),(.36,c),(1,r)],t)
 F=dict(repos=repos,marche=marche,attaque=attaque,pouvoir=pouvoir,touche=touche);ORDRE=list(F)
 def pose(k,m,t):return F[m](k,t)

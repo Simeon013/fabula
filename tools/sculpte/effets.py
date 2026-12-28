@@ -2,13 +2,19 @@ from poses import *
 from PIL import Image,ImageDraw
 CR,OR,AM=(255,250,214),(255,220,98),(238,172,41);NO=(14,10,26)
 R3=lambda m,*i:[tuple(int(v) for v in PAL[MI[m]][j]) for j in i]
-COUL=dict(horus=(CR,OR,AM),anubis=(CR,OR,AM),osiris=R3('vert',5,4,3),seth=((255,255,255),(255,214,170),(233,106,74)),sekhmet=((255,250,214),(255,180,84),(233,90,50)),sobek=((255,255,255),(200,240,170),(144,205,98)),isis=R3('azur',5,4,3))
+COUL=dict(horus=(CR,OR,AM),anubis=(CR,OR,AM),osiris=R3('vert',5,4,3),seth=((255,255,255),(255,214,170),(233,106,74)),sekhmet=((255,250,214),(255,180,84),(233,90,50)),sobek=((255,255,255),(200,240,170),(144,205,98)),isis=R3('azur',5,4,3),tano=((255,255,255),(190,236,248),(75,144,232)),yaa=((255,250,214),(255,196,84),(208,48,48)),sasabonsam=((255,220,200),(240,92,61),(122,36,48)),anansi=((255,255,255),(232,226,240),(255,214,100)),asase=((226,248,150),(127,194,78),(47,112,51)))
 SZ,PIED,ECH=80,(36,68),.84;GR=(132,(60,112),1.4)
 def oeil(im,X,C,pj,k,m,t,ech):
     sz=len(im);x,y=pj(X.oeil);big=ech>1.2
     def v(a,b,c):
         if 0<=a<sz and 0<=b<sz and im[b,a,3]:im[b,a,:3]=c
     ferme=(m=='repos' and .55<t<.62) or(m=='touche' and .05<t<.45);brille=(m=='pouvoir' and t>.12) or(m=='attaque' and .3<t<.65);T=C['oeil']
+    if hasattr(X,'sourire') and m!='touche':
+        a,b=pj(X.sourire)
+        for q in range(-1,2+big):v(a+q,b,(255,255,255))
+        if big:
+            for q in(-2,3):v(a+q,b-1,NO)
+            for q in range(-1,3):v(a+q,b+1,NO)
     if ferme:
         for a in(-1,0,1):v(x+a,y,NO)
     elif T=='faucon':
@@ -51,7 +57,7 @@ def effets(im,X,k,m,t,pj,ech):
         for j in range(n):
             a,v=rng.rand()*2-1,rng.rand();ph=((i-4)/8*(1+j%2)+v)%1;d(cx+a*l*e,cy-h*e*ph,Z[0]);d(cx+a*l*e,cy-h*e*ph+1,Z[1],True)
     if m=='attaque':
-        if k=='horus' and .44<t<.72:
+        if k in('horus','tano') and .44<t<.72:
             x,y=pj(X.pointe);j=0 if t<.5 else 1 if t<.6 else 2;g=[12,8,4][j];x0=x-[26,15,6][j]
             if j<2:
                 for a in range(x0,x+g):
@@ -60,12 +66,13 @@ def effets(im,X,k,m,t,pj,ech):
                         if abs(b)<=w:d(a,y+b,Z[0] if abs(b)<=w-1.2 or b==0 else Z[1],a<x-9)
                 for q in range(3,[8,5][j]):
                     for sx,sy in((1,1),(1,-1),(-.3,1),(-.3,-1)):d(x+2+sx*q*.8,y+sy*q*.8,Z[0] if q<5 else Z[2])
-        elif k in('anubis','osiris','seth','sekhmet') and .38<t<.68:
+        elif k in('anubis','osiris','seth','sekhmet','yaa','sasabonsam') and .38<t<.68:
             t0,t1=max(.38 if k=='sekhmet' else .27,t-.15),min(t,.53)
             if t1>t0:
                 P1,P2=[],[]
                 for s in np.linspace(t0,t1,14):
                     Y=modele(pose(k,m,s),FICHES[k])[1];a,b_=(Y.V@Y.bout2,Y.V@Y.mil2) if k=='osiris' else (Y.pointe,Y.mid)
+                    if k=='sasabonsam':a=Y.V@(Y.pieds[1][0]+A(3,2,0));b_=Y.V@(Y.pieds[0][0]+A(2,-2,0))
                     if k=='sekhmet':a=Y.mainp+A(5,4.5,0);b_=Y.mainp+A(1.5,-3.5,0)
                     P1.append(a);P2.append(b_)
                 pr=lambda v:(PIED_[0]+v[0]*ech,PIED_[1]-v[1]*ech)
@@ -79,6 +86,17 @@ def effets(im,X,k,m,t,pj,ech):
                         D.polygon([q(j,0),q(j+1,0),q(j+1,f*.8),q(j,f*.7)],fill=(*(Z[2] if u<.35 else Z[1]),255))
                         if u>.4:D.polygon([q(j,0),q(j+1,0),q(j+1,f*.4),q(j,f*.35)],fill=(*Z[0],255))
                 Lm=np.array(L);ok=(Lm[...,3]>0);ok&=~((im[...,3]==255)) if k!='sekhmet' else ok;im[ok]=Lm[ok]
+        elif k=='anansi' and .44<t<.7:
+            x,y=pj(X.pointe);j=0 if t<.5 else 1
+            for dy in(0,int(7*e)):
+                for q in range(2,8-j*2):
+                    for sx,sy in((1,0),(.7,.7),(.7,-.7)):d(x+sx*q*e,y+dy+sy*q*e,Z[0] if q<5 else Z[2])
+                for q in range(4,int(15*e)):q%3 and d(x-q,y+dy-q*.5-1,Z[1],True)
+        elif k=='asase' and .3<t<.8:
+            x,y=pj(X.mainp);rng=np.random.RandomState(5);u=(t-.3)/.5
+            for j in range(20):
+                a=rng.rand()*1.5-.75;l=(3+u*17*(.5+rng.rand()*.7))*e if t>.42 else 3*rng.rand()*e;q,w_=x+2+np.cos(a)*l,y+np.sin(a)*l-1+u*u*4
+                c=(255,214,92) if j%4==0 else Z[j%3];d(q,w_,c);d(q+1,w_-(j%2),Z[(j+1)%3])
         elif k=='sobek' and .5<t<.7:
             x,y=pj(X.bouche);j=0 if t<.6 else 1
             for q in range(2+j*2,7+j):
@@ -100,6 +118,64 @@ def effets(im,X,k,m,t,pj,ech):
                     for a in np.linspace(np.pi,2*np.pi,150):
                         if int(a*14+b)%5:d(sx_+np.cos(a)*r*e,sy_+np.sin(a)*r*1.35*e,c,True)
             motes(12,cx,sy_,27,40)
+        elif k=='tano': # il chevauche la crue
+            hf=min(1,(i-1)/3);B=R3('azur',1,2,3,4)
+            for a in range(int(-27*e),int(23*e)):
+                q=a/e;top=(5.5+1.2*np.sin(q*.5-b*np.pi/4)+15*np.exp(-((q+20)/5.5)**2)-max(0,q-14)*.55)*hf*e
+                for y in range(int(max(0,top))+1):
+                    u=top-y;c=(255,255,255) if u<1.2 else Z[1] if u<2.3*e else B[2] if int(q*.45+y*.6/e-b*.75)%3 else B[1];d(sx_+a,sy_-y+1,c,y>4.5*e)
+            rng=np.random.RandomState(b)
+            for j in range(int(10*hf)):d(sx_+(-24+rng.rand()*14)*e,sy_-(16+rng.rand()*12)*e,Z[j%2],True);d(sx_+(16+rng.rand()*8)*e,sy_-(4+rng.rand()*7)*e,Z[j%2],True)
+        elif k=='yaa' and i>=3: # le Tabouret d'or descend du ciel
+            x=cx-int(17*e);y=sy_-int(39*e)+int(round(np.sin(b*np.pi/4)*e))-(6 if i==3 else 0);l=int(6*e);G_=R3('or',1,2,3,4,5);ep=max(2,int(1.6*e))
+            for a in range(-l,l+1):
+                h=int(round((a/l)**2*2.4*e))
+                for q in range(ep):d(x+a,y-h+q,G_[4] if q==0 else G_[2])
+                for q in range(ep):d(x+a*.86,y+int(8*e)+q,G_[3] if q==0 else G_[1])
+            for a in(-int(3.4*e),0,int(3.4*e)):
+                for q in range(ep,int(8*e)):d(x+a,y+q,G_[3]);d(x+a+1,y+q,G_[1])
+            for a in range(-l-1,l+2):
+                for yy in range(y-int(4*e),y+int(8*e)+ep+1):
+                    if 0<=x+a<sz and 0<=yy<sz and not im[yy,x+a,3] and any(0<=x+a+p<sz and 0<=yy+r<sz and im[yy+r,x+a+p,3]==255 for p,r in((1,0),(-1,0),(0,1),(0,-1))):d(x+a,yy,NO,True,254)
+            for j in range(9):
+                a=j*2*np.pi/9+b*np.pi/18;r=(11+(j+b)%2*1.5)*e;d(x+np.cos(a)*r,y+3*e+np.sin(a)*r,Z[1],True)
+            motes(12,cx,sy_,20,44)
+        elif k=='sasabonsam':
+            rng=np.random.RandomState(7);F_=[(24,20,40),(38,34,58),(70,18,36)]
+            for j in range(26): # brume de la forêt sous lui
+                a=(rng.rand()*2-1)*24+3*np.sin(b*np.pi/4+j);h=rng.rand()*9;l=3+rng.rand()*5
+                for q in np.arange(-l,l+1):d(sx_+(a+q)*e,sy_-h*e+1,F_[j%3],True,200 if j%2 else 235)
+            for s_ in(X.mainp,X.main):
+                x,y=pj(s_)
+                for q in range(3,8):(q+b)%3 and d(x-q*e*1.3,y+(q%2),Z[1],True)
+        elif k=='anansi': # sa toile, et le fil entre ses mains
+            x0,y0=sx_,sy_-26*e;hf=min(1,(i-1)/3);S_=[(a*np.pi/6+.13) for a in range(12)]
+            for a in S_:
+                for q in np.arange(0,30*hf*e,.7):d(x0+np.cos(a)*q,y0+np.sin(a)*q*.92,Z[1] if int(q)%5 else Z[2],True,215)
+            for r in(9,15,21,27):
+                if r>30*hf:continue
+                for a,a2 in zip(S_,S_[1:]+S_[:1]):
+                    P0=A(np.cos(a),np.sin(a))*r*e;P1=A(np.cos(a2),np.sin(a2))*r*e
+                    for u in np.linspace(0,1,int(r*e*.75)):q=(P0*(1-u)+P1*u)*(1-.14*np.sin(np.pi*u));d(x0+q[0],y0+q[1]*.92,Z[0] if (r//6+b)%4==0 else Z[1],True,235)
+            a_,b2=pj(X.mainp),pj(X.main)
+            for u in np.linspace(0,1,40):d(a_[0]*(1-u)+b2[0]*u,a_[1]*(1-u)+b2[1]*u+np.sin(np.pi*u)*(3+np.sin(b*np.pi/4))*e,Z[0] if int(u*12+b)%4 else Z[2])
+        elif k=='asase': # la forêt sort de terre autour de sa main
+            V1,V2,V3=R3('feuille',1,2,3);V4=R3('feuille',4)[0];T_=R3('bois',2,3);hf=[.25,.55,1][min(2,i-2)]
+            for a in np.linspace(0,2*np.pi,170):
+                for r in(25,16):d(sx_+np.cos(a)*r*e,sy_+np.sin(a)*r*.24*e,V3 if int(a*8+b)%3 else Z[0],True)
+            for j,(x_,h_,R0) in enumerate(((-15,20,5.5),(-24,12,5.),(22,18,5.5),(30,10,4.5),(-8,7,3.),(15,6,3.))): # arbres : trois boules de feuillage, tronc évasé
+                h=h_*hf*e;x=sx_+x_*e;w_=np.sin(b*np.pi/4+j)*.8*e;y0=sy_+(1 if j%2 else -1)
+                Bl=[(0,-R0*.55,R0),(-R0*.75,R0*.15,R0*.72),(R0*.75,R0*.1,R0*.76)]
+                m_=int(R0*2*e)+2;g=lambda X_,Y_:min(np.hypot(X_-bx*e*hf,Y_-by*e*hf)-br*e*hf for bx,by,br in Bl)
+                for yy in range(-m_,m_+1):
+                    for xx in range(-m_,m_+1):
+                        q=g(xx,yy)
+                        if q<0:
+                            lum=(-yy+xx*.5)/(R0*e*hf)+(.35 if (xx*3+yy*5)%7==0 else 0);d(x+w_+xx,y0-h+yy,NO if q>-1 else V4 if lum>1.1 else V3 if lum>.35 else V2 if lum>-.35 else V1,True,254)
+                for q in np.arange(0,h,.8):
+                    l=(1.1 if q>2.5*e else 1.9)*e*max(.6,R0/5.5)*hf
+                    for a in np.arange(-l,l+.9,.8):d(x+a+w_*(q/h)**2,y0-q,NO if abs(a)>l-.2 and q<0 else T_[1] if a>0 else T_[0],True)
+            motes(8,cx,sy_,26,34)
         elif k=='osiris':
             for j in range(3):
                 r=((b/8+j/3)%1)*20*e

@@ -2,7 +2,7 @@
 
 - `moteur.py` : volumes 3D -> pixel art (palettes, ombres, contour).
 - `corps.py` : le corps articulé, les vêtements, les armes, les têtes, les ailes.
-- `egypte.py` : la fiche de chaque Légende (peau, tenue, tête, objet, pose de repos).
+- `egypte.py`, `akan.py` : la fiche de chaque Légende (peau, tenue, tête, objet, pose de repos).
 - `poses.py` : les mouvements, par poses clés. 12 images chacun ; le pouvoir a 4 images d'entrée puis 8 en boucle.
 - `effets.py` : yeux, traînées d'arme, effets de pouvoir. `buste.py` : petit portrait.
 
@@ -12,6 +12,6 @@ Commandes, depuis `tools/sculpte/` :
     python3 verif.py horus                                        # cohérence des mouvements
     python3 feuilles.py horus                                     # images du jeu (30 s par Légende)
 
-Résultat : `<clé>/m.png` (12 × 5 cases de 80 px, pied en 36,68), `<clé>/repos.png` et `<clé>/pouvoir.png` (grandes images), `img/bustes/<clé>.png`.
+Résultat : `<clé>/m.png` (12 × 5 cases de 80 px, pied en 36,68), `<clé>/repos.png` et `<clé>/pouvoir.png` (grandes images), `img/bustes/<clé>.png` (sauf pour les Akan : leurs bustes viennent des illustrations peintes).
 Dans `jeu.js`, ajouter la clé à la ligne `ANIM[k]={m:[36,68],...,n:12}`. Images 0 à 4 de l'attaque : élan ; 5 et 6 : frappe ; 7 à 11 : retour.
 Avant de publier : la liste de contrôle de `docs/PORTRAITS.md`.

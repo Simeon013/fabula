@@ -124,7 +124,7 @@ for(const hk in REAL){const H0=HEROES[hk];H0.frames={};H0.big={};const R=REAL[hk
  for(const s of [36,64])for(const k in R[s]){const im=new Image();im.onload=()=>{im.ok=true;onImg()};im.footX=R[s][k][0];im.bottom=R[s][k][1];im.src=`${hk}/${k}${s}.png`;(s===36?H0.frames:H0.big)[k]=im}}
 const ANIM={oya:{m:[26,46],g:[41,72],sz:53},yemoja:{m:[26,45],g:[41,71],sz:53},esu:{m:[29,49],g:[46,78],sz:58,idle:[0,1,2,3,4,4,3,2,1]},ochosi:{m:[29,49],g:[46,78],sz:58,k:["repos","marche","attaque"],idle:[0,1,2,3,4,3,2,1]}},ANIM_K=["repos","marche","attaque","pouvoir","touche"];
 // Légendes sculptées en code (tools/sculpte) : 12 images par mouvement ; « haut » = vide au-dessus de la tête
-for(const k of ["horus","isis","osiris","seth","anubis","sekhmet","sobek"])ANIM[k]={m:[36,68],g:[60,112],sz:80,n:12,haut:22};
+for(const k of ["horus","isis","osiris","seth","anubis","sekhmet","sobek","tano","yaa","sasabonsam","anansi","asase"])ANIM[k]={m:[36,68],g:[60,112],sz:80,n:12,haut:22};
 for(const hk in ANIM){const H0=HEROES[hk],A0=ANIM[hk];H0.anim={};H0.big={};const ks=A0.k||ANIM_K;
  const sh=new Image();sh.onload=()=>{ks.forEach((k,r)=>{H0.anim[k]=[];for(let i=0;i<(A0.n||9);i++){const c=document.createElement("canvas");c.width=c.height=A0.sz;c.getContext("2d").drawImage(sh,i*A0.sz,r*A0.sz,A0.sz,A0.sz,0,0,A0.sz,A0.sz);c.footX=A0.m[0];c.bottom=A0.m[1];c.ok=true;H0.anim[k].push(c)}})};sh.src=`${hk}/m.png`;
  for(const n of ["repos","pouvoir"]){const im=new Image();im.footX=A0.g[0];im.bottom=A0.g[1];im.onload=()=>{im.ok=true;onImg()};im.src=`${hk}/${n}.png`;H0.big[n]=im}}
@@ -133,7 +133,7 @@ function animFrame(u,H0,t){if(ANIM[u.k].n)return animSculpte(u,H0,t);const key0=
  if(key0==="repos"){const q=ANIM[u.k].idle;i=q?q[Math.floor((t+u.id*170)/150)%q.length]:Math.floor((t+u.id*170)/140)%9}else if(key0==="marche")i=1+Math.floor(t/95)%8;
  else if(key0==="pouvoir")i=Math.floor(e/85)%9;else i=Math.min(8,Math.floor(e/(key0==="attaque"?92:70)));return L[i]}
 // l'arme arrive au moment où le jeu compte le coup : 0-4 élan, 5 et 6 frappe, 7-11 retour ; une riposte part de l'image 3
-function animSculpte(u,H0,t){const p=u.walking?"marche":u.pose||"repos",L=H0.anim[p==="prep"||p==="frappe"?"attaque":p]||H0.anim.repos;if(!L)return null;
+function animSculpte(u,H0,t){const p=u.walking&&u.pose!=="pouvoir"?"marche":u.pose||"repos",L=H0.anim[p==="prep"||p==="frappe"?"attaque":p]||H0.anim.repos;if(!L)return null;
  if(u.animK!==p){u.animD=p==="frappe"&&u.animK!=="prep"?3:5;u.animK=p;u.animT=t}const e=Math.max(0,t-u.animT)*SPD,m=Math.floor;
  return L[p==="marche"?m(t/68)%12:p==="prep"?Math.min(4,m(e/62)):p==="frappe"?Math.min(11,u.animD+m(e/(u.animD===3?75:55))):p==="pouvoir"?(e<300?m(e/75):4+m((e-300)/85)%8):p==="touche"?Math.min(11,m(e/53)):m((t+u.id*170)/130)%12]}
 function flipped(f){if(!f._m){const c=document.createElement("canvas");c.width=f.width;c.height=f.height;const g=c.getContext("2d");g.translate(c.width,0);g.scale(-1,1);g.drawImage(f,0,0);c.footX=f.width-(f.footX||12);c.bottom=f.bottom;c.ok=true;f._m=c}return f._m}
@@ -1184,6 +1184,7 @@ function runFx(t){if(!fx)return;const e=Math.max(0,(t-fx.t0)*SPD),u=fx.u,ox=-cam
   else if(e<tp+fl+350){u.pose="frappe";const k=Math.min(1,(e-tp)/fl);const sx=u.x*T+16+ox+(u.face<0?-10:10),sy=u.y*T+8+oy,tx=v.x*T+16+ox,ty=v.y*T+14+oy;
    if(k<1){const x=sx+(tx-sx)*k,y=sy+(ty-sy)*k-Math.sin(k*3.14)*10;
     if(fl2==="fleche"){const q2=Math.max(0,k-.06),x2=sx+(tx-sx)*q2,y2=sy+(ty-sy)*q2-Math.sin(q2*3.14)*10;ctx.strokeStyle="#6b4a2e";ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(x2,y2);ctx.lineTo(x,y);ctx.stroke();ctx.fillStyle="#f6ebdc";ctx.fillRect(Math.round(x)-1,Math.round(y)-1,3,3)}
+    else if(u.k==="asase"){for(let i=0;i<9;i++){const q=Math.max(0,k-(i%3)*.05),a=i*2.4+k*9,r=2+i*.7,xx=Math.round(sx+(tx-sx)*q+Math.cos(a)*r),yy=Math.round(sy+(ty-sy)*q-Math.sin(q*3.14)*12+Math.sin(a)*r);ctx.fillStyle="#1c4a2a";ctx.fillRect(xx-1,yy-1,4,3);ctx.fillStyle=["#7fc24e","#4d9a3c","#f6c44e"][i%3];ctx.fillRect(xx,yy-1,2,2)}}
     else if(u.k==="isis"){for(const[r,c]of[[6,"#2f8fb8"],[4.5,"#7fdfe6"],[2.5,"#f0fffb"]]){ctx.fillStyle=c;ctx.beginPath();ctx.arc(Math.round(x),Math.round(y),r,0,7);ctx.fill()}}
     else for(let i=0;i<5;i++){const q=Math.max(0,k-i*.05),xx=sx+(tx-sx)*q,yy=sy+(ty-sy)*q-Math.sin(q*3.14)*10;ctx.strokeStyle=(u.k==="asase"?"rgba(143,224,138,":"rgba(242,210,122,")+(1-i*.18)+")";ctx.lineWidth=2;ctx.beginPath();ctx.arc(xx,yy,6-i,-1.2,1.2);ctx.stroke()}
     if(Math.random()<.8)parts.push({x:x-ox,y:y-oy,vx:(Math.random()-.5),vy:(Math.random()-.5),life:.5,c:Math.random()<.5?"#f2d27a":"#9cc3dd"})}
