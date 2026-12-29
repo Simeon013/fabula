@@ -6,7 +6,7 @@ Jeu de stratégie au tour par tour en pixel art, inspiré des mythologies d'Afri
 
 ## Ce qu'on peut faire
 
-- **Seul** : partie rapide contre l'ordinateur (3 difficultés, 3 tailles de carte), trois sagas (Orishas, Akan et Égypte, 15 missions).
+- **Seul** : partie rapide contre l'ordinateur (3 difficultés, 3 tailles de carte), trois sagas (Orishas, Akan et Égypte, 23 missions).
 - **S'entraîner** : 7 leçons guidées, puzzles en un tour, une épreuve par Légende, survie, partie libre.
 - **À plusieurs** : 2, 3 ou 4 joueurs, sur le même appareil ou en ligne (code ou lien ; adversaire au hasard à 2). Chacun pour soi ou 2 contre 2.
 - 19 Légendes jouables, chacune avec sa fiche.

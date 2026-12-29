@@ -132,7 +132,12 @@ Décisions de l'étape :
   - Équilibre : tournois de 500 à 700 parties entre ordinateurs, équipes tirées parmi les 19. Chiffres dans « Équilibrage » ci-dessous.
 - ✅ Écran d'équipe : on mélange les trois panthéons en partie rapide et à deux, et on choisit le panthéon d'en face.
 - ✅ Illustrations peintes des 7 Légendes d'Égypte (26 décembre) : les 19 Légendes ont la leur.
-- ⏳ Saga du Mandé (Soundiata Keita…).
+- ✅ 29 décembre : **chapitre 2 des Orishas et des Akan** (8 missions, 23 au total). Les trois sagas ont maintenant une fin.
+  - Orishas, « Le fer et le miel » : La rivière oubliée, La forge éteinte, Le chemin d'Ogun, Sept voix, un seul feu. Oshun et Ogun entrent enfin dans leur saga.
+  - Akan, « Le Tabouret d'or » : Le pot de la sagesse, Tano contre la Mort, La reine se lève, Le Tabouret caché. Les deux dernières racontent la guerre de 1900 : en face, seulement des soldats du gouverneur, et la vraie fin.
+  - Nouveaux objectifs : faire tomber le Foyer adverse (`foyer`), arriver avant l'ombre d'Owuo (`course`), porter un objet jusqu'à une cachette (`porter`), jouer sans recruter (`noBuy`).
+  - L'écran d'une saga s'ouvre sur la prochaine mission à jouer.
+- ⏳ Prochaines sagas, dans l'ordre décidé : 1) **Vodun** (Heviosso, Legba, Mami Wata, Sakpata, Gu, Dan, Mawu-Lisa), 2) Grèce, 3) Nordiques, 4) Asie, un pays à la fois. Rome et le Mandé (Soundiata Keita…) plus tard.
 - ⏳ Plus de Légendes akan (5 seulement).
 - ✅ 28 décembre : les 5 Akan sculptés en code (Tano, Yaa Asantewaa, Sasabonsam, Anansi, Asase Yaa).
 - ✅ 28 décembre : Shango, Ogun et Oshun sculptés en code, têtes de profil dessinées à la main. Anciennes versions gardées (`?anciens`).
@@ -142,7 +147,8 @@ Décisions de l'étape :
 - ✅ Facultés de terrain partagées : décision du 29 décembre, on garde. Deux divinités du même domaine (la mer, par exemple) peuvent avoir la même faculté, même dans deux panthéons. Ce qui doit rester unique : le pouvoir, le style et le design.
 
 Décisions de l'étape :
-- ❓ Ordre des sagas, nombre de missions, Légendes à ajouter en premier.
+- ✅ Ordre des sagas (29 décembre) : finir Orishas et Akan, puis Vodun, Grèce, Nordiques, Asie ; Rome et Mandé plus tard.
+- ❓ Pour chaque nouvelle saga : histoires et Légendes, à valider avant de coder.
 - ✅ En mode 2 joueurs, chacun choisit librement dans les trois panthéons.
 
 ## Retours d'une partie entre amis (23 déc.)

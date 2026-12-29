@@ -186,7 +186,7 @@ function foyerPortrait(team,size){const c=document.createElement("canvas");c.wid
 
 // ---------- état de la partie ----------
 let seed,rnd,map,altars,villages,G=null,vis=null,explored=null,fogOn=true,cam={x:0,y:0},camGoal=null,sel=null,selF=null,fx=null,fxDone=null,busy=false,mode=null,powTiles=null,parts=[],picks=[],uid=0;
-const name=u=>u.k?HEROES[u.k].name:"Soldat",kit=u=>u.k?HEROES[u.k]:SOLDAT;
+const nomSold=t=>t==="ak"&&G&&G.opts&&G.opts.nomSold||"Soldat",name=u=>u.k?HEROES[u.k].name:nomSold(u.team),kit=u=>u.k?HEROES[u.k]:SOLDAT;
 const live=()=>G.units.filter(u=>!u.oubli);
 const unitAt=(x,y)=>G.units.find(u=>!u.oubli&&u.x===x&&u.y===y);
 const passable=(x,y)=>x>=0&&y>=0&&x<W&&y<H&&!["deep","water","mount"].includes(map[y][x].t);
@@ -218,7 +218,7 @@ const bloqueU=(u,x,y)=>NAGE.includes(u.k)&&inB(x,y)&&map[y][x].t==="water"?false
 const eau=t=>t==="river"||t==="gue"||t==="water";
 const cache=v=>(map[v.y][v.x].t==="forest"||v.k==="sobek"&&eau(map[v.y][v.x].t))&&!v.rev;
 const vuPar=(v,team)=>!cache(v)||live().some(o=>allie(o.team,team)&&cheb(o,v)<=(o.k==="ochosi"||o.k==="anubis"?2:1));
-function depOf(u){if(u.cloue)return 0;let d=kit(u).dep;for(const q of u.buf)d+=q.dep||0;d-=u.toile||0;return Math.max(1,d)}
+function depOf(u){if(u.cloue)return 0;let d=kit(u).dep;for(const q of u.buf)d+=q.dep||0;d-=u.toile||0;if(porteur(u))d--;return Math.max(1,d)}
 const rangeOf=(u,x=u.x,y=u.y)=>(u.k&&HEROES[u.k].range||1)+(u.k==="ochosi"&&map[y]&&map[y][x]&&map[y][x].t==="hill"?1:0);
 function mkUnit(team,k,x,y){return{id:++uid,team,k:k||null,x,y,px:x,py:y,pv:kit({k}).pv,max:kit({k}).pv,moved:true,acted:true,cd:0,oubli:0,buf:[],shield:null,face:team==="af"?1:-1,toile:0}}
 function freeNear(x,y){for(let r=1;r<=3;r++){const c=[];for(let dy=-r;dy<=r;dy++)for(let dx=-r;dx<=r;dx++){if(Math.max(Math.abs(dx),Math.abs(dy))!==r)continue;const X=x+dx,Y=y+dy;if(passable(X,Y)&&!foyerAt(X,Y)&&!(inB(X,Y+1)&&foyerAt(X,Y+1))&&!unitAt(X,Y)&&map[Y][X].t!=="river")c.push([X,Y])}
@@ -324,7 +324,7 @@ function newGame(team,opts={}){if(opts.multi){newMulti(opts);return}ME=opts.moi|
  if(EC)poserEcole(EC);if(opts.ecole&&opts.ecole.clair)fogOn=false;if(!EC||EC.equipe)for(const[t,ks,n,ns]of[["af",team,nA,opts.sold??2],["ak",aiT,nB,opts.aiSold??2]]){const f=G.teams[t].foyer;for(const kk of [...ks.slice(0,n),...Array(ns).fill(null)]){const p=freeNear(f.x,f.y);G.units.push(mkUnit(t,kk,p[0],p[1]))}}
  if(opts.aiFoyer){const f=G.teams.ak.foyer;f.str=f.max=opts.aiFoyer}
  if(opts.chef){const u=G.units.find(u=>u.team==="ak"&&u.k===opts.chef.k);if(u){u.pv=u.max=opts.chef.pv;u.chef=true}}
- explored=explInit();drawBase();sel=null;selF=null;mode=null;
+ dcache.clear();poserMission();explored=explInit();if(G.but)for(const[dx,dy]of[[0,0],...D8])if(inB(G.but[0]+dx,G.but[1]+dy))explored[G.but[1]+dy][G.but[0]+dx]=1;drawBase();sel=null;selF=null;mode=null;
  const f=G.teams[ME].foyer;if(EC)centerOn(EC.X0+Math.floor(EC.carte[0].length/2),EC.Y0+Math.floor(EC.carte.length/2));else centerOn(f.x+2,f.y+1);startTurn(G.first);
  if(EC){for(const u of G.units)if(u.fige)u.moved=u.acted=true;sel=null;const v=EC.centre||[Math.floor(EC.carte[0].length/2),Math.floor(EC.carte.length/2)];updatePanel();cadrerEcole(EC);centerOn(EC.X0+v[0],EC.Y0+v[1])}}
 // zoom choisi pour que l'île tienne entre les panneaux
@@ -493,8 +493,11 @@ function goalState(){const g=G&&G.opts&&G.opts.goal;if(!g)return null;const na=a
  if(g.type==="appel"){const inv=!G.teams.af.roster.includes(g.k);return{txt:`Invoque ${HEROES[g.k].name} et atteins ${g.fer} Ferveur`,prog:`${inv?"invoquée ✓":"à invoquer"} · ${G.teams.af.fer}/${g.fer}`,done:inv&&G.teams.af.fer>=g.fer}}
  if(g.type==="kills")return{txt:`Vaincs ${g.n} Légendes adverses`,prog:`${G.kills.af}/${g.n}`,done:G.kills.af>=g.n};
  if(g.type==="tenir")return{txt:`Garde ton Foyer et ${g.n} autels jusqu'à la fin du tour ${g.turn}`,prog:`autels ${na}/${g.n}`,done:false};
- if(g.type==="rejoindre")return{txt:`Amène ${HEROES[g.k].name} sur l'autel le plus loin de ton Foyer`,prog:`tour ${G.turn}/${MAXT}`,done:G.units.some(u=>u.team==="af"&&u.k===g.k&&!u.oubli&&u.x===butLoin().x&&u.y===butLoin().y)};
- if(g.type==="collecte"){const n=(G.coll||[]).length;return{txt:`Fais prendre ${g.n} autels différents par tes unités`,prog:`${n}/${g.n} morceaux`,done:n>=g.n}}
+ if(g.type==="rejoindre")return{txt:g.txt||`Amène ${HEROES[g.k].name} sur l'autel le plus loin de ton Foyer`,prog:`tour ${G.turn}/${MAXT}`,done:G.units.some(u=>u.team==="af"&&u.k===g.k&&!u.oubli&&u.x===butLoin().x&&u.y===butLoin().y)};
+ if(g.type==="collecte"){const n=(G.coll||[]).length;return{txt:g.txt||`Fais prendre ${g.n} autels différents par tes unités`,prog:`${n}/${g.n} ${g.mots||"morceaux"}`,done:n>=g.n}}
+ if(g.type==="foyer"){const f=G.teams.ak.foyer;return{txt:"Fais tomber le Foyer adverse",prog:`solidité ${f.str}/${f.max}`,done:f.str<=0}}
+ if(g.type==="course"){const n=ombreTours();return{txt:`Amène ${HEROES[g.k].name} au chevet du malade avant l'ombre d'Owuo`,prog:`l'ombre arrive dans ${n} tour${n>1?"s":""}`,done:G.units.some(u=>u.team==="af"&&u.k===g.k&&!u.oubli&&u.x===G.but[0]&&u.y===G.but[1])}}
+ if(g.type==="porter"){const u=G.units.find(porteur);return{txt:"Porte le Tabouret d'or jusqu'à la cachette, dans la forêt",prog:!u?"à ramasser":u.team==="af"?`porté par ${u.k?name(u):"un soldat"}`:"volé ! Rattrape-le",done:!!u&&u.team==="af"&&u.x===G.but[0]&&u.y===G.but[1]}}
  if(g.type==="proteger"){const u=G.units.find(u=>u.team==="af"&&u.k===g.k);return{txt:`Garde ${HEROES[g.k].name} en vie jusqu'à la fin du tour ${g.turn}`,prog:u?`${u.pv}/${u.max} PV`:"",done:false}}
  if(g.type==="avance"){const d=G.teams.af.fer-G.teams.ak.fer;return{txt:`Aie ${g.n} Ferveur de plus que l'adversaire à la fin du tour ${g.turn}`,prog:`${d>0?"+":""}${d}/+${g.n}`,done:false}}
  if(g.type==="affaiblir"){const v=chef(),ch=intouchable(v),n=HEROES[g.k].name;
@@ -502,12 +505,29 @@ function goalState(){const g=G&&G.opts&&G.opts.goal;if(!g)return null;const na=a
  return null}
 // mission « rejoindre » : l'autel le plus loin de ton Foyer
 const butLoin=()=>{const f=G.teams.af.foyer;return altars.reduce((b,a)=>man(a,f)>man(b,f)?a:b)};
+const chuteGagne=()=>RULES.chute&&(!G.opts.mission||!!G.opts.goal&&G.opts.goal.type==="foyer");
+// lieu à atteindre des missions « rejoindre », « course » et « porter »
+const lieu=()=>{const g=G&&G.opts&&G.opts.goal;if(!g)return null;if(g.type==="course"&&G.but)return{x:G.but[0],y:G.but[1],nom:g.lieu,vers:g.vers};if(g.type==="rejoindre"){const a=butLoin();return{x:a.x,y:a.y,nom:g.lieu||"coffre d'Osiris",vers:g.vers||"Va vers le coffre d'Osiris"}}return g.type==="porter"&&G.but?{x:G.but[0],y:G.but[1],nom:"cachette",vers:"Porte le Tabouret à la cachette"}:null};
+// mission « porter » : le Tabouret passe à l'unité qui s'arrête dessus et tombe avec elle ; le porteur perd 1 déplacement
+const porteur=u=>!!(u&&G&&G.tab&&G.tab.by===u.id);
+function poserMission(){const g=G.opts.goal;if(!g)return;const A=G.teams.af.foyer,B=G.teams.ak.foyer;
+ if(g.type==="porter"){const dA=distMap(A.x,A.y),dB=distMap(B.x,B.y);let b=null,bs=99;for(let y=0;y<H;y++)for(let x=0;x<W;x++)if(map[y][x].t==="forest"&&dB[y][x]>=8&&!altarAt(x,y)&&Math.abs(dA[y][x]-20)<bs){bs=Math.abs(dA[y][x]-20);b=[x,y]}
+  G.but=b||[butLoin().x,butLoin().y];const p=freeNear(A.x,A.y);G.tab={x:p[0],y:p[1],by:null}}
+ if(g.type==="course"){const dA=distMap(A.x,A.y),but=altars.reduce((b,a)=>Math.abs(dA[a.y][a.x]-20)<Math.abs(dA[b.y][b.x]-20)?a:b),d=distMap(but.x,but.y),N=Math.ceil(dA[but.y][but.x]/3.2)+1;G.but=[but.x,but.y];let b=null;for(let y=0;y<H;y++)for(let x=0;x<W;x++)if(d[y][x]<99&&cheb({x,y},A)>=3&&map[y][x].t!=="river"&&(!b||d[y][x]>b[2]))b=[x,y,d[y][x]];
+  const ch=[[b[0],b[1]],...chemin({x:b[0],y:b[1]},but.x,but.y)];G.ombre={ch,p:0,pas:(ch.length-1)/N}}}
+const ombreTours=()=>G.ombre?Math.max(1,Math.ceil((G.ombre.ch.length-1-G.ombre.p)/G.ombre.pas-.001)):0;
+// l'ombre avance à la fin du tour adverse ; une unité sur son chemin la retient un tour, contre 3 PV
+function ombreAvance(){const o=G.ombre;if(!o||G.over)return;const fin=o.ch.length-1;let p1=Math.min(fin,o.p+o.pas);
+ for(let i=Math.floor(o.p+1e-6)+1;i<=Math.floor(p1+1e-6);i++){const u=live().find(u=>u.team==="af"&&u.x===o.ch[i][0]&&u.y===o.ch[i][1]);if(u){log(`${name(u)} retient l'ombre d'Owuo ce tour-ci, mais perd 3 PV.`,"ia");floatAt(u.x,u.y,"Retenue !","#c9a0ff",200);o.p=Math.max(o.p,i-1);u.dmg=performance.now();u.dmgV=3;hurt(u,3,"ak");return}}
+ o.p=p1;if(p1>=fin-1e-6)gameOver("ak","L'ombre d'Owuo est arrivée la première au chevet du malade. Réessaie : la retenir, c'est gagner un tour.")}
+function prendreTab(u){const t=G.tab;if(!t||t.by||u.x!==t.x||u.y!==t.y)return;t.by=u.id;t.pris=[t.x,t.y];log(u.team==="af"?`${name(u)} porte le Tabouret d'or (−1 déplacement).`:"Un soldat du gouverneur s'empare du Tabouret d'or ! Rattrape-le.",u.team==="af"?"ok":"ia");if(tileSeen(u.x,u.y))floatAt(u.x,u.y,"Tabouret d'or",P.gold,200);S_("autel",u.team==="af")}
 // mission « affaiblir » : le chef adverse ne perd pas de PV tant que la condition n'est pas remplie
 const butAff=()=>{const g=G&&G.opts&&G.opts.goal;return g&&g.type==="affaiblir"?g:null};
 const chef=()=>{const g=butAff();return g?G.units.find(u=>u.team==="ak"&&u.k===g.k&&!u.oubli):null};
 function intouchable(v){const g=v&&butAff();if(!g||v.team!=="ak"||v.k!==g.k)return false;return g.foyer?G.teams.ak.foyer.str>0:altars.filter(a=>a.team==="af").length<g.n}
 function checkGoal(endAf){const g=G&&G.opts&&G.opts.goal;if(!g||G.over)return;const st=goalState(),na=altars.filter(a=>a.team==="af").length;
- if(st.done||(endAf&&g.type==="autels"&&na>=g.n)||(endAf&&g.type==="tenir"&&G.turn>=g.turn&&na>=g.n&&G.teams.af.foyer.str>0)||(endAf&&g.type==="proteger"&&G.turn>=g.turn)||(endAf&&g.type==="avance"&&G.turn>=g.turn&&G.teams.af.fer-G.teams.ak.fer>=g.n))gameOver("af",G.opts.mission.outro)}
+ if(st.done||(endAf&&g.type==="autels"&&na>=g.n)||(endAf&&g.type==="tenir"&&G.turn>=g.turn&&na>=g.n&&G.teams.af.foyer.str>0)||(endAf&&g.type==="proteger"&&G.turn>=g.turn)||(endAf&&g.type==="avance"&&G.turn>=g.turn&&G.teams.af.fer-G.teams.ak.fer>=g.n))gameOver("af",G.opts.mission.outro);
+ if(!G.over&&g.type==="porter"){const u=G.units.find(porteur),f=G.teams.ak.foyer;if(u&&u.team==="ak"&&cheb(u,f)<=1)gameOver("ak","Les soldats ont rapporté le Tabouret au gouverneur. Ce n'est pas ainsi que l'histoire s'est passée : réessaie.")}}
 const cap=t=>t[0].toUpperCase()+t.slice(1),pseudo=t=>G&&G.opts&&G.opts.noms&&G.opts.noms[t]||"",nomCamp=t=>pseudo(t)?`${pseudo(t)} (${NOMA[t]})`:"le joueur "+NOMA[t],nomCote=t=>G.eq?(ONL()?"":"les joueurs ")+CAMPS().filter(c=>allie(c,t)).map(c=>ONL()?nomCamp(c):NOMA[c]).join(" et "):nomCamp(t);
 // une seule personne regarde cet écran (contre l'ordinateur, ou en ligne)
 const SEUL=()=>ONL()||G.hum.length===1;
@@ -529,10 +549,10 @@ function timeUp(){if(MULTI()){const c=classement(),w=c[0],e=c.find(t=>!allie(t,w
 let ACTEUR=null;
 function exploit(u,c,n){if(!G||!u||!u.k)return;const ex=G.ex||(G.ex={}),k=u.team+":"+u.k,e=ex[k]||(ex[k]={dmg:0,aut:0,ko:0});e[c]+=n}
 function hurt(v,n,by){if(v.oubli||n<=0)return 0;if(intouchable(v)){floatAt(v.x,v.y,"Protégé","#c9a0ff",200);return 0}if(v.shield){const s=Math.min(v.shield.v,n);v.shield.v-=s;n-=s;if(v.shield.v<=0)v.shield=null}v.pv-=n;if(ACTEUR&&ACTEUR.team===by){exploit(ACTEUR,"dmg",n);if(v.pv<=0&&v.k)exploit(ACTEUR,"ko",1)}if(v.pv<=0)fall(v,by);return n}
-function fall(v,by){for(const o of live())if(o.k==="anubis"&&o!==v&&cheb(o,v)<=2&&o.pv<o.max){o.pv++;o.heal=performance.now();o.healV=1}
+function fall(v,by){if(porteur(v)){Object.assign(G.tab,{by:null,pris:null,x:v.x,y:v.y});log("Le Tabouret d'or tombe à terre : passe dessus pour le ramasser.",v.team===ME?"ia":"ok")}for(const o of live())if(o.k==="anubis"&&o!==v&&cheb(o,v)<=2&&o.pv<o.max){o.pv++;o.heal=performance.now();o.healV=1}
  puff(v.x,v.y,[P[v.team],P.white,v.team==="af"?P.gold:P.ochre]);
  if(v.k){stat("oubli",v.k);let t=RULES.oubli;if(live().some(o=>o.k==="oya"&&o.team===v.team&&o!==v&&cheb(o,v)<=3))t=Math.max(1,RULES.oubli-1);if(v.k==="osiris")t=1;else{const me=G.teams[v.team];if(t>1&&!me.isis&&live().some(o=>o.k==="isis"&&o.team===v.team&&o!==v)){me.isis=true;t=1;log(`Isis murmure le Nom secret : ${name({k:v.k})} reviendra dès le prochain tour.`,v.team===ME?"ok":"ia")}}v.oubli=t;v.feu=v.cloue=0;const gl=G.opts&&G.opts.goal;if(gl&&gl.type==="affaiblir"&&v.team==="ak"&&v.k===gl.k)G.chefKO=true;v.fx=v.x;v.fy=v.y;v.pv=0;v.buf=[];v.shield=null;v.x=v.px=-9;v.y=v.py=-9;
-  log(`${name({k:v.k})} est oublié${FEM.includes(v.k)?"e":""} pour ${t} tour${t>1?"s":""}. +${RULES.kill} Ferveur pour ${by===ME?"toi":MULTI()?nomCamp(by):"l'adversaire"}.`,by===ME?"ok":"ia");if(G.kills)G.kills[by]++;if(gl&&gl.type==="proteger"&&v.team==="af"&&v.k===gl.k){gameOver("ak",`${name({k:v.k})} est tombé${FEM.includes(v.k)?"e":""} avant la fin de la mission. Entoure-la mieux et réessaie.`);return}addFer(by,RULES.kill);checkGoal()}
+  log(`${name({k:v.k})} est oublié${FEM.includes(v.k)?"e":""} pour ${t} tour${t>1?"s":""}. +${RULES.kill} Ferveur pour ${by===ME?"toi":MULTI()?nomCamp(by):"l'adversaire"}.`,by===ME?"ok":"ia");if(G.kills)G.kills[by]++;if(gl&&gl.type==="proteger"&&v.team==="af"&&v.k===gl.k){gameOver("ak",`${name({k:v.k})} est tombé${FEM.includes(v.k)?"e":""} avant la fin de la mission. Entoure-${FEM.includes(v.k)?"la":"le"} mieux et réessaie.`);return}addFer(by,RULES.kill);checkGoal()}
  else{DYING.push({team:v.team,px:v.px,py:v.py,face:v.face||1,t:performance.now()});G.units.splice(G.units.indexOf(v),1);log(`Un soldat ${v.team===ME?"à toi":MULTI()?NOMA[v.team]:"adverse"} tombe.`,v.team===ME?"ia":"ok")}
  if(sel===v)sel=null}
 function puff(x,y,cols){if(!tileSeen(x,y))return;for(let i=0;i<26;i++)parts.push({x:x*T+16+(Math.random()-.5)*14,y:y*T+16+(Math.random()-.5)*14,vx:(Math.random()-.5)*3,vy:-Math.random()*3,life:1,c:cols[i%cols.length]})}
@@ -625,10 +645,27 @@ function relais(team,go){let r=$("relais");if(!r){r=document.createElement("div"
  r.className="t-"+team;r.innerHTML=`<div class="panel2 rel-box"><h2>${NOMJ[team]}</h2><p class="rel-p">${pan}Tour ${G.turn}/${MAXT}</p><p>Passe l'appareil au <b>${NOMJ[team].toLowerCase()}</b>.<br>${cap(autre)} : chacun a son brouillard.</p><button type="button" class="btn2 t-a big" id="relaisOk">Je suis prêt</button></div>`;
  r.hidden=false;S_("select");$("relaisOk").onclick=()=>{r.hidden=true;S_("select");go()};setTimeout(()=>{try{$("relaisOk").focus()}catch(e){}},50)}
 function endTurn(team){if(G.over)return;
- for(const u of live().filter(u=>u.team===team)){const a=altarAt(u.x,u.y);if(a&&!allie(a.team,team)){stat("autel",u.k||"soldat");exploit(u,"aut",1);const was=a.team;a.team=team;if(team==="af"&&G.opts.goal&&G.opts.goal.type==="collecte"){const c=G.coll||(G.coll=[]),i=altars.indexOf(a);if(!c.includes(i)){c.push(i);floatAt(a.x,a.y,`Morceau ${c.length}/${G.opts.goal.n}`,P.gold,300)}}if(team===ME)S_("autel",true);else if(was===ME)S_("autel",false);log(team===ME?`${name(u)} prend un autel : +${a.v} Ferveur par tour.`:`L'adversaire prend un autel.`,team===ME?"ok":"ia")}
+ for(const u of live().filter(u=>u.team===team)){const a=altarAt(u.x,u.y);if(a&&!allie(a.team,team)){stat("autel",u.k||"soldat");exploit(u,"aut",1);const was=a.team;a.team=team;if(team==="af"&&G.opts.goal&&G.opts.goal.type==="collecte"){const c=G.coll||(G.coll=[]),i=altars.indexOf(a);if(!c.includes(i)){c.push(i);floatAt(a.x,a.y,`${G.opts.goal.mot||"Morceau"} ${c.length}/${G.opts.goal.n}`,P.gold,300)}}if(team===ME)S_("autel",true);else if(was===ME)S_("autel",false);log(team===ME?`${name(u)} prend un autel : +${a.v} Ferveur par tour.`:`L'adversaire prend un autel.`,team===ME?"ok":"ia")}
   const v=villageAt(u.x,u.y);if(v&&!allie(v.team,team)){const w0=v.team;v.team=team;log(team===ME?`${name(u)} prend un village adverse.`:MULTI()&&w0!==ME?`L'adversaire prend un village.`:`L'adversaire prend un de tes villages.`,team===ME?"ok":"ia")}}
+ if(G.tab)G.tab.pris=null;if(team==="ak"&&G.ombre){ombreAvance();if(G.over)return}
  if(team==="af"){checkGoal(true);if(G.over)return}if(MULTI()){const o=G.ordre;let i=o.indexOf(team);for(let k=0;k<o.length;k++){i++;if(i>=o.length){if(G.turn>=MAXT){timeUp();return}G.turn++;i=0}if(!elim(o[i])){startTurn(o[i]);return}}return}
  const fst=G.first||"af";if(team===fst)startTurn(other(fst));else{if(G.turn>=MAXT){timeUp();return}G.turn++;startTurn(fst)}}
+// Tabouret d'or : siège courbe, colonne ajourée, socle
+function dessinTab(cx,by,t,k=1){const R=(c,x,y,w,h)=>{ctx.fillStyle=c;ctx.fillRect(Math.round(cx+x*k),Math.round(by+y*k),Math.max(1,Math.round(w*k)),Math.max(1,Math.round(h*k)))};
+ const g=ctx.createRadialGradient(cx,by-6,1,cx,by-6,15*k);g.addColorStop(0,"rgba(255,214,110,"+(.4+.15*Math.sin(t/260))+")");g.addColorStop(1,"rgba(255,214,110,0)");ctx.fillStyle=g;ctx.fillRect(cx-15,by-20,30,30);
+ R("#2a1a0a",-9,-14,18,6);R("#2a1a0a",-7,-9,14,10);R("#2a1a0a",-9,-2,18,4);
+ R("#d9a63a",-8,-13,3,3);R("#d9a63a",5,-13,3,3);R("#f2cf6b",-8,-13,3,1);R("#f2cf6b",5,-13,3,1);R("#d9a63a",-7,-11,14,2);R("#f2cf6b",-4,-11,8,1);
+ R("#b9842a",-2,-9,4,8);R("#e0b24a",-2,-9,1,8);R("#b9842a",-6,-8,2,7);R("#b9842a",4,-8,2,7);R("#d9a63a",-8,-1,16,2);R("#f2cf6b",-8,-1,16,1)}
+function dessinCachette(X,Y,t){const g=.5+.5*Math.sin(t/300);ctx.fillStyle="rgba(242,193,78,"+(.12+.12*g)+")";ctx.fillRect(X+1,Y+1,T-2,T-2);ctx.strokeStyle="rgba(242,193,78,"+(.6+.35*g)+")";ctx.lineWidth=2;ctx.setLineDash([5,3]);ctx.strokeRect(X+2,Y+2,T-4,T-4);ctx.setLineDash([])}
+// ombre d'Owuo (la Mort akan) : une fumée sans visage qui avance vers le malade, et son chemin en pointillé
+function dessinOmbre(t,ox,oy,lab){const o=G.ombre,L=o.ch,q=o.v==null?o.p:o.v+(o.p-o.v)*.05;o.v=Math.abs(q-o.p)<.01?o.p:q;const i=Math.min(L.length-1,Math.floor(o.v)),f=o.v-i,a=L[i],b=L[Math.min(L.length-1,i+1)],cx=(a[0]+(b[0]-a[0])*f)*T+ox+16,cy=(a[1]+(b[1]-a[1])*f)*T+oy+27;
+ ctx.fillStyle="rgba(190,150,240,.6)";for(let j=Math.floor(o.p)+1;j<L.length-1;j++)ctx.fillRect(L[j][0]*T+ox+14,L[j][1]*T+oy+14,4,4);
+ {const n=L[Math.min(L.length-1,Math.floor(o.p+o.pas+1e-6))];ctx.strokeStyle="rgba(190,150,240,"+(.5+.3*Math.sin(t/250))+")";ctx.lineWidth=2;ctx.strokeRect(n[0]*T+ox+3,n[1]*T+oy+3,T-6,T-6)}
+ const g=ctx.createRadialGradient(cx,cy-12,3,cx,cy-12,30);g.addColorStop(0,"rgba(20,8,34,.8)");g.addColorStop(1,"rgba(20,8,34,0)");ctx.fillStyle=g;ctx.fillRect(cx-30,cy-42,60,60);
+ for(let y=0;y<38;y++){const h=y/37,w=h<.26?6.2*Math.sqrt(Math.max(0,1-((h-.17)/.18)**2)):h<.4?6+(h-.26)*36:11-(h-.4)*3+(h>.8?(h-.8)*22:0),dx=Math.sin(t/330+y*.2)*(h*h*3),X0=Math.round(cx-w+dx),Y0=Math.round(cy-37+y),L0=Math.round(w*2);if(w<1)continue;
+  ctx.globalAlpha=h>.82?.95-(h-.82)*3.4:.97;ctx.fillStyle="#8f6cc4";ctx.fillRect(X0-1,Y0,L0+2,1);ctx.fillStyle="#1d1030";ctx.fillRect(X0,Y0,L0,1);if(h>.42){ctx.fillStyle="#3a2558";for(const k of[.28,.55,.78])ctx.fillRect(Math.round(X0+L0*k),Y0,1,1)}else if(h>.1&&h<.27){ctx.fillStyle="#06030c";ctx.fillRect(X0+2,Y0,Math.max(0,L0-4),1)}}
+ ctx.globalAlpha=1;for(let k=0;k<5;k++){const e=((t/1100+k*.2)%1),x=cx+Math.sin(k*2.1+t/700)*12,y=cy-2-e*30;ctx.fillStyle="rgba(110,76,160,"+(.5*(1-e))+")";ctx.fillRect(Math.round(x),Math.round(y),3,3)}
+ const n=ombreTours();if(!G.over)lab(`ombre d'Owuo · ${n} tour${n>1?"s":""}`,cx,cy-42,"#cfb0ff")}
 let bannerT=0;function banner(txt,ia,sub){const el=$("bandeau");el.textContent=txt;if(sub){const s0=document.createElement("small");s0.textContent=sub;el.appendChild(s0)}el.className="on"+(ia?" ia":"");clearTimeout(bannerT);bannerT=setTimeout(()=>{el.className=ia?"ia":""},1500)}
 function log(txt,cls){if(MULTI()&&G.cur!==ME)txt=txt.replace(/^L'adversaire/,()=>cap(nomCamp(G.cur))).replace(/l'adversaire/,()=>nomCamp(G.cur));if(G){const L=G.dlog||(G.dlog=[]);L.push([G.turn,G.cur,txt]);if(L.length>400)L.shift()}const j=$("journal"),s=document.createElement("span");s.textContent=txt;if(cls)s.className=cls;j.appendChild(s);while(j.children.length>3)j.removeChild(j.firstChild);setTimeout(()=>{if(s.parentNode)s.remove()},9000)}
 
@@ -685,7 +722,7 @@ const seenFoes=()=>new Set(live().filter(v=>!allie(v.team,ME)&&seen(v)).map(v=>v
 const escBack=e=>G.units.includes(e.s)&&!e.s.oubli&&!e.s.acted;
 const canUndo=u=>!!(u&&u.undo&&u.moved&&!u.acted&&!live().some(v=>v!==u&&v.x===u.undo.x&&v.y===u.undo.y&&!u.undo.esc.some(e=>e.s===v&&escBack(e))));
 function undoMove(u){if(!canUndo(u))return false;const d=u.undo;const back=d.esc.filter(escBack);
- for(const e of back){e.s.x=e.s.px=-50-e.s.id;e.s.y=e.s.py=-50}u.x=u.px=d.x;u.y=u.py=d.y;u.moved=false;u.undo=null;
+ for(const e of back){e.s.x=e.s.px=-50-e.s.id;e.s.y=e.s.py=-50}u.x=u.px=d.x;u.y=u.py=d.y;u.moved=false;u.undo=null;if(porteur(u)&&G.tab.pris)Object.assign(G.tab,{by:null,x:G.tab.pris[0],y:G.tab.pris[1],pris:null});
  for(const e of back){const s0=e.s;let p=[e.x,e.y];if(live().some(v=>v!==s0&&v.x===e.x&&v.y===e.y))p=freeNear(e.x,e.y)||p;s0.x=s0.px=p[0];s0.y=s0.py=p[1];s0.moved=false}
  computeVis();return true}
 function reachFor(u){if(!u.moved)return reachOf(u);const d=u.undo,sx=u.x,sy=u.y;u.x=d.x;u.y=d.y;const R=reachOf(u);u.x=sx;u.y=sy;R.dest.delete(key(sx,sy));R.dest.add(key(d.x,d.y));return R}
@@ -716,7 +753,7 @@ async function escortMove(u,o){const n0=escortOf(u,o).sort((a,c)=>man(a,u)-man(c
 async function doMove(u,tx,ty,R,per){rec({a:"m",id:u.id,x:tx,y:ty,per},u);const path=pathTo(u,R||reachOf(u),tx,ty),hidden=u.team!==ME&&!path.some(([x,y])=>tileSeen(x,y));
  if(!hidden&&u.team!==ME)panTo(tx,ty);await play({k:"walk",u,path,per:per||(u.team===ME?190:150)},hidden);
  u.x=u.px=tx;u.y=u.py=ty;u.moved=true;computeVis();
- if(u.team==="af"&&G.opts.goal&&G.opts.goal.type==="rejoindre")checkGoal();
+ if(G.tab)prendreTab(u);if(G.tab||u.team==="af"&&lieu())checkGoal();if(G.over)return;
  const f=foyerAt(tx,ty);if(f&&f!==u.team&&!MULTI()&&!(u.team==="af"&&butAff()))gameOver(u.team,u.team===ME?`${name(u)} entre dans le Foyer adverse : il est à toi.`:`${name(u)} entre dans ton Foyer : la partie est perdue.`)}
 const forestsNear=u=>D4.map(([dx,dy])=>[u.x+dx,u.y+dy]).filter(([x,y])=>inB(x,y)&&map[y][x].t==="forest"&&!G.units.some(v=>!v.oubli&&v.x===x&&v.y===y));
 async function doDefr(u,x,y){rec({a:"d",id:u.id,x,y},u);if(!G.units.some(v=>!v.oubli&&v.x===x&&v.y===y)&&map[y][x].t==="forest"){G.forests=G.forests.filter(f=>f.x!==x||f.y!==y);map[y][x].t="grass";(G.defr=G.defr||[]).push([x,y]);redraw(x,y);if(u.team===ME||tileSeen(x,y))S_("defriche")}
@@ -728,6 +765,7 @@ async function doAttack(a,tg){rec({a:"a",id:a.id,x:tg.x,y:tg.y},a);ACTEUR=a;if(c
   if(f.str===0){f.chute=performance.now();if(!hidden||tg.foyer===ME){panTo(f.x,f.y);S_("chute")}}
   if(f.str===0&&MULTI()){eliminer(tg.foyer,a.team);a.acted=a.moved=true;return}
   if(f.str===0&&RULES.chute&&!G.opts.mission){gameOver(a.team,a.team===ME?`${name(a)} fait tomber le Foyer adverse : il est à toi.`:`${name(a)} fait tomber ton Foyer : la partie est perdue.`,2600);return}
+  if(f.str===0&&a.team==="af"&&G.opts.goal&&G.opts.goal.type==="foyer"){checkGoal();return}
   if(f.str===0)log(tg.foyer!==ME?(butAff()?`Le Foyer adverse est tombé : ${HEROES[butAff().k].name} n'est plus protégé !`:"Le Foyer adverse est tombé : entre dedans avec une unité pour gagner !"):"Ton Foyer est tombé ! Empêche l'adversaire d'y entrer.",tg.foyer!==ME?"ok":"ia")}
  else{const v=tg.v,n=dmgCalc(a,v);if(v.k==="oshun")v.charme=true;if(!hidden){S_("attaque",a.k||"soldat",ranged);S_("touche",v.k||"soldat",ranged?800:380)}
   await play({k:"att",u:a,target:v,dmgV:n},hidden);hurt(v,n,a.team);
@@ -736,7 +774,7 @@ async function doAttack(a,tg){rec({a:"a",id:a.id,x:tg.x,y:tg.y},a);ACTEUR=a;if(c
  a.acted=true;a.moved=true}
 async function doFound(u){rec({a:"f",id:u.id},u);const me=G.teams[u.team];me.off-=6;villages.push({x:u.x,y:u.y,team:u.team});u.acted=u.moved=true;puff(u.x,u.y,[P.thatch,P.clay,P.white]);
  log(u.team===ME?`Nouveau village : +${RULES.village} Offrandes par tour.`:"L'adversaire fonde un village.",u.team===ME?"ok":"ia");S_("achat");computeVis()}
-function recruit(t){const me=G.teams[t],c=soldierCost(t),p=freeNear(me.foyer.x,me.foyer.y);if(me.off<c||!p)return false;me.off-=c;const nu=mkUnit(t,null,p[0],p[1]);if(me.vet){nu.pv++;nu.max++}G.units.push(nu);puff(p[0],p[1],[P[t],P.white]);if(t===ME)S_("recrute");return true}
+function recruit(t){if(t==="af"&&G.opts.noBuy)return false;const me=G.teams[t],c=soldierCost(t),p=freeNear(me.foyer.x,me.foyer.y);if(me.off<c||!p)return false;me.off-=c;const nu=mkUnit(t,null,p[0],p[1]);if(me.vet){nu.pv++;nu.max++}G.units.push(nu);puff(p[0],p[1],[P[t],P.white]);if(t===ME)S_("recrute");return true}
 // nouvelles dépenses du Foyer
 const COST={rappel:6,soin:3,vet:8};
 const oublies=t=>G.units.filter(u=>u.team===t&&u.k&&u.oubli>0);
@@ -861,8 +899,8 @@ function objectives(u){const tm=u.team,me=G.teams[tm],foe=G.teams[other(tm)],o=[
  for(const a of altars)if(!allie(a.team,tm))o.push([a.x,a.y,a.team?8:7]);
  for(const v of villages)if(!allie(v.team,tm))o.push([v.x,v.y,5]);
  o.push([foe.foyer.x,foe.foyer.y,4+(foe.foyer.str<=8?6:0)+(foe.foyer.str===0?20:0)+(myN>=6?4:0)+(G.turn>=10?3:0)+(ecartFer(tm)>=6?5:0)+(siege(tm)?SIEGE.obj:0)]);
- {const g=G.opts.goal;if(g){const c=g.type==="proteger"&&tm==="ak"&&live().find(v=>v.team==="af"&&v.k===g.k&&vuPar(v,tm));if(c)o.push([c.x,c.y,9]);
-  if(tm==="af"){if(g.type==="rejoindre"&&u.k===g.k)o.push([butLoin().x,butLoin().y,16]);if(g.type==="affaiblir"){const v=chef();if(v&&!intouchable(v))o.push([v.x,v.y,14]);else if(g.foyer)o.push([foe.foyer.x,foe.foyer.y,12])}if(g.type==="collecte")altars.forEach((a,i)=>{if(!(G.coll||[]).includes(i))o.push([a.x,a.y,11])})}}}
+ {const g=G.opts.goal;if(G.tab){const p=G.units.find(porteur);if(!p)o.push([G.tab.x,G.tab.y,tm==="af"?16:10]);else if(p===u)o.push(tm==="af"?[G.but[0],G.but[1],26]:[me.foyer.x,me.foyer.y,24]);else if(p.team!==tm&&(tm==="af"||vuPar(p,tm)))o.push([p.x,p.y,tm==="af"?16:10])}if(g){const c=g.type==="proteger"&&tm==="ak"&&live().find(v=>v.team==="af"&&v.k===g.k&&vuPar(v,tm));if(c)o.push([c.x,c.y,9]);
+  if(tm==="af"){if((g.type==="rejoindre"||g.type==="course")&&u.k===g.k)o.push([lieu().x,lieu().y,g.type==="course"?26:16]);if(g.type==="foyer")o.push([foe.foyer.x,foe.foyer.y,14]);if(g.type==="affaiblir"){const v=chef();if(v&&!intouchable(v))o.push([v.x,v.y,14]);else if(g.foyer)o.push([foe.foyer.x,foe.foyer.y,12])}if(g.type==="collecte")altars.forEach((a,i)=>{if(!(G.coll||[]).includes(i))o.push([a.x,a.y,11])})}}}
  const threat=foesOf(u).filter(v=>man(v,me.foyer)<=5);for(const v of threat)o.push([v.x,v.y,9]);
  if(u.k||(ECO()&&foe.foyer.absent))for(const v of foesOf(u))o.push([v.x,v.y,u.pv*2>u.max?5:2]);
  return o}
@@ -870,7 +908,7 @@ function objectives(u){const tm=u.team,me=G.teams[tm],foe=G.teams[other(tm)],o=[
 const SIEGE={obj:14,force:1.1,atq:1.5};
 function naive(tm){return diffDe(tm)==="facile"}
 function forceOf(tm){return live().filter(u=>u.team===tm).reduce((s0,u)=>s0+u.pv+2*atqOf(u)+(u.k?3:0),0)}
-function siege(tm){if(naive(tm)||G.opts.goal)return false;const c=G.siegeT;if(c&&c.t===G.turn&&c.tm===tm)return c.v;
+function siege(tm){if(naive(tm)||G.opts.goal&&!(G.opts.goal.type==="foyer"&&tm==="af"))return false;const c=G.siegeT;if(c&&c.t===G.turn&&c.tm===tm)return c.v;
  const me=G.teams[tm],foe=G.teams[other(tm)],ttw=t=>{const f=ferIncEq(t);return f>0?(WIN-ferEq(t))/f:99};
  const v=foe.foyer.str<=8||ttw(other(tm))+1<ttw(tm)||forceOf(tm)>=forceOf(other(tm))*SIEGE.force;G.siegeT={t:G.turn,tm,v};return v}
 function objScore(x,y,obs){let s=-1e9;for(const[ox,oy,v]of obs){const d=distMap(ox,oy)[y][x];s=Math.max(s,v-.55*d)}return s}
@@ -1012,7 +1050,7 @@ function hint(){if(!G||G.over)return"";if(G.cur!==ME)return MULTI()?`${cap(nomCa
  if(mode==="defr")return`<b>Défricher</b> : touche une forêt dorée pour l'abattre. Touche ailleurs pour annuler.`;
  if(mode==="powself")return`<b>${HEROES[sel.k].pow}</b> agit sur la zone dorée. Touche <b>Lancer</b> pour confirmer.`;
  if(selF===ME)return me.roster.length&&me.off>=ic?`Tu as <b>${me.off} Offrandes</b> : touche <b>Invoquer</b> pour appeler une Légende.`:me.roster.length?`Invoquer coûte <b>${ic} Offrandes</b> (tu en as ${me.off}, +${incOf(ME)} par tour).`:"Toutes tes Légendes sont en jeu.";
- if(selF===FOE())return RULES.chute&&!G.opts.mission?"Le Foyer adverse : fais tomber sa solidité à 0 et tu gagnes.":"Le Foyer adverse : fais-le tomber à 0, puis entre dedans.";
+ if(selF===FOE())return chuteGagne()?"Le Foyer adverse : fais tomber sa solidité à 0 et tu gagnes.":"Le Foyer adverse : fais-le tomber à 0, puis entre dedans.";
  if(sel&&sel.team!==ME)return`${name(sel)} (${qui(sel.team)}) : PV ${sel.pv}/${sel.max}, attaque ${atqOf(sel)}.`;
  if(sel&&!sel.oubli){const a=altarAt(sel.x,sel.y);
   if(sel.acted)return a&&!allie(a.team,ME)?"Cette unité garde l'autel : il sera à toi à la fin du tour.":`${name(sel)} a fini. ${live().some(u=>u.team===ME&&canAct(u))?"Touche <b>Unité suivante</b>.":"Touche <b>Fin du tour</b>."}`;
@@ -1025,17 +1063,22 @@ function hint(){if(!G||G.over)return"";if(G.cur!==ME)return MULTI()?`${cap(nomCa
   if(!sel.moved)return tg?"Ennemi à portée (case <b>rouge</b>) : touche-le pour attaquer, ou déplace-toi sur une case claire.":"Glisse l'unité ou touche une case claire pour la déplacer. Une case plus loin : elle s'y rend sur plusieurs tours. Vise les <b>autels ✦</b> : ils donnent la Ferveur.";
   return tg?"Touche un ennemi en <b>rouge</b> pour attaquer, ou lance le <b>pouvoir</b>.":"Plus de cible à portée : lance le pouvoir ou touche <b>Attendre</b>."}
  if(me.roster.length&&me.off>=ic)return`Tu as assez d'Offrandes pour <b>invoquer une Légende</b> : touche ton Foyer.`;
+ if(G.turn===1&&!sel&&G.opts.goal)return"Touche une de tes unités pour commencer.";
  if(G.turn===1&&!sel)return`Objectif : <b>${WIN} Ferveur</b> avant la fin du tour ${MAXT}. Prends les autels ✦ qui brillent sur la carte. Touche une de tes unités pour commencer.`;
  const n=live().filter(u=>u.team===ME&&canAct(u)).length;return n?`${n} unité${n>1?"s":""} peu${n>1?"vent":"t"} encore agir.`:"Tout le monde a joué : touche <b>Fin du tour</b>."}
 function objectif(){if(!G||G.over||G.cur!==ME||busy)return null;const me=G.teams[ME],mine=live().filter(u=>u.team===ME),foes=live().filter(v=>!allie(v.team,ME)&&seen(v));
  {const f=me.foyer,e=menaces(ME,foes)[0];if(e)return{t:`Ton Foyer est menacé : ${name(e)} peut l'attaquer au prochain tour (solidité ${f.str}). Bloque-le, attaque-le ou renforce le Foyer.`,x:e.x,y:e.y,danger:true}}
  for(const a of altars.filter(a=>a.team===ME)){const e=foes.find(v=>cheb(v,a)<=2);if(e)return{t:`Défends ton autel : ${name(e)} approche.`,x:e.x,y:e.y}}
  {const f=me.foyer,e=foes.find(v=>cheb(v,f)<=3);if(e)return{t:`Protège ton Foyer : ${name(e)} est tout près.`,x:e.x,y:e.y}}
+ {const p=G.tab&&G.units.find(porteur);if(p&&p.team!==ME)return{t:"Les soldats ont le Tabouret : fais tomber le porteur !",x:p.x,y:p.y,danger:true}}
  for(const u of mine.filter(u=>!u.acted).sort((a,c)=>(c.k?1:0)-(a.k?1:0))){const tg=targetsFrom(u,u.x,u.y,true).find(q=>!q.v||!intouchable(q.v));if(tg)return{t:`${name(u)} peut attaquer ${tg.v?name(tg.v):"le Foyer adverse"}.`,x:tg.x,y:tg.y,u}}
  if(me.roster.length&&me.off>=invokeCost(ME))return{t:"Invoque une nouvelle Légende : touche ton Foyer.",x:me.foyer.x,y:me.foyer.y,foyer:true};
  const gl=G.opts&&G.opts.goal;
  const dir=(k,x,y,t)=>{const u=mine.find(u=>(!k||u.k===k)&&u.k&&!u.acted&&(!u.moved||canUndo(u)));if(!u)return null;const n=turnsTo(u,x,y);return{t:`${t} avec ${name(u)}`+(isFinite(n)&&n<20?` (${n} tour${n>1?"s":""}).`:"."),x,y,u}};
- if(gl&&gl.type==="rejoindre"){const a=butLoin(),q=dir(gl.k,a.x,a.y,"Va vers le coffre d'Osiris");if(q)return q}
+ if(G.tab){const p=G.units.find(porteur);if(!p){const q=mine.filter(u=>!u.acted&&(!u.moved||canUndo(u))).sort((a,c)=>man(a,G.tab)-man(c,G.tab))[0];if(q)return{t:`Ramasse le Tabouret d'or avec ${q.k?name(q):"un soldat"}.`,x:G.tab.x,y:G.tab.y,u:q}}
+  else if(!p.acted&&(!p.moved||canUndo(p))){const n=turnsTo(p,G.but[0],G.but[1]);return{t:`Porte le Tabouret à la cachette avec ${p.k?name(p):"le soldat"}`+(isFinite(n)&&n<20?` (${n} tour${n>1?"s":""}).`:"."),x:G.but[0],y:G.but[1],u:p}}}
+ if(gl&&(gl.type==="rejoindre"||gl.type==="course")){const a=lieu(),q=dir(gl.k,a.x,a.y,a.vers);if(q)return q}
+ if(gl&&gl.type==="foyer"){const f=G.teams.ak.foyer,q=dir(null,f.x,f.y,"Attaque le Foyer adverse");if(q)return q}
  if(gl&&gl.type==="affaiblir"){const v=chef(),f=G.teams.ak.foyer;if(v&&!intouchable(v)&&seen(v)){const q=dir(null,v.x,v.y,`${name(v)} est affaibli : attaque-le`);if(q)return q}else if(gl.foyer&&f.str>0){const q=dir(null,f.x,f.y,"Attaque le Foyer adverse");if(q)return q}}
  // mission « vaincre » : guider vers les Légendes adverses plutôt que vers les autels
  if(gl&&gl.type==="kills"){const hs=mine.filter(u=>u.k&&!u.acted&&(!u.moved||canUndo(u)));const fl=foes.filter(v=>v.k);let b2=null;
@@ -1082,9 +1125,9 @@ function updatePanel(){if(!G)return;if(ONL()&&window.FabulaEnLigne)FabulaEnLigne
  if(sel&&!sel.oubli){const h=kit(sel),mine=sel.team===ME,pp=portrait(sel.k,64,sel.team,estVariante(sel));pp.className="pp"+(mine?"":" ak");pan.appendChild(pp);
   if(sel.k){const k0=sel.k;pp.title="Voir la fiche";pp.style.cursor="pointer";pp.addEventListener("click",()=>codex(k0))}
   pan.classList.toggle("ouvert",ficheOuverte);
-  const d=document.createElement("div");d.className="fi";d.title="Touche pour tout lire";d.addEventListener("click",()=>{ficheOuverte=!ficheOuverte;updatePanel()});const nm=document.createElement("b");nm.className="nm";nm.textContent=h.name;const tg=document.createElement("span");tg.className="tg"+(mine?"":" ak");tg.textContent=(mine?"à toi":qui(sel.team))+(sel.k?" · "+h.role:"");nm.appendChild(tg);d.appendChild(nm);
+  const d=document.createElement("div");d.className="fi";d.title="Touche pour tout lire";d.addEventListener("click",()=>{ficheOuverte=!ficheOuverte;updatePanel()});const nm=document.createElement("b");nm.className="nm";nm.textContent=sel.k?h.name:name(sel);const tg=document.createElement("span");tg.className="tg"+(mine?"":" ak");tg.textContent=(mine?"à toi":qui(sel.team))+(sel.k?" · "+h.role:"");nm.appendChild(tg);d.appendChild(nm);
   d.appendChild(statLine(sel));const pw=document.createElement("span");pw.className="pw";
-  pw.innerHTML=sel.k?`<b>${h.pow}</b>${sel.cd?` (dans ${sel.cd} tour${sel.cd>1?"s":""})`:""} : ${h.powText}`:"Soldat : peut fonder un village sur sa case (6 Offrandes).";d.appendChild(pw);if(sel.k&&TER[sel.k]){const tr=document.createElement("span");tr.className="pw ter";tr.innerHTML=`<b>${TER[sel.k][0]}</b> : ${TER[sel.k][1]}`;d.appendChild(tr)}pan.appendChild(d);
+  pw.innerHTML=sel.k?`<b>${h.pow}</b>${sel.cd?` (dans ${sel.cd} tour${sel.cd>1?"s":""})`:""} : ${h.powText}`:mine?"Soldat : peut fonder un village sur sa case (6 Offrandes).":"Soldat adverse : 4 PV, 1 attaque.";if(porteur(sel))pw.innerHTML="<b>Porte le Tabouret d'or</b> : −1 déplacement. S'il tombe, le Tabouret reste à terre.<br>"+pw.innerHTML;d.appendChild(pw);if(sel.k&&TER[sel.k]){const tr=document.createElement("span");tr.className="pw ter";tr.innerHTML=`<b>${TER[sel.k][0]}</b> : ${TER[sel.k][1]}`;d.appendChild(tr)}pan.appendChild(d);
   if(mine&&my){const P0=sel.k&&POW[sel.k];
    if(apercu()&&VISE){const v=VISE;btn(mode==="pow"?`Lancer ${h.pow}`:"Attaquer","t-a",()=>onTile(v.x,v.y,true),busy,mode==="pow"?"Mythe éveillé":"Coup").dataset.g="confirmer";btn("Annuler","t-k",()=>{VISE=null;updatePanel()})}
    else if(mode==="pow"||mode==="defr")btn("Annuler","t-k",()=>{mode=null;powTiles=null;updatePanel()});
@@ -1104,12 +1147,12 @@ function updatePanel(){if(!G)return;if(ONL()&&window.FabulaEnLigne)FabulaEnLigne
   const d=document.createElement("div");d.className="fi";d.title="Touche pour tout lire";d.addEventListener("click",()=>{ficheOuverte=!ficheOuverte;updatePanel()});d.innerHTML=`<b class="nm">${mine?"Ton Foyer":MULTI()?"Foyer "+NOMA[selF]:"Foyer adverse"}</b>`;const st=document.createElement("span");st.className="st";
   const e1=document.createElement("span");e1.appendChild(ico("Égide"));e1.appendChild(document.createTextNode(`solidité ${f.str}/${f.max}`));st.appendChild(e1);
   if(mine){const e2=document.createElement("span");e2.appendChild(ico("Offrandes"));e2.appendChild(document.createTextNode(`+${inc} par tour`));st.appendChild(e2)}d.appendChild(st);
-  const pw=document.createElement("span");pw.className="pw";pw.textContent=mine?`${foyerPlus?`Renforcer : +${RULES.foyerUp} solidité et +1 Offrande par tour. Soigner : +${RULES.soin} PV à tes unités à 2 cases ou moins (1 fois par tour). Aguerrir : +1 PV à tous tes soldats, pour toujours.`:"Ici, tu dépenses tes Offrandes : invoquer une Légende, rappeler une Légende oubliée, recruter un soldat…"}`:MULTI()?(elim(selF)?"Ce Foyer est en ruine : son joueur a quitté la partie.":allie(selF,ME)?"Le Foyer de ton allié. S'il tombe, il quitte la partie.":`Fais tomber sa solidité à 0 : son joueur quitte la partie et tu gagnes ${RULES.prise} Ferveur.`):(RULES.chute&&!G.opts.mission?"Fais tomber sa solidité à 0 : tu gagnes aussitôt.":"Fais-le tomber à 0, puis entre dedans avec une unité pour gagner.");d.appendChild(pw);pan.appendChild(d);
+  const pw=document.createElement("span");pw.className="pw";pw.textContent=mine?`${foyerPlus?`Renforcer : +${RULES.foyerUp} solidité et +1 Offrande par tour. Soigner : +${RULES.soin} PV à tes unités à 2 cases ou moins (1 fois par tour). Aguerrir : +1 PV à tous tes soldats, pour toujours.`:"Ici, tu dépenses tes Offrandes : invoquer une Légende, rappeler une Légende oubliée, recruter un soldat…"}`:MULTI()?(elim(selF)?"Ce Foyer est en ruine : son joueur a quitté la partie.":allie(selF,ME)?"Le Foyer de ton allié. S'il tombe, il quitte la partie.":`Fais tomber sa solidité à 0 : son joueur quitte la partie et tu gagnes ${RULES.prise} Ferveur.`):(chuteGagne()?"Fais tomber sa solidité à 0 : tu gagnes aussitôt.":"Fais-le tomber à 0, puis entre dedans avec une unité pour gagner.");d.appendChild(pw);pan.appendChild(d);
   if(mine&&my){const c=soldierCost(ME),ic=invokeCost(ME);
    const ob=oublies(ME).sort((a,c)=>c.oubli-a.oubli)[0];
    if(!foyerPlus){const bi=btn("Invoquer","t-a",openInvoc,busy||!me.roster.length,"Offrandes",me.roster.length?(me.off<ic?`${me.off}/${ic}`:`${ic}`):"complet");bi.dataset.g="invoquer";if(me.roster.length&&me.off<ic){bi.classList.add("manque");bi.setAttribute("aria-label",`Invoquer : il te faut ${ic} Offrandes, tu en as ${me.off}`)}
     if(ob)btn("Rappeler "+name(ob),"t-a",()=>{if(rappel(ME))updatePanel()},busy||me.off<COST.rappel||!freeNear(f.x,f.y),"Offrandes",String(COST.rappel));
-    btn("Recruter","t-o",()=>{if(recruit(ME)){log("Un soldat rejoint ton Foyer. Il agira au prochain tour.","ok");updatePanel()}},busy||me.off<c||!freeNear(f.x,f.y),"Offrandes",String(c)).dataset.g="recruter";
+    btn("Recruter","t-o",()=>{if(recruit(ME)){log("Un soldat rejoint ton Foyer. Il agira au prochain tour.","ok");updatePanel()}},busy||G.opts.noBuy||me.off<c||!freeNear(f.x,f.y),"Offrandes",G.opts.noBuy?"plus de fer":String(c)).dataset.g="recruter";
     btn("Autres…","t-k",()=>{foyerPlus=true;updatePanel()},busy,"Foyer")}
    else{btn("Renforcer","t-k",()=>{if(upgrade(ME))updatePanel()},busy||me.off<10||f.lvl>=3,"Égide",f.lvl>=3?"max":"10");
     btn(me.soinT===G.turn?"Soigné":"Soigner","t-k",()=>{if(soin(ME))updatePanel()},busy||me.off<COST.soin||me.soinT===G.turn||!soinCibles(ME).length,"Offrandes",String(COST.soin));
@@ -1332,10 +1375,11 @@ function frameBody(t){
   if(fA)ctx.drawImage(fA,TX+8,TY+2+Math.round(g));else{ctx.fillStyle="rgba("+col+",1)";ctx.fillRect(TX+13,TY+8,6,8)}}}
  // repères : autels à prendre, invocation possible au Foyer
  const fI=icoImg("Ferveur"),lab=(txt,x,y,col)=>{ctx.font="8px Tiny5,'Pixelify Sans',monospace";ctx.textAlign="center";const w=Math.ceil(ctx.measureText(txt).width)+6;ctx.fillStyle="rgba(13,9,7,.85)";ctx.fillRect(Math.round(x-w/2),y-8,w,11);ctx.fillStyle=col;ctx.fillText(txt,x,y)};
- const but=G.opts.goal&&G.opts.goal.type==="rejoindre"?butLoin():null;
+ const but=lieu();if(but&&G.tab)dessinCachette(but.x*T+ox,but.y*T+oy,t);if(G.tab&&!G.tab.by&&tileSeen(G.tab.x,G.tab.y)){dessinTab(G.tab.x*T+ox+16,G.tab.y*T+oy+26,t);if(G.cur===ME&&!G.over)lab("Tabouret d'or",G.tab.x*T+ox+16,G.tab.y*T+oy+2,"#f2d27a")}
+ if(but&&G.tab&&G.cur===ME&&!G.over)lab("cachette",but.x*T+ox+16,but.y*T+oy-4,"#f2d27a");
  if(G.cur===ME&&!G.over)for(const a of altars){if(fogOn&&!explored[a.y][a.x])continue;const X=a.x*T+ox+16,tY=a.y*T+oy;
   const on=live().find(u=>u.team===ME&&u.x===a.x&&u.y===a.y);
-  if(!allie(a.team,ME)){const cl=on?"#8cc4ff":a.team?(MULTI()?P[a.team]:"#ff9b80"):"#f2d27a";lab(but===a?"coffre d'Osiris":on?"à toi en fin de tour":a.team?(MULTI()?"autel "+NOMA[a.team]:"autel adverse"):`autel · +${a.v} Ferveur/tour`,X,tY-6,cl);ctx.fillStyle="rgba(13,9,7,.85)";ctx.beginPath();ctx.moveTo(X-4,tY-3);ctx.lineTo(X+4,tY-3);ctx.lineTo(X,tY+2);ctx.fill()}}
+  if(!allie(a.team,ME)){const cl=on?"#8cc4ff":a.team?(MULTI()?P[a.team]:"#ff9b80"):"#f2d27a";lab(but&&but.x===a.x&&but.y===a.y?but.nom:on?"à toi en fin de tour":a.team?(MULTI()?"autel "+NOMA[a.team]:"autel adverse"):`autel · +${a.v} Ferveur/tour`,X,tY-6,cl);ctx.fillStyle="rgba(13,9,7,.85)";ctx.beginPath();ctx.moveTo(X-4,tY-3);ctx.lineTo(X+4,tY-3);ctx.lineTo(X,tY+2);ctx.fill()}}
  {const me=G.teams[ME],f=me.foyer;if(G.cur===ME&&!G.over&&me.roster.length&&me.off>=invokeCost(ME)){const X=f.x*T+ox+16,Y=f.y*T+oy-42+Math.round(Math.sin(t/200)*2);if(fI)ctx.drawImage(fI,X-8,Y-14);lab("Invoquer !",X,Y+10,"#f08a3c")}}
  if(OBJ&&OBJ.u&&!OBJ.u.moved&&G.cur===ME&&!fx&&!G.over&&guide()&&G.turn<=3&&altarAt(OBJ.x,OBJ.y)){const pa=chemin(OBJ.u,OBJ.x,OBJ.y);
   pa.forEach(([x,y],i)=>{if(i===pa.length-1)return;const a=.35+.65*Math.max(0,Math.sin(t/180-i*.7));ctx.globalAlpha=a;ctx.fillStyle=P.ink;ctx.fillRect(x*T+ox+11,y*T+oy+11,11,11);ctx.fillStyle="#f2d27a";ctx.fillRect(x*T+ox+12,y*T+oy+12,9,9);ctx.fillStyle="#fff3c4";ctx.fillRect(x*T+ox+12,y*T+oy+12,3,3)});ctx.globalAlpha=1}
@@ -1386,6 +1430,7 @@ function frameBody(t){
   const bw=22,bx=X+5,by=Y+31;ctx.fillStyle=P.ink;ctx.fillRect(bx-1,by-1,bw+2,4);const sh=u.shield?u.shield.v:0,tot=Math.max(u.max,u.pv+sh);
   ctx.fillStyle=u.pv*3<=u.max?"#e2724f":P[u.team];ctx.fillRect(bx,by,Math.round(bw*u.pv/tot),2);if(sh){ctx.fillStyle="#9cc3dd";ctx.fillRect(bx+Math.round(bw*u.pv/tot),by,Math.round(bw*sh/tot),2)}
   if(u.buf.some(q=>q.atq>0)){ctx.fillStyle=P.gold;ctx.fillRect(X+28,Y+24,3,3)}
+  if(porteur(u))dessinTab(X+27,Y+30,t,.8);
   if(u.chef){const ch=intouchable(u),g=.5+.5*Math.sin(t/220);ctx.strokeStyle=ch?"rgba(176,120,240,"+(.55+.4*g)+")":"rgba(212,85,58,"+(.4+.4*g)+")";ctx.lineWidth=2;ctx.beginPath();ctx.ellipse(X+16,Y+14,15+g*1.5,20+g*1.5,0,0,7);if(ch){ctx.fillStyle="rgba(150,90,220,.14)";ctx.fill()}ctx.stroke()}
   // états : brûlure (flamme), immobilisé (mâchoires), ralenti par le sable
   {let ey=Y+20;const pt=(c,x,y,w,h)=>{ctx.fillStyle=c;ctx.fillRect(x,y,w,h)};if(u.feu){const f=Math.floor(t/140)%2;pt(P.ink,X,ey-1,7,9);pt("#d4553a",X+1,ey+2,5,5);pt("#f08a3c",X+2,ey+f,3,6-f);pt("#f2d27a",X+3,ey+3,1,3);ey-=10}
@@ -1407,6 +1452,7 @@ function frameBody(t){
   ctx.strokeStyle=ok?"rgba(242,193,78,.95)":far?"rgba(127,224,184,.9)":"rgba(244,236,216,.55)";ctx.lineWidth=2;ctx.strokeRect(hx*T+ox+1,hy*T+oy+1,T-2,T-2)}
  // brouillard
  if(fogOn)for(let y=y0;y<=y1;y++)for(let x=x0;x<=x1;x++){const v=vis[y][x];if(v===2)continue;ctx.fillStyle="rgba(14,10,26,"+(v===1?.48:.9)+")";ctx.fillRect(x*T+ox,y*T+oy,T,T)}
+ if(G.ombre)dessinOmbre(t,ox,oy,lab);
  runFx(t);
  if(!fx)dessinApercu(t,ox,oy);
  // textes flottants
@@ -1416,13 +1462,13 @@ function frameBody(t){
  if(window.__devDraw)try{window.__devDraw(ctx,ox,oy,T,t)}catch(e){}
  ctx.setTransform(1,0,0,1,0,0);
  // flèches vers les autels hors de l'écran
- if(G.cur===ME&&!G.over){const r=cv.getBoundingClientRect(),k=r.width?cv.width/r.width:.5,mT=118*k,mB=(parseFloat(getComputedStyle($("partie")).getPropertyValue("--basH"))||150)*k+10,mL=(innerWidth<760?14:84)*k,mR=(innerWidth<760?26:14)*k;
-  const fy=G.teams[ME].foyer,proches=MULTI()?altars.filter(a=>!allie(a.team,ME)).sort((a,c)=>cheb(a,fy)-cheb(c,fy)).slice(0,3):altars;
+ if(G.cur===ME&&!G.over){const r=cv.getBoundingClientRect(),k=r.width?cv.width/r.width:.5,mT=118*k,mB=(parseFloat(getComputedStyle($("partie")).getPropertyValue("--basH"))||150)*k+27,mL=(innerWidth<760?14:84)*k,mR=(innerWidth<760?26:14)*k;
+  const fy=G.teams[ME].foyer,proches=but&&G.opts.goal.type!=="rejoindre"?[{x:but.x,y:but.y,team:null,nom:but.nom},...(G.ombre?[{x:G.ombre.ch[Math.floor(G.ombre.p)][0],y:G.ombre.ch[Math.floor(G.ombre.p)][1],team:null,nom:"ombre",col:"#cfa8ff"}]:[])]:MULTI()?altars.filter(a=>!allie(a.team,ME)).sort((a,c)=>cheb(a,fy)-cheb(c,fy)).slice(0,3):altars;
   for(const a of proches){if(allie(a.team,ME))continue;const sx=(a.x*T+16-cam.x)*zoom,sy=(a.y*T+16-cam.y)*zoom;if(sx>=0&&sy>=0&&sx<=cv.width&&sy<=cv.height)continue;
    const cx=Math.max(mL,Math.min(cv.width-mR,sx)),cy=Math.max(mT,Math.min(cv.height-mB,sy)),ang=Math.atan2(sy-cy,sx-cx),bob=Math.sin(t/250)*2;
-   ctx.save();ctx.translate(Math.round(cx+Math.cos(ang)*bob),Math.round(cy+Math.sin(ang)*bob));const cA=a.team?P[a.team]:"#f2d27a";ctx.rotate(ang);ctx.fillStyle="rgba(13,9,7,.9)";ctx.beginPath();ctx.moveTo(25,0);ctx.lineTo(9,-9);ctx.lineTo(9,9);ctx.fill();ctx.fillStyle=cA;ctx.beginPath();ctx.moveTo(22,0);ctx.lineTo(11,-6);ctx.lineTo(11,6);ctx.fill();ctx.rotate(-ang);
+   ctx.save();ctx.translate(Math.round(cx+Math.cos(ang)*bob),Math.round(cy+Math.sin(ang)*bob));const cA=a.col||(a.team?P[a.team]:"#f2d27a");ctx.rotate(ang);ctx.fillStyle="rgba(13,9,7,.9)";ctx.beginPath();ctx.moveTo(25,0);ctx.lineTo(9,-9);ctx.lineTo(9,9);ctx.fill();ctx.fillStyle=cA;ctx.beginPath();ctx.moveTo(22,0);ctx.lineTo(11,-6);ctx.lineTo(11,6);ctx.fill();ctx.rotate(-ang);
    ctx.fillStyle="rgba(13,9,7,.9)";ctx.beginPath();ctx.arc(0,0,12,0,7);ctx.fill();ctx.strokeStyle=cA;ctx.lineWidth=1.5;ctx.stroke();if(fI)ctx.drawImage(fI,-8,-9);
-   ctx.font="8px Tiny5,monospace";ctx.textAlign="center";ctx.fillStyle="rgba(13,9,7,.9)";ctx.fillRect(-15,13,30,10);ctx.fillStyle=cA;ctx.fillText("autel",0,21);ctx.restore()}}
+   ctx.font="8px Tiny5,monospace";ctx.textAlign="center";ctx.fillStyle="rgba(13,9,7,.9)";{const tx=a.nom||"autel",w=Math.max(30,Math.ceil(ctx.measureText(tx).width)+6);ctx.fillRect(-w/2,13,w,10);ctx.fillStyle=cA;ctx.fillText(tx,0,21)};ctx.restore()}}
  const vg=ctx.createRadialGradient(cv.width/2,cv.height/2,cv.height*.45,cv.width/2,cv.height/2,cv.width*.62);vg.addColorStop(0,"rgba(0,0,0,0)");vg.addColorStop(1,"rgba(10,8,24,.4)");ctx.fillStyle=vg;ctx.fillRect(0,0,cv.width,cv.height);
  // minicarte
  mctx.drawImage(base,0,0,W*T,H*T,0,0,W*M,H*M);if(fogOn)for(let y=0;y<H;y++)for(let x=0;x<W;x++)if(vis[y][x]<2){mctx.fillStyle="rgba(14,10,26,"+(vis[y][x]?.45:.85)+")";mctx.fillRect(x*M,y*M,M,M)}
@@ -1611,7 +1657,36 @@ const SAGAS=[
    ["asase","En face, Asase Yaa, déesse de la Terre, réunit tous les conteurs akan."],
    [null,"Cette fois, c'est une vraie joute : <b>40 Ferveur</b>, ou le meilleur récit à la fin du tour 15."],
    ["shango","Que le tonnerre ouvre la veillée."]],
-  outro:"Ce soir, ton récit l'emporte. Mais les Akan ont encore bien des histoires à raconter… La saga continue."}]}]},
+  outro:"Ce soir, ton récit l'emporte. Mais les Akan ont encore bien des histoires à raconter… Mais une voix manque au cercle : celle de la rivière."}]},
+ {id:"o2",titre:"Le fer et le miel",missions:[
+ {id:"m6",titre:"La rivière oubliée",lecon:"Aller sur des autels différents",k:"oshun",team:["yemoja","shango","oya"],reward:"oshun",
+  opts:{startN:2,sold:2,off:8,ai:["tano","anansi"],aiStartN:2,aiSold:2,aiOff:0,win:99,maxt:12,goal:{type:"collecte",n:3,txt:"Demande pardon à Oshun sur 3 autels différents",mot:"Pardon",mots:"pardons"}},etoiles:[5,7],
+  veillee:[[null,"Au commencement, on raconte que les Orishas descendirent sur terre pour la rendre habitable. Ils étaient nombreux, et une seule était une femme : Oshun."],
+   ["shango","Ils tinrent conseil sans elle, et ne lui demandèrent rien. Alors rien ne marcha : la pluie s'arrêta, les rivières baissèrent, plus rien ne poussait."],
+   ["oshun","Oshun est la rivière, la douceur et la vie. Sans elle, aucun travail ne tient. Il fallait aller lui <b>demander pardon</b>."],
+   ["yemoja","Fais prendre <b>3 autels différents</b> par tes unités. Pas besoin de les garder : à chaque nouvel autel, Oshun entend."]],
+  outro:"L'eau revient dans le lit des rivières. Oshun a pardonné, et elle rejoint le cercle."},
+ {id:"m7",titre:"La forge éteinte",lecon:"Traverser la carte sans renforts",k:"oshun",team:["oshun"],reward:"ogun",
+  opts:{startN:1,sold:4,noBuy:true,ai:["sasabonsam"],aiStartN:1,aiSold:2,aiOff:0,aiNoBuy:true,win:99,maxt:15,goal:{type:"rejoindre",k:"oshun",txt:"Amène Oshun à la forge d'Ogun, l'autel le plus loin de ton Foyer",lieu:"forge d'Ogun",vers:"Va vers la forge d'Ogun"}},etoiles:[9,12],
+  veillee:[["ogun","Ogun, maître du fer, se lassa des hommes et de leurs guerres. Il quitta sa forge et partit vivre seul au fond de la forêt."],
+   [null,"Sans lui, plus de houes pour les champs, plus de machettes, plus de lances. <b>Tu ne peux donc plus recruter de soldats.</b>"],
+   ["oshun","Les plus forts étaient allés le chercher, en vain. Oshun, elle, partit avec cinq foulards, une gourde de miel et ses chants."],
+   ["oshun","Amène <b>Oshun jusqu'à la forge d'Ogun</b>, sur l'autel le plus loin de ton Foyer. Sasabonsam rôde sous les arbres : reste entourée."]],
+  outro:"Oshun danse, et pose un peu de miel sur les lèvres d'Ogun. Il sourit, la suit, et le feu de la forge reprend."},
+ {id:"m8",titre:"Le chemin d'Ogun",lecon:"Défendre une Légende",k:"ogun",team:["ogun","oshun","ochosi"],reward:null,
+  opts:{startN:3,sold:3,off:8,ai:["yaa","sasabonsam"],aiStartN:2,aiSold:3,aiOff:6,win:99,maxt:9,goal:{type:"proteger",k:"ogun",turn:8}},etoiles:null,
+  veillee:[["ogun","On dit d'Ogun qu'il marche devant. Quand la forêt était trop épaisse pour les autres, c'est sa machette de fer qui ouvrit la route."],
+   ["ogun","Depuis, on le salue avant un voyage ou un travail. Forgerons, chasseurs, conducteurs : tous ceux qui vivent du fer sont à lui."],
+   ["yaa","En face, les Akan ont compris : sans Ogun, plus de chemin. C'est lui qu'ils viendront chercher."],
+   ["oshun","Garde <b>Ogun en vie jusqu'à la fin du tour 8</b>. Son bouton Défricher ouvre la forêt, et l'eau d'Oshun le soigne."]],
+  outro:"La route est ouverte. Derrière Ogun, tous les Orishas peuvent maintenant avancer ensemble."},
+ {id:"m9",titre:"Sept voix, un seul feu",lecon:"Attaquer un Foyer",k:"shango",team:["shango","ogun","oshun","oya","yemoja","ochosi","esu"],reward:null,
+  opts:{startN:3,sold:4,off:14,ai:["asase","yaa","tano","sasabonsam","anansi"],aiStartN:2,aiSold:3,aiOff:6,aiFoyer:12,win:99,maxt:18,goal:{type:"foyer"}},etoiles:[10,14],
+  veillee:[["oshun","Les Orishas ont appris leur leçon : cette fois, personne n'est oublié. Les sept voix sont autour du même feu."],
+   ["asase","De l'autre côté, Asase Yaa a réuni tous les conteurs akan pour une dernière joute."],
+   ["ogun","Un Foyer ne tombe pas tout seul : frappe-le jusqu'à ce que sa <b>solidité arrive à 0</b>. Touche-le pour voir ce qu'il lui reste."],
+   ["esu","Tu commences avec trois Légendes. Appelle les autres depuis ton Foyer, et Èṣù leur ouvrira la porte."]],
+  outro:"Sept voix, un seul feu. Autour, les conteurs akan se sont assis pour écouter : ce soir, on raconte les histoires ensemble."}]}]},
  {id:"akan",nom:"La saga des Akan",peuple:"Akan · Ghana, Côte d'Ivoire",k:"anansi",needs:1,intro:"Anansi l'araignée possède toutes les histoires du monde. Encore faut-il les faire entendre.",
   chapitres:[{id:"a1",titre:"La toile d'Anansi",missions:[
  {id:"a1",titre:"Le fil d'Anansi",lecon:"Se déplacer, escorter, prendre un autel",k:"anansi",team:["anansi"],reward:"yaa",
@@ -1641,7 +1716,36 @@ const SAGAS=[
    ["anansi","Toutes les histoires sont réunies. En face, les Orishas aussi ont rassemblé leur cercle."],
    [null,"Une vraie joute : <b>40 Ferveur</b>, ou le meilleur récit à la fin du tour 15."],
    ["yaa","Que le Tabouret d'or nous guide."]],
-  outro:"Les récits akan montent jusqu'au ciel de Nyame. La saga continue…"}]}]},
+  outro:"Les récits akan montent jusqu'au ciel de Nyame. Mais il en reste une, et celle-là est vraie."}]},
+ {id:"ak2",titre:"Le Tabouret d'or",missions:[
+ {id:"a5",titre:"Le pot de la sagesse",lecon:"Aller sur des autels différents",k:"anansi",team:["anansi","asase","tano"],reward:null,
+  opts:{startN:2,sold:3,off:8,ai:["esu","oya"],aiStartN:2,aiSold:2,aiOff:0,win:99,maxt:12,goal:{type:"collecte",n:4,txt:"Ramasse la sagesse sur 4 autels différents",mot:"Sagesse",mots:"morceaux"}},etoiles:[6,8],
+  veillee:[["anansi","Un jour, Anansi enferma toute la sagesse du monde dans un grand pot. Il la voulait pour lui seul, cachée tout en haut d'un arbre."],
+   ["anansi","Il attacha le pot sur son ventre et grimpa. Il glissait, encore et encore. « Père, attache-le plutôt dans ton dos ! » lui cria son fils."],
+   [null,"Ainsi donc, un enfant savait ce que le pot ne savait pas ! De colère, Anansi lâcha le pot. Il se brisa, et la pluie emporta la sagesse partout."],
+   ["anansi","Fais prendre <b>4 autels différents</b> par tes unités pour en ramasser les morceaux. Èṣù et Oya les cherchent aussi."]],
+  outro:"Chacun en a ramassé un peu. Voilà pourquoi personne n'a toute la sagesse, et pourquoi il faut écouter les autres."},
+ {id:"a6",titre:"Tano contre la Mort",lecon:"Gagner une course",k:"tano",team:["tano","asase"],reward:null,
+  opts:{startN:2,sold:2,off:4,ai:[],aiStartN:0,aiSold:4,aiOff:0,aiNoBuy:true,nomSold:"Serviteur d'Owuo",win:99,maxt:12,goal:{type:"course",k:"tano",lieu:"chevet du malade",vers:"Cours au chevet du malade"}},etoiles:null,
+  veillee:[["tano","Tano, le dieu du fleuve, défia un jour Owuo, la Mort. Ils chantèrent l'un contre l'autre pendant tout un mois, et aucun ne gagna."],
+   [null,"Alors ils firent un pacte. Quand quelqu'un tombe malade, tous deux se mettent en route. <b>Le premier arrivé au chevet décide.</b>"],
+   ["tano","Si c'est Tano, le malade guérit. Si c'est Owuo, il l'emporte. Ce soir, un enfant a de la fièvre, et une ombre s'est levée."],
+   ["asase","Amène <b>Tano au chevet du malade</b> avant elle. Une unité sur le chemin de l'ombre la <b>retient un tour</b>, mais y perd 3 PV."]],
+  outro:"Tano pose sa main fraîche sur le front de l'enfant, et la fièvre tombe. L'ombre repart sans rien dire. Jusqu'à la prochaine course."},
+ {id:"a7",titre:"La reine se lève",lecon:"Tenir le terrain",k:"yaa",team:["yaa","asase","sasabonsam"],reward:null,
+  opts:{startN:2,sold:4,off:8,ai:[],aiStartN:0,aiSold:6,aiOff:10,nomSold:"Soldat du gouverneur",win:99,maxt:10,goal:{type:"tenir",turn:10,n:3}},etoiles:null,
+  veillee:[[null,"Cette histoire-là n'est pas un conte. En 1900, à Kumasi, le gouverneur britannique exigea qu'on lui apporte le Tabouret d'or, pour s'asseoir dessus."],
+   [null,"Personne ne s'assied sur le Tabouret d'or, pas même le roi. Il porte l'âme de tout le peuple ashanti."],
+   ["yaa","Les chefs hésitaient. Yaa Asantewaa, reine mère d'Ejisu, se leva : si les hommes n'y allaient pas, les femmes iraient se battre."],
+   ["yaa","Entoure le fort : garde ton Foyer et <b>au moins 3 autels jusqu'à la fin du tour 10</b>. En face, rien que des soldats, mais ils arrivent sans cesse."]],
+  outro:"Le fort est encerclé pendant des semaines. Mais des renforts sont en route, et le gouverneur cherche toujours le Tabouret."},
+ {id:"a8",titre:"Le Tabouret caché",lecon:"Porter et escorter",k:"yaa",team:["yaa","anansi","sasabonsam"],reward:null,
+  opts:{startN:3,sold:3,off:8,ai:[],aiStartN:0,aiSold:5,aiOff:4,nomSold:"Soldat du gouverneur",win:99,maxt:16,goal:{type:"porter"}},etoiles:[8,11],
+  veillee:[["yaa","Les renforts sont là, et le fort ne tombera pas. Il reste une chose à sauver, plus précieuse qu'une victoire."],
+   ["anansi","Ramasse le <b>Tabouret d'or</b> en t'arrêtant sur sa case, et porte-le jusqu'à la <b>cachette</b>, au cœur de la forêt."],
+   ["sasabonsam","Celui qui le porte avance d'une case de moins. S'il tombe, le Tabouret reste à terre : une autre unité peut le reprendre."],
+   [null,"Les soldats aussi peuvent le ramasser. S'ils le rapportent à leur Foyer, tout est perdu."]],
+  outro:"Yaa Asantewaa fut capturée et mourut en exil aux Seychelles, en 1921. Mais jamais les Britanniques ne prirent le Tabouret d'or. Il est toujours chez les Ashanti."}]}]},
  {id:"mande",nom:"La saga du Mandé",peuple:"Mali, Guinée",k:null,soon:true,intro:"L'épopée de Soundiata Keita, racontée par les griots."},
  {id:"egypte",nom:"La saga d'Égypte",peuple:"Vallée du Nil",k:"isis",needs:1,intro:"Seth a trahi son frère Osiris. Isis le cherche, et leur fils Horus réclame le trône.",
   chapitres:[{id:"e1",titre:"Le roi trahi",missions:[
@@ -1696,8 +1800,8 @@ function campLoad(){try{return JSON.parse(localStorage.getItem("fabula-campagne"
 function campSave(d){try{localStorage.setItem("fabula-campagne",JSON.stringify(d))}catch(e){}cloud()}
 const chapDone=(ch,d)=>ch.missions.every(m=>d[m.id]),nChaps=d=>SAGAS.reduce((a,sg)=>a+(sg.chapitres||[]).filter(ch=>chapDone(ch,d)).length,0);
 const sagaOpen=(sg,d)=>!sg.soon&&nChaps(d)>=sg.needs;
-function etoilesDe(m){const g=m.opts.goal;if(g&&g.type==="proteger"){const u=G.units.find(u=>u.team==="af"&&u.k===g.k),q=u?u.pv/u.max:0;return q>=.7?3:q>=.4?2:1}if(g&&g.type==="avance"){const d=G.teams.af.fer-G.teams.ak.fer-g.n;return d>=6?3:d>=3?2:1}
- if(m.goal==="tenir"||m.opts.goal&&m.opts.goal.type==="tenir"){const na=altars.filter(a=>a.team==="af").length;return na>=4?3:na>=3?2:1}return G.turn<=m.etoiles[0]?3:G.turn<=m.etoiles[1]?2:1}
+function etoilesDe(m){const g=m.opts.goal;if(g&&g.type==="proteger"){const u=G.units.find(u=>u.team==="af"&&u.k===g.k),q=u?u.pv/u.max:0;return q>=.7?3:q>=.4?2:1}if(g&&g.type==="course"){const n=ombreTours();return n>=4?3:n>=2?2:1}if(g&&g.type==="avance"){const d=G.teams.af.fer-G.teams.ak.fer-g.n;return d>=6?3:d>=3?2:1}
+ if(m.goal==="tenir"||m.opts.goal&&m.opts.goal.type==="tenir"){const na=altars.filter(a=>a.team==="af").length;const n=m.opts.goal&&m.opts.goal.n||2;return na>=n+2?3:na>n?2:1}return G.turn<=m.etoiles[0]?3:G.turn<=m.etoiles[1]?2:1}
 function stars(n,max=3){return"★".repeat(n)+"☆".repeat(max-n)}
 function renderSagas(){const d=campLoad(),box=$("sagaList");box.innerHTML="";
  for(const sg of SAGAS){const open=sagaOpen(sg,d),e=document.createElement("button");e.type="button";e.className="saga-c"+(open?"":" lock")+(sg.soon?" soon":"");e.disabled=!open;
@@ -1718,7 +1822,9 @@ function renderCamp(){const d=campLoad(),sg=SAGA,box=$("camList");box.innerHTML=
    e.addEventListener("click",()=>{S_("select");startVeillee(m)});box.appendChild(e)});prevDone=chapDone(ch,d)}
  const ms=sg.chapitres.flatMap(c=>c.missions),cercle=[...new Set([ms[0].team[0],...ms.filter(m=>d[m.id]&&m.reward).map(m=>m.reward)])];
  $("camCercle").innerHTML="";for(const k of cercle){const c=portrait(k,40);c.title=HEROES[k].name;$("camCercle").appendChild(c)}
- $("camEt").textContent=`${ms.reduce((a,m)=>a+(d[m.id]||0),0)} / ${ms.length*3} ★`}
+ $("camEt").textContent=`${ms.reduce((a,m)=>a+(d[m.id]||0),0)} / ${ms.length*3} ★`;
+ // la liste s'ouvre sur la prochaine mission à jouer
+ const pr=ms.findIndex(m=>!d[m.id]),el=pr>0&&box.querySelectorAll(".mis-c")[pr];if(el&&!el.disabled)requestAnimationFrame(()=>el.scrollIntoView({block:"center"}));else box.scrollTop=0}
 let VP=0,VM=null;
 function startVeillee(m){VM=m;VP=0;show("veillee");pageVeillee()}
 function pageVeillee(){const m=VM,[k,txt]=m.veillee[VP],pc=$("vPortrait");pc.innerHTML="";
