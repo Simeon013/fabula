@@ -16,6 +16,8 @@ J=poly((556,210),(574,232),(592,250),(611,247),(611,258),(604,268),(585,268),(57
 I=nd.binary_erosion(J,iterations=3);o[I]=(22,34,84);o[I&~np.roll(nd.binary_erosion(J,iterations=3),(4,-3),(0,1))]=(52,84,150)
 g_=np.random.RandomState(2).rand(H//3+1,W//3+1).repeat(3,0).repeat(3,1)[:H,:W];o[I&(g_>.72)]=(36,58,122);o[I&(g_<.2)]=(12,18,54) # grain d'écailles
 for x,y in((566,224),(573,231),(580,238),(587,244),(602,244)):o[poly((x-3,y+2),(x+3,y+4),(x+2,y-7))]=(232,226,206)
+from dan_corps import croc_bas
+croc_bas(o)
 # --- la langue du A, tournée et réduite pour suivre cette gueule
 L=poly((556,196),(572,190),(600,205),(625,228),(642,242),(652,262),(684,258),(684,275),(645,275),(640,262),(641,295),(630,295),(628,262),(618,240),(600,236),(585,222))&(rose(a)|(a.max(2)<60))
 l,n=nd.label(L&rose(a));L=nd.binary_dilation(l==1+np.argmax(nd.sum(L&rose(a),l,range(1,n+1))),iterations=2)|(nd.binary_dilation(L&rose(a),iterations=2)&poly((620,235),(690,235),(690,300),(620,300)))
@@ -26,11 +28,9 @@ def pose(o,src,m,p0,p1,ang,e,avant=None):
     o[bord]=(14,6,14);o[q]=w[q];return q
 at=a.copy();z=nd.binary_dilation(L)&(vide(a));at[z]=(14,6,14)
 pose(o,at,L,(566,197),(561,197),11,.92)
-# --- la queue du A, derrière la boucle de gauche ; l'ancienne pointe disparaît
-o[poly((20,350),(70,350),(104,402),(98,408),(84,414),(74,424),(66,426),(20,426))&~fc]=FOND
-Q=poly((20,165),(170,165),(172,300),(140,420),(110,470),(40,470),(20,300))&~dehors(a);l,n=nd.label(Q);Q=l==1+np.argmax(nd.sum(Q,l,range(1,n+1)))
-libre=(np.abs(o.astype(int)-FOND).max(2)<4)
-pose(o,a,Q,(95,440),(98,424),4,.62,libre)
-# --- le sol revient entre les anneaux
-n=(o.max(2)<16)&poly((136,476),(224,476),(224,516),(206,522),(140,490));n=nd.binary_erosion(n,iterations=2);l,k=nd.label(n);n=l==1+np.argmax(nd.sum(n,l,range(1,k+1)));o[n]=FOND;t_=poly((146,477),(214,477),(216,488),(150,488))&(o.max(2)<40);o[t_]=FOND
-Image.fromarray(o).save('dan_base.png')
+# --- la boucle de gauche et l'ancienne queue laissent place à une queue qui prolonge vraiment le corps
+from dan_corps import *
+ANNEAU=poly((330,597),(290,572),(262,550),(236,522),(218,498),(216,486),(228,470),(250,457),(278,447),(300,380),(236,340),(236,0),(704,0),(704,700),(340,700))
+ga=~ANNEAU;o[ga]=FOND;bord=nd.binary_dilation(ga,iterations=3)&ANNEAU&(np.mgrid[:H,:W][0]>446)&(np.mgrid[:H,:W][1]<335);o[bord&(np.abs(o.astype(int)-FOND).max(2)>6)]=NOIR
+o=o.astype(np.float32);crocs(o);oeil(o);Image.fromarray(np.dstack([o,(np.abs(o-FOND).max(2)>3)*255.]).astype(np.uint8)).save('dan_sans_queue.png')
+q=queue();m=(np.abs(o-FOND).max(2)<=3)&(q[...,3]>0);o[m]=q[m][:,:3];Image.fromarray(o.astype(np.uint8)).save('dan_base.png')
