@@ -9,7 +9,7 @@ def cl(L,t):
         if t<=b:
             e=(t-a)/(b-a);e=e*e*(3-2*e);return tuple(i+(j-i)*e for i,j in zip(u,v)) if isinstance(u,tuple) else u+(v-u)*e
     return L[-1][1]
-POSE=dict(x=0,y=0,pen=0,tete=0,bP=0,aP=0,bL=0,aL=0,pP=(0,0,0),pL=(0,0,0),ond=0,ph=0,ty=0,v='calme',avant=0)
+POSE=dict(x=0,y=0,pen=0,tete=0,bP=0,aP=0,bL=0,aL=0,pP=(0,0,0),pL=(0,0,0),ond=0,ph=0,ty=0,v='calme',avant=0,wP=0,wL=0)
 class Marionnette:
     def __init__(s,base,origine,haut_dessin,haut_carte,pied,joints,robe_y,sol=9999):
         """origine : coin du personnage dans l'image, toutes les coordonnées partent de là. haut_carte : taille en px de carte."""
@@ -29,6 +29,17 @@ class Marionnette:
         if ombre:t=np.zeros((s.H,s.W),np.uint8);h=e//3;cv2.line(t,(a[0]-h,a[1]),(b[0]-h,b[1]),1,e//3);o[t>0]=(*ombre,1)
         return o
     def sous(s,o,d):m=o[...,3]<.5;o[m]=d[m];return o # d remplit ce que o laisse vide
+    def epaissit(s,o,zone,n):
+        """grossit de n px les traits trop fins pour survivre à la réduction (tiges, points), avec leur propre couleur"""
+        o=o.copy();v=(o[...,3]>.5)&zone;d,(iy,ix)=nd.distance_transform_edt(~v,return_indices=True);z=(d<=n)&(d>0)&(o[...,3]<.5);o[z]=o[iy[z],ix[z]];return o
+    def points(s,o,zone,r,ecart,c=(252,246,236)):
+        """garde lisibles les points blancs peints sur la peau : les mieux espacés sont agrandis"""
+        v=(o[...,3]>.5)&zone&(o[...,:3].min(2)>150);l,n=nd.label(v);G=[]
+        for y,x in nd.center_of_mass(v,l,range(1,n+1)):
+            if all((y-b)**2+(x-a)**2>ecart**2 for b,a in G):G.append((y,x))
+        Y,X=np.mgrid[0:s.H,0:s.W];o=o.copy()
+        for y,x in G:o[((Y-y)**2+(X-x)**2<r*r)&(o[...,3]>.5)]=(*c,1)
+        return o
     def peint(s,o,m,c):m=m&(o[...,3]<.5);o[m]=(*c,1);return o
     def visages(s,cle,masque,boite):
         x,y,n=boite;s.VIS['calme']=s.p['tete']
@@ -43,13 +54,17 @@ class Marionnette:
         p={**POSE,**q};J=s.J;c=np.zeros((C*K,C*K,4),np.float32);G=s.B@R(0,(0,0),p['x'],p['y']);U=G@R(p['pen'],J['taille'],0,p['ty'])
         def pose(o,M):
             nonlocal c;w=cv2.warpAffine(o,M[:2],(C*K,C*K),flags=cv2.INTER_LINEAR);c=w+c*(1-w[...,3:])
-        bl=U@R(p['bL'],J['EL']);bp=U@R(p['bP'],J['EP']);loin=lambda:(pose(s.p['brasL'],bl),pose(s.p['avL'],bl@R(p['aL'],J['CL'])))
+        bl=U@R(p['bL'],J['EL']);bp=U@R(p['bP'],J['EP']);al,ap=bl@R(p['aL'],J['CL']),bp@R(p['aP'],J['CP'])
+        arme=lambda c,M,j,w:pose(s.p[c],M@R(w,J[j])) if c in s.p else None # l'arme passe derrière les doigts
+        loin=lambda:(pose(s.p['brasL'],bl),arme('armeL',al,'ML',p['wL']),pose(s.p['avL'],al))
+        pres=lambda:(pose(s.p['brasP'],bp),arme('armeP',ap,'MP',p['wP']),pose(s.p['avP'],ap))
         if not p['avant']:loin()
         for o,k in(('piedL','pL'),('piedP','pP')):dx,dy,a=p[k];pose(s.p[o],s.B@R(a,J[k],dx+p['x'],dy))
         pose(s.p['buste'],U);pose(s.ondule(s.p['robe'],p['ond'],p['ph']),G)
         if p['avant']:loin()
+        if 'cape' in s.p:pres();pose(s.p['cape'],U)
         pose(s.VIS[p['v']],U@R(p['tete'],J['cou']))
-        pose(s.p['brasP'],bp);pose(s.p['avP'],bp@R(p['aP'],J['CP']))
+        if 'cape' not in s.p:pres()
         return c
     @staticmethod
     def reduit(c):r=c.reshape(C,K,C,K,4).mean((1,3));a=r[...,3];return r[...,:3]/np.maximum(a,.02)[...,None],a>.5
@@ -66,3 +81,8 @@ class Marionnette:
         o=np.array(Image.fromarray(np.clip(c,0,255).astype(np.uint8)).quantize(palette=s.pal,dither=0).convert('RGB')).astype(float)
         l=o.max(2,keepdims=True);mn=o.min(2,keepdims=True);o=np.where((l>170)&(l-mn<70),o*(170+(l-170)*(blanc-170)/85)/np.maximum(l,1),o) # seuls les blancs sont adoucis
         a=a&nd.binary_opening(a,np.ones((2,2)));v=nd.binary_dilation(a,iterations=2)&~a;o[v]=CONTOUR;return np.dstack([o,np.full((C,C),255)]).astype(np.uint8),a|v
+
+def eclat(im,x,y,c,n=2):
+    x,y=int(x),int(y)
+    if 0<=x<C-n and 0<=y<C-n:im[y:y+n,x:x+n]=(*c,255)
+yy,xx=np.mgrid[0:C,0:C]
