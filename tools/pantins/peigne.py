@@ -19,4 +19,4 @@ def pose(base,sortie):
 if __name__=='__main__':
     # le dessin d'avant avait un peigne pendu au miroir : on prend le bas du miroir dans la version corrigée
     a=np.array(Image.open('mamiwata_essai2.png').convert('RGB'));b=np.array(Image.open('mamiwata_essai3.png').convert('RGB'));m=b.copy();m[375:548,350:470]=a[375:548,350:470]
-    z=np.abs(m.astype(int)-a[5,5]).max(2)<22;m[z]=b[5,5];Image.fromarray(m).save('/tmp/mw.png');pose('/tmp/mw.png','mamiwata_base.png')
+    z=np.abs(m.astype(int)-a[5,5]).max(2)<22;m[z]=b[5,5];Image.fromarray(m).save('mamiwata_base.png') # pose('/tmp/mw.png',…) remettrait le peigne
