@@ -34,6 +34,7 @@ def rendu(calques,sz,ech,pied,racine,gammes,peau,ss=4,lum=(-.55,-.83)):
     lumi=lambda c:c@V(.3,.59,.11)
     for y,x in zip(*np.where((I>=0).mean(2)>=.5)):
         v,c=np.unique(I[y,x][I[y,x]>=0],return_counts=True);k=v[c.argmax()];s=I[y,x]==k;ID[y,x]=k;co=C[y,x][s].mean(0);l=L[y,x][s].mean()
+        if T[y,x][s].mean()>2.5:out[y,x]=(*np.median(C[y,x][s],0),255);continue # trait du visage : couleur exacte
         if 1.5<T[y,x][s].mean():gi=len(gammes)-1 if co[0]>100 else 0;t=len(gammes[gi])-1 if gi else 0
         elif T[y,x][s].mean()>.5:e=(lumi(co)-peau[0])/peau[1];gi=0;t=2.35+e*.9+l*1.9
         else: # couleur gardée : on trouve sa gamme, puis la lumière la fait monter ou descendre

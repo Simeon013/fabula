@@ -28,7 +28,18 @@ xx0=np.mgrid[:HH,:WW][1];tete=A.copy();bl=(A.min(2)>200)&(np.mgrid[:HH,:WW][1]<4
 mt&=~nd.binary_dilation((A.min(2)>205)&(sat<14)&(xx0<395),iterations=9)&~((A.min(2)>90)&(sat<30)&(xx0<370));mt=nd.binary_opening(mt,iterations=4);lb,nb=nd.label(mt);mt=lb==1+np.argmax(nd.sum(mt,lb,range(1,nb+1)))
 tc=corps|noir;v_=np.clip((A@V(.3,.59,.11)-48)*.9+46,20,74);tete[corps]=v_[corps][:,None]*V(1.,.95,1.08);tete[noir]=(24,20,30)
 P['tete']=Piece(tete,mt,(corps|noir).astype(float),N['cou'],sigma=12,force=.8)
-for k,x0,x1 in(('oeil',398,424),('pupille',412,430)):P[k]=Piece(np.full((HH,WW,3),(255,206,90.) if k=='oeil' else (18,12,24.)),polygone(T,[(x0,238),(x1,238),(x1,262),(x0,262)]),2,N['cou'],trait=0)
+# visages : petits morceaux posés sur la tête, une case = un pixel de la figurine (u,v depuis l'œil)
+PA,NR,OR,BL,RG,OS,GR,EC=(150,134,142),(18,12,24),(255,206,90),(255,255,255),(168,40,44),(244,232,206),(99,84,95),(150,214,255)
+VIS=dict(calme=[(0,0,OR),(1,0,NR),(6,0,OR),(4,5,NR),(5,5,NR)],
+ colere=[(0,-1,NR),(1,-1,NR),(2,0,NR),(0,0,OR),(1,0,OR),(5,0,NR),(6,-1,NR),(6,0,OR),(3,4,NR),(4,4,OS),(5,4,OS),(6,4,NR),(4,5,NR),(5,5,NR)],
+ douleur=[(-1,-1,NR),(0,-1,NR),(1,0,NR),(-1,0,PA),(0,0,PA),(1,1,PA),(-1,1,NR),(0,1,NR),(5,0,PA),(6,-1,PA),(5,1,NR),(6,0,NR),(3,4,NR),(4,4,OS),(5,4,OS),(6,4,NR),(3,5,NR),(4,5,RG),(5,5,RG),(6,5,NR),(3,6,GR),(4,6,NR),(5,6,NR),(6,6,GR)],
+ fureur=[(-1,-1,NR),(0,-1,NR),(1,-1,NR),(2,0,NR),(0,0,BL),(1,0,BL),(-1,0,EC),(5,0,NR),(6,-1,NR),(6,0,BL),(3,3,OS),(4,3,NR),(5,3,OS),(3,4,NR),(4,4,RG),(5,4,RG),(6,4,NR),(3,5,NR),(4,5,RG),(5,5,RG),(6,5,NR),(4,6,OS),(5,6,OS),(3,6,GR),(6,6,GR)])
+CASE=14.4
+for k,l in VIS.items():
+    c=np.zeros((HH,WW,3));m=np.zeros((HH,WW),bool)
+    for u,v,co_ in l:
+        x0,y0=int(398+u*CASE),int(246+v*CASE);z=(slice(y0,int(246+(v+1)*CASE)),slice(x0,int(398+(u+1)*CASE)));c[z]=co_;m[z]=1
+    P[k]=Piece(c,m,3,N['cou'],trait=0)
 # collier : perles rouges, reflets changés en cauris
 rg=(A[:,:,0]>150)&(A[:,:,1]<150)&(np.mgrid[:HH,:WW][0]>345)&(np.mgrid[:HH,:WW][0]<480)&(np.mgrid[:HH,:WW][1]>325)&(np.mgrid[:HH,:WW][1]<530);co=nd.binary_closing(rg,iterations=12);cl=A.copy();cl[(A[:,:,1]>75)&rg]=(244,232,206);cl=bouche(cl,rg)
 P['collier']=Piece(cl,nd.binary_dilation(co,iterations=3),0,N['hanche'],sigma=8)
@@ -74,8 +85,8 @@ def calques(p):
     def cape(x,y):h=np.clip((y-400)/580,0,1.2);return x+(p['cape']*150*h*h+10*np.sin(y/70+p['drap']*2)*h),y
     W=lambda k,pos,a,d=None:(P[k],pos,a,d)
     dv=[W('hache',mF,p['hache']),W('brasF',eF,uF),W('annF',eF,uF),W('avantF',cF,vF),W('orF',cF,vF)]
-    return [W('cape',cou+R(b)@V(-2,8),b*.5,cape),W('cuisseF',HF,q3),W('pied',EF,iF),W('jambeF',KF,q4),W('cuisseB',HB,q1),W('pied',EB,iB),W('jambeB',KB,q2),W('torse',ha+su*.5,b),W('pagne',ha,b*.2,jupe),W('pan',ha+V(25,10),0,pan),W('ceinture',ha,b*.3),W('drape',ha+su,b)]+dv+[W('cou',cou,b),W('tete',cou,b+p['tete']),W('oeil',cou,b+p['tete']),W('pupille',cou,b+p['tete']),W('collier',ha+su,b),W('brasB',eB,uB),W('annB',eB,uB),W('avantB',cB,vB),W('orB',cB,vB)]
-PX=(50,98);SZ=116 # cellule plus grande : la hache levée ou abattue tient toute entière
+    return [W('cape',cou+R(b)@V(-2,8),b*.5,cape),W('cuisseF',HF,q3),W('pied',EF,iF),W('jambeF',KF,q4),W('cuisseB',HB,q1),W('pied',EB,iB),W('jambeB',KB,q2),W('torse',ha+su*.5,b),W('pagne',ha,b*.2,jupe),W('pan',ha+V(25,10),0,pan),W('ceinture',ha,b*.3),W('drape',ha+su,b)]+dv+[W('cou',cou,b),W('tete',cou,b+p['tete']),W(p.get('v','calme'),cou,b+p['tete']),W('collier',ha+su,b),W('brasB',eB,uB),W('annB',eB,uB),W('avantB',cB,vB),W('orB',cB,vB)]
+PX=(56,126);SZ=140 # cellule plus grande : la hache levée ou abattue tient toute entière
 def pose(m,t):
     f=2*np.pi*t;s,c=np.sin(f),np.cos(f);r=REPOS
     if m=='repos':return dict(r,souffle=7+7*s,bF=r['bF']-1.5*s,aF=r['aF']-2*s,hache=r['hache']+1.5*s,bB=r['bB']+1.5*s,cape=.05*np.sin(f-1),drap=.25*np.sin(f-1.4),tete=1.2*np.sin(f-.6),y=3-3*s)
@@ -84,11 +95,20 @@ def pose(m,t):
         for k,ph,cx in(('B',f,410),('F',f+np.pi,430)):
             a,b=np.cos(ph),np.sin(ph);P['p'+k]=cx+100*a;P['h'+k]=50*max(0,-b)+16*max(0,-a)**2;P['i'+k]=17*max(0,-a)*(.35 if b>.3 else 1)-12*max(0,a)
         P['bB']=4-26*c;P['aB']=P['bB']-22-10*max(0,-c);P['bF']=r['bF']+7*c;P['aF']=r['aF']+4*c;P['hache']=r['hache']+3*c;return P
+    if m=='touche': # le coup le plie en arrière, il grimace, puis se redresse en colère
+        a=dict(r,x=-46.,y=20.,buste=-17.,tete=-15.,bF=-62.,aF=-112.,hache=34.,bB=-42.,aB=-70.,pB=262.,pF=520.,hF=22.,iF=-14.,cape=.16,drap=-.6)
+        b=dict(r,x=-30.,y=44.,buste=10.,tete=9.,bF=-20.,aF=-84.,hache=24.,bB=-24.,aB=-88.,pB=270.,pF=516.,cape=-.1,drap=.4)
+        P=cles([(0,r),(.16,a),(.3,dict(a,x=-52.,buste=-19.)),(.58,b),(.72,b),(1,r)],t);P['v']='douleur' if .08<t<.76 else 'colere' if .7<t<.95 else 'calme';return P
+    if m=='pouvoir': # il se ramasse, lève la hache au ciel, la foudre y tombe, puis il désigne sa cible
+        a=dict(r,x=-8.,y=52.,buste=11.,tete=8.,bF=-14.,aF=-74.,hache=30.,bB=-20.,aB=-60.,pB=276.,pF=540.,cape=.02)
+        h=dict(r,x=4.,y=-4.,buste=-7.,tete=-9.,bF=-128.,aF=-178.,hache=0.,bB=52.,aB=26.,pB=286.,pF=545.,cape=.24,drap=-.4)
+        g=dict(r,x=26.,y=34.,buste=9.,tete=-5.,bF=-84.,aF=-92.,hache=74.,bB=40.,aB=14.,pB=268.,pF=575.,iB=14.,hB=10.,cape=.3,drap=.5)
+        P=cles([(0,r),(.17,a),(.36,h),(.64,dict(h,y=0.,cape=.3)),(.78,g),(.9,g),(1,r)],t);P['v']='colere' if .1<t<.3 or .74<t<.95 else 'fureur' if .3<=t<=.74 else 'calme';return P
     a=dict(r,x=-34.,y=26.,buste=-9.,tete=5.,bF=-158.,aF=-212.,hache=-62.,bB=-34.,aB=-78.,pB=275.,pF=520.,cape=.06,drap=-.2)
     a2=dict(a,x=-38.,y=30.,hache=-70.,buste=-11.)
     b=dict(r,x=34.,y=52.,buste=13.,tete=-6.,bF=-46.,aF=-66.,hache=128.,bB=48.,aB=22.,pB=250.,pF=600.,iB=26.,hB=16.,cape=-.34,drap=.8)
     b2=dict(b,x=38.,y=58.,hache=134.,cape=-.1,drap=.1)
-    return cles([(0,r),(.2,a),(.32,a2),(.5,b),(.66,b2),(1,r)],t)
+    P=cles([(0,r),(.2,a),(.32,a2),(.5,b),(.66,b2),(1,r)],t);P['v']='calme' if t<.08 or t>.88 else 'colere';return P
 def lame(p): # bout de la hache, en repère monde
     for P_,pos,a,_ in calques(p):
         if P_ is P['hache']:return pos+R(a)@V(0,-375),pos+R(a)@V(0,-215)
@@ -100,18 +120,50 @@ def cadre(m,i,n=12,sz=SZ,ech=14.4,pied=PX):
             k=(j+1)/13;pts=[E[j][0],E[j+1][0],E[j+1][0]*(1-k*.8)+E[j+1][1]*k*.8,E[j][0]*(1-k*.8)+E[j][1]*k*.8];d.polygon([tuple(4*w for w in q(v)) for v in pts],fill=60+int(180*k))
         z=np.array(z.resize((sz,sz),Image.BOX))
         for y,x in zip(*np.where((z>45)&(im[:,:,3]==0))):im[y,x]=(*((255,255,255) if z[y,x]>190 else (190,214,250) if z[y,x]>110 else (110,150,226)),255)
+    if m=='pouvoir' and i in(4,5,6,7,8):eclair(im,i,ech,pied,t)
     return im
+def eclair(im,i,ech,pied,t):
+    sz=len(im);e=lame(pose('pouvoir',t))[0];X=int((e[0]-420)/ech+pied[0]);Y=int((e[1]-1032)/ech+pied[1]);A_,B_,C_=(255,255,255),(150,214,255),(70,120,226)
+    def met(x,y,c,dessus=False):
+        if 0<=x<sz and 0<=y<sz and (dessus or im[y,x,3]==0 or tuple(im[y,x,:3]) in(B_,C_)):im[y,x]=(*c,255)
+    if i<8: # la foudre descend du haut de l'image jusqu'à la pointe de la hache, avec ses branches
+        rs=np.random.RandomState(i*7+5);bas=Y+3 if i>4 else int(Y*.7);xs=X+int(rs.randint(-9,10));tr=[];br=[]
+        y=0;x=xs
+        while y<bas:
+            h=min(int(rs.randint(5,10)),bas-y);cib=X if y+h>=bas and i>4 else int(round(xs+(X-xs)*(y+h)/max(1,Y)+rs.randint(-7,8)))
+            for k in range(h):
+                a,b=round(x+(cib-x)*k/h),round(x+(cib-x)*(k+1)/h);tr+=[(q,y+k) for q in range(min(a,b),max(a,b)+1)]
+            x=cib;y+=h
+            if y<bas-6: # branche
+                s_=1 if rs.rand()<.5 else -1;bx,by=x,y
+                for k in range(int(rs.randint(6,13))):bx+=s_*(k%3!=0);by+=1;br.append((bx,by))
+        g=2 if i in(5,6) else 1
+        for x,y in tr:
+            for d_ in range(-g-1,g+2):met(x+d_,y,C_)
+        for x,y in br:met(x-1,y,C_);met(x+1,y,C_)
+        for x,y in tr:
+            for d_ in range(-g,g+1):met(x+d_,y,B_)
+        for x,y in br:met(x,y,B_)
+        for x,y in tr:met(x,y,A_,True)
+    v=im[:,:,3]>0
+    if i>4: # sa lumière accroche le haut des formes, et des étincelles courent sur le fer
+        src=im.copy()
+        for y,x in zip(*np.where(v)):
+            if y>1 and im[y,x,:3].sum()>80 and tuple(src[y-1,x,:3])==CONTOUR and y>Y+2:im[y,x,:3]=(src[y,x,:3]*.45+np.array(B_)*.55).astype(int)
+        rs=np.random.RandomState(i)
+        for _ in range(9):
+            a=rs.rand()*6.28;q=rs.randint(10,17);x,y=int(X+q*np.cos(a)),int(Y+9+q*np.sin(a)*.8);met(x,y,A_);met(x+1,y,B_);met(x,y+1,B_)
 if __name__=='__main__':
-    import sys;S='/tmp/claude-0/-home-user/f271d71d-ffb3-5636-ab5e-6a676164a6fb/scratchpad/';M=['repos','marche','attaque'];F={m:[Image.fromarray(cadre(m,i)) for i in range(12)] for m in M}
-    W=Image.new('RGBA',(SZ*12,SZ*3));Z=Image.new('RGB',(6*348,6*348),(96,128,84))
+    import sys;S='/tmp/claude-0/-home-user/f271d71d-ffb3-5636-ab5e-6a676164a6fb/scratchpad/';M=['repos','marche','attaque','pouvoir','touche'];F={m:[Image.fromarray(cadre(m,i)) for i in range(12)] for m in M}
+    W=Image.new('RGBA',(SZ*12,SZ*5));Z=Image.new('RGB',(6*420,10*420),(96,128,84))
     for j,m in enumerate(M):
-        for i,q in enumerate(F[m]):W.paste(q,(i*SZ,j*SZ));q=q.resize((348,348),0);Z.paste(q,(i%6*348,(j*2+i//6)*348),q)
+        for i,q in enumerate(F[m]):W.paste(q,(i*SZ,j*SZ));q=q.resize((420,420),0);Z.paste(q,(i%6*420,(j*2+i//6)*420),q)
     W.save('heviosso_planche.png');Z.save(S+'pantin_tout.png')
     for m in M:
         for q in F[m]:
             if np.array(q)[:,[0,-1],3].any() or np.array(q)[[0,-1],:,3].any():print('touche le bord',m,F[m].index(q))
     G=[]
-    for m,n in(('repos',2),('marche',3),('attaque',2)): # aperçu animé
+    for m,n in(('repos',2),('marche',3),('attaque',2),('pouvoir',2),('touche',2)): # aperçu animé
         for _ in range(n):
             for q in F[m]:b=Image.new('RGB',(464,464),(96,128,84));q=q.resize((464,464),0);b.paste(q,(0,0),q);G.append(b)
     G[0].save(S+'heviosso_pantin.gif',save_all=True,append_images=G[1:],duration=85,loop=0)
