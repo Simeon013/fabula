@@ -43,6 +43,10 @@ def visage(f):
 VIS=dict(calme=tete0)
 for n in('douleur','pouvoir','effort'):
     p=f'{D}/mawulisa_visage_{n}.png';VIS[n]=visage(p) if os.path.exists(p) else tete0
+# à la taille du jeu, la lueur des deux yeux se rejoignait en bandeau : on la resserre sur chaque œil
+yy_,xx_=np.mgrid[0:H0,0:W0];oeil=np.minimum(((xx_-300)/9)**2,((xx_-331)/7)**2)+((yy_-101)/5.5)**2
+z_=(yy_>84)&(yy_<118)&(xx_>276)&(VIS['pouvoir'][...,3]>0)&(VIS['effort'][...,3]>0)
+VIS['pouvoir'][z_]=VIS['effort'][z_];VIS['pouvoir'][z_&(oeil<1)]=(236,248,255,1)
 EP,CP,EL,CL,COU,TAI=(236,204),(212,302),(348,207),(362,298),(292,158),(305,314)
 R=lambda a,p,dx=0,dy=0:(lambda c,s:np.array([[c,-s,p[0]-c*p[0]+s*p[1]+dx],[s,c,p[1]-s*p[0]-c*p[1]+dy],[0,0,1]]))(math.cos(math.radians(a)),math.sin(math.radians(a)))
 B=np.array([[ECH,0,PX*K-ECH*PIED[0]],[0,ECH,PY*K-ECH*PIED[1]],[0,0,1]])
@@ -106,7 +110,7 @@ def aura(im,k,t):
         if 0<=y<C-2 and h<70:im[int(y):int(y)+2,int(x):int(x)+2]=(*((210,220,244) if x<PX else (255,226,130)),255)
 def planche():
     M=['repos','marche','attaque','pouvoir','touche'];P=[[ (lambda q:(q,*reduit(corps(q))))(pose(m,i)) for i in range(12)] for m in M]
-    ech=np.concatenate([c[a] for L in P for _,c,a in L[::3]]);pal=Image.fromarray(np.clip(ech,0,255).astype(np.uint8)[None]).quantize(30,Image.MEDIANCUT,kmeans=3)
+    ech=np.concatenate([c[a] for L in P for _,c,a in L[::3]]);pal=Image.fromarray(np.clip(ech,0,255).astype(np.uint8)[None]).quantize(56,Image.MEDIANCUT,kmeans=3)
     out=np.zeros((5*C,12*C,4),np.uint8)
     for r,L in enumerate(P):
         for i,(q,c,a) in enumerate(L):
