@@ -147,11 +147,13 @@ function animFrame(u,H0,t){if(ANIM[u.k].n)return animSculpte(u,H0,t);const key0=
 function animSculpte(u,H0,t){const p=u.walking&&u.pose!=="pouvoir"?"marche":u.pose||"repos",L=H0.anim[p==="prep"||p==="frappe"?"attaque":p]||H0.anim.repos;if(!L)return null;
  if(u.animK!==p){u.animD=p==="frappe"&&u.animK!=="prep"?3:5;u.animK=p;u.animT=t}const e=Math.max(0,t-u.animT)*SPD,m=Math.floor;
  return L[p==="marche"?m(t/68)%12:p==="prep"?Math.min(4,m(e/62)):p==="frappe"?Math.min(11,u.animD+m(e/(u.animD===3?75:55))):p==="pouvoir"?(e<300?m(e/75):4+m((e-300)/85)%8):p==="touche"?Math.min(11,m(e/53)):m((t+u.id*170)/130)%12]}
-// figurine en haute définition : le dessin d'origine, affiché tel quel à la finesse de l'écran
-function figHD(src,h,px,bas){const mips=[src];for(let c=src;c.height>h*2.2;){const n=document.createElement("canvas");n.width=Math.round(c.width/2);n.height=Math.round(c.height/2);const g=n.getContext("2d");g.imageSmoothingQuality="high";g.drawImage(c,0,0,n.width,n.height);mips.push(n);c=n}
- const e=h/src.height,w=src.width*e;return{hd:mips,width:w,height:h,footX:px*e,bottom:(bas??src.height)*e,ok:true}}
-function dessineHD(f,x,y,souffle){const b=f.height*Q*zoom;let m=f.hd[0];for(const c of f.hd)if(c.height>=b*.98)m=c;ctx.save();ctx.imageSmoothingEnabled=true;ctx.imageSmoothingQuality="high";const s=souffle||0;
- if(f.miroir){ctx.translate(x+f.width,y+s);ctx.scale(-1,1);ctx.drawImage(m,0,0,f.width,f.height-s)}else ctx.drawImage(m,x,y+s,f.width,f.height-s);ctx.restore()}
+// figurine au pixel deux fois plus fin que la carte, accordée aux autres (tools/pantins/accorder.py) ; h = hauteur en pixels de carte
+function figHD(src,h,px,bas){const N=[6,5,4,3,2].map(k=>{const n=document.createElement("canvas");n.width=src.width*k;n.height=src.height*k;const g=n.getContext("2d");g.imageSmoothingEnabled=false;g.drawImage(src,0,0,n.width,n.height);return n});N.push(src);
+ const e=h/src.height;return{hd:N,width:src.width*e,height:h,footX:px*e,bottom:(bas??src.height)*e,pas:e,ok:true}}
+// posée sur les pixels de l'écran pour rester nette ; souffle : le haut du corps descend d'un pixel fin
+function dessineHD(f,x,y,souffle){const k=Q*zoom,b=f.height*k;let m=f.hd[0];for(const c of f.hd)if(c.height>=b*.98)m=c;x=Math.round(x*k)/k;y=Math.round(y*k)/k;const s=souffle?f.pas:0,c=Math.round(f.hd.at(-1).height*.55)/f.hd.at(-1).height,hc=Math.round(m.height*c),H=f.height,W=f.width;
+ ctx.save();ctx.imageSmoothingEnabled=m.height>b*1.01;ctx.imageSmoothingQuality="high";if(f.miroir){ctx.translate(x+W,0);ctx.scale(-1,1)}else ctx.translate(x,0);
+ if(s){ctx.drawImage(m,0,hc,m.width,m.height-hc,0,y+H*c,W,H*(1-c));ctx.drawImage(m,0,0,m.width,hc,0,y+s,W,H*c)}else ctx.drawImage(m,0,y,W,H);ctx.restore()}
 function flipped(f){if(f.hd)return f._m||(f._m=Object.assign({},f,{miroir:true,footX:f.width-f.footX}));if(!f._m){const c=document.createElement("canvas");c.width=f.width;c.height=f.height;const g=c.getContext("2d");g.translate(c.width,0);g.scale(-1,1);g.drawImage(f,0,0);c.footX=f.width-(f.footX||12);c.bottom=f.bottom;c.ok=true;f._m=c}return f._m}
 // ---------- vues de face (PixelLab) et illustrations des fiches (Hugging Face) ----------
 const FACES={},ILLUS=new Set(["oya","yemoja","esu","ochosi","shango","ogun","oshun","tano","yaa","sasabonsam","anansi","asase","horus","isis","osiris","seth","anubis","sekhmet","sobek"]);
@@ -1420,7 +1422,7 @@ function frameBody(t){
    let f=H0.hd?H0.hd:H0.anim?animFrame(u,H0,t):H0.frames&&(H0.frames[u.walking?WALK[Math.floor(t/150)%4]:(u.pose||"repos")]||H0.frames.repos);const real=f&&f.ok;if(real&&estVariante(u))f=variante(f,u.team);if(real&&u.face<0)f=flipped(f);
    const top=real?Y+28-f.bottom+(!H0.hd&&H0.anim&&ANIM[u.k].haut||0):Y+2;
    if(u===sel&&!fx){ctx.fillStyle=P.gold;const k=Math.sin(t/150)>0?1:0;ctx.fillRect(X+15,top-9-k,3,3);ctx.fillRect(X+16,top-6-k,1,2)}else peutAgir(u,X+16,top-7,t);
-   if(real){if(f.hd){const y0=Y+30-f.bottom+hop,sf=u.walking?0:(1+Math.sin(t/420+u.id*1.7))*.35;dessineHD(f,X+16-f.footX,y0,sf);if(fl){ctx.globalAlpha=.6;ctx.globalCompositeOperation="lighter";dessineHD(f,X+16-f.footX,y0,sf);ctx.globalCompositeOperation="source-over";ctx.globalAlpha=tired?.62:1}}
+   if(real){if(f.hd){const y0=Y+30-f.bottom+hop,sf=!u.walking&&bob>0?1:0;dessineHD(f,X+16-f.footX,y0,sf);if(fl){ctx.globalAlpha=.6;ctx.globalCompositeOperation="lighter";dessineHD(f,X+16-f.footX,y0,sf);ctx.globalCompositeOperation="source-over";ctx.globalAlpha=tired?.62:1}}
    else{const fx0=Math.round(X+16-f.footX),fy0=Math.round(Y+28-f.bottom+hop),cut=Math.floor(f.bottom*.55),br=u.pose||u.walking?0:(bob>0?1:0);
     ctx.drawImage(f,0,cut,f.width,f.height-cut,fx0,fy0+cut,f.width,f.height-cut);ctx.drawImage(f,0,0,f.width,cut,fx0,fy0+br,f.width,cut);
     if(fl){ctx.globalAlpha=.6;ctx.globalCompositeOperation="lighter";ctx.drawImage(f,fx0,fy0);ctx.globalCompositeOperation="source-over";ctx.globalAlpha=tired?.62:1}}}
