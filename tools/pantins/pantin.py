@@ -38,7 +38,7 @@ def rendu(calques,sz,ech,pied,racine,gammes,peau,ss=4,lum=(-.55,-.83)):
         elif T[y,x][s].mean()>.5:e=(lumi(co)-peau[0])/peau[1];gi=0;t=2.35+e*.9+l*1.9
         else: # couleur gardée : on trouve sa gamme, puis la lumière la fait monter ou descendre
             q=[np.abs(G-co).sum(1).min() for G in gammes[1:]];gi=1+int(np.argmin(q));t=np.abs(gammes[gi]-co).sum(1).argmin()+l*1.1
-        gam[y,x]=gi;ton[y,x]=int(np.clip(np.round(t),0,len(gammes[gi])-1 if gi else 3)) # la peau reste unie : jamais de tache claire;out[y,x]=(*gammes[gi][ton[y,x]],255)
+        gam[y,x]=gi;ton[y,x]=int(np.clip(np.round(t),0,len(gammes[gi])-1 if gi else 3));out[y,x]=(*gammes[gi][ton[y,x]],255) # la peau reste unie : jamais de tache claire
     tr=[c[0].trait for c in calques];im=out.copy()
     for y,x in zip(*np.where(ID>=0)): # trait d'ombre là où un morceau passe devant un autre
         for dy,dx in((1,0),(-1,0),(0,1),(0,-1)):
