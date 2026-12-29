@@ -3,7 +3,7 @@ from profils import TETES,poser
 from PIL import Image,ImageDraw
 CR,OR,AM=(255,250,214),(255,220,98),(238,172,41);NO=(14,10,26)
 R3=lambda m,*i:[tuple(int(v) for v in PAL[MI[m]][j]) for j in i]
-COUL=dict(oya=((255,255,255),(226,204,248),(158,116,206)),yemoja=((255,255,255),(159,208,247),(58,122,208)),esu=((255,226,190),(240,80,58),(58,40,72)),ochosi=((255,255,236),(196,240,140),(86,170,92)),horus=(CR,OR,AM),anubis=(CR,OR,AM),osiris=R3('vert',5,4,3),seth=((255,255,255),(255,214,170),(233,106,74)),sekhmet=((255,250,214),(255,180,84),(233,90,50)),sobek=((255,255,255),(200,240,170),(144,205,98)),isis=R3('azur',5,4,3),tano=((255,255,255),(190,236,248),(75,144,232)),yaa=((255,250,214),(255,196,84),(208,48,48)),sasabonsam=((255,220,200),(240,92,61),(122,36,48)),anansi=((255,255,255),(232,226,240),(255,214,100)),asase=((226,248,150),(127,194,78),(47,112,51)),shango=((255,255,255),(186,212,255),(124,112,238)),ogun=((255,246,206),(255,164,58),(206,66,32)),oshun=((255,252,220),(255,220,98),(116,212,224)))
+COUL=dict(heviosso=((255,255,255),(196,214,240),(104,132,186)),sakpata=((246,232,190),(212,170,96),(140,84,48)),legba=((255,250,240),(200,176,222),(118,84,152)),mamiwata=((236,255,246),(130,212,190),(40,130,112)),gu=((255,255,255),(214,222,228),(198,122,64)),dan=((255,252,226),(220,194,102),(120,182,128)),mawulisa=((255,252,226),(239,210,126),(163,180,216)),oya=((255,255,255),(226,204,248),(158,116,206)),yemoja=((255,255,255),(159,208,247),(58,122,208)),esu=((255,226,190),(240,80,58),(58,40,72)),ochosi=((255,255,236),(196,240,140),(86,170,92)),horus=(CR,OR,AM),anubis=(CR,OR,AM),osiris=R3('vert',5,4,3),seth=((255,255,255),(255,214,170),(233,106,74)),sekhmet=((255,250,214),(255,180,84),(233,90,50)),sobek=((255,255,255),(200,240,170),(144,205,98)),isis=R3('azur',5,4,3),tano=((255,255,255),(190,236,248),(75,144,232)),yaa=((255,250,214),(255,196,84),(208,48,48)),sasabonsam=((255,220,200),(240,92,61),(122,36,48)),anansi=((255,255,255),(232,226,240),(255,214,100)),asase=((226,248,150),(127,194,78),(47,112,51)),shango=((255,255,255),(186,212,255),(124,112,238)),ogun=((255,246,206),(255,164,58),(206,66,32)),oshun=((255,252,220),(255,220,98),(116,212,224)))
 SZ,PIED,ECH=80,(36,68),.84;GR=(132,(60,112),1.4)
 def oeil(im,X,C,pj,k,m,t,ech):
     sz=len(im);x,y=pj(X.oeil);big=ech>1.2
@@ -80,7 +80,7 @@ def effets(im,X,k,m,t,pj,ech):
                         if abs(b)<=w:d(a,y+b,Z[0] if abs(b)<=w-1.2 or b==0 else Z[1],a<x-9)
                 for q in range(3,[8,5][j]):
                     for sx,sy in((1,1),(1,-1),(-.3,1),(-.3,-1)):d(x+2+sx*q*.8,y+sy*q*.8,Z[0] if q<5 else Z[2])
-        elif k in('anubis','osiris','seth','sekhmet','yaa','sasabonsam','shango','ogun','oya','esu') and .38<t<.68:
+        elif k in('anubis','osiris','seth','sekhmet','yaa','sasabonsam','shango','ogun','oya','esu','heviosso','sakpata','legba','gu') and .38<t<.68:
             t0,t1=max(.38 if k in('sekhmet','shango') else .27,t-.15),min(t,.53)
             if t1>t0:
                 P1,P2=[],[]
@@ -136,6 +136,15 @@ def effets(im,X,k,m,t,pj,ech):
             x,y=pj(X.bouche);j=0 if t<.6 else 1
             for q in range(2+j*2,7+j):
                 for sx,sy in((1,0),(.75,.75),(.75,-.75),(0,1),(0,-1)):d(x+3+sx*q*e,y+sy*q*e,Z[0] if q<5 else Z[2])
+        elif k in('mamiwata','dan') and .46<t<.7: # la morsure
+            x,y=pj(X.pointe);j=0 if t<.56 else 1
+            for q in range(2+j*2,6+j):
+                for sx,sy in((1,0),(.7,.7),(.7,-.7),(0,1),(0,-1)):d(x+2+sx*q*e,y+sy*q*e,Z[0] if q<4 else Z[1])
+        elif k=='mawulisa' and .4<t<.8: # un trait de jour, bordé de nuit
+            x,y=pj(X.pointe);j=0 if t<.5 else 1 if t<.6 else 2 if t<.7 else 3
+            for a in np.arange((3+j*5)*e,min((9+j*12)*e,sz-x)):
+                w_=(1.9-.4*j)*e
+                for bb in np.arange(-w_,w_+.9):d(x+a,y+bb,Z[0] if abs(bb)<w_*.4 else Z[1] if bb<0 else Z[2],True)
         elif k=='isis' and .2<t<.75:
             x,y=pj(X.pointe);r=(2 if t<.4 else 6 if t<.55 else 7.5 if t<.65 else 4)*e
             for yy in range(sz):
@@ -221,6 +230,106 @@ def effets(im,X,k,m,t,pj,ech):
             F_=R3('feuille',2,3,4)
             for j in range(9): # feuilles soulevées
                 ph=(rng.rand()+b/8)%1;x_=sx_+((rng.rand()*2-1)*22+4*np.sin(ph*6+j))*e;y_=sy_-ph*26*e;d(x_,y_,F_[j%3],True);d(x_+1,y_,F_[(j+1)%3],True)
+        elif k=='heviosso': # la foudre part de la hache et monte chercher le nuage
+            x,y=pj(X.pointe);rng=np.random.RandomState(b*5+3);hf=min(1,(i-1)/3);top=max(1,sy_-68*e);nu=[(38,46,68),(66,80,110),(112,130,164)]
+            for bx,br in((-9,4.4),(-2,5.6),(6,5),(12,3.6)):
+                for yy in np.arange(-br,br*.6,.5):
+                    for xx in np.arange(-br*1.4,br*1.4,.5):
+                        if np.hypot(xx/1.4,yy)<br*hf:d(x+(bx+xx)*e-np.sin(b*np.pi/4)*e,top+(5+yy)*e,nu[2] if yy<-br*.4 else nu[1] if yy<br*.15 else nu[0],True)
+            if i>=3 and b%4!=3:
+                a,h=x,y-1
+                for q in range(5):
+                    a2=x+(rng.rand()*8-4)*e;h2=y-(y-top-6*e)*(q+1)/5
+                    for u in np.linspace(0,1,16):d(a+(a2-a)*u,h+(h2-h)*u,Z[0],True);d(a+(a2-a)*u+1,h+(h2-h)*u,Z[1],True)
+                    a,h=a2,h2
+            for sg in(-1,1): # la case marquée : un cercle qui grésille au sol
+                for a in np.linspace(0,np.pi,70):
+                    if int(a*7+b)%3:d(sx_+np.cos(a)*18*e*hf,sy_+sg*np.sin(a)*4.2*e*hf,Z[1] if sg>0 else Z[2],True)
+        elif k=='sakpata': # la terre respire : poussière d'ocre et grains qui montent
+            hf=min(1,(i-1)/3);rng=np.random.RandomState(8)
+            for r in(12,19,26):
+                for a in np.linspace(0,2*np.pi,190):
+                    if int(a*6+r+b*.75)%4>1:d(sx_+np.cos(a)*r*e*hf,sy_+np.sin(a)*r*.23*e*hf,Z[1] if r==19 else Z[2],True)
+            for j in range(13): # le mil lève derrière lui
+                x0=sx_+(-33+5.5*j+1.5*np.sin(j*2.7))*e;H=(30+13*abs(np.sin(j*1.9)))*e*min(1,max(0,(i-1-(j%3)*.4)/3));ba=np.sin(b*np.pi/4+j*.6)*1.6*e;ep_=11*e
+                for q in np.arange(0,H,.5):
+                    u=q/(H+.01);xx=x0+ba*u*u
+                    if q>H-ep_ and H>12*e:
+                        w_=1.7*e*np.sin(np.pi*min(1,(H-q)/ep_)*.92+.12)
+                        for bb in np.arange(-w_,w_+.5,.5):d(xx+bb,sy_-q,(244,206,112) if (int(q/e*1.4)+int(bb/e*1.4+9))%2 else (188,120,44),True)
+                    else:d(xx,sy_-q,(122,138,60) if u<.5 else (176,164,76),True)
+                for sg,h_ in((1,.3),(-1,.45)):
+                    for q in np.arange(0,6*e,.5):d(x0+ba*h_*h_+sg*q,sy_-H*h_-3.6*e*np.sin(q/(6*e)*2.6),(132,150,66),True)
+            for j in range(26):
+                a=rng.rand()*6.3+b*np.pi/10;ph=(rng.rand()+b/8)%1;r=(15+9*rng.rand())*e;x_,y_=sx_+np.cos(a)*r*(1-.35*ph),sy_-ph*40*e*hf+np.sin(a)*r*.2;c=Z[j%3]
+                d(x_,y_,c,True);j%2 and d(x_+1,y_,c,True);j%4==0 and d(x_,y_+1,Z[2],True)
+        elif k=='legba': # une grande porte sort de terre et se referme : la lumière passe encore dans la fente
+            hf=min(1,(i-1)/3);x0=sx_+1*e;l=22*e;H=58*e*hf;g=(10.5+1.*np.sin(b*np.pi/4))*e;bo=[(54,26,20),(92,48,30),(134,78,44),(178,116,68)]
+            for yy in np.arange(0,H+1):
+                for a in np.arange(-l,l+1):
+                    y_=yy/e;x_=a/e;cad=abs(a)>l-2.2*e or yy>H-3.4*e
+                    if cad:c=bo[3] if (abs(a)>l-1.1*e and a<0) or yy>H-1.3*e else bo[1]
+                    elif abs(a)<g:u_=abs(a)/g+.25*yy/H;c=(255,246,206) if u_<.5 else (252,222,140) if u_<.85 else (246,190,92)
+                    else:
+                        q=(abs(a)-g)/(l-2.2*e-g+.01);pa=(y_+(1-q)*3)%18;c=(250,198,96) if q<.12 else bo[1] if (pa<1.4 or q>.88 or q<.24) else bo[3] if (pa<2.4) else bo[2];lo=abs(q-.56)/.3+abs(pa-10)/5.
+                        if lo<1:c=(214,160,70) if lo>.55 else bo[1]
+                    d(x0+a,sy_-yy+2*e,c,True)
+            for r in(3.,6.): # lueur au sol
+                for a in np.linspace(0,2*np.pi,120):
+                    if int(a*8+r+b)%3:d(x0+np.cos(a)*(l+r*e)*hf,sy_+2*e+np.sin(a)*(1.6+r*.4)*e,(250,198,96) if r<4 else Z[2],True)
+            motes(14,x0,sy_,13,54)
+        elif k=='mamiwata': # derrière elle se lève un immense miroir d'eau, cerclé d'or
+            hf=min(1,(i-1)/3);x0,y0=sx_-1*e,sy_-38*e;R0=27*e*hf;w_=b*np.pi/4
+            for yy in np.arange(-R0-8*e,R0+8*e):
+                for xx in np.arange(-R0-8*e,R0+8*e):
+                    q=np.hypot(xx,yy);a=np.arctan2(yy,xx)
+                    if q<R0:
+                        l=yy/(R0+.01)+.05*np.sin(xx/e*.5+w_);ec=abs(((xx-yy*.8)/e+8*np.sin(w_)*.4)+7)<1.6 or abs(((xx-yy*.8)/e)+1.5)<.7
+                        c=(214,240,228) if ec and l<.55 else (118,194,182) if l<-.45 else (74,154,150) if l<.02 else (44,112,120) if l<.5 else (26,78,92)
+                        if l>.1 and int((yy/e)*.55+np.sin(xx/e*.35+w_)*1.2)%4==0 and int(xx/e*.5+yy/e)%5<3:c=(92,172,166)
+                        d(x0+xx,y0+yy,c,True)
+                    elif q<R0+2.6*e*hf:d(x0+xx,y0+yy,(243,210,124) if q<R0+1.*e else (216,166,60) if yy<R0*.3 else (165,111,34),True)
+                    elif hf==1:
+                        k_=abs(((a*20/(2*np.pi))%1)-.5)*2;lg=(5.4 if int(np.floor(a*20/(2*np.pi)))%2==0 else 3.)*e
+                        if q<R0+2.6*e+lg*max(0,k_*0+1-k_*1.25):d(x0+xx,y0+yy,(216,166,60) if q<R0+4*e else (243,210,124),True)
+            for r in(17,25,32):
+                for a in np.linspace(0,2*np.pi,220):
+                    if int(a*5-b*.625+r)%4:d(sx_+np.cos(a)*r*e*hf,sy_+np.sin(a)*r*.2*e*hf,Z[1] if r==25 else Z[2],True)
+            rng=np.random.RandomState(3)
+            for j in range(16):ph=(rng.rand()+b/8)%1;a=(rng.rand()*2-1)*33;d(sx_+a*e,sy_-ph*52*e,Z[0],False if j%4==0 else True);d(sx_+a*e,sy_-ph*52*e+1,Z[1],True)
+        elif k=='gu' and i>=4: # un cercle de fer autour de lui
+            for h,r,o in((27,31,0),(21,29,np.pi)):
+                a0=-b*np.pi/4+o
+                for a in np.arange(0,2.5,.02):
+                    y_=sy_-h*e+np.sin(a0+a)*r*.26*e;w_=1.7*(1-a/2.5)*e
+                    for q in np.arange(0,max(.6,w_),.6):d(sx_+np.cos(a0+a)*r*e,y_+q,Z[0] if a<.7 else Z[1] if a<1.7 else Z[2],np.sin(a0+a)<0)
+            rng=np.random.RandomState(b)
+            for j in range(12):a=rng.rand()*6.3;r=(28+rng.rand()*8)*e;d(sx_+np.cos(a)*r,sy_-24*e+np.sin(a)*r*.3-rng.rand()*6*e,((255,214,150),(236,140,70))[j%2],True)
+        elif k=='dan': # l'arc-en-ciel se lève derrière lui, plus grand que l'horizon
+            hf=min(1,(i-1)/3);co=[(176,66,58),(204,126,60),(226,200,112),(84,158,104),(82,140,190),(134,96,168)];x0,y0=sx_+4*e,sy_+6*e
+            for yy in range(sz):
+                for xx in range(sz):
+                    q=np.hypot(xx-x0,(yy-y0)*.74)/e;j=(47-q)/1.75
+                    if not 0<=j<6 or yy>sy_-1:continue
+                    if (np.pi-np.arctan2(y0-yy,xx-x0))/np.pi>hf:continue
+                    u=min(1,(sy_-yy)/(13*e));c=co[int(j)];k_=26 if int((np.arctan2(y0-yy,xx-x0)*9+b*.5))%4==0 else 0
+                    if u<1 and (xx*3+yy*5)%7/7>u:continue
+                    d(xx,yy,tuple(min(255,v+k_) for v in c),True,225)
+            motes(22,cx,sy_,40,62)
+        elif k=='mawulisa': # le jour et la nuit tournent autour d'elle
+            hf=min(1,(i-1)/3)
+            for o,c1,c2 in((0,Z[0],Z[1]),(np.pi,(240,246,252),Z[2])):
+                a0=b*np.pi/4+o
+                for a in np.arange(0,2.7,.03):
+                    if a>1.5 and int(a*12)%2:continue
+                    d(sx_+np.cos(a0-a)*27*e*hf,sy_-22*e+np.sin(a0-a)*8*e*hf,c1 if a<.8 else c2,np.sin(a0-a)<0)
+            rng=np.random.RandomState(5)
+            for j in range(20):
+                a=rng.rand()*2-1;ph=(rng.rand()+b/8)%1;x_,y_=sx_+a*27*e,sy_-ph*46*e*hf;c=Z[1] if a>0 else Z[2];d(x_,y_,Z[0],True)
+                if j%3==0:[d(x_+p,y_+r,c,True) for p,r in((1,0),(-1,0),(0,1),(0,-1))]
+            for r in(16,24):
+                for a in np.linspace(0,2*np.pi,170):
+                    if int(a*6+r)%3:d(sx_+np.cos(a)*r*e*hf,sy_+np.sin(a)*r*.23*e*hf,Z[1] if np.cos(a)>0 else Z[2],True)
         elif k=='horus':disque(cx,cy-3*e,[4,11][i-2] if i<4 else (17+1.5*np.sin(b*np.pi/4))*e);motes(9,cx,cy+22*e,24,42)
         elif k=='isis':
             if i>=4:
@@ -389,7 +498,7 @@ def effets(im,X,k,m,t,pj,ech):
     return im
 def cadre(a):
     global PIED_
-    k,m,i=a[:3];sz,pied,ech=GR if len(a)>3 else(SZ,PIED,ECH);PIED_=pied;t=i/N if m in('repos','marche','pouvoir') else i/(N-1);C=FICHES[k]
+    k,m,i=a[:3];sz,pied,ech=GR if len(a)>3 else(SZ,PIED,ECH);PIED_=pied;t=i/N if m in('repos','marche','pouvoir') else i/(N-1);C=FICHES[k];ech*=C.get('ech',1)
     parts,X=modele(pose(k,m,t),C);G_=rendu(parts,sz,ech,pied);im=pixels(G_,parts);pj=lambda v:(int(np.floor(pied[0]+v[0]*ech)),int(np.floor(pied[1]-v[1]*ech)))
     if k not in TETES:oeil(im,X,C,pj,k,m,t,ech);return effets(im,X,k,m,t,pj,ech)
     T=poser(im,G_['z'].reshape(sz,sz),X,pj,k,ech>1.2);av=im.copy();im=effets(im,X,k,m,t,pj,ech)

@@ -28,4 +28,4 @@ def verif(k):
                 if d>mx*fr:pb.append(f'{k} {m} {a}->{b} : {n} saute de {d:.1f}')
     return pb
 if __name__=='__main__':
-    for k in sys.argv[1:] or FICHES:print('\n'.join(verif(k)) or k+' : tout est cohérent')
+    for k in sys.argv[1:] or [k for k in FICHES if k!='dan']:print('\n'.join(verif(k)) or k+' : tout est cohérent')

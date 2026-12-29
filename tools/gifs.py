@@ -9,8 +9,8 @@ R=Path(__file__).resolve().parent.parent;S=R/'docs/gifs'
 MV=['repos','marche','attaque','pouvoir','touche'];LIB=['Repos','Marche','Attaque','Pouvoir','Touché']
 # images jouées et durée d'une image (ms), comme dans le jeu
 SUITE=[(0,12,130),(1,24,70),(2,12,80),(3,20,80),(4,12,60)]
-PAN={'orishas':('Orishas',['shango','ogun','oshun','oya','yemoja','esu','ochosi']),'akan':('Akan',['tano','yaa','sasabonsam','anansi','asase']),'egypte':('Égypte',['horus','isis','osiris','seth','anubis','sekhmet','sobek'])}
-NOM=dict(shango='Shango',ogun='Ogun',oshun='Oshun',oya='Oya',yemoja='Yemoja',esu='Èṣù',ochosi='Ochosi',tano='Tano',yaa='Yaa Asantewaa',sasabonsam='Sasabonsam',anansi='Anansi',asase='Asase Yaa',horus='Horus',isis='Isis',osiris='Osiris',seth='Seth',anubis='Anubis',sekhmet='Sekhmet',sobek='Sobek')
+PAN={'orishas':('Orishas',['shango','ogun','oshun','oya','yemoja','esu','ochosi']),'akan':('Akan',['tano','yaa','sasabonsam','anansi','asase']),'vodun':('Vodun',['heviosso','sakpata','legba','mamiwata','gu','dan','mawulisa']),'egypte':('Égypte',['horus','isis','osiris','seth','anubis','sekhmet','sobek'])}
+NOM=dict(heviosso='Heviosso',sakpata='Sakpata',legba='Legba',mamiwata='Mami Wata',gu='Gu',dan='Dan',mawulisa='Mawu-Lisa',shango='Shango',ogun='Ogun',oshun='Oshun',oya='Oya',yemoja='Yemoja',esu='Èṣù',ochosi='Ochosi',tano='Tano',yaa='Yaa Asantewaa',sasabonsam='Sasabonsam',anansi='Anansi',asase='Asase Yaa',horus='Horus',isis='Isis',osiris='Osiris',seth='Seth',anubis='Anubis',sekhmet='Sekhmet',sobek='Sobek')
 FOND=(42,32,27);BORD=(13,9,7);SOL=(69,54,44);PRE=(92,130,82);PRE2=(74,108,68);OR=(242,210,122);BRAISE=(240,138,60);CREME=(246,235,220)
 POL=R/'tools/polices/PixelifySans.ttf' # licence OFL, voir OFL.txt
 def police(n):return ImageFont.truetype(str(POL),n)

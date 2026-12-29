@@ -6,7 +6,7 @@ def ik(a,t,l1,l2,pole):
     w=norme(pole-u*(pole@u));return a+u*x+w*h,a+u*d
 def base(**k):
     P=dict(yaw=32.,hip=A(0,20.3,0),lean=3.,twist=0.,pied_p=A(-3.0,0,3.0),pied_l=A(3.0,0,-2.9),tp=0.,tl=0.,
-    main_p=A(-1.2,18.4,9.4),main_l=A(8.6,26,-6.8),lance=A(0.03,1,0),lc=2.,nod=0.,ty=0.,aile=0.,batt=0.,pan=0.,respire=0.,queue=0.,gueule=0.,prise=0.,ecart=13.,fl=A(-.35,1,0),fm=A(-.55,-.8,0),pu=A(-13,9,11),pd=A(-11,-4,9),chaud=0.,forge=0.,danse=0.,ouvre=1.,corde=0.,fleche=0.)
+    main_p=A(-1.2,18.4,9.4),main_l=A(8.6,26,-6.8),lance=A(0.03,1,0),lc=2.,nod=0.,ty=0.,aile=0.,batt=0.,pan=0.,respire=0.,queue=0.,gueule=0.,prise=0.,ecart=13.,fl=A(-.35,1,0),fm=A(-.55,-.8,0),pu=A(-13,9,11),pd=A(-11,-4,9),chaud=0.,forge=0.,danse=0.,ouvre=1.,onde=0.,corde=0.,fleche=0.)
     P.update(k);return P
 class Ctx:pass
 def motif(nom,M,dv,th,y): # étoffes : th angle autour du corps, y hauteur
@@ -19,6 +19,21 @@ def motif(nom,M,dv,th,y): # étoffes : th angle autour du corps, y hauteur
     elif nom=='moitie':o=th<0;M[o]=MI['e_noir'] # rouge d'un côté, noir de l'autre
     elif nom=='vagues':
         o=np.abs(((y+.9*np.sin(th*6))/3.6)%1-.5)<.13;M[o]=MI['lin'];dv[o]=-.02;o2=(~o)&f(th*1.6,.2)&f(y/3.6+.12,.3);M[o2]=MI['argent']
+    elif nom=='eclairs': # pagne clair, un zigzag d'orage qui court autour
+        z=np.abs(((th*1.6)%1)-.5)*2;o=np.abs(y-(4.+2.4*z))<.6;M[o]=MI['v_orage'];o=np.abs(y-(6.6+2.4*z))<.4;M[o]=MI['v_rouille']
+    elif nom=='points':g=np.floor(y/2.5);o=(np.abs((y/2.5)%1-.5)<.25)&(np.abs(((th*1.5+.5*(g%2))%1)-.5)<.24);M[o]=MI['lin'];dv[o]=-.05
+    elif nom=='ecailles':g=np.floor(y/1.9);u=((th*2.3+.5*(g%2))%1-.5)*2;k=(y/1.9)%1;dv[:]=np.where(k>1-.5*u*u-.12,-.26,.1-.12*k)
+    elif nom=='mailles':g=np.floor(y/1.6);o=((th*3.+.5*(g%2))%1)<.3;dv[o]=-.16;o=(y%5.6)<.9;M[o]=MI['v_rouille'];dv[o]=0
+    elif nom=='astres': # jour devant, nuit derrière
+        o=np.abs(th)>1.35;M[o]=MI['v_nuit'];g=np.floor(y/3.1);e=o&(np.abs((y/3.1)%1-.5)<.17)&(np.abs(((th*1.9+.37*g)%1)-.5)<.13);M[e]=MI['argent'];dv[e]=.15;o=(~o)&((((th*1.5+.5*(np.floor(y/3.4)%2))%1)<.22)&((y/3.4)%1<.5));M[o]=MI['v_rouille'];dv[o]=.1
+    elif nom=='plaques': # tunique de fer : grandes tôles rivetées, la braise luit aux jointures
+        g=np.floor(y/5.2);u=(th*.95+.5*(g%2))%1;o=(u<.075)|(((y/5.2)%1)<.1);dv[o]=-.3;o=(u<.05)&(((y/5.2)%1)>.45);M[o]=MI['m_braise'];dv[o]=.1;o=(((y/5.2)%1)>.16)&(((y/5.2)%1)<.36)&(np.abs(((u*3)%1)-.5)<.16);M[o]=MI['argent'];dv[o]=.12
+    elif nom=='etages': # raphia en étages, bandes de couleur qui s'ouvrent quand il tourne
+        g=np.floor(y/4.4);k=(y/4.4)%1;dv[:]=.14-.3*k+.09*np.sign(np.sin(th*15+g));o=(g%3==1);M[o]=MI['m_rouge'];o=(g%3==2)&(k<.8);M[o]=MI['v_terre'];o=(k>.8)&(g%3!=0)&(np.sin(th*11+g*2)>0);M[o]=MI['m_nacre'];dv[o]=.1
+    elif nom=='galon': # drap clair bordé d'or
+        o=y>17.2;M[o]=MI['m_or']
+    elif nom=='bandes': # drap clair, bas brodé : indigo, or, rouge
+        o=np.abs(y-8.8)<.5;M[o]=MI['m_or'];o=(y>9.3)&(y<11.6);M[o]=MI['m_indigo'];dv[o]=0;o=(y>9.8)&(y<11.)&(np.abs(((th*1.7)%1)-.5)<.17);M[o]=MI['m_blanc'];dv[o]=.1;o=np.abs(y-12.)<.5;M[o]=MI['m_rouge']
     elif nom=='feuilles':o=np.sin(th*3.1+y*.85)>.3;M[o]=MI['feuille'];dv[o]=.05
 def fondu(M,dv,x,t,nom,L): # étoffes d'Oya et de Yemoja : dépendent de l'avant et de l'arrière
     if nom=='oya': # prune dans le dos, rose devant, galon de cuivre au bord et en biais
@@ -27,8 +42,11 @@ def fondu(M,dv,x,t,nom,L): # étoffes d'Oya et de Yemoja : dépendent de l'avant
     elif nom=='yemoja': # la mer descend vers l'écume : semis blanc de plus en plus serré
         h=np.sin(x*4.1+np.floor(t*L*.95)*2.3)*.5+.5;d=np.clip((t+.05*x-.42)*1.25,0,.62);o=(h<d);M[o]=MI['y_ecume'];dv[o]=0.
         g=x*.55-t*L*.5;o=((g%4.4)<1.1)&(t<.72);dv[o]=-.2;o=(x>1.6)&(x*.085+t>1.08);M[o]=MI['y_ecume'];dv[o]=np.where(np.floor(x[o]*1.1)%2==0,-.2,.04);o=t>.95;M[o]=MI['y_ecume'];dv+=.1
+def pois(p,a,b_,M,dv): # points blancs peints sur la peau
+    L=np.linalg.norm(b_-a);ax=(b_-a)/L;q=p-a;s=q@ax;u=(q-np.outer(s,ax))@norme(np.cross(ax,A(0,0,1)));g=np.floor(s/2.3);o=(np.abs((s/2.3)%1-.5)<.24)&(np.abs(u-np.where(g%2==0,.75,-.75))<.5);M[o]=MI['m_nacre'];dv[o]=.12
 def uni(p,m):return np.full(len(p),MI[m])
 def modele(P,C):
+    if C.get('serpent'):return C['serpent'](P,C)
     V=rx(rad(9))@ry(rad(P['yaw']));w=lambda v:V@v;T=ry(rad(P['twist']))@rz(-rad(P['lean']));hip=P['hip'];b=lambda *v:hip+T@A(*v)
     resp=P['respire'];parts=[];fem=C.get('fem',0);peau=C['peau'];gb,gj,gt=C.get('bras',1.),C.get('jambes',1.),C.get('torse',1.);am=C.get('ampleur',1.)
     def add(f,m,dv=0.):parts.append(Part(f,m if callable(m) else fixe(m),dv))
@@ -44,8 +62,10 @@ def modele(P,C):
             d=smin(cone(p,W[0],W[1],2.6*gj,1.75*gj)[0],cone(p,W[1],W[2],1.65*gj,1.05*gj)[0],.8);d=smin(d,cone(p,mol,W[2],1.55*gj,.9*gj)[0],1.)
             return smin(d,cone(p,W[3],W[4],1.05,.75)[0],.8)
         def m(p,W=W):
-            d,h=cone(p,W[1],W[2],1.7*gj,1.1*gj);M=uni(p,peau);M[(h>(.84 if fin else .72))&(h<(.97 if fin else .98))&(cone(p,W[3],W[4],1.05,.75)[0]>d-.1)]=MI[bijou];return M,np.zeros(len(p))
-        add(f,m,dv)
+            d,h=cone(p,W[1],W[2],1.7*gj,1.1*gj);M=uni(p,C.get('peau_j',peau))
+            if C.get('peau_j'):return M,np.zeros(len(p))
+            M[(h>(.84 if fin else .72))&(h<(.97 if fin else .98))&(cone(p,W[3],W[4],1.05,.75)[0]>d-.1)]=MI[bijou];return M,np.zeros(len(p))
+        if not C.get('sirene'):add(f,m,dv)
         X0.pieds.append((or_,Rp))
     # tenue du bas
     te=C.get('tenue','pagne');c0=hip+A(0,2.2,0)
@@ -68,7 +88,7 @@ def modele(P,C):
         o=(t<hh*.85)|((t>1-hh*.5-C.get('fuite',0)*np.clip((x+1.5)/5.5,0,1))&(not C.get('frange'))&(C.get('fondu')!='yemoja'));M[o]=MI[C.get('ceinture',bijou)];dv[o]=0;
         if C.get('fondu')=='oya':o2=o&(t>.4);M[o2]=MI['o_cuivre'];dv[o2]=-.06
         return M,dv
-    add(jupe,jm)
+    if not C.get('sirene'):add(jupe,jm)
     pc=C.get('pan',('turq','or'))
     if pc:
         zz=-1. if te!='pagne' else 0
@@ -123,7 +143,9 @@ def modele(P,C):
         def f(p,W=W,mi=mi):
             d=smin(cone(p,W[0],W[1],2.15*gb,1.35*gb)[0],cone(p,W[1],W[2],1.45*gb,.95*gb)[0],.6);d=smin(d,cone(p,mi,mi+.01,1.75*gb,1.75*gb)[0],.6);return smin(d,cone(p,W[2],W[2]+.01,1.35*gb,1.35*gb)[0],.35)
         def m(p,W=W):
-            d1,h1=cone(p,W[0],W[1],2.15*gb,1.35*gb);d2,h2=cone(p,W[1],W[2],1.45*gb,.95*gb);M=uni(p,peau);a=d1<d2;M[a&(h1>.52)&(h1<(.68 if fin else .74))]=MI[bijou];M[~a&(h2>(.66 if fin else .52))&(h2<.86)]=MI[bijou];return M,np.zeros(len(p))
+            d1,h1=cone(p,W[0],W[1],2.15*gb,1.35*gb);d2,h2=cone(p,W[1],W[2],1.45*gb,.95*gb);M=uni(p,peau);a=d1<d2;M[a&(h1>.52)&(h1<(.68 if fin else .74))]=MI[bijou];o_=~a&(h2>(.66 if fin else .52))&(h2<.86);dv_=np.zeros(len(p))
+            if C.get('pois'):M1,M2=M.copy(),M.copy();pois(p,W[0],W[1],M1,dv_);pois(p,W[1],W[2],M2,dv_);M=np.where(a,M1,M2)
+            M[o_]=MI[bijou];return M,dv_
         add(f,m,dv)
     X=X0;X.P,X.C,X.V,X.w,X.b,X.T,X.add=P,C,V,w,b,T,add;X.mains=mains;X.ma=mains[1];X.axl=axl;X.pointe=X.ma;X.mid=X.ma;X.mpp=mpp;X.hip=hip;X.resp=resp;X.Rb=Rb
     Rh=V@ry(rad(P['twist']*.4+P['ty']))@rz(-rad(P['nod']));tc=b(1.0+C.get('cou_x',0),18.6+resp+C.get('cou_h',0),0);X.C0=w(tc);X.Rh=Rh;X.h=lambda *v:X.C0+Rh@A(*v);X.cou=w(b(.3,12.8+resp,0));X.oeil=X.h(2.35,.75,3.25)
