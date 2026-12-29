@@ -18,6 +18,8 @@ const P={deep:"#1f3a5f",water:"#2f5d8a",shallow:"#4b86b4",foam:"#9cc3dd",sand:"#
  red:"#c8322b",redD:"#8a1f1b",black:"#26222e",blackL:"#3d3848",purple:"#5b3a78",purpleD:"#3a2350"};
 const $=id=>document.getElementById(id);
 const cv=$("jeu"),ctx=cv.getContext("2d");ctx.imageSmoothingEnabled=false;
+// taille logique de la carte à l'écran (LW × LH) ; la toile réelle est Q fois plus fine pour montrer les dessins en haute définition
+let LW=cv.width,LH=cv.height,Q=1;
 const mini=$("minimap"),mctx=mini.getContext("2d");mini.width=W*M;mini.height=H*M;
 const base=document.createElement("canvas");base.width=W*T;base.height=H*T;const b=base.getContext("2d");
 function setTaille(k){TAILLE=TAILLES[k]?k:"petite";const t=TAILLES[TAILLE];W=t.w;H=t.h;mini.width=W*M;mini.height=H*M;base.width=W*T;base.height=H*T;if(typeof dcache!=="undefined")dcache.clear();if(typeof resize==="function")resize()}
@@ -145,7 +147,12 @@ function animFrame(u,H0,t){if(ANIM[u.k].n)return animSculpte(u,H0,t);const key0=
 function animSculpte(u,H0,t){const p=u.walking&&u.pose!=="pouvoir"?"marche":u.pose||"repos",L=H0.anim[p==="prep"||p==="frappe"?"attaque":p]||H0.anim.repos;if(!L)return null;
  if(u.animK!==p){u.animD=p==="frappe"&&u.animK!=="prep"?3:5;u.animK=p;u.animT=t}const e=Math.max(0,t-u.animT)*SPD,m=Math.floor;
  return L[p==="marche"?m(t/68)%12:p==="prep"?Math.min(4,m(e/62)):p==="frappe"?Math.min(11,u.animD+m(e/(u.animD===3?75:55))):p==="pouvoir"?(e<300?m(e/75):4+m((e-300)/85)%8):p==="touche"?Math.min(11,m(e/53)):m((t+u.id*170)/130)%12]}
-function flipped(f){if(!f._m){const c=document.createElement("canvas");c.width=f.width;c.height=f.height;const g=c.getContext("2d");g.translate(c.width,0);g.scale(-1,1);g.drawImage(f,0,0);c.footX=f.width-(f.footX||12);c.bottom=f.bottom;c.ok=true;f._m=c}return f._m}
+// figurine en haute définition : le dessin d'origine, affiché tel quel à la finesse de l'écran
+function figHD(src,h,px,bas){const mips=[src];for(let c=src;c.height>h*2.2;){const n=document.createElement("canvas");n.width=Math.round(c.width/2);n.height=Math.round(c.height/2);const g=n.getContext("2d");g.imageSmoothingQuality="high";g.drawImage(c,0,0,n.width,n.height);mips.push(n);c=n}
+ const e=h/src.height,w=src.width*e;return{hd:mips,width:w,height:h,footX:px*e,bottom:(bas??src.height)*e,ok:true}}
+function dessineHD(f,x,y,souffle){const b=f.height*Q*zoom;let m=f.hd[0];for(const c of f.hd)if(c.height>=b*.98)m=c;ctx.save();ctx.imageSmoothingEnabled=true;ctx.imageSmoothingQuality="high";const s=souffle||0;
+ if(f.miroir){ctx.translate(x+f.width,y+s);ctx.scale(-1,1);ctx.drawImage(m,0,0,f.width,f.height-s)}else ctx.drawImage(m,x,y+s,f.width,f.height-s);ctx.restore()}
+function flipped(f){if(f.hd)return f._m||(f._m=Object.assign({},f,{miroir:true,footX:f.width-f.footX}));if(!f._m){const c=document.createElement("canvas");c.width=f.width;c.height=f.height;const g=c.getContext("2d");g.translate(c.width,0);g.scale(-1,1);g.drawImage(f,0,0);c.footX=f.width-(f.footX||12);c.bottom=f.bottom;c.ok=true;f._m=c}return f._m}
 // ---------- vues de face (PixelLab) et illustrations des fiches (Hugging Face) ----------
 const FACES={},ILLUS=new Set(["oya","yemoja","esu","ochosi","shango","ogun","oshun","tano","yaa","sasabonsam","anansi","asase","horus","isis","osiris","seth","anubis","sekhmet","sobek"]);
 for(const k of ["oya","yemoja","esu","ochosi"]){const im=new Image();im.onload=()=>{const c=document.createElement("canvas");c.width=im.width;c.height=im.height;const g=c.getContext("2d");g.drawImage(im,0,0);
@@ -155,7 +162,7 @@ for(const k of ["oya","yemoja","esu","ochosi"]){const im=new Image();im.onload=(
 const BUSTES={};for(const k of ILLUS){const im=new Image();im.onload=()=>{BUSTES[k]=im;if(!$("equipe").hidden)renderPicks()};im.src=`img/bustes/${k}.png`}
 // copie adverse d'une Légende déjà jouée en face : mêmes traits, autre palette (la peau ne bouge pas)
 const VAR=new WeakMap();
-function variante(f,tm="ak"){if(!f||!f.width)return f;let vm=VAR.get(f);if(!vm){vm={};VAR.set(f,vm)}let v=vm[tm];if(v)return v;v=document.createElement("canvas");v.width=f.width;v.height=f.height;const g=v.getContext("2d");g.drawImage(f,0,0);
+function variante(f,tm="ak"){if(!f||!f.width||f.hd)return f;let vm=VAR.get(f);if(!vm){vm={};VAR.set(f,vm)}let v=vm[tm];if(v)return v;v=document.createElement("canvas");v.width=f.width;v.height=f.height;const g=v.getContext("2d");g.drawImage(f,0,0);
  let im;try{im=g.getImageData(0,0,v.width,v.height)}catch(e){vm[tm]=f;return f}const d=im.data;
  // teinte des habits → couleur du camp ; si l'original la porte déjà (Shango en rouge…), violet pour bien les distinguer
  const hsl=i=>{const r=d[i]/255,gg=d[i+1]/255,b=d[i+2]/255,mx=Math.max(r,gg,b),mn=Math.min(r,gg,b),l=(mx+mn)/2,dd=mx-mn;if(dd<.08)return null;
@@ -432,7 +439,7 @@ function soldierSprite(team,flip,flash){const key0=team+(flip?"l":"r")+(flash?"f
  SOLD_C[key0]=res;return res}
 // ---------- caméra & entrées ----------
 // place prise par l'interface au-dessus de la carte (en pixels du monde) : la caméra peut dépasser le bord d'autant
-function uiPad(){const p={t:0,b:0,l:0,r:0};const R=cv.getBoundingClientRect();if(!R.width)return p;const k=cv.width/R.width/zoom;
+function uiPad(){const p={t:0,b:0,l:0,r:0};const R=cv.getBoundingClientRect();if(!R.width)return p;const k=LW/R.width/zoom;
  const h=document.querySelector("#partie .haut");if(h){const r=h.getBoundingClientRect();if(r.height)p.t=Math.max(0,r.bottom-R.top)}
  if(ECO()&&ECO().consigne){const r=$("conseil").getBoundingClientRect();if(r.height&&r.bottom-R.top<R.height*.4)p.t=Math.max(p.t,r.bottom-R.top)}
  for(const id of ["roster","bas"]){const e=$(id);if(!e||e.hidden)continue;const r=e.getBoundingClientRect();if(!r.width||!r.height)continue;
@@ -446,10 +453,10 @@ function visee(x,y){const vw=(BVW/zoom)*T,vh=(BVH/zoom)*T,p=uiPad();return{x:x*T
 function centerOn(x,y){const v=visee(x,y);cam.x=v.x;cam.y=v.y;clampCam();camGoal=null}
 function panTo(x,y){camGoal=visee(x,y)}
 let drag=null,hover=null,escorte=true,VISE=null;
-const toTile=e=>{const r=cv.getBoundingClientRect(),k=cv.width/r.width/zoom;return[Math.floor(((e.clientX-r.left)*k+cam.x)/T),Math.floor(((e.clientY-r.top)*k+cam.y)/T)]};
+const toTile=e=>{const r=cv.getBoundingClientRect(),k=LW/r.width/zoom;return[Math.floor(((e.clientX-r.left)*k+cam.x)/T),Math.floor(((e.clientY-r.top)*k+cam.y)/T)]};
 cv.addEventListener("pointerdown",e=>{let du=null;if(G&&!locked()&&!mode){const[tx,ty]=toTile(e);du=G.units.find(u=>u.team===ME&&!u.oubli&&!u.acted&&u.x===tx&&u.y===ty)||null}
  drag={x:e.clientX,y:e.clientY,cx:cam.x,cy:cam.y,moved:false,unit:du,fige:!!(ECO()&&ECO().cible)};cv.setPointerCapture(e.pointerId)});
-cv.addEventListener("pointermove",e=>{hover=toTile(e);if(e.pointerType==="mouse"&&hover&&(!infoCase||infoCase[0]!==hover[0]||infoCase[1]!==hover[1])&&G&&!drag){infoCase=hover;majConseil()}if(!drag||drag.fige)return;const r=cv.getBoundingClientRect(),k=cv.width/r.width/zoom;const dx=(e.clientX-drag.x)*k,dy=(e.clientY-drag.y)*k;
+cv.addEventListener("pointermove",e=>{hover=toTile(e);if(e.pointerType==="mouse"&&hover&&(!infoCase||infoCase[0]!==hover[0]||infoCase[1]!==hover[1])&&G&&!drag){infoCase=hover;majConseil()}if(!drag||drag.fige)return;const r=cv.getBoundingClientRect(),k=LW/r.width/zoom;const dx=(e.clientX-drag.x)*k,dy=(e.clientY-drag.y)*k;
  if(Math.abs(dx)+Math.abs(dy)>5&&!drag.moved){drag.moved=true;if(drag.unit&&sel!==drag.unit)select(drag.unit)}if(drag.moved&&drag.unit)return;if(drag.moved){camGoal=null;cam.x=drag.cx-dx;cam.y=drag.cy-dy;clampCam()}});
 cv.addEventListener("pointerup",e=>{const d=drag;drag=null;if(!d)return;const[tx,ty]=toTile(e);
  const doigt=e.pointerType!=="mouse";if(doigt)hover=null;
@@ -460,7 +467,7 @@ function setZoom(z,fx0,fy0){const cx=cam.x+(fx0??BVW*T/zoom/2),cy=cam.y+(fy0??BV
  zoom=z;cam.x=cx-rx*BVW*T/zoom;cam.y=cy-ry*BVH*T/zoom;clampCam();camGoal=null}
 function stepZoom(d,fx0,fy0){let i=ZOOMS.indexOf(zoom);if(i<0)i=zoom<1?(d>0?0:1):1;const j=Math.max(0,Math.min(ZOOMS.length-1,i+d));if(ZOOMS[j]!==zoom)setZoom(ZOOMS[j],fx0,fy0)}
 $("zin").addEventListener("click",()=>stepZoom(1));$("zout").addEventListener("click",()=>stepZoom(-1));
-cv.addEventListener("wheel",e=>{e.preventDefault();const r=cv.getBoundingClientRect(),k=cv.width/r.width/zoom;stepZoom(e.deltaY<0?1:-1,(e.clientX-r.left)*k,(e.clientY-r.top)*k)},{passive:false});
+cv.addEventListener("wheel",e=>{e.preventDefault();const r=cv.getBoundingClientRect(),k=LW/r.width/zoom;stepZoom(e.deltaY<0?1:-1,(e.clientX-r.left)*k,(e.clientY-r.top)*k)},{passive:false});
 const pts=new Map();let pinch=null;
 cv.addEventListener("pointerdown",e=>{pts.set(e.pointerId,[e.clientX,e.clientY]);if(pts.size===2){const[a,c]=[...pts.values()];pinch=Math.hypot(a[0]-c[0],a[1]-c[1]);drag=null}});
 cv.addEventListener("pointermove",e=>{if(!pts.has(e.pointerId))return;pts.set(e.pointerId,[e.clientX,e.clientY]);if(pts.size===2&&pinch){const[a,c]=[...pts.values()],d=Math.hypot(a[0]-c[0],a[1]-c[1]);if(d>pinch*1.25){stepZoom(1);pinch=d}else if(d<pinch/1.25){stepZoom(-1);pinch=d}}});
@@ -1352,10 +1359,10 @@ function shake(on){cv.style.transform=on&&!reduce?`translate(${(Math.random()-.5
 function end(){cv.style.transform="";for(const v of G.units){v.hit=false;if(!v.oubli){v.px=v.x;v.py=v.y}v.pose=null;v.walking=false}fx=null;const r=fxDone;fxDone=null;if(r)r()}
 
 // ---------- boucle de rendu ----------
-function frame(t){requestAnimationFrame(frame);if(!G)return;try{frameBody(t)}catch(err){console.error(err);ctx.setTransform(1,0,0,1,0,0);if(fx)end()}}
+function frame(t){requestAnimationFrame(frame);if(!G)return;try{frameBody(t)}catch(err){console.error(err);ctx.setTransform(Q,0,0,Q,0,0);if(fx)end()}}
 function frameBody(t){
  if(camGoal){cam.x+=(camGoal.x-cam.x)*.12;cam.y+=(camGoal.y-cam.y)*.12;clampCam();if(Math.abs(camGoal.x-cam.x)+Math.abs(camGoal.y-cam.y)<2)camGoal=null}
- ctx.setTransform(zoom,0,0,zoom,0,0);ctx.imageSmoothingEnabled=false;ctx.clearRect(0,0,cv.width/zoom,cv.height/zoom);
+ ctx.setTransform(zoom*Q,0,0,zoom*Q,0,0);ctx.imageSmoothingEnabled=false;ctx.clearRect(0,0,LW/zoom,LH/zoom);
  const vw=(BVW/zoom)*T,vh=(BVH/zoom)*T;ctx.drawImage(base,cam.x,cam.y,vw,vh,0,0,vw,vh);
  const ox=-cam.x,oy=-cam.y,x0=Math.max(0,Math.floor(cam.x/T)),y0=Math.max(0,Math.floor(cam.y/T)),x1=Math.min(W-1,x0+Math.ceil(BVW/zoom)+1),y1=Math.min(H-1,y0+Math.ceil(BVH/zoom)+1);
  for(let y=y0;y<=y1;y++)for(let x=x0;x<=x1;x++){const c=map[y][x];if(c.t==="river"){for(let k=0;k<3;k++){const ph=(t/380+hash(x,y,k))%1;ctx.fillStyle="rgba(220,240,255,"+(.75*Math.sin(Math.PI*ph))+")";ctx.fillRect(x*T+ox+Math.floor(hash(x,y,k+3)*24),y*T+oy+Math.floor(ph*30),6,1)}continue}if(!["deep","water"].includes(c.t))continue;
@@ -1410,12 +1417,13 @@ function frameBody(t){
   if(u.k){ctx.fillStyle="rgba(0,0,0,.3)";ctx.beginPath();ctx.ellipse(X+16,Y+28,10,3.5,0,0,7);ctx.fill();
    socle(X,Y,u.team,13,5);
    const H0=HEROES[u.k],hop=u.walking&&!(H0.anim&&ANIM[u.k].n)?-Math.round(Math.abs(Math.sin(t/55))*2):0,WALK=H0.frames&&!H0.frames.marche2?["marche1","repos","marche1","repos"]:["marche1","marche2","repos","marche2"];
-   let f=H0.anim?animFrame(u,H0,t):H0.frames&&(H0.frames[u.walking?WALK[Math.floor(t/150)%4]:(u.pose||"repos")]||H0.frames.repos);const real=f&&f.ok;if(real&&estVariante(u))f=variante(f,u.team);if(real&&u.face<0)f=flipped(f);
-   const top=real?Y+28-f.bottom+(H0.anim&&ANIM[u.k].haut||0):Y+2;
+   let f=H0.hd?H0.hd:H0.anim?animFrame(u,H0,t):H0.frames&&(H0.frames[u.walking?WALK[Math.floor(t/150)%4]:(u.pose||"repos")]||H0.frames.repos);const real=f&&f.ok;if(real&&estVariante(u))f=variante(f,u.team);if(real&&u.face<0)f=flipped(f);
+   const top=real?Y+28-f.bottom+(!H0.hd&&H0.anim&&ANIM[u.k].haut||0):Y+2;
    if(u===sel&&!fx){ctx.fillStyle=P.gold;const k=Math.sin(t/150)>0?1:0;ctx.fillRect(X+15,top-9-k,3,3);ctx.fillRect(X+16,top-6-k,1,2)}else peutAgir(u,X+16,top-7,t);
-   if(real){const fx0=Math.round(X+16-f.footX),fy0=Math.round(Y+28-f.bottom+hop),cut=Math.floor(f.bottom*.55),br=u.pose||u.walking?0:(bob>0?1:0);
+   if(real){if(f.hd){const y0=Y+30-f.bottom+hop,sf=u.walking?0:(1+Math.sin(t/420+u.id*1.7))*.35;dessineHD(f,X+16-f.footX,y0,sf);if(fl){ctx.globalAlpha=.6;ctx.globalCompositeOperation="lighter";dessineHD(f,X+16-f.footX,y0,sf);ctx.globalCompositeOperation="source-over";ctx.globalAlpha=tired?.62:1}}
+   else{const fx0=Math.round(X+16-f.footX),fy0=Math.round(Y+28-f.bottom+hop),cut=Math.floor(f.bottom*.55),br=u.pose||u.walking?0:(bob>0?1:0);
     ctx.drawImage(f,0,cut,f.width,f.height-cut,fx0,fy0+cut,f.width,f.height-cut);ctx.drawImage(f,0,0,f.width,cut,fx0,fy0+br,f.width,cut);
-    if(fl){ctx.globalAlpha=.6;ctx.globalCompositeOperation="lighter";ctx.drawImage(f,fx0,fy0);ctx.globalCompositeOperation="source-over";ctx.globalAlpha=tired?.62:1}}
+    if(fl){ctx.globalAlpha=.6;ctx.globalCompositeOperation="lighter";ctx.drawImage(f,fx0,fy0);ctx.globalCompositeOperation="source-over";ctx.globalAlpha=tired?.62:1}}}
    else{if(fl)ctx.globalCompositeOperation="lighter";{const sp0=estVariante(u)?variante(H0.sprite,u.team):H0.sprite;ctx.drawImage(u.face<0?flipped(sp0):sp0,X+4,Y+(u.walking?2+hop:2+bob*(u.pose?0:1)))};ctx.globalCompositeOperation="source-over"}}
   else{const dir=u.face||1;if(u===sel&&!fx){ctx.fillStyle=P.gold;const k=Math.sin(t/150)>0?1:0;ctx.fillRect(X+15,Y-6-k,3,3)}else peutAgir(u,X+16,Y-5,t);
    const sp=soldierSprite(u.team,dir<0,fl),hurtT=u.pose==="touche"||(u.flash&&t-u.flash<420);socle(X,Y,u.team,15,5.5);
@@ -1460,16 +1468,16 @@ function frameBody(t){
   const y=f.y+oy-6-e/45;ctx.fillStyle="#0d0907";ctx.fillText(f.txt,f.x+ox+1,y+1);ctx.fillStyle=f.col;ctx.fillText(f.txt,f.x+ox,y);ctx.globalAlpha=1}
  for(const p of parts){p.x+=p.vx;p.y+=p.vy;p.vy+=.12;p.life-=.02;if(p.life>0){ctx.fillStyle=p.c;ctx.fillRect(Math.round(p.x+ox),Math.round(p.y+oy),2,2)}}parts=parts.filter(p=>p.life>0);if(fx)fx.parts=parts;
  if(window.__devDraw)try{window.__devDraw(ctx,ox,oy,T,t)}catch(e){}
- ctx.setTransform(1,0,0,1,0,0);
+ ctx.setTransform(Q,0,0,Q,0,0);
  // flèches vers les autels hors de l'écran
- if(G.cur===ME&&!G.over){const r=cv.getBoundingClientRect(),k=r.width?cv.width/r.width:.5,mT=118*k,mB=(parseFloat(getComputedStyle($("partie")).getPropertyValue("--basH"))||150)*k+27,mL=(innerWidth<760?14:84)*k,mR=(innerWidth<760?26:14)*k;
+ if(G.cur===ME&&!G.over){const r=cv.getBoundingClientRect(),k=r.width?LW/r.width:.5,mT=118*k,mB=(parseFloat(getComputedStyle($("partie")).getPropertyValue("--basH"))||150)*k+27,mL=(innerWidth<760?14:84)*k,mR=(innerWidth<760?26:14)*k;
   const fy=G.teams[ME].foyer,proches=but&&G.opts.goal.type!=="rejoindre"?[{x:but.x,y:but.y,team:null,nom:but.nom},...(G.ombre?[{x:G.ombre.ch[Math.floor(G.ombre.p)][0],y:G.ombre.ch[Math.floor(G.ombre.p)][1],team:null,nom:"ombre",col:"#cfa8ff"}]:[])]:MULTI()?altars.filter(a=>!allie(a.team,ME)).sort((a,c)=>cheb(a,fy)-cheb(c,fy)).slice(0,3):altars;
-  for(const a of proches){if(allie(a.team,ME))continue;const sx=(a.x*T+16-cam.x)*zoom,sy=(a.y*T+16-cam.y)*zoom;if(sx>=0&&sy>=0&&sx<=cv.width&&sy<=cv.height)continue;
-   const cx=Math.max(mL,Math.min(cv.width-mR,sx)),cy=Math.max(mT,Math.min(cv.height-mB,sy)),ang=Math.atan2(sy-cy,sx-cx),bob=Math.sin(t/250)*2;
+  for(const a of proches){if(allie(a.team,ME))continue;const sx=(a.x*T+16-cam.x)*zoom,sy=(a.y*T+16-cam.y)*zoom;if(sx>=0&&sy>=0&&sx<=LW&&sy<=LH)continue;
+   const cx=Math.max(mL,Math.min(LW-mR,sx)),cy=Math.max(mT,Math.min(LH-mB,sy)),ang=Math.atan2(sy-cy,sx-cx),bob=Math.sin(t/250)*2;
    ctx.save();ctx.translate(Math.round(cx+Math.cos(ang)*bob),Math.round(cy+Math.sin(ang)*bob));const cA=a.col||(a.team?P[a.team]:"#f2d27a");ctx.rotate(ang);ctx.fillStyle="rgba(13,9,7,.9)";ctx.beginPath();ctx.moveTo(25,0);ctx.lineTo(9,-9);ctx.lineTo(9,9);ctx.fill();ctx.fillStyle=cA;ctx.beginPath();ctx.moveTo(22,0);ctx.lineTo(11,-6);ctx.lineTo(11,6);ctx.fill();ctx.rotate(-ang);
    ctx.fillStyle="rgba(13,9,7,.9)";ctx.beginPath();ctx.arc(0,0,12,0,7);ctx.fill();ctx.strokeStyle=cA;ctx.lineWidth=1.5;ctx.stroke();if(fI)ctx.drawImage(fI,-8,-9);
    ctx.font="8px Tiny5,monospace";ctx.textAlign="center";ctx.fillStyle="rgba(13,9,7,.9)";{const tx=a.nom||"autel",w=Math.max(30,Math.ceil(ctx.measureText(tx).width)+6);ctx.fillRect(-w/2,13,w,10);ctx.fillStyle=cA;ctx.fillText(tx,0,21)};ctx.restore()}}
- const vg=ctx.createRadialGradient(cv.width/2,cv.height/2,cv.height*.45,cv.width/2,cv.height/2,cv.width*.62);vg.addColorStop(0,"rgba(0,0,0,0)");vg.addColorStop(1,"rgba(10,8,24,.4)");ctx.fillStyle=vg;ctx.fillRect(0,0,cv.width,cv.height);
+ const vg=ctx.createRadialGradient(LW/2,LH/2,LH*.45,LW/2,LH/2,LW*.62);vg.addColorStop(0,"rgba(0,0,0,0)");vg.addColorStop(1,"rgba(10,8,24,.4)");ctx.fillStyle=vg;ctx.fillRect(0,0,LW,LH);
  // minicarte
  mctx.drawImage(base,0,0,W*T,H*T,0,0,W*M,H*M);if(fogOn)for(let y=0;y<H;y++)for(let x=0;x<W;x++)if(vis[y][x]<2){mctx.fillStyle="rgba(14,10,26,"+(vis[y][x]?.45:.85)+")";mctx.fillRect(x*M,y*M,M,M)}
  for(const a of altars){if(fogOn&&!explored[a.y][a.x])continue;mctx.fillStyle=a.team?P[a.team]:MULTI()?"#96846f":P.gold;mctx.fillRect(a.x*M,a.y*M,M,M)}
@@ -1858,10 +1866,10 @@ function lancerRapide(pk){tirage(DUOP,first=>{CAMP=null;$("journal").innerHTML="
  })}
 function resize(){const p=$("partie");if(p.hidden)return;const r=p.getBoundingClientRect();if(!r.width)return;
  let ps=r.width<760?1.6:r.width<1400?2:2.5;ps=Math.max(ps,r.width/(W*T*.92),r.height/(H*T*.92));
- cv.width=Math.round(r.width/ps);cv.height=Math.round(r.height/ps);BVW=cv.width/T;BVH=cv.height/T;ctx.imageSmoothingEnabled=false;if(G)clampCam()}
+ LW=Math.round(r.width/ps);LH=Math.round(r.height/ps);Q=Math.max(1,ps*Math.min(window.devicePixelRatio||1,3));Q=Math.min(Q,Math.sqrt(3.2e6/(LW*LH)));cv.width=Math.round(LW*Q);cv.height=Math.round(LH*Q);BVW=LW/T;BVH=LH/T;ctx.imageSmoothingEnabled=false;if(G)clampCam()}
 addEventListener("resize",resize);
-window.__ft=()=>powTiles[0];window.__alt=()=>altars[0];window.__scr=(x,y)=>{const r=cv.getBoundingClientRect(),k=cv.width/r.width/zoom;return[r.left+((x+.5)*T-cam.x)/k,r.top+((y+.5)*T-cam.y)/k]};
-window.__fabula={cutin:k=>cutin(k),onTile:(x,y,d)=>onTile(x,y,d),base:()=>({cv:base,t:T}),apercu:()=>apercu(),QUATRE,MULTI_FER,COINS,NOMA,NOMJ,P,allie,elim,ferEq,classement,other:t=>other(t),DIFFS,diffDef,genMap4,SOLDAT,choisir,demander,portrait,titreMaj:()=>titreMaj(),lancer:(pk,o)=>{CAMP=null;$("journal").innerHTML="";$("fin").hidden=true;$("menu").hidden=true;show("partie");newGame(pk,o)},bonusSecond,TXT_SECOND,vider:()=>{G=null;zoom=1},zoomUn:()=>{zoom=1},panTo:(x,y)=>panTo(x,y),deselect:()=>{sel=null;selF=null;mode=null;powTiles=null;closeInvoc();updatePanel()},son:(f,...a)=>S_(f,...a),premiereFois,puff,log,get mode(){return mode},net:{etat:()=>netEtat(),charger:s=>netCharger(s),rejouer:a=>netRejouer(a),finTour:a=>netFinTour(a),demarrer:netDemarrer,equipe:netEquipe,file:()=>NETQ.splice(0),remettre:a=>{NETQ.unshift(...(a||[]))},get on(){return ONL()},get moi(){return ME},get busy(){return busy},piloter:()=>netPiloter(),conducteur:t=>conducteur(t),get ia(){return !!G&&IA_EN===G},humains:L=>{if(G&&G.camps)G.hum=L},fin:(t,why)=>{if(G&&!G.over){gameOver(t,why,300)}},quitter:()=>{G=null;$("fin").hidden=true;show("titre")}},SIEGE,zoomTest:z=>setZoom(z),finTest:(t,w)=>gameOver(t,w,0),ecran:(x,y)=>{const r=cv.getBoundingClientRect(),k=cv.width/r.width/zoom;return[r.left+((x+.5)*T-cam.x)/k,r.top+((y+.5)*T-cam.y)/k]},locked:()=>locked(),targetsFrom:(u,x,y)=>targetsFrom(u,x,y,true),portraitTest:(k,v)=>portrait(k,64,v?"ak":null,v),estVariante:u=>estVariante(u),setTaille:k=>setTaille(k),reachOf:u=>reachOf(u),rangeOf:u=>rangeOf(u),updatePanel:()=>updatePanel(),genMap:s=>genMap(s),centerOn:(x,y)=>centerOn(x,y),cadrer:c=>{if(G){cadrerEcole(c);const v=c.centre||[Math.floor(c.carte[0].length/2),Math.floor(c.carte.length/2)];centerOn(c.X0+v[0],c.Y0+v[1])}},seen:u=>seen(u),computeVis:()=>computeVis(),get G(){return G},get ME(){return ME},get explored(){return explored},get map(){return map},get altars(){return altars},get villages(){return villages},get fog(){return fogOn},get selF(){return selF},get CAMP(){return CAMP},HEROES,ORISHAS,AKAN,EGYPTE,TOUS,PANTHEONS,FEM,STRAT,tileScore,objectives,reachOf2:u=>reachOf(u),mkUnit,freeNear,computeVis,updatePanel,drawBase,campLoad,campSave,renderSagas,stat,fall,select:u=>select(u),clearSave,get DIFF(){return DIFF},STYLES,RULES,RULES0,get SPD(){return SPD},setSpd:v=>{SPD=v},get PAUSE(){return PAUSE},setPause:v=>{PAUSE=v},step:()=>{STEP++},get fx(){return fx},gameOver,addFer,get busy(){return busy},get AUTO(){return AUTO},get WIN(){return WIN},saveGame,resumeGame,loadSave,tap:(x,y,doigt)=>onTile(x,y,doigt),reachOf,targetsFrom,get sel(){return sel},setFast:v=>{FAST=v},setAuto:v=>{AUTO=v},endTurn,aiTurn,aiUnit,live,newGame,setFog:v=>{fogOn=v},show,MISSIONS,SAGAS,startMission,checkGoal,goalState};
+window.__ft=()=>powTiles[0];window.__alt=()=>altars[0];window.__scr=(x,y)=>{const r=cv.getBoundingClientRect(),k=LW/r.width/zoom;return[r.left+((x+.5)*T-cam.x)/k,r.top+((y+.5)*T-cam.y)/k]};
+window.__fabula={figHD,cutin:k=>cutin(k),onTile:(x,y,d)=>onTile(x,y,d),base:()=>({cv:base,t:T}),apercu:()=>apercu(),QUATRE,MULTI_FER,COINS,NOMA,NOMJ,P,allie,elim,ferEq,classement,other:t=>other(t),DIFFS,diffDef,genMap4,SOLDAT,choisir,demander,portrait,titreMaj:()=>titreMaj(),lancer:(pk,o)=>{CAMP=null;$("journal").innerHTML="";$("fin").hidden=true;$("menu").hidden=true;show("partie");newGame(pk,o)},bonusSecond,TXT_SECOND,vider:()=>{G=null;zoom=1},zoomUn:()=>{zoom=1},panTo:(x,y)=>panTo(x,y),deselect:()=>{sel=null;selF=null;mode=null;powTiles=null;closeInvoc();updatePanel()},son:(f,...a)=>S_(f,...a),premiereFois,puff,log,get mode(){return mode},net:{etat:()=>netEtat(),charger:s=>netCharger(s),rejouer:a=>netRejouer(a),finTour:a=>netFinTour(a),demarrer:netDemarrer,equipe:netEquipe,file:()=>NETQ.splice(0),remettre:a=>{NETQ.unshift(...(a||[]))},get on(){return ONL()},get moi(){return ME},get busy(){return busy},piloter:()=>netPiloter(),conducteur:t=>conducteur(t),get ia(){return !!G&&IA_EN===G},humains:L=>{if(G&&G.camps)G.hum=L},fin:(t,why)=>{if(G&&!G.over){gameOver(t,why,300)}},quitter:()=>{G=null;$("fin").hidden=true;show("titre")}},SIEGE,zoomTest:z=>setZoom(z),finTest:(t,w)=>gameOver(t,w,0),ecran:(x,y)=>{const r=cv.getBoundingClientRect(),k=LW/r.width/zoom;return[r.left+((x+.5)*T-cam.x)/k,r.top+((y+.5)*T-cam.y)/k]},locked:()=>locked(),targetsFrom:(u,x,y)=>targetsFrom(u,x,y,true),portraitTest:(k,v)=>portrait(k,64,v?"ak":null,v),estVariante:u=>estVariante(u),setTaille:k=>setTaille(k),reachOf:u=>reachOf(u),rangeOf:u=>rangeOf(u),updatePanel:()=>updatePanel(),genMap:s=>genMap(s),centerOn:(x,y)=>centerOn(x,y),cadrer:c=>{if(G){cadrerEcole(c);const v=c.centre||[Math.floor(c.carte[0].length/2),Math.floor(c.carte.length/2)];centerOn(c.X0+v[0],c.Y0+v[1])}},seen:u=>seen(u),computeVis:()=>computeVis(),get G(){return G},get ME(){return ME},get explored(){return explored},get map(){return map},get altars(){return altars},get villages(){return villages},get fog(){return fogOn},get selF(){return selF},get CAMP(){return CAMP},HEROES,ORISHAS,AKAN,EGYPTE,TOUS,PANTHEONS,FEM,STRAT,tileScore,objectives,reachOf2:u=>reachOf(u),mkUnit,freeNear,computeVis,updatePanel,drawBase,campLoad,campSave,renderSagas,stat,fall,select:u=>select(u),clearSave,get DIFF(){return DIFF},STYLES,RULES,RULES0,get SPD(){return SPD},setSpd:v=>{SPD=v},get PAUSE(){return PAUSE},setPause:v=>{PAUSE=v},step:()=>{STEP++},get fx(){return fx},gameOver,addFer,get busy(){return busy},get AUTO(){return AUTO},get WIN(){return WIN},saveGame,resumeGame,loadSave,tap:(x,y,doigt)=>onTile(x,y,doigt),reachOf,targetsFrom,get sel(){return sel},setFast:v=>{FAST=v},setAuto:v=>{AUTO=v},endTurn,aiTurn,aiUnit,live,newGame,setFog:v=>{fogOn=v},show,MISSIONS,SAGAS,startMission,checkGoal,goalState};
 titreMaj();
 // mode développeur : ?dev dans l'adresse (ou 7 touches sur le logo) ; ?dev=0 pour le couper
 {let on=false;try{const q=new URLSearchParams(location.search);if(q.has("dev"))localStorage.setItem("fabula-dev",q.get("dev")==="0"?"0":"1");on=localStorage.getItem("fabula-dev")==="1"}catch(e){}
