@@ -1420,9 +1420,9 @@ function frameBody(t){
    socle(X,Y,u.team,13,5);
    const H0=HEROES[u.k],hop=u.walking&&!(H0.anim&&ANIM[u.k].n)?-Math.round(Math.abs(Math.sin(t/55))*2):0,WALK=H0.frames&&!H0.frames.marche2?["marche1","repos","marche1","repos"]:["marche1","marche2","repos","marche2"];
    let f=H0.hd?H0.hd:H0.anim?animFrame(u,H0,t):H0.frames&&(H0.frames[u.walking?WALK[Math.floor(t/150)%4]:(u.pose||"repos")]||H0.frames.repos);const real=f&&f.ok;if(real&&estVariante(u))f=variante(f,u.team);if(real&&u.face<0)f=flipped(f);
-   const top=real?Y+28-f.bottom+(!H0.hd&&H0.anim&&ANIM[u.k].haut||0):Y+2;
+   const top=f&&f.hd?Y-18:real?Y+28-f.bottom+(H0.anim&&ANIM[u.k].haut||0):Y+2;
    if(u===sel&&!fx){ctx.fillStyle=P.gold;const k=Math.sin(t/150)>0?1:0;ctx.fillRect(X+15,top-9-k,3,3);ctx.fillRect(X+16,top-6-k,1,2)}else peutAgir(u,X+16,top-7,t);
-   if(real){if(f.hd){const y0=Y+30-f.bottom+hop,sf=!u.walking&&bob>0?1:0;dessineHD(f,X+16-f.footX,y0,sf);if(fl){ctx.globalAlpha=.6;ctx.globalCompositeOperation="lighter";dessineHD(f,X+16-f.footX,y0,sf);ctx.globalCompositeOperation="source-over";ctx.globalAlpha=tired?.62:1}}
+   if(real){if(f.hd){const y0=Y+29-f.bottom+hop,sf=!u.walking&&bob>0?1:0;dessineHD(f,X+16-f.footX,y0,sf);if(fl){ctx.globalAlpha=.6;ctx.globalCompositeOperation="lighter";dessineHD(f,X+16-f.footX,y0,sf);ctx.globalCompositeOperation="source-over";ctx.globalAlpha=tired?.62:1}}
    else{const fx0=Math.round(X+16-f.footX),fy0=Math.round(Y+28-f.bottom+hop),cut=Math.floor(f.bottom*.55),br=u.pose||u.walking?0:(bob>0?1:0);
     ctx.drawImage(f,0,cut,f.width,f.height-cut,fx0,fy0+cut,f.width,f.height-cut);ctx.drawImage(f,0,0,f.width,cut,fx0,fy0+br,f.width,cut);
     if(fl){ctx.globalAlpha=.6;ctx.globalCompositeOperation="lighter";ctx.drawImage(f,fx0,fy0);ctx.globalCompositeOperation="source-over";ctx.globalAlpha=tired?.62:1}}}
