@@ -139,7 +139,7 @@ Décisions de l'étape :
 - ✅ 28 décembre : la tête tourne avec le corps (danse d'Oshun). Têtes redessinées aussi pour Yaa, Asase, Tano, Anansi, Isis et Osiris ; les têtes d'animaux et Sasabonsam vérifiés et gardés.
 - ✅ Sculpter en code Oya, Yemoja, Èṣù et Ochosi (28 décembre) : les 19 Légendes ont 12 images par mouvement, dans le même style. Pouvoir et touché d'Ochosi dessinés pour la première fois. Anciennes planches gardées dans `<clé>/pixellab/`.
 - ✅ 28 décembre : un visage et un teint par Légende, couleurs plus sobres, Oya et Yemoja retrouvent la tête et la tenue de leur première version. Version précédente gardée dans `<clé>/v1/` (`?v1`).
-- ❓ Différencier les facultés identiques : Yemoja = Sobek, Oya = Horus, Asase Yaa = Sekhmet, Oshun = Isis, Ochosi ≈ Anubis (avec un tournoi d'équilibre après).
+- ✅ Facultés de terrain partagées : décision du 29 décembre, on garde. Deux divinités du même domaine (la mer, par exemple) peuvent avoir la même faculté, même dans deux panthéons. Ce qui doit rester unique : le pouvoir, le style et le design.
 
 Décisions de l'étape :
 - ❓ Ordre des sagas, nombre de missions, Légendes à ajouter en premier.
