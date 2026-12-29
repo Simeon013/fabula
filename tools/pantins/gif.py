@@ -1,6 +1,6 @@
 """gif.py planche.png sortie.gif : les 5 mouvements en grand, joués à la vitesse du jeu"""
 import sys;from PIL import Image,ImageDraw,ImageFont
-im=Image.open(sys.argv[1]);C=160;z=3;F=ImageFont.truetype('/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf',20);N=['Repos','Marche','Attaque','Pouvoir','Touchée']
+im=Image.open(sys.argv[1]);C=160;z=3;F=ImageFont.truetype('/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf',20);N=['Repos','Marche','Attaque','Pouvoir',sys.argv[3] if len(sys.argv)>3 else 'Touché']
 S=[(130,lambda e:int(e/130)%12),(68,lambda e:int(e/68)%12),(0,lambda e:min(4,int(e/62)) if e<310 else min(11,5+int((e-310)/75))),(0,lambda e:int(e/75) if e<300 else 4+int((e-300)/85)%8),(0,lambda e:min(11,int(e/53)))]
 D=[1560,1632,1100,1660,1000];O=[]
 for r,(_,g) in enumerate(S):
