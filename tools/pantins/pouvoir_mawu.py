@@ -62,7 +62,8 @@ def image(i,soleil):
         for k,x,y,z,r in A:
             if z<=0 or ecl>0:
                 halo(im,x,y,r*3.2,OR if k=='sol' else AR,.55*L)
-                if k=='sol':ecl>.5 and rayons(im,x,y,9,t*.8,OR,.7*ecl,190);astre(im,x,y,r,k,t)
+                if k=='sol' and ecl>.5:rayons(im,x,y,9,t*.8,OR,.7*ecl,190)
+                astre(im,x,y,r,k,t)
         if ecl>0:
             _,x,y,z,r=A[1];astre(im,x,y,r*.97,'lun',t)
             if ecl>.9: # l'éclipse : la lune cache le soleil, seule la couronne brille
@@ -98,7 +99,7 @@ if __name__=='__main__':
     P=ImageFont.truetype('/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf',22);O=[]
     for (i,s),r in zip(F,R):
         q=Image.fromarray(r).resize((W*2,H*2),0);d=ImageDraw.Draw(q);d.rectangle((0,0,W*2,36),fill=(26,20,18));d.text((12,5),'Visage du Soleil : brûle les ennemis proches' if s else 'Visage de la Lune : soigne les alliés proches',font=P,fill=(255,214,120) if s else (206,218,250));O.append(q)
-    K=[O[j] for j in(4,14,22,30,36,40,48,58,N+36,N+42,N+48,N+60)];B=Image.new('RGB',(W*4,H*3))
+    K=[O[j] for j in(4,10,14,18,22,26,30,40,N+36,N+42,N+48,N+60)];B=Image.new('RGB',(W*4,H*3))
     for n,k in enumerate(K):B.paste(k.resize((W,H)),(n%4*W,n//4*H))
     B.save(sys.argv[3]);p=Image.new('RGB',(W*2,H*2*8))
     for n in range(8):p.paste(O[[20,30,36,44,N+20,N+37,N+44,N+50][n]],(0,H*2*n))
