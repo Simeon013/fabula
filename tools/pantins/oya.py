@@ -45,10 +45,13 @@ PAS=np.array([(0,62,-2,-15,38),(1,44,0,-3,34),(3,8,0,0,19),(5,-28,-3,5,2),(6,-48
 SPL=CubicSpline(PAS[:,0],PAS[:,1:],bc_type='periodic')
 def jambe_marche(o,i,cx):
     f,ay=JAMBE[o];ax,le,an,gx=SPL(i%12);return f((cx+gx,500),(cx+ax,ay+le),an)
-VX,VY,VN=145,15,190;m.VIS={k:p['tete'] for k in('calme','douleur','pouvoir','effort')}
+VX,VY,VN=145,15,190;
+def sans_halo(a): # à petite taille le halo violet faisait des lunettes : on ne garde que l'éclat des yeux
+    r,v,b=a[...,0],a[...,1],a[...,2];z=(b>v*1.35)&(b>60)&(Y_[:a.shape[0],:a.shape[1]]<150);coeur=nd.binary_dilation(a.min(2)>150,iterations=3)&z;o=a.copy();k=np.clip(v/70,.35,1)[...,None];o[z]=(np.array(PEAU)*k)[z];o[coeur]=(232,160,255);return o
+m.VIS={k:p['tete'] for k in('calme','douleur','pouvoir','effort')}
 for v_ in('douleur','pouvoir','effort'):
     f_=f'{D}/atelier/oya_{v_}.png'
-    if os.path.exists(f_):b_=S0.copy();b_[VY:VY+VN,VX:VX+VN]=eclaire(np.array(Image.open(f_).convert('RGB').resize((VN,VN),Image.LANCZOS)).astype(np.float32));m.VIS[v_]=m.morceau(tete,b_)
+    if os.path.exists(f_):b_=S0.copy();b_[VY:VY+VN,VX:VX+VN]=(sans_halo if v_=='pouvoir' else lambda a:a)(eclaire(np.array(Image.open(f_).convert('RGB').resize((VN,VN),Image.LANCZOS)).astype(np.float32)));m.VIS[v_]=m.morceau(tete,b_)
 def pose(M,i):
     w=2*math.pi*i/12;s,co=math.sin(w),math.cos(w)
     if M=='repos':return dict(ty=3*s,bP=-1.6*s,aP=2*s,bL=-2*s,aL=-1.5*s,wL=1.5*s,ond=5*s,ph=w,tete=.9*math.sin(w+.7))
