@@ -30,7 +30,10 @@ bas=(S0[...,0]>S0[...,2]*1.5)&(Y_>605);robe&=~g(bas,2);fond=m.f.copy();m.f=m.f&~
 piP=P((130,606),(200,622),(212,640),(228,650),(228,676),(150,676));piL=P((312,618),(358,612),(376,634),(420,650),(420,676),(312,676))
 p['piedP']=m.sous(m.morceau(piP&~robe),m.os((214,540),(170,634),30,OMBRE));p['piedL']=m.sous(m.morceau(piL&~robe),m.os((318,540),(338,634),30,PEAU,OMBRE));p['piedP'][...,:3]*=.95
 if os.path.exists(f'{D}/atelier/yemoja_robe.png'): # la jupe redessinée d'un seul trait par l'outil, à la place du raccord
-    n_=np.array(Image.open(f'{D}/atelier/yemoja_robe.png').convert('RGB').resize((364,364),Image.LANCZOS)).astype(np.float32);q=S0.copy();q[280:644,56:420]=n_;zr=(p['robe'][...,3]>.5)&(Y_>318)&(Y_<530)&(X_>150);zr&=~(q.min(2)>150)|((X_>290)&(X_<356));p['robe'][zr,:3]=q[zr]
+    n_=np.array(Image.open(f'{D}/atelier/yemoja_robe.png').convert('RGB').resize((364,364),Image.LANCZOS)).astype(np.float32);q=S0.copy();q[280:644,56:420]=n_;bl_=lambda a:(a[...,2]>a[...,0]*1.8)&(a[...,2]>60)
+    t_=bl_(q)&bl_(S0)&(Y_>470)&(Y_<590)&(p['robe'][...,3]>.5);u_=bl_(q)
+    for c in range(3):v_=np.linspace(0,100,33);q[...,c]=np.where(u_,np.interp(q[...,c],np.percentile(q[...,c][t_],v_)+np.arange(33)*1e-3,np.percentile(S0[...,c][t_],v_)),q[...,c]) # mêmes bleus que le dessin
+    f_=(np.clip((548-Y_)/50,0,1)*np.clip((Y_-314)/8,0,1)*(p['robe'][...,3]>.5)*(~(q.min(2)>150)|((X_>290)&(X_<356))))[...,None];p['robe'][...,:3]=q*f_+p['robe'][...,:3]*(1-f_)
 for c_ in('avP','mainP','armeP','avL','brasP'): # restes de tissu bleu autour des mains
     o=p[c_];b_=(o[...,2]>o[...,0]*1.35)&(o[...,2]>45)&(o[...,3]>.5);b_=nd.binary_dilation(b_,iterations=1)&(o[...,:3].max(2)<140)|b_
     if c_=='avL':o[b_]=(*OMBRE,1)
