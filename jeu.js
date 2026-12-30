@@ -91,7 +91,7 @@ const HEROES={
   pow:"Fil d'araignée",powText:"Échange sa place avec n'importe quelle Légende, alliée ou ennemie, à 3 cases ou moins.",pas:"Toile",pasText:"Les ennemis qui commencent leur tour à côté de lui ont −1 déplacement.",
   acc:r=>{for(const s of [-1,1]){const x0=s<0?6:18;for(let k=0;k<3;k++){for(let i=0;i<4;i++)r(P.ink,x0+s*i,14+k*3-i,1,1);r(P.ink,x0+s*4,10+k*3,1,3)}}r(P.gold,10,11,1,1);r(P.gold,12,11,1,1)}},
  asase:{name:"Asase Yaa",team:"ak",origin:"Déesse de la Terre · Akan",role:"Rempart",pv:10,atq:2,dep:4,cd:4,ranged:"souffle",range:2,col:{s:P.skinL,c:P.grass,d:P.grassD,h:P.ochre},
-  pow:"Terre nourricière",powText:"Les cases autour d'elle deviennent forêt pendant 3 tours.",pas:"Enracinée",pasText:"Ne peut pas être déplacée de force. Regagne 1 PV par tour.",
+  pow:"Terre nourricière",powText:"Les cases autour d'elle deviennent forêt pendant 3 tours. Les ennemis pris dans ses racines sont ralentis tant qu'ils y restent.",pas:"Enracinée",pasText:"Ne peut pas être déplacée de force. Regagne 1 PV par tour.",
   acc:r=>{r(P.forest,6,6,12,2);r(P.grass,7,5,2,1);r(P.grass,11,4,2,2);r(P.grass,15,5,2,1)}},
  horus:{name:"Horus",team:"jn",origin:"Dieu faucon du ciel et de la royauté · Égypte",role:"Mobilité",pv:8,atq:2,dep:5,cd:3,col:{s:P.skin,c:P.gold,d:P.deep,h:P.water},
   pow:"Vol du faucon",powText:"S'envole par-dessus tout, se pose à côté d'un ennemi à 5 cases ou moins et lui inflige 2 dégâts, sans riposte.",pas:"Œil d'Horus",pasText:"Voit 2 cases plus loin que les autres.",acc:()=>{}},
@@ -151,7 +151,7 @@ const ANIM={oya:{d:"/pixellab",m:[26,46],g:[41,72],sz:53},yemoja:{d:"/pixellab",
 // Légendes sculptées en code (tools/sculpte) : 12 images par mouvement ; « haut » = vide au-dessus de la tête
 if(!ANCIENS)for(const k of SCULPTEES)ANIM[k]={m:[36,68],g:[60,112],sz:80,n:12,haut:22,d:SCULPT1?"/v1":""};
 // Vodun et Orishas redessinés : dessins tirés d'un modèle d'images, animés en pantin (tools/pantins), deux fois plus fins que la carte
-const FINES=[...VODUN,"shango","ogun","oshun","oya","yemoja","esu","ochosi","tano","yaa"];for(const k of FINES)ANIM[k]={m:[36,68],g:[60,112],sz:160,n:12,haut:22,fin:2,d:"/flux"};
+const FINES=[...VODUN,"shango","ogun","oshun","oya","yemoja","esu","ochosi","tano","yaa","asase"];for(const k of FINES)ANIM[k]={m:[36,68],g:[60,112],sz:160,n:12,haut:22,fin:2,d:"/flux"};
 ANIM.mawulisa.k=ANIM.oshun.k=ANIM.ochosi.k=[...ANIM_K,"nu"]; // « nu » : bras levés sans les astres, qui volent au-dessus d'elle pendant le pouvoir
 // dans la vitrine (petit jeu dans un cadre), on ne charge que les Légendes de la scène
 function chargeAnim(hk){const H0=HEROES[hk],A0=ANIM[hk];if(!A0||H0.anim)return;H0.anim={};H0.big={};const ks=A0.k||ANIM_K;
@@ -254,6 +254,8 @@ const bloqueU=(u,x,y)=>NAGE.includes(u.k)&&inB(x,y)&&map[y][x].t==="water"?false
 // forêt qui cache : une unité en forêt n'est vue que par un ennemi collé à elle (sauf si elle vient d'attaquer)
 const eau=t=>t==="river"||t==="gue"||t==="water";
 const cache=v=>(map[v.y][v.x].t==="forest"||v.k==="sobek"&&eau(map[v.y][v.x].t))&&!v.rev;
+// les racines d'Asase Yaa retiennent l'ennemi qui commence son tour dans sa forêt
+const racine=u=>G.forests.some(f=>f.rac&&f.x===u.x&&f.y===u.y&&!allie(f.team,u.team));
 const vuPar=(v,team)=>!cache(v)||live().some(o=>allie(o.team,team)&&cheb(o,v)<=(o.k==="ochosi"||o.k==="anubis"?2:1));
 function depOf(u){if(u.cloue)return 0;let d=kit(u).dep;for(const q of u.buf)d+=q.dep||0;d-=u.toile||0;if(porteur(u))d--;return Math.max(1,d)}
 const rangeOf=(u,x=u.x,y=u.y)=>(u.k&&HEROES[u.k].range||1)+(u.k==="ochosi"&&map[y]&&map[y][x]&&map[y][x].t==="hill"?1:0);
@@ -675,7 +677,7 @@ function startTurn(team){if(G.over)return;ACTEUR=null;G.cur=team;for(const u of 
   if(u.oubli){if(--u.oubli<=0){let p=null,where="au Foyer";for(const a of altars.filter(a=>a.team===team).sort((a,c)=>Math.hypot(a.x-(u.fx||0),a.y-(u.fy||0))-Math.hypot(c.x-(u.fx||0),c.y-(u.fy||0)))){p=freeNear(a.x,a.y);if(p){where="sur un autel";break}}
   if(!p)p=freeNear(me.foyer.x,me.foyer.y);if(p){u.x=u.px=p[0];u.y=u.py=p[1];u.pv=u.max;u.moved=u.acted=false;u.undo=null;log(`${name(u)} revient ${where}.`,team===ME?"ok":"ia");if(team===ME)S_("retour");if(team===ME)floatAt(p[0],p[1],"De retour !",P.gold,400)}else u.oubli=1}continue}
   if(u.k==="dan"&&malade(u)){guerir(u);if(u.pv<u.max)u.pv++;if(tileSeen(u.x,u.y))floatAt(u.x,u.y,"Mue","#8fe08a",300)}
-  u.moved=u.acted=false;u.undo=null;if(u.cd>0)u.cd--;if(u.cd>0&&live().some(o=>o.k==="legba"&&o!==u&&allie(o.team,team)&&cheb(o,u)<=1))u.cd--;u.buf=u.buf.filter(q=>--q.t>0);if(u.shield&&--u.shield.t<=0)u.shield=null;if(u.k==="asase"&&u.pv<u.max)u.pv++;
+  u.moved=u.acted=false;u.undo=null;if(u.cd>0)u.cd--;if(u.cd>0&&live().some(o=>o.k==="legba"&&o!==u&&allie(o.team,team)&&cheb(o,u)<=1))u.cd--;u.buf=u.buf.filter(q=>--q.t>0);if(racine(u)&&!u.buf.some(q=>q.dep<0))u.buf.push({dep:-1,t:1});if(u.shield&&--u.shield.t<=0)u.shield=null;if(u.k==="asase"&&u.pv<u.max)u.pv++;
   u.toile=live().some(o=>o.k==="anansi"&&!allie(o.team,team)&&cheb(o,u)<=1)?1:0;
   if(u.cloue)u.cloue--;if(u.k==="osiris"&&u.pv<u.max&&(map[u.y][u.x].t==="forest"||[[0,0],...D4].some(([dx,dy])=>inB(u.x+dx,u.y+dy)&&["river","gue"].includes(map[u.y+dy][u.x+dx].t))))u.pv=Math.min(u.max,u.pv+2)}
  // brûlure de Sekhmet : 1 dégât au début du tour
@@ -958,9 +960,10 @@ const POW={
   ai:u=>{let best=null;for(const v of foesOf(u).filter(v=>v.k&&man(v,u)<=3)){const s=friendsOf(u).filter(o=>cheb(o,u)<=1).length*2.5-friendsOf(u).filter(o=>cheb(o,v)<=1).length;if(!best||s>best.s)best={s,t:[v.x,v.y]}}return best},
   run:async(u,t,hid)=>{const v=unitAt(...t);if(!v)return;await play({k:"anansi",u,target:v},hid);const a=[u.x,u.y];u.x=u.px=v.x;u.y=u.py=v.y;v.x=v.px=a[0];v.y=v.py=a[1];computeVis()}},
  asase:{tiles:null,
-  ai:u=>({s:foesOf(u).some(v=>man(v,u)<=3)?3.5:0}),
+  ai:u=>{const F=foesOf(u);return{s:(F.some(v=>man(v,u)<=3)?3:0)+F.filter(v=>cheb(v,u)<=1).length}},
   run:async(u,t,hid)=>{const ts=[];for(const[dx,dy]of D8){const X=u.x+dx,Y=u.y+dy;if(!inB(X,Y))continue;const c=map[Y][X];if(["grass","sav","sand","hill"].includes(c.t)&&!foyerAt(X,Y)&&!altarAt(X,Y))ts.push([X,Y])}
-   await play({k:"asase",u,ts},hid);for(const[X,Y]of ts){G.forests.push({x:X,y:Y,orig:map[Y][X].t,t:3,team:u.team});map[Y][X].t="forest";redraw(X,Y)}}},
+   const vs=foesOf(u).filter(v=>cheb(v,u)<=1&&(map[v.y][v.x].t==="forest"||ts.some(q=>q[0]===v.x&&q[1]===v.y)));await play({k:"asase",u,ts,vs},hid);for(const[X,Y]of ts){G.forests.push({x:X,y:Y,orig:map[Y][X].t,t:3,team:u.team,rac:1});map[Y][X].t="forest";redraw(X,Y)}
+   for(const v of vs)v.buf.push({dep:-1,t:2});if(vs.length)log(`Racines : ${vs.length} ennemi${vs.length>1?"s":""} ralenti${vs.length>1?"s":""}.`,u.team===ME?"ok":"ia")}},
  // ----- Égypte -----
  horus:{tiles:u=>foesOf(u).filter(v=>man(v,u)<=5&&(u.team!==ME||seen(v))&&horusPose(u,v)).map(v=>[v.x,v.y]),
   ai:u=>{let best=null;for(const v of foesOf(u).filter(v=>man(v,u)<=5)){const q=horusPose(u,v);if(!q)continue;const dg=danger(u,q[0],q[1]),s=valKill(v,2)+(man(v,u)>1?.6:0)+(v.pv<=2?0:v.k?.8:0)-(dg>=u.pv?5:dg*.2);if(!best||s>best.s)best={s,t:[v.x,v.y]}}return best},

@@ -1,7 +1,7 @@
 /* Fabula — grands effets des Vodun : pouvoirs (une couche derrière les personnages, une devant) et ce qui reste au sol (portes, ponts, marques d'orage).
    Images tirées des maquettes validées : img/effets, voir tools/pantins/effets_jeu.py. Deux pixels d'image par pixel de carte. */
 (function(){"use strict";
-const IM={};for(const n of ["belier_calme","belier_rugit","porte","porte_petite","gubasa","miroir","miroir_verre","soleil","lune","dan_tete","oshe","machette","machette_feu","abebe","tabouret"]){const i=new Image();i.src=`img/effets/${n}.png`;IM[n]=i}
+const IM={};for(const n of ["belier_calme","belier_rugit","porte","porte_petite","gubasa","miroir","miroir_verre","soleil","lune","dan_tete","oshe","machette","machette_feu","abebe","tabouret","fromager"]){const i=new Image();i.src=`img/effets/${n}.png`;IM[n]=i}
 // les guerriers d'or de Yaa Asantewaa : la marche des soldats du jeu, changée en lumière
 let ARMEE=null;{const i=new Image();i.onload=()=>{const k=document.createElement("canvas");k.width=i.width;k.height=i.height;const g=k.getContext("2d");g.drawImage(i,0,0);const d=g.getImageData(0,0,k.width,k.height),p=d.data;for(let q=0;q<p.length;q+=4){const l=(p[q]*.4+p[q+1]*.4+p[q+2]*.2)/255;p[q]=min(255,96+230*l);p[q+1]=min(250,34+270*l);p[q+2]=16+190*l*l}g.putImageData(d,0,0);ARMEE=k};i.src="img/soldat_ak_anim.png"}
 const lis=(a,b,t)=>{const k=Math.min(1,Math.max(0,(t-a)/(b-a)));return k*k*(3-2*k)},{sin,cos,PI,abs,max,min,floor,round,hypot,sqrt}=Math;
@@ -176,6 +176,28 @@ yaa:{d:3400,ARR:1.45,DON:1.6,
    else{const o=(1-fin);c.fillStyle=`rgba(255,214,100,${.26*o*(1-lis(ar+.1,ar+.6,s)*.6)})`;c.fillRect(X-9,Y-74,18,76);ell(X,Y,15,6,OR,o,1.5);for(let j=0;j<9;j++){const h=(j*7+s*46)%44;carre(X+11*sin(j*2.4+s*3),Y-h,1.5+(j%3===0)*.5,j%2?"#fff3c0":"#ffb93a",o*(1-h/50))}
     if(!(f.hh=f.hh||{})[i]){f.hh[i]=1;v.flash=E.t;E.annonce(v,{atq:1,dep:1});E.burst(v.x*E.T+16,v.y*E.T+14,["#fff8d8","#ffc84e","#e2741c"],20)}onde(X,Y,(s-ar)/.4,24,OR,2)}});
   this.garde(s,f,u,1)}},
+// Asase Yaa : la terre bat sous elle, ses racines courent jusqu'aux cases voisines, un fromager géant se dresse dans son dos et la forêt sort du sol ; les racines saisissent les ennemis
+asase:{d:3400,A:1.35,F:1.75,
+ pas(i){return this.F+.06*(i*3%8)},
+ racines(s,x,y,X,Y,g,o){const k=lis(.55+.05*(g%4),1.35+.05*(g%4),s);if(k<=0||o<=0)return;for(let b=0;b<3;b++){const P=[],n=16,L=k*(b?.8:1);for(let i=0;i<=n*L;i++){const u=i/n,w=sin(u*7+g*2+b*2.1)*(3+b*3)*sin(PI*min(1,u+.08));P.push([x+(X-x)*u-(Y-y)*.05*w+(b-1)*4*u,y+(Y-y)*u+w*.55-1])}if(P.length<2)continue;
+   for(const[w,col]of[[4-b*.8,"20,12,14"],[2.4-b*.6,b?"104,64,36":"128,80,44"],[.6,"196,138,78"]]){c.strokeStyle=`rgba(${col},${o})`;c.lineCap="round";c.lineWidth=w;c.beginPath();P.forEach((p,i)=>i?c.lineTo(px(p[0]),px(p[1]-(w===1?1:0))):c.moveTo(px(p[0]),px(p[1])));c.stroke()}
+   const[a,z]=P[P.length-1];if(k<1)halo(a,z,7,"170,230,96",.7*o)}},
+ arbre(x,y,e,k,al,bal){const i=IM.fromager;if(k<=0||al<=0||!i.width)return;const h=i.height*e*.5*k;c.save();c.beginPath();c.rect(x-150,y-400,300,401);c.clip();c.translate(x,y);c.transform(1,0,bal||0,1,0,0);c.translate(-x,-y);img("fromager",x,y+(1-k)*i.height*e*.18,{e:e*(.55+.45*k),al,bas:1});c.restore()},
+ fond(s,x,y,u,f){const n=lis(0,.35,s)*(1-lis(2.95,3.35,s)),q=1-lis(2.9,3.3,s);nuit(.56*n,"12,24,14");
+  halo(x,y-4,92,"150,206,84",.26*n);for(const t of[.25,.6,.95])onde(x,y,(s-t)/.6,96,"196,232,120",3);
+  // la terre se colore, case par case
+  f.ts.forEach(([a,b],i)=>{const[X,Y]=pied(a,b),k=lis(1,1.4,s)*q;if(k>0){c.fillStyle=`rgba(74,132,52,${.5*k})`;c.fillRect(X-15,Y-26,30,30);c.strokeStyle=`rgba(176,226,110,${.6*k})`;c.lineWidth=1;c.strokeRect(X-14.5,Y-25.5,29,29)}});
+  const g=lis(this.A,this.A+.55,s),reb=g>=1?1+.03*sin((s-this.A)*9)*(1-lis(this.A+.55,this.A+1.3,s)):g;if(g>0){rayons(x,y-88,12,s*.18,150,"216,236,130",.34*g*q);this.arbre(x-(u.face<0?-1:1)*4,y-3,1,reb,min(1,g*3)*q,E.reduce?0:.014*sin(s*2.4))}
+  const D=[];for(let i=-1;i<=1;i++)for(let j=-1;j<=1;j++)if(i||j)D.push([u.x+i,u.y+j]);D.forEach(([a,b],i)=>{const[X,Y]=pied(a,b);this.racines(s,x,y,X,Y,i,q)});
+  // jeunes arbres des cases derrière elle
+  f.ts.forEach(([a,b],i)=>{if(b<=u.y)this.jeune(s,a,b,i,q)})},
+ jeune(s,a,b,i,q){const[X,Y]=pied(a,b),t=this.pas(i),z=(s-t)/.32,k=z<=0?0:z>=1?1+.07*sin(min(PI*2,(z-1)*7)):lis(0,1,z)*1.0;if(k<=0)return;this.arbre(X-8,Y-7,.3,k,.96*q,0);this.arbre(X+8,Y-1,.36,k,.96*q,0);if(z<2)for(let j=0;j<9;j++){const w=min(1,z/2),d=(alea(i*9+j)-.5)*40;carre(X+d*w,Y-4-30*w*alea(j+i)+24*w*w,2-w,["#8ccf4e","#5a9a3c","#8a5a34"][j%3],1-w)}},
+ devant(s,x,y,u,f){const q=1-lis(2.9,3.3,s);f.ts.forEach(([a,b],i)=>{if(b>u.y)this.jeune(s,a,b,i,q)});
+  // les racines s'enroulent autour des ennemis pris dans la forêt
+  (f.vs||[]).forEach((v,i)=>{const[X,Y]=pied(v.x,v.y),k=lis(1.95+i*.08,2.35+i*.08,s);if(k<=0)return;for(let b=0;b<3;b++){const h=(7+b*7)*k;for(const[w,col]of[[3.6,"20,12,14"],[2.2,"118,74,40"],[.6,"196,138,78"]]){c.strokeStyle=`rgba(${col},${q})`;c.lineWidth=w;c.lineCap="round";c.beginPath();const n=14*k;for(let j=0;j<=n;j++){const a=-.3+j/14*3.7+b*.5;const p=[X+cos(a)*(11-b*1.6),Y-2-h+sin(a)*4-j*.35];j?c.lineTo(px(p[0]),px(p[1])):c.moveTo(px(p[0]),px(p[1]))}c.stroke()}}
+   if(k>=.9&&!(f.h=f.h||{})[i]){f.h[i]=1;v.flash=E.t;E.annonce(v,{_dep:1});E.burst(v.x*E.T+16,v.y*E.T+20,["#8ccf4e","#8a5a34","#d6965a"],16)}});
+  flash(max(0,1-abs(s-this.F-.05)/.12),"210,240,150",.26);E.shake(s>this.A&&s<this.F+.35);
+  for(let j=0;j<26;j++){const t=(alea(j)+s*.22)%1,a=lis(this.A+.3,this.A+.7,s)*q;carre(x+(alea(j+4)-.5)*150+10*sin(s*2+j),y-130+140*t,j%3?2:1.5,["#8ccf4e","#5fae3e","#f2d27a","#c8e88a"][j%4],a*(1-t*.5))}}},
 // Èṣù : le monde se coupe en deux, moitié rouge moitié noir ; il disparaît dans le carrefour et ressort près de l'autel
 esu:{d:3000,A:1.45,B:1.85,R:"214,40,44",N:"22,18,28",
  porte(s,x,y,o){if(o<=0)return;const X=40*o,Y=16*o,r=s*2.6;for(let i=0;i<2;i++){c.fillStyle=`rgba(${i?this.N:this.R},.95)`;c.beginPath();for(let k=0;k<=16;k++){const a=r+i*PI+k*PI/16;c.lineTo(x+cos(a)*X,y+sin(a)*Y)}c.fill()}for(let i=0;i<2;i++){c.fillStyle=`rgba(${i?this.R:this.N},1)`;const a=r+PI/2+i*PI;c.beginPath();c.ellipse(x+cos(a)*X*.5,y+sin(a)*Y*.5,X*.16,Y*.16,0,0,7);c.fill()}ell(x,y,X,Y,"255,238,206",1,1.5);
