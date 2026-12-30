@@ -1,7 +1,9 @@
 /* Fabula — grands effets des Vodun : pouvoirs (une couche derrière les personnages, une devant) et ce qui reste au sol (portes, ponts, marques d'orage).
    Images tirées des maquettes validées : img/effets, voir tools/pantins/effets_jeu.py. Deux pixels d'image par pixel de carte. */
 (function(){"use strict";
-const IM={};for(const n of ["belier_calme","belier_rugit","porte","porte_petite","gubasa","miroir","miroir_verre","soleil","lune","dan_tete","oshe","machette","machette_feu","abebe"]){const i=new Image();i.src=`img/effets/${n}.png`;IM[n]=i}
+const IM={};for(const n of ["belier_calme","belier_rugit","porte","porte_petite","gubasa","miroir","miroir_verre","soleil","lune","dan_tete","oshe","machette","machette_feu","abebe","tabouret"]){const i=new Image();i.src=`img/effets/${n}.png`;IM[n]=i}
+// les guerriers d'or de Yaa Asantewaa : la marche des soldats du jeu, changée en lumière
+let ARMEE=null;{const i=new Image();i.onload=()=>{const k=document.createElement("canvas");k.width=i.width;k.height=i.height;const g=k.getContext("2d");g.drawImage(i,0,0);const d=g.getImageData(0,0,k.width,k.height),p=d.data;for(let q=0;q<p.length;q+=4){const l=(p[q]*.4+p[q+1]*.4+p[q+2]*.2)/255;p[q]=min(255,96+230*l);p[q+1]=min(250,34+270*l);p[q+2]=16+190*l*l}g.putImageData(d,0,0);ARMEE=k};i.src="img/soldat_ak_anim.png"}
 const lis=(a,b,t)=>{const k=Math.min(1,Math.max(0,(t-a)/(b-a)));return k*k*(3-2*k)},{sin,cos,PI,abs,max,min,floor,round,hypot,sqrt}=Math;
 const OR="255,214,100",BL="255,252,228",BRAISE="255,132,40",TERRE="196,66,40",EAU="44,122,192",CLAIR="112,204,236",ECUME="232,250,255",ARG="190,206,248",ARC=["#e8413c","#f08a2c","#f6d23c","#4fb84a","#3a86e0","#8a52c8"];
 let c,E; // toile et contexte du moment
@@ -152,6 +154,26 @@ tano:{d:3200,PL:.32,DEP:1.2,FIN:2.02,
   const g=lis(1.95,2.35,s)*(1-lis(2.75,3.15,s));if(g>0)for(let i=0;i<=f.c.ts.length;i++)for(let j=0;j<6;j++){const gch=j<3?-1:1,X=ox+dx*i*32+gch*(9+2.7*(j%3))+(dy?gch*3:0),Y=oy+dy*i*32+4-(j%3)*3+(alea(i*7+j)-.5)*3,h=(15+9*alea(i*9+j))*g,b=2.2*sin(s*4+j+i);c.lineCap="butt";for(const[w,col]of[[2.6,"#16321a"],[1.4,j%2?"#5fae35":"#3f8a2c"]]){c.strokeStyle=col;c.lineWidth=w;c.beginPath();c.moveTo(X,Y);c.quadraticCurveTo(X,Y-h*.6,X+b,Y-h);c.stroke()}}
   flash(max(0,1-abs(s-this.DEP-.1)/.1),"214,242,255",.3);for(let j=0;j<18;j++){const h=(j*13+s*30*(2+j%3))%70;if(s>.4&&s<2.8)carre(mx+sin(j*2.7)*52,my-h,1+(j%4===0)*.5,j%2?"#e8faff":"#8ed06a",.85)}},
  fin(f){f.u.px=f.c.dest[0];f.u.py=f.c.dest[1]}},
+// Yaa Asantewaa : dans un nuage d'orage qui s'ouvre, le Tabouret d'or descend du ciel comme le raconte la tradition ashanti ; sa lumière va à chacun des siens et une armée d'or s'élance
+yaa:{d:3400,ARR:1.45,DON:1.6,
+ fond(s,x,y,u,f){const n=lis(0,.4,s)*(1-lis(3,3.35,s)),d=u.face<0?-1:1,k=lis(.45,this.ARR,s),q=1-lis(2.95,3.3,s),HY=y-204+110*k+(k>=1?2*sin(s*3):0);nuit(.6*n,"30,8,20");
+  const o=lis(.3,.9,s)*q;if(o>0){for(const[w,a]of[[62,.1],[42,.14],[22,.2]]){const g=c.createLinearGradient(0,y-230,0,y+8);g.addColorStop(0,`rgba(255,226,140,${a*o})`);g.addColorStop(1,`rgba(255,190,80,${a*o*.55})`);c.fillStyle=g;c.beginPath();c.moveTo(x-w*.45,y-230);c.lineTo(x+w*.45,y-230);c.lineTo(x+w,y+6);c.lineTo(x-w,y+6);c.fill()}}
+  halo(x,y-6,84,OR,.26*n);cercle(x,y,78*lis(this.ARR,this.ARR+.45,s)*q,32*lis(this.ARR,this.ARR+.45,s)*q,s*.8,OR,q);
+  // les nuées s'écartent
+  for(let j=0;j<16;j++){const g=j%2?1:-1,a=lis(.05,.45,s)*(1-lis(1.5,2.2,s)),X=x+g*(4+(j>>1)*13+34*k),Y=y-146+(j%3)*9-4*sin(s*2+j);ell(X,Y,19+(j%4)*3,10+(j%3)*2,j%3?"44,22,44":"62,32,54",.9*a);ell(X-g*4,Y+4,13,4,"232,164,74",.4*a*k)}
+  if(k>0&&q>0){rayons(x,HY,13,s*.35,150,OR,.62*k*q);halo(x,HY,56,OR,.5*k*q)}
+  // l'armée d'or, du second rang au premier
+  this.armee(s,x,y,d,0)},
+ armee(s,x,y,d,av){if(!ARMEE)return;const w=ARMEE.width/8,h=ARMEE.height/3;for(let j=0;j<14;j++){const rang=j%4;if((rang>1)!==!!av)continue;const t0=1.75+.055*(j%7)+.05*rang,z=(s-t0)/1.3;if(z<=0||z>=1)continue;const X=x+d*(-84+26*(j%7)*.6+178*z),Y=y+[-23,-10,9,22][rang],al=.92*lis(0,.18,z)*(1-lis(.68,1,z)),i=E.reduce?0:floor(s*13+j*3)%8;
+   c.save();c.imageSmoothingEnabled=false;c.globalAlpha=al;c.translate(px(X),px(Y));c.scale(d,1);c.drawImage(ARMEE,i*w,h,w,h,-w/2,-h+1,w,h);c.restore();for(let q=0;q<3;q++)carre(X-d*(8+q*6+4*alea(j+q)),Y-6-14*alea(j*3+q),1.5,"#ffd664",al*(1-q*.28))}},
+ devant(s,x,y,u,f){const d=u.face<0?-1:1,k=lis(.45,this.ARR,s),q=1-lis(2.95,3.3,s),HY=y-204+110*k+(k>=1?2*sin(s*3):0),A=this.ARR;
+  if(k>0&&q>0){img("tabouret",x,HY,{al:min(1,k*4)*q});for(let j=0;j<16;j++){const t=(alea(j)+s*.8)%1;carre(x+(alea(j+5)-.5)*62,HY+12+46*t,1+(j%3===0)*.5,j%2?"#fff3c0":"#ffc84e",(1-t)*k*q)}}
+  onde(x,HY+4,(s-A)/.55,70,BL,3);onde(x,y,(s-A-.05)/.6,82,OR,3);onde(x,y,(s-A-.18)/.6,82,BL,2);flash(max(0,1-abs(s-A-.02)/.12),"255,226,150",.42);E.shake(s>A&&s<A+.16);
+  f.al.forEach((v,i)=>{const[X,Y]=pied(v.x,v.y),moi=v===u,t0=this.DON+i*.05,z=lis(t0,t0+.38,s),ar=t0+.38,fin=lis(3,3.35,s);if(s<t0||fin>=1)return;
+   if(z<1)for(let j=0;j<9;j++){const w=max(0,z-j*.035),a=x+(X-x)*w,b=HY+8+(Y-22-HY-8)*w-30*sin(PI*w)*(moi?0:1);if(!j)halo(a,b,13,OR,.8);carre(a-2,b-2,5-j*.45,j<3?"#fff8d8":"#ffc84e",1-j*.1)}
+   else{const o=(1-fin);c.fillStyle=`rgba(255,214,100,${.26*o*(1-lis(ar+.1,ar+.6,s)*.6)})`;c.fillRect(X-9,Y-74,18,76);ell(X,Y,15,6,OR,o,1.5);for(let j=0;j<9;j++){const h=(j*7+s*46)%44;carre(X+11*sin(j*2.4+s*3),Y-h,1.5+(j%3===0)*.5,j%2?"#fff3c0":"#ffb93a",o*(1-h/50))}
+    if(!(f.hh=f.hh||{})[i]){f.hh[i]=1;v.flash=E.t;E.burst(v.x*E.T+16,v.y*E.T+14,["#fff8d8","#ffc84e","#e2741c"],20)}onde(X,Y,(s-ar)/.4,24,OR,2)}});
+  this.armee(s,x,y,d,1)}},
 // Èṣù : le monde se coupe en deux, moitié rouge moitié noir ; il disparaît dans le carrefour et ressort près de l'autel
 esu:{d:3000,A:1.45,B:1.85,R:"214,40,44",N:"22,18,28",
  porte(s,x,y,o){if(o<=0)return;const X=40*o,Y=16*o,r=s*2.6;for(let i=0;i<2;i++){c.fillStyle=`rgba(${i?this.N:this.R},.95)`;c.beginPath();for(let k=0;k<=16;k++){const a=r+i*PI+k*PI/16;c.lineTo(x+cos(a)*X,y+sin(a)*Y)}c.fill()}for(let i=0;i<2;i++){c.fillStyle=`rgba(${i?this.R:this.N},1)`;const a=r+PI/2+i*PI;c.beginPath();c.ellipse(x+cos(a)*X*.5,y+sin(a)*Y*.5,X*.16,Y*.16,0,0,7);c.fill()}ell(x,y,X,Y,"255,238,206",1,1.5);

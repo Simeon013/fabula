@@ -82,7 +82,7 @@ const HEROES={
   pow:"Crue",powText:"La rivière déferle sur 3 cases en ligne droite et Tano avance avec elle : 2 dégâts à chaque ennemi touché, repoussé d'1 case.",pas:"Fils de la rivière",pasText:"Traverse les rivières sans pénalité.",
   acc:r=>{r(P.trunk,19,3,1,16);r(P.mountL,18,2,3,1);r(P.mountL,18,0,1,2);r(P.mountL,20,0,1,2);r(P.mountL,19,1,1,1)}},
  yaa:{name:"Yaa Asantewaa",team:"ak",origin:"Reine mère d'Ejisu · Ashanti",role:"Assaut",pv:9,atq:3,dep:4,cd:3,col:{s:P.skin,c:P.gold,d:P.red,h:P.af},
-  pow:"Guerre du Tabouret d'or",powText:"Elle et les soldats à côté d'elle gagnent +2 attaque et +1 déplacement ce tour.",pas:"Résistance",pasText:"+1 attaque quand il lui reste moins de la moitié de ses PV.",
+  pow:"Guerre du Tabouret d'or",powText:"Le Tabouret d'or descend du ciel : elle et tous ses alliés à 2 cases ou moins gagnent +1 attaque et +1 déplacement ce tour.",pas:"Résistance",pasText:"+1 attaque quand il lui reste moins de la moitié de ses PV.",
   acc:r=>{r(P.gold,8,6,8,2);r("#2fae7e",9,6,2,1);r("#2fae7e",13,6,2,1);r(P.mountL,19,7,1,11);r(P.gold,18,17,3,1)}},
  sasabonsam:{name:"Sasabonsam",team:"ak",origin:"Monstre des forêts · Akan",role:"Monstre",pv:9,atq:3,dep:4,cd:3,creature:true,col:{s:P.black,c:P.forestD,d:P.black,h:P.red},
   pow:"Crochets",powText:"Saisit un ennemi à 2 cases, l'attire à côté de lui et lui inflige 2 dégâts.",pas:"Seigneur des arbres",pasText:"En forêt, il reste caché même quand il attaque, et subit 1 dégât de moins.",
@@ -151,7 +151,7 @@ const ANIM={oya:{d:"/pixellab",m:[26,46],g:[41,72],sz:53},yemoja:{d:"/pixellab",
 // Légendes sculptées en code (tools/sculpte) : 12 images par mouvement ; « haut » = vide au-dessus de la tête
 if(!ANCIENS)for(const k of SCULPTEES)ANIM[k]={m:[36,68],g:[60,112],sz:80,n:12,haut:22,d:SCULPT1?"/v1":""};
 // Vodun et Orishas redessinés : dessins tirés d'un modèle d'images, animés en pantin (tools/pantins), deux fois plus fins que la carte
-const FINES=[...VODUN,"shango","ogun","oshun","oya","yemoja","esu","ochosi","tano"];for(const k of FINES)ANIM[k]={m:[36,68],g:[60,112],sz:160,n:12,haut:22,fin:2,d:"/flux"};
+const FINES=[...VODUN,"shango","ogun","oshun","oya","yemoja","esu","ochosi","tano","yaa"];for(const k of FINES)ANIM[k]={m:[36,68],g:[60,112],sz:160,n:12,haut:22,fin:2,d:"/flux"};
 ANIM.mawulisa.k=ANIM.oshun.k=ANIM.ochosi.k=[...ANIM_K,"nu"]; // « nu » : bras levés sans les astres, qui volent au-dessus d'elle pendant le pouvoir
 // dans la vitrine (petit jeu dans un cadre), on ne charge que les Légendes de la scène
 function chargeAnim(hk){const H0=HEROES[hk],A0=ANIM[hk];if(!A0||H0.anim)return;H0.anim={};H0.big={};const ks=A0.k||ANIM_K;
@@ -931,8 +931,8 @@ const POW={
   run:async(u,t,hid)=>{const c=tanoCharge(u,t);u.face=c.dir[0]||u.face;await play({k:"tano",u,c,dmgV:2},hid);u.x=u.px=c.dest[0];u.y=u.py=c.dest[1];
    for(const p of c.vs.slice().reverse()){hurt(p.v,2,u.team);if(p.to&&!p.v.oubli&&G.units.includes(p.v)){p.v.x=p.v.px=p.to[0];p.v.y=p.v.py=p.to[1]}else{p.v.px=p.v.x;p.v.py=p.v.y}}computeVis()}},
  yaa:{tiles:null,
-  ai:u=>{const al=friendsOf(u).filter(v=>!v.k&&cheb(v,u)<=1&&!v.acted),near=foesOf(u).some(v=>al.some(s=>man(s,v)<=4));return{s:near?al.length*2.2:0}},
-  run:async(u,t,hid)=>{const al=[u,...friendsOf(u).filter(v=>!v.k&&cheb(v,u)<=1)];await play({k:"yaa",u,al},hid);for(const v of al)v.buf.push({atq:2,dep:1,t:v.team===u.team?1:2})}},
+  ai:u=>{const F=foesOf(u),al=friendsOf(u).filter(v=>cheb(v,u)<=2&&!v.acted&&F.some(q=>man(q,v)<=(v.k?kit(v).dep:3)+rangeOf(v)+1));return{s:al.length*1.5}},
+  run:async(u,t,hid)=>{const al=[u,...friendsOf(u).filter(v=>cheb(v,u)<=2)];await play({k:"yaa",u,al},hid);for(const v of al)v.buf.push({atq:1,dep:1,t:v.team===u.team?1:2})}},
  sasabonsam:{tiles:u=>foesOf(u).filter(v=>man(v,u)<=2&&v.k!=="asase").map(v=>[v.x,v.y]),
   ai:u=>{let best=null;for(const v of foesOf(u).filter(v=>man(v,u)<=2)){const s=valKill(v,2)+(man(v,u)>1?1:0);if(!best||s>best.s)best={s,t:[v.x,v.y]}}return best},
   run:async(u,t,hid)=>{const v=unitAt(...t);if(!v)return;const to=sasaSpot(u,v);await play({k:"sasa",u,tg:v,from:[v.x,v.y],to,dmgV:2},hid);v.x=v.px=to[0];v.y=v.py=to[1];hurt(v,2,u.team)}},
@@ -1107,7 +1107,7 @@ const icoCache={};function icoImg(n){if(!icoCache[n]&&SPR&&ICO[n])icoCache[n]=SP
 function ico(n){const c=document.createElement("canvas");c.width=c.height=16;const s=icoImg(n);if(s)c.getContext("2d").drawImage(s,0,0,16,16);c.setAttribute("aria-hidden","true");return c}
 function paintIco(c,n){c.width=c.height=16;const s=icoImg(n);if(s)c.getContext("2d").drawImage(s,0,0,16,16)}
 const locked=()=>!G||G.over||busy||G.cur!==ME||!mainLibre();
-const POW_AREA={ogun:u=>ring(u,2),oya:u=>ring(u,1),yaa:u=>ring(u,1),asase:u=>ring(u,1),isis:u=>ring(u,2),gu:u=>ring(u,1),mawulisa:u=>ring(u,2)};
+const POW_AREA={ogun:u=>ring(u,2),oya:u=>ring(u,1),yaa:u=>ring(u,2),asase:u=>ring(u,1),isis:u=>ring(u,2),gu:u=>ring(u,1),mawulisa:u=>ring(u,2)};
 // cases touchées quand on vise une case (surlignées au survol)
 const zoneVisee=(u,t)=>{const k=pk(u);return k==="legba"?murs(u,t):k==="dan"?arcVers(u,D4.find(d=>arcVers(u,d).some(q=>q[0]===t[0]&&q[1]===t[1]))||[1,0]):k==="heviosso"?[t,...D8.map(([dx,dy])=>[t[0]+dx,t[1]+dy])].filter(q=>inB(...q)):k==="shango"||k==="tano"?(([dx,dy])=>[1,2,3,4].slice(0,k==="shango"?FOUDRE:3).map(i=>[u.x+dx*i,u.y+dy*i]))(dirOf(u,t)):k==="seth"?[t,...D8.map(([dx,dy])=>[t[0]+dx,t[1]+dy])].filter(q=>inB(...q)):k==="sekhmet"?souffle(u,sekhDir(u,t)):[t]};
 function ring(u,r){const o=[];for(let dy=-r;dy<=r;dy++)for(let dx=-r;dx<=r;dx++)if((dx||dy)&&inB(u.x+dx,u.y+dy))o.push([u.x+dx,u.y+dy]);return o}
