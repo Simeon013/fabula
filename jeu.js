@@ -8,7 +8,7 @@ const TAILLES={petite:{w:27,h:19,nom:"Petite",win:0,tours:0,paires:2,chaines:[1,
 Object.defineProperty(TAILLES,"quatre",{value:{w:25,h:25,nom:"4 joueurs",win:0,tours:0},enumerable:false});
 let TAILLE="petite";
 // règles réglables (testées en simulation) : sanct = un défenseur sur son autel subit 1 dégât de moins ; kill = Ferveur par Légende vaincue ; offr = Offrande au récit (Offrandes → Ferveur)
-const RULES={soin:4,bouclier:5,sanct:false,kill:2,prise:6,offr:false,win:40,maxt:15,foyer:10,foyerUp:2,chute:true,foyerInc:3,village:2,soldat:4,oubli:2,offDep:8,villFer:0};
+const RULES={soin:4,bouclier:4,sanct:false,kill:2,prise:6,offr:false,win:40,maxt:15,foyer:10,foyerUp:2,chute:true,foyerInc:3,village:2,soldat:4,oubli:2,offDep:8,villFer:0};
 const RULES0=Object.assign({},RULES),FOYER_MISSION=15;let WIN=40,MAXT=15;let BVW=15,BVH=8.5;
 let zoom=1;const ZOOMS=[0.75,1,1.5,2];
 const P={deep:"#1f3a5f",water:"#2f5d8a",shallow:"#4b86b4",foam:"#9cc3dd",sand:"#d9b56a",sav:"#c89b3c",savD:"#a87b2a",
@@ -63,21 +63,21 @@ const BODY=["......oooo",".....osssso","....osssssso","....osesesso","....osssss
  "....odddddddo","....occo.occo","....osso.osso","....osso.osso","...oooo..oooo"];
 const HEROES={
  shango:{name:"Shango",team:"af",origin:"Orisha du tonnerre · Yoruba",role:"Assaut",pv:9,atq:3,dep:4,cd:3,col:{s:P.skin,c:P.red,d:P.redD,h:P.white},
-  pow:"Foudre",powText:"2 dégâts à chaque ennemi en ligne droite, jusqu'à 3 cases.",pas:"Grondement",pasText:"+1 attaque s'il ne s'est pas déplacé ce tour.",
+  pow:"Foudre",powText:"2 dégâts à chaque ennemi en ligne droite, jusqu'à 4 cases.",pas:"Grondement",pasText:"+1 attaque s'il ne s'est pas déplacé ce tour.",
   acc:r=>{r(P.trunk,19,2,1,14);r(P.mountL,17,1,5,3);r(P.mountL,17,5,5,3)}},
  ogun:{name:"Ogun",team:"af",origin:"Orisha du fer et de la forge · Yoruba",role:"Armée",pv:10,atq:2,dep:4,cd:4,col:{s:P.skin,c:"#2f5a2a",d:"#1d3d1c",h:P.mountL},
-  pow:"Forge",powText:"Les alliés à 2 cases ou moins gagnent +1 attaque pendant 2 tours.",pas:"Armurier",pasText:"Tant qu'il est sur la carte, les soldats coûtent 3 Offrandes au lieu de 4.",
+  pow:"Forge",powText:"Les alliés à 2 cases ou moins gagnent +1 attaque pendant 2 tours, et leurs coups brûlent : brûlure 1.",pas:"Armurier",pasText:"Tant qu'il est sur la carte, les soldats coûtent 3 Offrandes au lieu de 4.",
   acc:r=>{r(P.mountL,17,14,6,2);r(P.trunk,16,14,2,3)}},
  oshun:{name:"Oshun",team:"af",origin:"Orisha de la rivière et de l'amour · Yoruba",role:"Soin",pv:8,atq:2,dep:4,cd:3,ranged:"souffle",range:2,col:{s:P.skinL,c:P.gold,d:P.ochre,h:P.white},
-  pow:"Eaux douces",powText:"Soigne 4 PV à un allié à 3 cases ou moins.",pas:"Charme",pasText:"Le premier ennemi qui l'attaque à chaque tour inflige 1 dégât de moins.",acc:r=>{}},
+  pow:"Eaux douces",powText:"Rend 4 PV à un allié à 3 cases ou moins et le guérit : brûlure, fièvre, ralenti, immobilisé.",pas:"Charme",pasText:"Le premier ennemi qui l'attaque à chaque tour inflige 1 dégât de moins.",acc:r=>{}},
  oya:{name:"Oya",team:"af",origin:"Orisha des vents et des tempêtes · Yoruba",role:"Contrôle",pv:9,atq:2,dep:5,cd:3,col:{s:P.skin,c:P.purple,d:P.purpleD,h:P.ochre},
-  pow:"Ouragan",powText:"Pousse de 2 cases tous les ennemis autour d'elle. Ceux qui heurtent un obstacle subissent 1 dégât.",pas:"Gardienne du seuil",pasText:"Quand un allié à 3 cases ou moins est oublié, il revient 1 tour plus tôt.",acc:r=>{}},
+  pow:"Ouragan",powText:"Pousse de 2 cases tous les ennemis autour d'elle : les voilà ralentis. Contre un obstacle, ils subissent 1 dégât.",pas:"Gardienne du seuil",pasText:"Quand un allié à 3 cases ou moins est oublié, il revient 1 tour plus tôt.",acc:r=>{}},
  yemoja:{name:"Yemoja",team:"af",origin:"Mère des eaux et de l'océan · Yoruba",role:"Rempart",pv:10,atq:2,dep:4,cd:4,ranged:"souffle",range:2,col:{s:P.skin,c:P.water,d:P.deep,h:P.white},
-  pow:"Bras de la mère",powText:"Un allié à 2 cases ou moins reçoit un bouclier de 5 PV pendant 2 tours.",pas:"Mère de tous",pasText:"Les alliés à côté d'elle ripostent avec 1 dégât de plus.",acc:r=>{}},
+  pow:"Bras de la mère",powText:"Un allié à 2 cases ou moins reçoit un bouclier de 4 PV pendant 2 tours.",pas:"Mère de tous",pasText:"Les alliés à côté d'elle ripostent avec 1 dégât de plus.",acc:r=>{}},
  esu:{name:"Èṣù",team:"af",origin:"Messager des dieux, maître des carrefours · Yoruba",role:"Mobilité",pv:8,atq:2,dep:5,cd:4,col:{s:P.skin,c:P.red,d:P.black,h:P.white},
-  pow:"Carrefour",powText:"Se téléporte sur une case libre à côté d'un autel visible.",pas:"Messager",pasText:"+1 case de vision, et traverse les cases occupées.",acc:r=>{}},
+  pow:"Carrefour",powText:"Se téléporte à côté d'un autel visible, puis a +1 attaque jusqu'à la fin de son prochain tour.",pas:"Messager",pasText:"+1 case de vision, et traverse les cases occupées.",acc:r=>{}},
  ochosi:{name:"Ochosi",team:"af",origin:"Orisha chasseur, archer infaillible · Yoruba",role:"Tireur",pv:8,atq:2,dep:4,cd:3,ranged:"fleche",range:3,col:{s:P.skin,c:P.water,d:P.deep,h:P.ochre},
-  pow:"Flèche infaillible",powText:"3 dégâts à un ennemi visible jusqu'à 5 cases.",pas:"Chasseur",pasText:"Attaque à 3 cases de distance. +1 dégât contre les créatures.",acc:r=>{}},
+  pow:"Flèche infaillible",powText:"3 dégâts à un ennemi visible jusqu'à 5 cases, même derrière un bouclier.",pas:"Chasseur",pasText:"Attaque à 3 cases de distance. +1 dégât contre les créatures.",acc:r=>{}},
  tano:{name:"Tano",team:"ak",origin:"Dieu de la rivière Tano · Akan",role:"Assaut",pv:9,atq:3,dep:4,cd:3,col:{s:P.skin,c:P.water,d:P.deep,h:P.foam},
   pow:"Crue",powText:"Fonce jusqu'à 3 cases en ligne droite : 2 dégâts au premier ennemi touché, repoussé d'1 case.",pas:"Fils de la rivière",pasText:"Traverse les rivières sans pénalité.",
   acc:r=>{r(P.trunk,19,3,1,16);r(P.mountL,18,2,3,1);r(P.mountL,18,0,1,2);r(P.mountL,20,0,1,2);r(P.mountL,19,1,1,1)}},
@@ -513,6 +513,7 @@ function targetsFrom(u,x,y,forPlayer){const r=rangeOf(u,x,y),out=[];
  for(const v of live())if(!allie(v.team,u.team)&&Math.abs(v.x-x)+Math.abs(v.y-y)<=r&&(forPlayer?seen(v):vuPar(v,u.team)))out.push({v,x:v.x,y:v.y});
  for(const tm of rivaux(u.team)){const f=G.teams[tm].foyer;if(f.str>0&&Math.abs(f.x-x)+Math.abs(f.y-y)<=r)out.push({foyer:tm,x:f.x,y:f.y})}return out}
 function dmgCalc(a,d,noForest){let n=atqOf(a);if(a.k==="yaa"&&map[a.y][a.x].t==="forest")n+=1;if(a.k==="ochosi"&&d.k&&HEROES[d.k].creature)n+=1;if(!noForest&&d.k==="sasabonsam"&&map[d.y][d.x].t==="forest")n-=1;if(a.k==="sekhmet"&&d.pv<d.max)n+=1;if(a.k==="seth"&&(d.shield||d.cloue||d.toile||d.buf.some(q=>q.dep<0)))n+=1;if(d.k==="oshun"&&!d.charme)n-=1;if(d.k==="gu"&&rangeOf(a)>1)n-=1;if(RULES.sanct&&d.team){const a=altarAt(d.x,d.y);if(a&&a.team===d.team)n-=1}return Math.max(1,n)}
+const brule=u=>u.buf.some(q=>q.feu); // forgé par Ogun : ses coups laissent une brûlure
 function riposteOf(d,vu){return 1+(d.k==="heviosso"?1:0)+(live().some(y=>(!vu||seen(y))&&y.k==="yemoja"&&y.team===d.team&&y!==d&&cheb(y,d)<=1)?1:0)}
 const soldierCost=t=>RULES.soldat-(live().some(u=>u.k==="ogun"&&u.team===t)?1:0);
 const invokeCost=t=>[10,14,18,22][G.teams[t].nInv-1]||99;
@@ -607,7 +608,7 @@ function timeUp(){if(MULTI()){const c=classement(),w=c[0],e=c.find(t=>!allie(t,w
 // Exploits des Légendes pour l'écran de fin (dégâts, autels pris, Légendes oubliées)
 let ACTEUR=null;
 function exploit(u,c,n){if(!G||!u||!u.k)return;const ex=G.ex||(G.ex={}),k=u.team+":"+u.k,e=ex[k]||(ex[k]={dmg:0,aut:0,ko:0});e[c]+=n}
-function hurt(v,n,by){if(v.oubli||n<=0)return 0;if(intouchable(v)){floatAt(v.x,v.y,"Protégé","#c9a0ff",200);return 0}if(v.shield){const s=Math.min(v.shield.v,n);v.shield.v-=s;n-=s;if(v.shield.v<=0)v.shield=null}v.pv-=n;if(ACTEUR&&ACTEUR.team===by){exploit(ACTEUR,"dmg",n);if(v.pv<=0&&v.k)exploit(ACTEUR,"ko",1);if(v.pv<=0&&ACTEUR.k==="mamiwata"){G.teams[by].off+=2;if(tileSeen(ACTEUR.x,ACTEUR.y))floatAt(ACTEUR.x,ACTEUR.y,"+2 Offrandes","#e8b25c",500)}}if(v.pv<=0)fall(v,by);return n}
+function hurt(v,n,by,perce){if(v.oubli||n<=0)return 0;if(intouchable(v)){floatAt(v.x,v.y,"Protégé","#c9a0ff",200);return 0}if(v.shield&&!perce){const s=Math.min(v.shield.v,n);v.shield.v-=s;n-=s;if(v.shield.v<=0)v.shield=null}v.pv-=n;if(ACTEUR&&ACTEUR.team===by){exploit(ACTEUR,"dmg",n);if(v.pv<=0&&v.k)exploit(ACTEUR,"ko",1);if(v.pv<=0&&ACTEUR.k==="mamiwata"){G.teams[by].off+=2;if(tileSeen(ACTEUR.x,ACTEUR.y))floatAt(ACTEUR.x,ACTEUR.y,"+2 Offrandes","#e8b25c",500)}}if(v.pv<=0)fall(v,by);return n}
 function fall(v,by){if(porteur(v)){Object.assign(G.tab,{by:null,pris:null,x:v.x,y:v.y});log(cap(PORTE().le)+" est à terre : passe dessus pour le reprendre.",v.team===ME?"ia":"ok")}for(const o of live())if(o.k==="anubis"&&o!==v&&cheb(o,v)<=2&&o.pv<o.max){o.pv++;o.heal=performance.now();o.healV=1}
  puff(v.x,v.y,[P[v.team],P.white,v.team==="af"?P.gold:P.ochre]);
  if(v.k){stat("oubli",v.k);let t=RULES.oubli;if(live().some(o=>o.k==="oya"&&o.team===v.team&&o!==v&&cheb(o,v)<=3))t=Math.max(1,RULES.oubli-1);if(v.k==="osiris")t=1;else{const me=G.teams[v.team];if(t>1&&!me.isis&&live().some(o=>o.k==="isis"&&o.team===v.team&&o!==v)){me.isis=true;t=1;log(`Isis murmure le Nom secret : ${name({k:v.k})} reviendra dès le prochain tour.`,v.team===ME?"ok":"ia")}}v.oubli=t;v.feu=v.cloue=0;v.fievre=null;const gl=G.opts&&G.opts.goal;if(gl&&gl.type==="affaiblir"&&v.team==="ak"&&v.k===gl.k)G.chefKO=true;v.fx=v.x;v.fy=v.y;v.pv=0;v.buf=[];v.shield=null;v.x=v.px=-9;v.y=v.py=-9;
@@ -667,7 +668,7 @@ function startTurn(team){if(G.over)return;ACTEUR=null;G.cur=team;for(const u of 
  for(const u of G.units.filter(u=>u.team===team)){
   if(u.oubli){if(--u.oubli<=0){let p=null,where="au Foyer";for(const a of altars.filter(a=>a.team===team).sort((a,c)=>Math.hypot(a.x-(u.fx||0),a.y-(u.fy||0))-Math.hypot(c.x-(u.fx||0),c.y-(u.fy||0)))){p=freeNear(a.x,a.y);if(p){where="sur un autel";break}}
   if(!p)p=freeNear(me.foyer.x,me.foyer.y);if(p){u.x=u.px=p[0];u.y=u.py=p[1];u.pv=u.max;u.moved=u.acted=false;u.undo=null;log(`${name(u)} revient ${where}.`,team===ME?"ok":"ia");if(team===ME)S_("retour");if(team===ME)floatAt(p[0],p[1],"De retour !",P.gold,400)}else u.oubli=1}continue}
-  if(u.k==="dan"&&(u.feu||u.fievre||u.cloue||u.buf.some(q=>q.dep<0))){u.feu=u.cloue=0;u.fievre=null;u.buf=u.buf.filter(q=>!(q.dep<0));if(u.pv<u.max)u.pv++;if(tileSeen(u.x,u.y))floatAt(u.x,u.y,"Mue","#8fe08a",300)}
+  if(u.k==="dan"&&malade(u)){guerir(u);if(u.pv<u.max)u.pv++;if(tileSeen(u.x,u.y))floatAt(u.x,u.y,"Mue","#8fe08a",300)}
   u.moved=u.acted=false;u.undo=null;if(u.cd>0)u.cd--;if(u.cd>0&&live().some(o=>o.k==="legba"&&o!==u&&allie(o.team,team)&&cheb(o,u)<=1))u.cd--;u.buf=u.buf.filter(q=>--q.t>0);if(u.shield&&--u.shield.t<=0)u.shield=null;if(u.k==="asase"&&u.pv<u.max)u.pv++;
   u.toile=live().some(o=>o.k==="anansi"&&!allie(o.team,team)&&cheb(o,u)<=1)?1:0;
   if(u.cloue)u.cloue--;if(u.k==="osiris"&&u.pv<u.max&&(map[u.y][u.x].t==="forest"||[[0,0],...D4].some(([dx,dy])=>inB(u.x+dx,u.y+dy)&&["river","gue"].includes(map[u.y+dy][u.x+dx].t))))u.pv=Math.min(u.max,u.pv+2)}
@@ -840,7 +841,7 @@ async function doAttack(a,tg){rec({a:"a",id:a.id,x:tg.x,y:tg.y},a);ACTEUR=a;if(c
   if(f.str===0&&a.team==="af"&&G.opts.goal&&G.opts.goal.type==="foyer"){checkGoal();return}
   if(f.str===0)log(tg.foyer!==ME?(butAff()?`Le Foyer adverse est tombé : ${HEROES[butAff().k].name} n'est plus protégé !`:"Le Foyer adverse est tombé : entre dedans avec une unité pour gagner !"):"Ton Foyer est tombé ! Empêche l'adversaire d'y entrer.",tg.foyer!==ME?"ok":"ia")}
  else{const v=tg.v,n=dmgCalc(a,v);if(v.k==="oshun")v.charme=true;if(!hidden){S_("attaque",a.k||"soldat",ranged);S_("touche",v.k||"soldat",ranged?800:380)}
-  await play({k:"att",u:a,target:v,dmgV:n},hidden);hurt(v,n,a.team);
+  await play({k:"att",u:a,target:v,dmgV:n},hidden);hurt(v,n,a.team);if(brule(a)&&!v.oubli&&G.units.includes(v)&&!intouchable(v)){v.feu=1;v.feuPar=a.team}
   if(!ranged&&!v.oubli&&G.units.includes(v)&&!G.over){const r=riposteOf(v);if(!hidden){S_("attaque",v.k||"soldat",false);S_("touche",a.k||"soldat",260)}
    await play({k:"hit",u:a,att:v,dmgV:r},hidden);hurt(a,r,v.team)}}
  a.acted=true;a.moved=true}
@@ -869,13 +870,32 @@ function recit(t){const me=G.teams[t];if(me.recit||ecartFer(t)<6)return false;me
  if(t===ME){banner("Dernier récit",false,"Les griots racontent ta légende : tous tes pouvoirs sont rechargés");S_("invoque")}else if(!FAST)banner("Dernier récit adverse",true,"Ses pouvoirs sont rechargés");
  log(t===ME?"Dernier récit : tous tes pouvoirs sont rechargés !":"L'adversaire raconte son Dernier récit : ses pouvoirs sont rechargés.",t===ME?"ok":"ia");return true}
 
+// ---------- les cinq états ----------
+// nom, couleur, règle courte, et motif 7×7 dessiné dans une pastille au-dessus de l'unité, dans sa fiche et dans l'aide
+const ETATS={
+ feu:{n:"Brûlure",c:"#f08a3c",d:"−1 PV au début de son prochain tour.",g:["...#...","..##...","..###.#",".######","##.####","#...###",".#..##."]},
+ fievre:{n:"Fièvre",c:"#e2504a",d:"−1 PV au début de ses tours. Passe à ses alliés collés.",g:["##...##","##.#.##","..###..",".#####.","..###..","##.#.##","##...##"]},
+ lent:{n:"Ralenti",c:"#c9a05a",d:"−1 déplacement.",g:["#######",".#####.","..###..","...#...","..#.#..",".#.#.#.","#######"]},
+ cloue:{n:"Immobilisé",c:"#b98ae0",d:"Ne peut pas se déplacer à son prochain tour.",g:[".#####.",".#...#.",".#...#.","#######","###.###","###.###","#######"]},
+ bouclier:{n:"Bouclier",c:"#7fb8e8",d:"Prend les dégâts avant les PV.",g:["###.###","#..#..#","#..#..#","#..#..#","#..#..#",".#.#.#.","..###.."]}};
+// états d'une unité, avec ce qu'il en reste
+function etatsDe(u){const o=[];if(u.feu)o.push(["feu",""]);if(u.fievre)o.push(["fievre",u.fievre.t]);if(u.cloue)o.push(["cloue",""]);else if(u.toile||u.buf.some(q=>q.dep<0))o.push(["lent",""]);if(u.shield)o.push(["bouclier",u.shield.v]);return o}
+// pastille de 11 px (coin en haut à gauche en x,y)
+function pastille(c,k,x,y){const e=ETATS[k];c.fillStyle=P.ink;c.fillRect(x+1,y,9,11);c.fillRect(x,y+1,11,9);c.fillStyle=e.c;c.fillRect(x+1.5,y+1,8,9);c.fillRect(x+1,y+1.5,9,8);c.fillStyle=P.ink;e.g.forEach((l,j)=>{for(let i=0;i<7;i++)if(l[i]==="#")c.fillRect(x+2+i,y+2+j,1.02,1.02)})}
+const etatIco=(k,px=22)=>{const c=document.createElement("canvas");c.width=c.height=44;c.className="et-i";c.style.width=c.style.height=px+"px";c.setAttribute("aria-hidden","true");const x=c.getContext("2d");x.scale(4,4);pastille(x,k,0,0);return c};
+// dans les textes de pouvoirs, les noms d'états prennent leur couleur
+const MOTS=[["feu",/brûlures?/gi],["fievre",/fièvre/gi],["lent",/ralenti(?:e?s?)\b/gi],["cloue",/immobilisé(?:e?s?)/gi],["bouclier",/boucliers?/gi]];
+const colore=s=>MOTS.reduce((a,[k,r])=>a.replace(r,m=>`<b class="mot" style="--e:${ETATS[k].c}">${m}</b>`),s);
+
 // ---------- pouvoirs : cibles, effet, et choix de l'ordinateur ----------
 const inB=(x,y)=>x>=0&&y>=0&&x<W&&y<H;
-const lineTiles=u=>{const o=[];for(const[dx,dy]of D4)for(let i=1;i<=3;i++)if(inB(u.x+dx*i,u.y+dy*i))o.push([u.x+dx*i,u.y+dy*i]);return o};
+const FOUDRE=4,lineTiles=(u,n=3)=>{const o=[];for(const[dx,dy]of D4)for(let i=1;i<=n;i++)if(inB(u.x+dx*i,u.y+dy*i))o.push([u.x+dx*i,u.y+dy*i]);return o};
 const dirOf=(u,[x,y])=>[Math.sign(x-u.x),Math.sign(y-u.y)];
 const foesOf=u=>live().filter(v=>!allie(v.team,u.team)&&vuPar(v,u.team)),friendsOf=u=>live().filter(v=>allie(v.team,u.team)&&v!==u);
-const valKill=(v,n)=>intouchable(v)?0:n*(v.k?1.4:1)+(n>=v.pv+(v.shield?v.shield.v:0)?(v.k?9:4):0);
-function shangoVictims(u,t){const[dx,dy]=dirOf(u,t);return foesOf(u).filter(v=>{for(let i=1;i<=3;i++)if(v.x===u.x+dx*i&&v.y===u.y+dy*i)return true;return false})}
+// les états qui gênent une unité, et de quoi les enlever d'un coup
+const malade=u=>!!(u.feu||u.fievre||u.cloue||u.toile||u.buf.some(q=>q.dep<0)),guerir=u=>{u.feu=u.cloue=u.toile=0;u.fievre=null;u.buf=u.buf.filter(q=>!(q.dep<0))};
+const valKill=(v,n,perce)=>intouchable(v)?0:n*(v.k?1.4:1)+(n>=v.pv+(v.shield&&!perce?v.shield.v:0)?(v.k?9:4):0);
+function shangoVictims(u,t){const[dx,dy]=dirOf(u,t);return foesOf(u).filter(v=>{for(let i=1;i<=FOUDRE;i++)if(v.x===u.x+dx*i&&v.y===u.y+dy*i)return true;return false})}
 function oyaPushes(u){const occ=new Set(live().map(v=>key(v.x,v.y))),out=[];
  for(const v of foesOf(u).filter(v=>cheb(v,u)<=1&&v.k!=="asase").sort((a,c)=>cheb(c,u)-cheb(a,u))){const dx=Math.sign(v.x-u.x),dy=Math.sign(v.y-u.y);let x=v.x,y=v.y,hit=false;
   for(let s=0;s<2;s++){const X=x+dx,Y=y+dy;if(blocked(X,Y,v.team)||occ.has(key(X,Y))){hit=true;break}x=X;y=Y}occ.delete(key(v.x,v.y));occ.add(key(x,y));out.push({v,from:[v.x,v.y],to:[x,y],hit})}return out}
@@ -884,19 +904,19 @@ function tanoCharge(u,t){const[dx,dy]=dirOf(u,t);let x=u.x,y=u.y,hv=null;const p
  let push=null;if(hv){const X=hv.x+dx,Y=hv.y+dy;if(!blocked(X,Y,hv.team)&&!unitAt(X,Y)&&hv.k!=="asase")push=[X,Y]}return{path,hv,push,dest:[x,y]}}
 function sasaSpot(u,v){if(man(u,v)===1)return[v.x,v.y];let best=null;for(const[dx,dy]of D4){const X=u.x+dx,Y=u.y+dy;if(blocked(X,Y,v.team)||unitAt(X,Y))continue;const d=Math.abs(X-v.x)+Math.abs(Y-v.y);if(!best||d<best[2])best=[X,Y,d]}return best?[best[0],best[1]]:[v.x,v.y]}
 const POW={
- shango:{tiles:u=>lineTiles(u),
+ shango:{tiles:u=>lineTiles(u,FOUDRE),
   ai:u=>{let best=null;for(const[dx,dy]of D4){const t=[u.x+dx,u.y+dy];const s=shangoVictims(u,t).reduce((a,v)=>a+valKill(v,2),0);if(!best||s>best.s)best={s,t}}return best},
   run:async(u,t,hid)=>{const vs=shangoVictims(u,t);u.face=Math.sign(t[0]-u.x)||u.face;await play({k:"shango",u,vs,dir:dirOf(u,t),dmgV:2},hid);for(const v of vs)hurt(v,2,u.team)}},
- ogun:{tiles:null,run:async(u,t,hid)=>{const al=friendsOf(u).filter(v=>cheb(v,u)<=2);await play({k:"ogun",u,al},hid);for(const v of al)v.buf.push({atq:1,t:2});log(`Forge : ${al.length} allié${al.length>1?"s":""} +1 attaque pendant 2 tours.`,u.team===ME?"ok":"ia")}},
+ ogun:{tiles:null,run:async(u,t,hid)=>{const al=friendsOf(u).filter(v=>cheb(v,u)<=2);await play({k:"ogun",u,al},hid);for(const v of al)v.buf.push({atq:1,feu:1,t:2});log(`Forge : ${al.length} allié${al.length>1?"s":""} +1 attaque et coups brûlants pendant 2 tours.`,u.team===ME?"ok":"ia")}},
  oshun:{tiles:u=>friendsOf(u).filter(v=>man(v,u)<=3).map(v=>[v.x,v.y]),
-  run:async(u,t,hid)=>{const v=unitAt(...t);await play({k:"oshun",u,tg:v},hid);if(v){const h=Math.min(RULES.soin,v.max-v.pv);v.pv+=h;v.heal=performance.now();v.healV=h;v.buf=v.buf.filter(q=>(q.atq||0)>=0)}}},
- oya:{tiles:null,run:async(u,t,hid)=>{const ps=oyaPushes(u);await play({k:"oya",u,ps},hid);for(const p of ps){p.v.x=p.v.px=p.to[0];p.v.y=p.v.py=p.to[1];if(p.hit)hurt(p.v,1,u.team)}}},
+  run:async(u,t,hid)=>{const v=unitAt(...t);await play({k:"oshun",u,tg:v},hid);if(v){const h=Math.min(RULES.soin,v.max-v.pv);v.pv+=h;v.heal=performance.now();v.healV=h;guerir(v)}}},
+ oya:{tiles:null,run:async(u,t,hid)=>{const ps=oyaPushes(u);await play({k:"oya",u,ps},hid);for(const p of ps){p.v.x=p.v.px=p.to[0];p.v.y=p.v.py=p.to[1];p.v.buf.push({dep:-1,t:2});if(p.hit)hurt(p.v,1,u.team)}}},
  yemoja:{tiles:u=>friendsOf(u).filter(v=>man(v,u)<=2).map(v=>[v.x,v.y]),
   run:async(u,t,hid)=>{const v=unitAt(...t);await play({k:"yemoja",u,tg:v},hid);if(v)v.shield={v:RULES.bouclier,t:2}}},
  esu:{tiles:u=>{const o=[],occ=new Set(live().map(v=>key(v.x,v.y)));for(const a of altars){if(u.team===ME&&fogOn&&!(vis[a.y][a.x]))continue;for(const[dx,dy]of D8){const X=a.x+dx,Y=a.y+dy;if(!blocked(X,Y,u.team)&&!occ.has(key(X,Y))&&!o.some(q=>q[0]===X&&q[1]===Y))o.push([X,Y])}}return o},
-  run:async(u,t,hid)=>{await play({k:"esu",u,dest:t},hid);u.x=u.px=t[0];u.y=u.py=t[1];computeVis()}},
+  run:async(u,t,hid)=>{await play({k:"esu",u,dest:t},hid);u.x=u.px=t[0];u.y=u.py=t[1];u.buf.push({atq:1,t:2});computeVis()}},
  ochosi:{tiles:u=>foesOf(u).filter(v=>man(v,u)<=5&&(u.team!==ME||seen(v))).map(v=>[v.x,v.y]),
-  run:async(u,t,hid)=>{const v=unitAt(...t);u.face=Math.sign(t[0]-u.x)||u.face;await play({k:"ochosi",u,tg:v,dmgV:v?3+(HEROES[v.k]&&HEROES[v.k].creature?1:0):0},hid);if(v)hurt(v,3+(v.k&&HEROES[v.k].creature?1:0),u.team)}},
+  run:async(u,t,hid)=>{const v=unitAt(...t);u.face=Math.sign(t[0]-u.x)||u.face;await play({k:"ochosi",u,tg:v,dmgV:v?3+(HEROES[v.k]&&HEROES[v.k].creature?1:0):0},hid);if(v)hurt(v,3+(v.k&&HEROES[v.k].creature?1:0),u.team,true)}},
  tano:{tiles:u=>lineTiles(u),
   ai:u=>{let best=null;for(const[dx,dy]of D4){const t=[u.x+dx,u.y+dy],c=tanoCharge(u,t);if(!c.hv)continue;const s=valKill(c.hv,2)+(c.push?0:.5);if(!best||s>best.s)best={s,t}}return best},
   run:async(u,t,hid)=>{const c=tanoCharge(u,t);await play({k:"tano",u,c,dmgV:2},hid);u.x=u.px=c.dest[0];u.y=u.py=c.dest[1];if(c.hv){hurt(c.hv,2,u.team);if(c.push&&!c.hv.oubli&&G.units.includes(c.hv)){c.hv.x=c.hv.px=c.push[0];c.hv.y=c.hv.py=c.push[1]}}computeVis()}},
@@ -975,11 +995,11 @@ const souffle=(u,[dx,dy])=>[[1,0],[2,-1],[2,0],[2,1]].map(([a,b])=>[u.x+dx*a+(dx
 const sekhDir=(u,t)=>D4.find(d=>souffle(u,d).some(q=>q[0]===t[0]&&q[1]===t[1]))||[1,0];
 const sekhVictimes=(u,d)=>{const z=souffle(u,d);return foesOf(u).filter(v=>z.some(q=>q[0]===v.x&&q[1]===v.y))};
 // pouvoirs simples côté ordinateur pour les Orishas (utile si on inverse les camps plus tard)
-POW.oshun.ai=u=>{let best=null;for(const v of friendsOf(u).filter(v=>man(v,u)<=3)){const m=Math.min(3,v.max-v.pv);if(m<2)continue;const sc=m*1.3+(v.k?1:0);if(!best||sc>best.s)best={s:sc,t:[v.x,v.y]}}return best};
+POW.oshun.ai=u=>{let best=null;for(const v of friendsOf(u).filter(v=>man(v,u)<=3)){const m=Math.min(3,v.max-v.pv),e=(v.feu?1.2:0)+(v.fievre?2.4:0)+(v.cloue?1.5:0);if(m+e<2)continue;const sc=m*1.3+e+(v.k?1:0);if(!best||sc>best.s)best={s:sc,t:[v.x,v.y]}}return best};
 POW.yemoja.ai=u=>{let best=null;for(const v of friendsOf(u).filter(v=>man(v,u)<=2&&!v.shield)){const th=foesOf(u).filter(f=>man(f,v)<=3).length;if(!th)continue;const sc=th*1.2+(v.k?1.5:0);if(!best||sc>best.s)best={s:sc,t:[v.x,v.y]}}return best};
-POW.ochosi.ai=u=>{let best=null;for(const v of foesOf(u).filter(v=>man(v,u)<=5)){const sc=valKill(v,3+(v.k&&HEROES[v.k].creature?1:0));if(!best||sc>best.s)best={s:sc,t:[v.x,v.y]}}return best};
+POW.ochosi.ai=u=>{let best=null;for(const v of foesOf(u).filter(v=>man(v,u)<=5)){const sc=valKill(v,3+(v.k&&HEROES[v.k].creature?1:0),true)+(v.shield?1:0);if(!best||sc>best.s)best={s:sc,t:[v.x,v.y]}}return best};
 POW.esu.ai=u=>{const ts=POW.esu.tiles(u);let best=null;for(const a of altars.filter(a=>!allie(a.team,u.team))){if(man(a,u)<=depOf(u)+1)continue;for(const t of ts){if(cheb({x:t[0],y:t[1]},a)>1)continue;const sc=(a.v>1?5:4)-danger(u,t[0],t[1])*.5;if(!best||sc>best.s)best={s:sc,t}}}return best};
-for(const k of ["ogun","oya"])POW[k].ai=u=>({s:k==="oya"?oyaPushes(u).length*2:friendsOf(u).filter(v=>cheb(v,u)<=2).length*1.5});
+for(const k of ["ogun","oya"])POW[k].ai=u=>({s:k==="oya"?oyaPushes(u).length*2.4:friendsOf(u).filter(v=>cheb(v,u)<=2).length*1.5});
 async function doPower(u,t){rec({a:"p",id:u.id,t:t||null},u);ACTEUR=u;stat("pouvoir",u.k);if(u.team===ME&&human(ME))voir("pouvoir");const h=HEROES[u.k],hid=u.team!==ME&&!vis2(u);u.pose="pouvoir";COPIE=null;
  if(!hid){panTo(u.x,u.y);S_("cutin");await cutin(u.k);S_("pouvoir",u.k)}
  log(`${h.name} : ${h.pow}.`,u.team===ME?"ok":"ia");await POW[u.k].run(u,t,hid);u.pose=null;u.cd=h.cd;u.acted=true;u.moved=true;computeVis()}
@@ -1079,7 +1099,7 @@ function paintIco(c,n){c.width=c.height=16;const s=icoImg(n);if(s)c.getContext("
 const locked=()=>!G||G.over||busy||G.cur!==ME||!mainLibre();
 const POW_AREA={ogun:u=>ring(u,2),oya:u=>ring(u,1),yaa:u=>ring(u,1),asase:u=>ring(u,1),isis:u=>ring(u,2),gu:u=>ring(u,1),mawulisa:u=>ring(u,2)};
 // cases touchées quand on vise une case (surlignées au survol)
-const zoneVisee=(u,t)=>{const k=pk(u);return k==="legba"?murs(u,t):k==="dan"?arcVers(u,D4.find(d=>arcVers(u,d).some(q=>q[0]===t[0]&&q[1]===t[1]))||[1,0]):k==="heviosso"?[t,...D8.map(([dx,dy])=>[t[0]+dx,t[1]+dy])].filter(q=>inB(...q)):k==="shango"||k==="tano"?(([dx,dy])=>[1,2,3].map(i=>[u.x+dx*i,u.y+dy*i]))(dirOf(u,t)):k==="seth"?[t,...D8.map(([dx,dy])=>[t[0]+dx,t[1]+dy])].filter(q=>inB(...q)):k==="sekhmet"?souffle(u,sekhDir(u,t)):[t]};
+const zoneVisee=(u,t)=>{const k=pk(u);return k==="legba"?murs(u,t):k==="dan"?arcVers(u,D4.find(d=>arcVers(u,d).some(q=>q[0]===t[0]&&q[1]===t[1]))||[1,0]):k==="heviosso"?[t,...D8.map(([dx,dy])=>[t[0]+dx,t[1]+dy])].filter(q=>inB(...q)):k==="shango"||k==="tano"?(([dx,dy])=>[1,2,3,4].slice(0,k==="shango"?FOUDRE:3).map(i=>[u.x+dx*i,u.y+dy*i]))(dirOf(u,t)):k==="seth"?[t,...D8.map(([dx,dy])=>[t[0]+dx,t[1]+dy])].filter(q=>inB(...q)):k==="sekhmet"?souffle(u,sekhDir(u,t)):[t]};
 function ring(u,r){const o=[];for(let dy=-r;dy<=r;dy++)for(let dx=-r;dx<=r;dx++)if((dx||dy)&&inB(u.x+dx,u.y+dy))o.push([u.x+dx,u.y+dy]);return o}
 // ---------- aperçu d'une attaque ou d'un pouvoir ----------
 // à la souris : la case survolée ; au doigt : la case touchée une première fois (VISE), un second toucher confirme
@@ -1089,7 +1109,7 @@ const uniteVue=(x,y)=>G.units.find(u=>!u.oubli&&u.x===x&&u.y===y&&seen(u)),foyVu
 const caseVisee=(x,y)=>!uniteVue(x,y)&&!foyVu(x,y)&&inB(x,y+1)&&foyVu(x,y+1)&&!(sel&&sel.reach&&sel.reach.dest.has(key(x,y)))?y+1:y;
 const viser=(u,x,y)=>{const m=mode||"";if(!REG.confirmAtq||VISE&&VISE.u===u&&VISE.m===m&&VISE.ux===u.x&&VISE.uy===u.y&&VISE.x===x&&VISE.y===y){VISE=null;return true}VISE={u,m,ux:u.x,uy:u.y,x,y};infoCase=null;S_("select");updatePanel();return false};
 // effet de n dégâts sur une unité, bouclier compris
-function effet(v,n){if(intouchable(v))return{v,x:v.x,y:v.y,n,b:0,p:0,mort:false,reste:v.pv,prot:true};const b=v.shield?Math.min(v.shield.v,n):0,p=Math.min(v.pv,n-b);return{v,x:v.x,y:v.y,n,b,p,mort:p>=v.pv,reste:v.pv-p}}
+function effet(v,n,perce){if(intouchable(v))return{v,x:v.x,y:v.y,n,b:0,p:0,mort:false,reste:v.pv,prot:true};const b=v.shield&&!perce?Math.min(v.shield.v,n):0,p=Math.min(v.pv,n-b);return{v,x:v.x,y:v.y,n,b,p,mort:p>=v.pv,reste:v.pv-p}}
 function apercu(){if(VISE&&(VISE.u!==sel||VISE.m!==(mode||"")||VISE.ux!==VISE.u.x||VISE.uy!==VISE.u.y||VISE.u.acted))VISE=null;
  if(!G||G.over||busy||G.cur!==ME||!sel||sel.team!==ME||sel.oubli||sel.acted)return null;const u=sel;
  const K=pk(u);if(mode==="powself")return K==="gu"?{u,pow:true,L:foesOf(u).filter(v=>seen(v)&&cheb(v,u)<=1).map(v=>effet(v,2)),vide:"Personne à toucher autour de Gu."}:K==="mawulisa"&&u.soleil?{u,pow:true,L:foesOf(u).filter(v=>seen(v)&&cheb(v,u)<=2).map(v=>effet(v,1)),vide:"Aucun ennemi à 2 cases ou moins."}:K==="mawulisa"?{u,pow:true,L:[],vide:"Lune : rend 2 PV à elle et à ses alliés à 2 cases ou moins."}:K==="oya"?{u,pow:true,L:oyaPushes(u).map(q=>({...effet(q.v,q.hit?1:0),pousse:true}))}:null;
@@ -1104,12 +1124,12 @@ function apercu(){if(VISE&&(VISE.u!==sel||VISE.m!==(mode||"")||VISE.ux!==VISE.u.
   else if(K==="sekhmet")A.L=sekhVictimes(u,sekhDir(u,[x,y])).filter(seen).map(v=>effet(v,2));
   else if(K==="anubis"){const v=uniteVue(x,y);if(v)A.L=[{v,x,y,n:v.pv,b:0,p:v.pv,mort:true,reste:0}]}
   else if(K==="tano"){const q=tanoCharge(u,[x,y]);if(q.hv&&seen(q.hv))A.L=[{...effet(q.hv,2),pousse:!!q.push}]}
-  else{const v=uniteVue(x,y);if(v)A.L=[effet(v,K==="ochosi"?3+(v.k&&HEROES[v.k].creature?1:0):K==="sobek"?3:2)]}return A}
+  else{const v=uniteVue(x,y);if(v)A.L=[effet(v,K==="ochosi"?3+(v.k&&HEROES[v.k].creature?1:0):K==="sobek"?3:2,K==="ochosi")]}return A}
  if(mode)return null;const tg=targetsFrom(u,u.x,u.y,true).find(q=>q.x===x&&q.y===y);if(!tg)return null;const A={u,x,y,fixe:!!VISE,loin:rangeOf(u)>1};
  if(tg.foyer){const f=G.teams[tg.foyer].foyer,n=Math.max(1,atqOf(u)),p=Math.min(n,f.str);A.L=[{foyer:tg.foyer,x,y,n,b:0,p,mort:p>=f.str,reste:f.str-p}]}
- else{A.L=[effet(tg.v,dmgCalc(u,tg.v))];if(!A.loin&&!A.L[0].mort)A.rip=effet(u,riposteOf(tg.v,true))}return A}
+ else{A.L=[{...effet(tg.v,dmgCalc(u,tg.v)),feu:brule(u)}];if(!A.loin&&!A.L[0].mort)A.rip=effet(u,riposteOf(tg.v,true))}return A}
 function apercuTxt(A){const b=e=>e.b?` (bouclier : −${e.b})`:"",
- un=e=>e.foyer?`Foyer ${MULTI()?NOMA[e.foyer]:"adverse"} <b>−${e.p}</b>${e.mort?", il <b>tombe</b> !":`, reste ${e.reste}`}`:e.prot?`${name(e.v)} est <b>protégé</b> : aucun dégât pour l'instant`:`${name(e.v)} <b>−${e.p} PV</b>${b(e)}${e.mort?`, <b>vaincu${FEM.includes(e.v.k)?"e":""}</b>${e.v.k?` (+${RULES.kill} Ferveur)`:""}`:`, reste ${e.reste}`}${e.pousse&&!e.mort?", repoussé":""}`;
+ un=e=>e.foyer?`Foyer ${MULTI()?NOMA[e.foyer]:"adverse"} <b>−${e.p}</b>${e.mort?", il <b>tombe</b> !":`, reste ${e.reste}`}`:e.prot?`${name(e.v)} est <b>protégé</b> : aucun dégât pour l'instant`:`${name(e.v)} <b>−${e.p} PV</b>${b(e)}${e.mort?`, <b>vaincu${FEM.includes(e.v.k)?"e":""}</b>${e.v.k?` (+${RULES.kill} Ferveur)`:""}`:`, reste ${e.reste}`}${e.pousse&&!e.mort?(pk(A.u)==="oya"?", repoussé et ralenti":", repoussé"):e.feu&&!e.mort?" et <b>brûlure</b>":""}`;
  let t=A.L.length?(A.avant||"")+A.L.map(un).join(" · "):A.vide!=null?A.vide:A.x==null?"Personne à repousser autour d'Oya.":(pk(A.u)==="seth"?"Personne à toucher dans cette zone.":"Personne à toucher de ce côté.");
  if(!A.pow&&!A.L[0].foyer)t+=A.rip?`<br>Riposte : ${name(A.u)} <b class="mal">−${A.rip.p} PV</b>${b(A.rip)}${A.rip.mort?", <b class=\"mal\">vaincu !</b>":`, reste ${A.rip.reste}`}`:`<br>Pas de riposte${A.loin&&!A.L[0].mort?" (attaque à distance)":""}.`;
  return`<span class="ap">${t}</span>`}
@@ -1235,8 +1255,8 @@ function updatePanel(){if(!G)return;if(ONL()&&window.FabulaEnLigne)FabulaEnLigne
   if(sel.k){const k0=sel.k;pp.title="Voir la fiche";pp.style.cursor="pointer";pp.addEventListener("click",()=>codex(k0))}
   pan.classList.toggle("ouvert",ficheOuverte);
   const d=document.createElement("div");d.className="fi";d.title="Touche pour tout lire";d.addEventListener("click",()=>{ficheOuverte=!ficheOuverte;updatePanel()});const nm=document.createElement("b");nm.className="nm";nm.textContent=sel.k?h.name:name(sel);const tg=document.createElement("span");tg.className="tg"+(mine?"":" ak");tg.textContent=(mine?"à toi":qui(sel.team))+(sel.k?" · "+h.role:"");nm.appendChild(tg);d.appendChild(nm);
-  d.appendChild(statLine(sel));const pw=document.createElement("span");pw.className="pw";
-  pw.innerHTML=sel.k?`<b>${h.pow}</b>${sel.cd?` (dans ${sel.cd} tour${sel.cd>1?"s":""})`:""} : ${h.powText}`:mine?"Soldat : peut fonder un village sur sa case (6 Offrandes).":"Soldat adverse : 4 PV, 1 attaque.";if(porteur(sel))pw.innerHTML=`<b>Porte ${PORTE().le}</b> : −1 déplacement. S'il tombe, il faut revenir le chercher.<br>`+pw.innerHTML;d.appendChild(pw);if(sel.k&&TER[sel.k]){const tr=document.createElement("span");tr.className="pw ter";tr.innerHTML=`<b>${TER[sel.k][0]}</b> : ${TER[sel.k][1]}`;d.appendChild(tr)}pan.appendChild(d);
+  d.appendChild(statLine(sel));{const L=etatsDe(sel);if(L.length){const z=document.createElement("span");z.className="ets";for(const[k,n]of L){const q=document.createElement("span");q.style.setProperty("--e",ETATS[k].c);q.title=ETATS[k].d;q.appendChild(etatIco(k,16));q.appendChild(document.createTextNode(ETATS[k].n+(n?" "+n:"")));if(ficheOuverte){const i=document.createElement("i");i.textContent=ETATS[k].d;q.appendChild(i)}z.appendChild(q)}d.appendChild(z)}}const pw=document.createElement("span");pw.className="pw";
+  pw.innerHTML=sel.k?`<b>${h.pow}</b>${sel.cd?` (dans ${sel.cd} tour${sel.cd>1?"s":""})`:""} : ${colore(h.powText)}`:mine?"Soldat : peut fonder un village sur sa case (6 Offrandes).":"Soldat adverse : 4 PV, 1 attaque.";if(porteur(sel))pw.innerHTML=`<b>Porte ${PORTE().le}</b> : −1 déplacement. S'il tombe, il faut revenir le chercher.<br>`+pw.innerHTML;d.appendChild(pw);if(sel.k&&TER[sel.k]){const tr=document.createElement("span");tr.className="pw ter";tr.innerHTML=`<b>${TER[sel.k][0]}</b> : ${TER[sel.k][1]}`;d.appendChild(tr)}pan.appendChild(d);
   if(mine&&my){const P0=sel.k&&POW[sel.k];
    if(apercu()&&VISE){const v=VISE;btn(mode==="pow"?`Lancer ${HEROES[pk(sel)].pow}`:"Attaquer","t-a",()=>onTile(v.x,v.y,true),busy,mode==="pow"?"Mythe éveillé":"Coup").dataset.g="confirmer";btn("Annuler","t-k",()=>{VISE=null;updatePanel()})}
    else if(mode==="pow"||mode==="defr")btn("Annuler","t-k",()=>{mode=null;powTiles=null;updatePanel()});
@@ -1373,7 +1393,7 @@ function runFx(t){if(!fx)return;if(VD()&&VD().fx[fx.k]&&fx.u){const E=fxV(t);fx.
     ctx.strokeStyle=i%2?"#9ec7ff":"#f4ecd8";ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(x,y);for(let s=0;s<4;s++){const a=a0+(Math.random()-.5)*1.3,R=R0+(R1-R0)*(s+1)/4;x=cx+Math.cos(a)*R;y=cy+Math.sin(a)*R;ctx.lineTo(x,y)}ctx.stroke()}
    if(Math.random()<.7)parts.push({x:u.x*T+16+(Math.random()-.5)*24,y:u.y*T+24,vx:(Math.random()-.5)*.4,vy:-1-Math.random()*1.6,life:.8,c:Math.random()<.5?"#9ec7ff":"#f2c14e"});shake(e>CH-350&&e<CH)}
   if(e>CH-150&&e<CH+260)drawBolt(bolt(axe[0],axe[1],axe[0]+(Math.random()-.5)*8,axe[1]-120),1-(e-CH+150)/700);
-  const line=[1,2,3].map(i=>[u.x+fx.dir[0]*i,u.y+fx.dir[1]*i]);
+  const line=[1,2,3,4].slice(0,FOUDRE).map(i=>[u.x+fx.dir[0]*i,u.y+fx.dir[1]*i]);
   line.forEach(([X,Y],i)=>{const st=CH+150+i*170;if(e>st&&e<st+420){const k=(e-st)/420,X0=X*T+16+ox,Y0=Y*T+20+oy;drawBolt(bolt(X0+(Math.random()-.5)*20,Y0-130,X0,Y0),1-k*.5,true);
    const v=fx.vs.find(q=>q.x===X&&q.y===Y);if(v&&!v.hit){hitMark(v,t,2);v.pose="touche";burst(X*T+16,Y*T+16,[P.white,"#9ec7ff",P.gold],40)}}});
   if(e>CH-100&&e<CH+150+3*170+350)shake(true);else if(e>=CH)shake(false);if(e>CH+1500)end()}
@@ -1546,11 +1566,8 @@ if(VD()){VD().sol(envV(t,{orfx:ORFX}));if(fx&&VD().fx[fx.k])VD().fond(fx.k,fxV(t
   if(u.buf.some(q=>q.atq>0)){ctx.fillStyle=P.gold;ctx.fillRect(X+28,Y+24,3,3)}
   if(porteur(u))PORTE().des(X+27,Y+30,t,.8);
   if(u.chef){const ch=intouchable(u),g=.5+.5*Math.sin(t/220);ctx.strokeStyle=ch?"rgba(176,120,240,"+(.55+.4*g)+")":"rgba(212,85,58,"+(.4+.4*g)+")";ctx.lineWidth=2;ctx.beginPath();ctx.ellipse(X+16,Y+14,15+g*1.5,20+g*1.5,0,0,7);if(ch){ctx.fillStyle="rgba(150,90,220,.14)";ctx.fill()}ctx.stroke()}
-  // états : brûlure (flamme), immobilisé (mâchoires), ralenti par le sable
-  {let ey=Y+20;const pt=(c,x,y,w,h)=>{ctx.fillStyle=c;ctx.fillRect(x,y,w,h)};if(u.feu){const f=Math.floor(t/140)%2;pt(P.ink,X,ey-1,7,9);pt("#d4553a",X+1,ey+2,5,5);pt("#f08a3c",X+2,ey+f,3,6-f);pt("#f2d27a",X+3,ey+3,1,3);ey-=10}
-   if(u.fievre){const k=Math.floor(t/260)%2;ctx.fillStyle=P.ink;ctx.beginPath();ctx.arc(X+4,ey+3.5,5,0,7);ctx.fill();ctx.fillStyle="#d8402e";ctx.beginPath();ctx.arc(X+4,ey+3.5,4,0,7);ctx.fill();for(const[a,b,c]of[[1,2,0],[4,1,1],[3,4,1],[6,4,0]])pt("#ffe9c8",X+a,ey+b,c===k?1.5:1,c===k?1.5:1);ey-=10}
-   if(u.cloue){pt(P.ink,X,ey-1,7,9);for(let i=0;i<3;i++){pt("#f6ebdc",X+1+i*2,ey,1,3);pt("#f6ebdc",X+1+i*2,ey+4,1,3)}ey-=10}
-   else if(u.buf.some(q=>q.dep<0)){pt(P.ink,X,ey+1,7,7);pt("#e8b25c",X+1,ey+2,4,1);pt("#e8b25c",X+2,ey+4,4,1);pt("#e8b25c",X+1,ey+6,3,1)}}
+  // états : pastilles en colonne à gauche de l'unité (le bouclier se lit déjà sur la barre de PV)
+  {const L=etatsDe(u);L.forEach(([k],i)=>pastille(ctx,k,X-5,Y+21-i*12-(Math.sin(t/260+i)>.6?1:0)))}
   if(u.heal&&t-u.heal<1400){ctx.font="11px Tiny5,monospace";ctx.textAlign="center";const yy=Y-4-(t-u.heal)/80;ctx.fillStyle=P.ink;ctx.fillText("+"+(u.healV||3),X+17,yy+1);ctx.fillStyle="#8fe08a";ctx.fillText("+"+(u.healV||3),X+16,yy)}
   if(u.dmg&&t-u.dmg<1400){ctx.font="11px Tiny5,monospace";ctx.textAlign="center";const yy=Y-4-(t-u.dmg)/80;ctx.fillStyle=P.ink;ctx.fillText("-"+u.dmgV,X+17,yy+1);ctx.fillStyle=P.gold;ctx.fillText("-"+u.dmgV,X+16,yy)}}
  // dégâts sur un Foyer
@@ -1683,6 +1700,7 @@ $("bJouer").addEventListener("click",()=>{S_("select");CAMP=null;equipe(false)})
 function premiereFois(){let v=null;try{v=localStorage.getItem("fabula-premiere")}catch(e){}return !v&&!Object.keys(campLoad()).length}
 $("bDuo").addEventListener("click",()=>{S_("select");CAMP=null;equipe(true)});
 $("bRetour").addEventListener("click",()=>{if(CHX){const r=CHX;ONLP=null;CHX=false;if(typeof r==="function")r();else show(r);return}if(ONLP){ONLP=null;show("titre");if(window.FabulaEnLigne)FabulaEnLigne.ouvrir();return}show("titre")});
+{const l=$("aEtats");for(const k in ETATS){const li=document.createElement("li");li.appendChild(etatIco(k,33));const s=document.createElement("span");s.innerHTML=`<b style="color:${ETATS[k].c}">${ETATS[k].n}</b>${ETATS[k].d}`;li.appendChild(s);l.appendChild(li)}}
 const aideOpen=()=>{$("aide").hidden=false;$("aCartes").scrollLeft=0;aidePts();$("aFerme").focus()};
 {const ca=$("aCartes"),n=()=>ca.children.length,i=()=>Math.round(ca.scrollLeft/Math.max(1,ca.clientWidth+12));
  window.aidePts=()=>{const k=i();$("aPts").innerHTML=[...Array(n())].map((_,j)=>`<i${j===k?' class="on"':""}></i>`).join("");$("aPrec").disabled=k===0;$("aSuiv").disabled=k>=n()-1};
@@ -1710,7 +1728,7 @@ function ficheLeg(box,k,o={}){const h=HEROES[k];if(!box.firstChild){box.innerHTM
   box.querySelectorAll(".lg-vue button").forEach(b=>b.addEventListener("click",()=>{VUE=b.dataset.v;S_("select");montrer(box)}))}
  box.dataset.k=k;const im=box.querySelector(".lg-scene img");im.src=`img/legendes/${k}.webp`;im.alt=`Illustration de ${h.name}`;box.querySelector(".lg-scene").style.setProperty("--ill",`url(${new URL(im.src).href})`);
  const j=(l,v,m)=>`<span class="lg-j"><i>${l}</i><b>${v}</b><u aria-hidden="true">${"<s></s>".repeat(v)}${"<s class='o'></s>".repeat(Math.max(0,m-v))}</u></span>`;
- const c=(cl,et,f)=>{const un=q=>{const[n,t,z]=f(q,HEROES[q]);return`<small><span>${et}</span><b>${escH(n)}</b>${z?`<em>${z}</em>`:""}</small><span class="t">${escH(t)}</span>`};return`<div class="lg-c ${cl}">${pile(un(k),TOUS().map(un))}</div>`};
+ const c=(cl,et,f)=>{const un=q=>{const[n,t,z]=f(q,HEROES[q]);return`<small><span>${et}</span><b>${escH(n)}</b>${z?`<em>${z}</em>`:""}</small><span class="t">${colore(escH(t))}</span>`};return`<div class="lg-c ${cl}">${pile(un(k),TOUS().map(un))}</div>`};
  box.querySelector(".lg-tx").innerHTML=`<div class="lg-nom"><b>${escH(h.name)}</b><span>${escH(h.role)}</span></div><p class="cx-orig">${pile(escH(h.origin),TOUS().map(q=>escH(HEROES[q].origin)))}</p>`+
   `<div class="lg-js">${j("Vie",h.pv,10)}${j("Attaque",h.atq,3)}${j("Déplacement",h.dep,5)}${j("Portée",h.range||1,3)}</div>`+
   `<div class="lg-cs">${c("po","Pouvoir",(q,z)=>[z.pow,z.powText,`<i>tous les </i>${z.cd} tours`])}${c("ta","Talent",(q,z)=>[z.pas,z.pasText,"toujours actif"])}${c("te","Terrain",q=>TER[q]||["Aucun","Se déplace comme tout le monde."])}</div>`;montrer(box)}
@@ -1748,7 +1766,7 @@ function renderPicks(){const nb=ks=>ks.filter(k=>picks.includes(k)).length,enJeu
  const c=$("commencer"),m=NP-picks.length;c.disabled=m>0;c.textContent=m?`Encore ${m}`:ONLP?ONLT:"Au combat";regarder()}
 let SURV=0;
 function regarder(){const p=$("pickInfo"),k=VUK,h=HEROES[k];if(large()&&!$("equipe").hidden&&$("codex").hidden){$("eqDetail").hidden=false;p.hidden=true;ficheLeg($("eqDetail"),k);return}
- $("eqDetail").hidden=true;taire($("eqDetail"));p.hidden=false;const un=q=>{const z=HEROES[q];return`<span class="pi-n"><b>${escH(z.name)}</b> · ${escH(z.pow)}</span><span class="pi-t">${escH(z.powText)}</span>`};p.innerHTML=`${pile(un(k),TOUS().map(un))}<button type="button" class="btn2 t-k">Voir en jeu</button>`;p.querySelector("button").addEventListener("click",()=>{S_("select");VUE="jeu";codex(k)})}
+ $("eqDetail").hidden=true;taire($("eqDetail"));p.hidden=false;const un=q=>{const z=HEROES[q];return`<span class="pi-n"><b>${escH(z.name)}</b> · ${escH(z.pow)}</span><span class="pi-t">${colore(escH(z.powText))}</span>`};p.innerHTML=`${pile(un(k),TOUS().map(un))}<button type="button" class="btn2 t-k">Voir en jeu</button>`;p.querySelector("button").addEventListener("click",()=>{S_("select");VUE="jeu";codex(k)})}
 addEventListener("resize",()=>{if(!$("codex").hidden)codex(CXK&&!$("cxFiche").hidden?CXK:null);else if(!$("equipe").hidden)regarder()});
 // ---------- Sagas : une par panthéon, chacune avec ses chapitres et ses missions ----------
 const SAGAS=[
@@ -2035,7 +2053,7 @@ function resize(){const p=$("partie");if(p.hidden)return;const r=p.getBoundingCl
  LW=Math.round(r.width/ps);LH=Math.round(r.height/ps);Q=Math.max(1,ps*Math.min(window.devicePixelRatio||1,3));Q=Math.min(Q,Math.sqrt(3.2e6/(LW*LH)));cv.width=Math.round(LW*Q);cv.height=Math.round(LH*Q);BVW=LW/T;BVH=LH/T;ctx.imageSmoothingEnabled=false;if(G)clampCam()}
 addEventListener("resize",resize);
 window.__ft=()=>powTiles[0];window.__alt=()=>altars[0];window.__scr=(x,y)=>{const r=cv.getBoundingClientRect(),k=LW/r.width/zoom;return[r.left+((x+.5)*T-cam.x)/k,r.top+((y+.5)*T-cam.y)/k]};
-window.__fabula={VODUN,vueSur:(x,y,n)=>{zoom=Math.max(.6,LW/(n*T));centerOn(x,y)},charger:L=>L.forEach(chargeAnim),doPower:(u,t)=>doPower(u,t),startTurn:t=>startTurn(t),figHD,cutin:k=>cutin(k),onTile:(x,y,d)=>onTile(x,y,d),base:()=>({cv:base,t:T}),apercu:()=>apercu(),QUATRE,MULTI_FER,COINS,NOMA,NOMJ,P,allie,elim,ferEq,classement,other:t=>other(t),DIFFS,diffDef,genMap4,SOLDAT,choisir,demander,portrait,titreMaj:()=>titreMaj(),lancer:(pk,o)=>{CAMP=null;$("journal").innerHTML="";$("fin").hidden=true;$("menu").hidden=true;show("partie");newGame(pk,o)},bonusSecond,TXT_SECOND,vider:()=>{G=null;zoom=1},zoomUn:()=>{zoom=1},panTo:(x,y)=>panTo(x,y),deselect:()=>{sel=null;selF=null;mode=null;powTiles=null;closeInvoc();updatePanel()},son:(f,...a)=>S_(f,...a),premiereFois,puff,log,get mode(){return mode},net:{etat:()=>netEtat(),charger:s=>netCharger(s),rejouer:a=>netRejouer(a),finTour:a=>netFinTour(a),demarrer:netDemarrer,equipe:netEquipe,file:()=>NETQ.splice(0),remettre:a=>{NETQ.unshift(...(a||[]))},get on(){return ONL()},get moi(){return ME},get busy(){return busy},piloter:()=>netPiloter(),conducteur:t=>conducteur(t),get ia(){return !!G&&IA_EN===G},humains:L=>{if(G&&G.camps)G.hum=L},fin:(t,why)=>{if(G&&!G.over){gameOver(t,why,300)}},quitter:()=>{G=null;$("fin").hidden=true;show("titre")}},SIEGE,zoomTest:z=>setZoom(z),finTest:(t,w)=>gameOver(t,w,0),ecran:(x,y)=>{const r=cv.getBoundingClientRect(),k=LW/r.width/zoom;return[r.left+((x+.5)*T-cam.x)/k,r.top+((y+.5)*T-cam.y)/k]},locked:()=>locked(),targetsFrom:(u,x,y)=>targetsFrom(u,x,y,true),portraitTest:(k,v)=>portrait(k,64,v?"ak":null,v),estVariante:u=>estVariante(u),setTaille:k=>setTaille(k),reachOf:u=>reachOf(u),rangeOf:u=>rangeOf(u),updatePanel:()=>updatePanel(),genMap:s=>genMap(s),centerOn:(x,y)=>centerOn(x,y),cadrer:c=>{if(G){cadrerEcole(c);const v=c.centre||[Math.floor(c.carte[0].length/2),Math.floor(c.carte.length/2)];centerOn(c.X0+v[0],c.Y0+v[1])}},seen:u=>seen(u),computeVis:()=>computeVis(),get G(){return G},get ME(){return ME},get explored(){return explored},get map(){return map},get altars(){return altars},get villages(){return villages},get fog(){return fogOn},get selF(){return selF},get CAMP(){return CAMP},HEROES,ORISHAS,AKAN,EGYPTE,TOUS,PANTHEONS,FEM,STRAT,tileScore,objectives,reachOf2:u=>reachOf(u),mkUnit,freeNear,computeVis,updatePanel,drawBase,campLoad,campSave,renderSagas,stat,fall,select:u=>select(u),clearSave,get DIFF(){return DIFF},STYLES,RULES,RULES0,get SPD(){return SPD},setSpd:v=>{SPD=v},get PAUSE(){return PAUSE},setPause:v=>{PAUSE=v},step:()=>{STEP++},get fx(){return fx},gameOver,addFer,get busy(){return busy},get AUTO(){return AUTO},get WIN(){return WIN},saveGame,resumeGame,loadSave,tap:(x,y,doigt)=>onTile(x,y,doigt),reachOf,targetsFrom,get sel(){return sel},setFast:v=>{FAST=v},setAuto:v=>{AUTO=v},endTurn,aiTurn,aiUnit,live,newGame,setFog:v=>{fogOn=v},show,MISSIONS,SAGAS,startMission,checkGoal,goalState};
+window.__fabula={ETATS,etatsDe,VODUN,vueSur:(x,y,n)=>{zoom=Math.max(.6,LW/(n*T));centerOn(x,y)},charger:L=>L.forEach(chargeAnim),doPower:(u,t)=>doPower(u,t),startTurn:t=>startTurn(t),figHD,cutin:k=>cutin(k),onTile:(x,y,d)=>onTile(x,y,d),base:()=>({cv:base,t:T}),apercu:()=>apercu(),QUATRE,MULTI_FER,COINS,NOMA,NOMJ,P,allie,elim,ferEq,classement,other:t=>other(t),DIFFS,diffDef,genMap4,SOLDAT,choisir,demander,portrait,titreMaj:()=>titreMaj(),lancer:(pk,o)=>{CAMP=null;$("journal").innerHTML="";$("fin").hidden=true;$("menu").hidden=true;show("partie");newGame(pk,o)},bonusSecond,TXT_SECOND,vider:()=>{G=null;zoom=1},zoomUn:()=>{zoom=1},panTo:(x,y)=>panTo(x,y),deselect:()=>{sel=null;selF=null;mode=null;powTiles=null;closeInvoc();updatePanel()},son:(f,...a)=>S_(f,...a),premiereFois,puff,log,get mode(){return mode},net:{etat:()=>netEtat(),charger:s=>netCharger(s),rejouer:a=>netRejouer(a),finTour:a=>netFinTour(a),demarrer:netDemarrer,equipe:netEquipe,file:()=>NETQ.splice(0),remettre:a=>{NETQ.unshift(...(a||[]))},get on(){return ONL()},get moi(){return ME},get busy(){return busy},piloter:()=>netPiloter(),conducteur:t=>conducteur(t),get ia(){return !!G&&IA_EN===G},humains:L=>{if(G&&G.camps)G.hum=L},fin:(t,why)=>{if(G&&!G.over){gameOver(t,why,300)}},quitter:()=>{G=null;$("fin").hidden=true;show("titre")}},SIEGE,zoomTest:z=>setZoom(z),finTest:(t,w)=>gameOver(t,w,0),ecran:(x,y)=>{const r=cv.getBoundingClientRect(),k=LW/r.width/zoom;return[r.left+((x+.5)*T-cam.x)/k,r.top+((y+.5)*T-cam.y)/k]},locked:()=>locked(),targetsFrom:(u,x,y)=>targetsFrom(u,x,y,true),portraitTest:(k,v)=>portrait(k,64,v?"ak":null,v),estVariante:u=>estVariante(u),setTaille:k=>setTaille(k),reachOf:u=>reachOf(u),rangeOf:u=>rangeOf(u),updatePanel:()=>updatePanel(),genMap:s=>genMap(s),centerOn:(x,y)=>centerOn(x,y),cadrer:c=>{if(G){cadrerEcole(c);const v=c.centre||[Math.floor(c.carte[0].length/2),Math.floor(c.carte.length/2)];centerOn(c.X0+v[0],c.Y0+v[1])}},seen:u=>seen(u),computeVis:()=>computeVis(),get G(){return G},get ME(){return ME},get explored(){return explored},get map(){return map},get altars(){return altars},get villages(){return villages},get fog(){return fogOn},get selF(){return selF},get CAMP(){return CAMP},HEROES,ORISHAS,AKAN,EGYPTE,TOUS,PANTHEONS,FEM,STRAT,tileScore,objectives,reachOf2:u=>reachOf(u),mkUnit,freeNear,computeVis,updatePanel,drawBase,campLoad,campSave,renderSagas,stat,fall,select:u=>select(u),clearSave,get DIFF(){return DIFF},STYLES,RULES,RULES0,get SPD(){return SPD},setSpd:v=>{SPD=v},get PAUSE(){return PAUSE},setPause:v=>{PAUSE=v},step:()=>{STEP++},get fx(){return fx},gameOver,addFer,get busy(){return busy},get AUTO(){return AUTO},get WIN(){return WIN},saveGame,resumeGame,loadSave,tap:(x,y,doigt)=>onTile(x,y,doigt),reachOf,targetsFrom,get sel(){return sel},setFast:v=>{FAST=v},setAuto:v=>{AUTO=v},endTurn,aiTurn,aiUnit,live,newGame,setFog:v=>{fogOn=v},show,MISSIONS,SAGAS,startMission,checkGoal,goalState};
 titreMaj();
 // mode développeur : ?dev dans l'adresse (ou 7 touches sur le logo) ; ?dev=0 pour le couper
 {let on=false;try{const q=new URLSearchParams(location.search);if(q.has("dev"))localStorage.setItem("fabula-dev",q.get("dev")==="0"?"0":"1");on=localStorage.getItem("fabula-dev")==="1"}catch(e){}
