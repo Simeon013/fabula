@@ -37,7 +37,7 @@ BR=next(f for f in(f'{D}/atelier/sasabonsam_bras_ok.png',f'{D}/atelier/sasabonsa
 z_=nd.label(b_.min(2)>125)[0];f_=np.isin(z_,[n for n in range(1,z_.max()+1) if (z_==n).sum()>60]);EB,CB,SB=(108,80),(128,398),.35
 d_=nd.distance_transform_edt(~f_);bo=(d_<9)&(b_.max(2)<40)&(yb<150);iy,ix=nd.distance_transform_edt(bo|f_,return_indices=True)[1];b_[bo]=b_[iy[bo],ix[bo]] # pas de trait autour de l'épaule : elle se fond dans le buste
 BRAS=np.dstack([b_,(~f_).astype(np.float32)]);
-BRAS[...,:3]=BRAS[...,:3]*np.array((1.0,1.02,1.03))+np.array((3,3,6));q_=(nd.distance_transform_edt(~f_)<9)&(yb>=150);BRAS[q_,:3]=NOIR # même teinte et même épaisseur de trait que le corps
+BRAS[...,:3]=BRAS[...,:3]*np.array((1.04,.9,1.02))+np.array((3,3,5));q_=(nd.distance_transform_edt(~f_)<9)&(yb>=150);kk=np.clip((xb-300)/120,0,1)[...,None];BRAS[...,:3]*=1-kk*(1-np.array((1.05,1.18,1.3)));BRAS[q_,:3]=NOIR # même teinte et même épaisseur de trait que le corps
 BRAS[...,:3]*=BRAS[...,3:];YG,XG=(np.mgrid[0:560,0:480]*2).astype(np.float32);YG-=100;XG-=140
 TU,TF=np.degrees(math.atan2(EB[1]-CB[1],EB[0]-CB[0])),-12.
 def plie(d):
