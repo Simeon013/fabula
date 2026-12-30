@@ -43,6 +43,10 @@ def articule(o,G0,A0):
 JAMBE=dict(piedP=(articule(p['piedP'],(206,500),(150,640)),640),piedL=(articule(p['piedL'],(300,500),(330,642)),642))
 PAS=np.array([(0,62,-2,-15,38),(1,44,0,-3,34),(3,8,0,0,19),(5,-28,-3,5,2),(6,-48,-15,18,-4),(7,-58,-30,27,2),(9,-22,-38,20,33),(11,44,-14,-8,48),(12,62,-2,-15,38)],float)
 SPL=CubicSpline(PAS[:,0],PAS[:,1:],bc_type='periodic')
+def debout(e):
+    """jambes de repos (e=0 : pieds rapprochés) qui s'écartent jusqu'au pas du dessin (e=1)"""
+    j=lambda o,H,A,hx,ax:JAMBE[o][0]((hx+(H[0]-hx)*e,H[1]),(ax+(A[0]-ax)*e,A[1]),0)
+    return dict(piedP=j('piedP',(206, 500),(150, 640),246,228),piedL=j('piedL',(300, 500),(330, 642),264,272))
 def jambe_marche(o,i,cx):
     f,ay=JAMBE[o];ax,le,an,gx=SPL(i%12);return f((cx+gx,500),(cx+ax,ay+le),an)
 VX,VY,VN=145,15,190;
@@ -54,18 +58,18 @@ for v_ in('douleur','pouvoir','effort'):
     if os.path.exists(f_):b_=S0.copy();b_[VY:VY+VN,VX:VX+VN]=(sans_halo if v_=='pouvoir' else lambda a:a)(eclaire(np.array(Image.open(f_).convert('RGB').resize((VN,VN),Image.LANCZOS)).astype(np.float32)));m.VIS[v_]=m.morceau(tete,b_)
 def pose(M,i):
     w=2*math.pi*i/12;s,co=math.sin(w),math.cos(w)
-    if M=='repos':return dict(ty=3*s,bP=-1.6*s,aP=2*s,bL=-2*s,aL=-1.5*s,wL=1.5*s,ond=5*s,ph=w,tete=.9*math.sin(w+.7))
+    if M=='repos':return dict(pieces=debout(0),ty=3*s,bP=-1.6*s,aP=2*s,bL=-2*s,aL=-1.5*s,wL=1.5*s,ond=5*s,ph=w,tete=.9*math.sin(w+.7))
     if M=='marche':
         PJ=dict(piedL=jambe_marche('piedL',i,252),piedP=jambe_marche('piedP',i+6,240))
         return dict(y=-7*abs(s),pen=3,ond=-10+10*co,ph=w*2,bP=14*co,aP=-10-7*co,bL=-9*co,aL=-8-5*co,wL=4,pieces=PJ,tete=-1.5)
     g=lambda *L:cl(list(zip((0,3,4,5,6,8,11),L)),i)
     if M=='attaque': # elle lève l'épée, fend l'air devant elle et la jupe suit
-        return dict(pen=g(0,-9,-10,6,13,11,0),x=g(0,-13,-13,20,32,26,0),bL=g(0,-138,-142,-96,-52,-42,0),aL=g(0,-34,-36,-12,-6,-8,0),wL=g(0,10,8,10,6,4,0),bP=g(0,20,22,34,42,32,0),aP=g(0,-30,-30,-26,-20,-16,0),tete=g(0,5,5,-3,-7,-5,0),ond=g(0,16,17,-20,-28,-18,0),ph=w,v='effort' if 2<=i<=8 else 'calme',avant=int(5<=i<=9),pL=(g(0,-2,-2,12,16,12,0),0,0),pP=(g(0,2,2,-10,-14,-10,0),0,0))
+        return dict(pieces=debout(g(0,.7,1,1,1,.8,0)),pen=g(0,-9,-10,6,13,11,0),x=g(0,-13,-13,20,32,26,0),bL=g(0,-138,-142,-96,-52,-42,0),aL=g(0,-34,-36,-12,-6,-8,0),wL=g(0,10,8,10,6,4,0),bP=g(0,20,22,34,42,32,0),aP=g(0,-30,-30,-26,-20,-16,0),tete=g(0,5,5,-3,-7,-5,0),ond=g(0,16,17,-20,-28,-18,0),ph=w,v='effort' if 2<=i<=8 else 'calme',avant=int(5<=i<=9),pL=(g(0,-2,-2,12,16,12,0),0,0),pP=(g(0,2,2,-10,-14,-10,0),0,0))
     if M=='pouvoir': # l'épée appelle le vent ; 4-11 en boucle
         L=min(1,i/4);L=L*L*(3-2*L);z=2*math.pi*(i-4)/8 if i>=4 else 0;s=math.sin(z)
-        return dict(y=-9*L-3*s*L,bL=-150*L-3*s,aL=-14*L+2*s,wL=38*L,bP=62*L+3*s,aP=-34*L-3*s,tete=-8*L+s,ond=(20+14*s)*L,ph=2*z,v='pouvoir' if i>=2 else 'calme',L=L,pP=(-8*L,0,0),pL=(8*L,0,0))
+        return dict(pieces=debout(.9*L),y=-9*L-3*s*L,bL=-150*L-3*s,aL=-14*L+2*s,wL=38*L,bP=62*L+3*s,aP=-34*L-3*s,tete=-8*L+s,ond=(20+14*s)*L,ph=2*z,v='pouvoir' if i>=2 else 'calme',L=L,pP=(-8*L,0,0),pL=(8*L,0,0))
     g=lambda *L:cl(list(zip((0,2,5,8,11),L)),i)
-    return dict(pen=g(0,-13,-7,-1,0),x=g(0,-23,-18,-7,0),ty=g(0,8,8,3,0),tete=g(0,-9,8,4,0),bP=g(0,24,18,6,0),aP=g(0,-44,-32,-10,0),bL=g(0,-24,-16,-5,0),aL=g(0,-26,-18,-6,0),wL=g(0,16,10,3,0),ond=g(0,20,9,-6,0),ph=w,v='douleur' if 1<=i<=8 else 'calme',pP=(g(0,3,2,0,0),0,0))
+    return dict(pieces=debout(g(0,.6,.5,.2,0)),pen=g(0,-13,-7,-1,0),x=g(0,-23,-18,-7,0),ty=g(0,8,8,3,0),tete=g(0,-9,8,4,0),bP=g(0,24,18,6,0),aP=g(0,-44,-32,-10,0),bL=g(0,-24,-16,-5,0),aL=g(0,-26,-18,-6,0),wL=g(0,16,10,3,0),ond=g(0,20,9,-6,0),ph=w,v='douleur' if 1<=i<=8 else 'calme',pP=(g(0,3,2,0,0),0,0))
 def effets(im,q,M,i,devant):
     if M=='attaque' and not devant and i in(5,6,7): # la trace de l'épée, couleur de vent
         cx,cy=PX+12,PY-52;d=np.hypot(xx-cx,yy-cy);a=np.degrees(np.arctan2(yy-cy,xx-cx));lo,hi=((-105,-28),(-60,20),(-8,40))[i-5];f=np.clip((a-lo)/(hi-lo),0,1);z=(a>lo)&(a<hi)&(d<58)&(d>58-11*f)

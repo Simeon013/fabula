@@ -39,6 +39,10 @@ def articule(o,G0,A0):
 JAMBE=dict(piedP=(articule(p['piedP'],(196,508),(160,628)),628),piedL=(articule(p['piedL'],(308,508),(326,622)),622))
 PAS=np.array([(0,58,-2,-16,40),(1,42,0,-3,36),(3,8,0,0,20),(5,-26,-3,5,2),(6,-44,-15,18,-4),(7,-54,-30,27,2),(9,-20,-38,20,34),(11,42,-14,-8,50),(12,58,-2,-16,40)],float)
 SPL=CubicSpline(PAS[:,0],PAS[:,1:],bc_type='periodic')
+def debout(e):
+    """jambes de repos (e=0 : pieds rapprochés) qui s'écartent jusqu'au pas du dessin (e=1)"""
+    j=lambda o,H,A,hx,ax:JAMBE[o][0]((hx+(H[0]-hx)*e,H[1]),(ax+(A[0]-ax)*e,A[1]),0)
+    return dict(piedP=j('piedP',(196, 508),(160, 628),236,216),piedL=j('piedL',(308, 508),(326, 622),256,272))
 def jambe_marche(o,i,cx):
     f,ay=JAMBE[o];ax,le,an,gx=SPL(i%12);return f((cx+gx,508),(cx+ax,ay+le),an)
 m.visages('ogun',tete,(175,0,175))
@@ -47,18 +51,18 @@ for v_ in('douleur','pouvoir','effort'):
     if os.path.exists(f_):b_=m.src.copy();b_[0:175,175:350]=np.array(Image.open(f_).convert('RGB').resize((175,175),Image.LANCZOS)).astype(np.float32);m.VIS[v_]=m.morceau(tete,eclaire(b_))
 def pose(M,i):
     w=2*math.pi*i/12;s,co=math.sin(w),math.cos(w)
-    if M=='repos':return dict(ty=3.5*s,bP=-1.5*s,aP=1.5*s,wP=1.2*s,bL=-1.5*s,aL=-1.5*s,ond=2*s,ph=w,tete=.6*math.sin(w+.6))
+    if M=='repos':return dict(pieces=debout(0),ty=3.5*s,bP=-1.5*s,aP=1.5*s,wP=1.2*s,bL=-1.5*s,aL=-1.5*s,ond=2*s,ph=w,tete=.6*math.sin(w+.6))
     if M=='marche':
         PJ=dict(piedL=jambe_marche('piedL',i,246),piedP=jambe_marche('piedP',i+6,238))
         return dict(y=-7*abs(s),pen=3,ond=-5+8*co,ph=w*2,bP=9*co,aP=-8-5*co,wP=6,bL=-12*co,aL=-14-6*co,pieces=PJ,tete=-2)
     if M=='attaque': # la machette monte derrière la tête, puis s'abat devant lui, tranchant en avant
         g=lambda *L:cl(list(zip((0,3,4,5,6,8,11),L)),i)
-        return dict(pen=g(0,-10,-10,8,16,14,0),x=g(0,-14,-12,26,36,30,0),bP=g(0,-142,-146,-104,-62,-44,0),aP=g(0,-62,-66,-14,-8,-8,0),wP=g(0,-18,-22,14,34,30,0),bL=g(0,-46,-48,14,34,28,0),aL=g(0,-34,-34,-20,-12,-14,0),tete=g(0,4,4,-5,-8,-6,0),ond=g(0,12,13,-20,-24,-16,0),ph=w,v='effort' if 2<=i<=8 else 'calme',pL=(g(0,-2,-2,14,18,14,0),0,0),pP=(g(0,2,2,-12,-16,-12,0),0,0))
+        return dict(pieces=debout(g(0,.7,1,1,1,.8,0)),pen=g(0,-10,-10,8,16,14,0),x=g(0,-14,-12,26,36,30,0),bP=g(0,-142,-146,-104,-62,-44,0),aP=g(0,-62,-66,-14,-8,-8,0),wP=g(0,-18,-22,14,34,30,0),bL=g(0,-46,-48,14,34,28,0),aL=g(0,-34,-34,-20,-12,-14,0),tete=g(0,4,4,-5,-8,-6,0),ond=g(0,12,13,-20,-24,-16,0),ph=w,v='effort' if 2<=i<=8 else 'calme',pL=(g(0,-2,-2,14,18,14,0),0,0),pP=(g(0,2,2,-12,-16,-12,0),0,0))
     if M=='pouvoir': # machette dressée vers le ciel ; 4-11 en boucle
         L=min(1,i/4);L=L*L*(3-2*L);z=2*math.pi*(i-4)/8 if i>=4 else 0;s=math.sin(z)
-        return dict(y=-8*L-3*s*(i>=4),bP=-192*L-2*s,aP=-14*L+2*s,wP=88*L,bL=-22*L+2*s,aL=-34*L,tete=-7*L,ond=10*s*L,ph=z,v='pouvoir' if i>=2 else 'effort',pP=(-10*L,0,0),pL=(12*L,0,0),L=L)
+        return dict(pieces=debout(.9*L),y=-8*L-3*s*(i>=4),bP=-192*L-2*s,aP=-14*L+2*s,wP=88*L,bL=-22*L+2*s,aL=-34*L,tete=-7*L,ond=10*s*L,ph=z,v='pouvoir' if i>=2 else 'effort',pP=(-10*L,0,0),pL=(12*L,0,0),L=L)
     g=lambda *L:cl(list(zip((0,2,5,8,11),L)),i)
-    return dict(pen=g(0,-13,-7,-1,0),x=g(0,-24,-20,-8,0),ty=g(0,8,8,3,0),tete=g(0,-8,8,4,0),bP=g(0,16,12,4,0),aP=g(0,-20,-14,-4,0),wP=g(0,-14,-10,-4,0),bL=g(0,-40,-30,-10,0),aL=g(0,-50,-36,-12,0),ond=g(0,20,10,-6,0),ph=w,v='douleur' if 1<=i<=8 else 'calme',pP=(g(0,3,2,0,0),0,0),pL=(g(0,2,1,0,0),0,0))
+    return dict(pieces=debout(g(0,.6,.5,.2,0)),pen=g(0,-13,-7,-1,0),x=g(0,-24,-20,-8,0),ty=g(0,8,8,3,0),tete=g(0,-8,8,4,0),bP=g(0,16,12,4,0),aP=g(0,-20,-14,-4,0),wP=g(0,-14,-10,-4,0),bL=g(0,-40,-30,-10,0),aL=g(0,-50,-36,-12,0),ond=g(0,20,10,-6,0),ph=w,v='douleur' if 1<=i<=8 else 'calme',pP=(g(0,3,2,0,0),0,0),pL=(g(0,2,1,0,0),0,0))
 def effets(im,q,M,i,devant):
     if M=='attaque' and not devant and i in(5,6,7): # la trace de la machette
         cx,cy=PX+10,PY-50;d=np.hypot(xx-cx,yy-cy);a=np.degrees(np.arctan2(yy-cy,xx-cx));lo,hi=((-120,-22),(-62,24),(-6,46))[i-5];f=np.clip((a-lo)/(hi-lo),0,1);z=(a>lo)&(a<hi)&(d<56)&(d>56-12*f)

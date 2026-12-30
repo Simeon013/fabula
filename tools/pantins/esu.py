@@ -38,6 +38,10 @@ def plie(J,H,A,an):
         w=cv2.warpAffine(q,M[:2],(m.W,m.H),flags=cv2.INTER_LINEAR);o=w+o*(1-w[...,3:])
     return o
 p['piedP']=plie(JP,JP[3],JP[5],0);p['piedL']=plie(JL,JL[3],JL[5],0)
+def debout(e,x=0,y=0):
+    """jambes de repos (e=0 : pieds rapprochés, à plat) qui s'écartent jusqu'au pas du dessin (e=1)"""
+    def j(J,cx,ax):h,a0=J[3],J[5];return plie(J,(cx+(h[0]-cx)*e,h[1]-13+17*e),(ax+(a0[0]-ax)*e,642),0)
+    return dict(piedP=j(JP,266,238),piedL=j(JL,290,282))
 PAS=np.array([(0,72,-3,-14),(1,50,0,-3),(3,8,0,0),(5,-34,-3,5),(6,-56,-15,18),(7,-66,-34,30),(9,-20,-44,22),(11,54,-16,-8),(12,72,-3,-14)],float);SPL=CubicSpline(PAS[:,0],PAS[:,1:],bc_type='periodic')
 def marche(J,i,cx,s):ax,le,an=SPL(i%12);return plie(J,(cx,446-7*abs(s)+7),(cx+ax,J[5][1]+le),an)
 VX,VY,VN=190,15,160;m.VIS={k:p['tete'] for k in('calme','douleur','pouvoir','effort')}
@@ -57,17 +61,17 @@ if os.path.exists(f'{D}/atelier/esu_douleur.png'):V_=m.VIS['douleur'];F_=m.VIS['
 def droit(q,W):q['wP']=W-q.get('pen',0)-q['bP']-q['aP'];return q # W : angle du bâton par rapport au sol
 def pose(M,i):
     w=2*math.pi*i/12;s,co=math.sin(w),math.cos(w)
-    if M=='repos':return droit(dict(ty=3*s,bP=-45-1.2*s,aP=36+1.5*s,bL=-2*s,aL=-2*s,ond=2.5*s,ph=w,tete=1.6*math.sin(w+.7)),0)
+    if M=='repos':return droit(dict(ty=3*s,bP=-45-1.2*s,aP=36+1.5*s,bL=-2*s,aL=-2*s,ond=2.5*s,ph=w,tete=1.6*math.sin(w+.7),pieces=debout(0)),0)
     if M=='marche':
         return droit(dict(y=-7*abs(s),pen=3,ond=-4+7*co,ph=w*2,bP=-50+10*co,aP=36-8*co,bL=-22*co,aL=-14-9*co,pieces=dict(piedL=marche(JL,i,288,0),piedP=marche(JP,i+6,276,0)),tete=-1.5+1.5*s),7*co)
     g=lambda *L:cl(list(zip((0,3,4,5,6,8,11),L)),i)
     if M=='attaque': # le bâton part en arrière puis s'abat
-        return droit(dict(pen=g(0,-9,-9,7,14,12,0),x=g(0,-14,-13,22,34,28,0),bP=g(-45,-112,-114,-84,-66,-62,-45),aP=g(36,42,42,46,44,44,36),bL=g(0,26,28,30,36,28,0),aL=g(0,-26,-26,-30,-34,-24,0),tete=g(0,5,5,-4,-8,-6,0),ond=g(0,11,12,-14,-18,-12,0),ph=w,v='effort' if 2<=i<=8 else 'calme',pL=(g(0,-2,-2,12,16,12,0),0,0),pP=(g(0,2,2,-8,-12,-8,0),0,0)),g(0,-36,-40,30,80,74,0))
+        return droit(dict(pieces=debout(g(0,.7,1,1,1,.8,0)),pen=g(0,-9,-9,7,14,12,0),x=g(0,-14,-13,22,34,28,0),bP=g(-45,-112,-114,-84,-66,-62,-45),aP=g(36,42,42,46,44,44,36),bL=g(0,26,28,30,36,28,0),aL=g(0,-26,-26,-30,-34,-24,0),tete=g(0,5,5,-4,-8,-6,0),ond=g(0,11,12,-14,-18,-12,0),ph=w,v='effort' if 2<=i<=8 else 'calme',pL=(g(0,-2,-2,12,16,12,0),0,0),pP=(g(0,2,2,-8,-12,-8,0),0,0)),g(0,-36,-40,30,80,74,0))
     if M=='pouvoir': # il lève son bâton au milieu du carrefour, l'autre main ouverte ; 4-11 en boucle
         L=min(1,i/4);L=L*L*(3-2*L);z=2*math.pi*(i-4)/8 if i>=4 else 0;s=math.sin(z)
-        return droit(dict(y=-9*L-3*s*L,bP=-45-52*L-3*s,aP=36+8*L+3*s,bL=-88*L+4*s,aL=-30*L-4*s,tete=-6*L+2*s,ond=9*s*L,ph=z,v='pouvoir' if i>=2 else 'calme',L=L,pP=(-8*L,0,0),pL=(8*L,0,0)),5*s*L)
+        return droit(dict(pieces=debout(.8*L),y=-9*L-3*s*L,bP=-45-52*L-3*s,aP=36+8*L+3*s,bL=-88*L+4*s,aL=-30*L-4*s,tete=-6*L+2*s,ond=9*s*L,ph=z,v='pouvoir' if i>=2 else 'calme',L=L,pP=(-8*L,0,0),pL=(8*L,0,0)),5*s*L)
     g=lambda *L:cl(list(zip((0,2,5,8,11),L)),i)
-    return droit(dict(pen=g(0,-13,-7,-1,0),x=g(0,-23,-18,-7,0),ty=g(0,8,8,3,0),tete=g(0,-9,8,4,0),bP=g(-45,-66,-58,-48,-45),aP=g(36,24,28,34,36),bL=g(0,-48,-34,-10,0),aL=g(0,-54,-40,-12,0),ond=g(0,15,7,-5,0),ph=w,v='douleur' if 1<=i<=8 else 'calme',pP=(g(0,3,2,0,0),0,0)),g(0,-16,-9,-2,0))
+    return droit(dict(pieces=debout(g(0,.6,.5,.2,0)),pen=g(0,-13,-7,-1,0),x=g(0,-23,-18,-7,0),ty=g(0,8,8,3,0),tete=g(0,-9,8,4,0),bP=g(-45,-66,-58,-48,-45),aP=g(36,24,28,34,36),bL=g(0,-48,-34,-10,0),aL=g(0,-54,-40,-12,0),ond=g(0,15,7,-5,0),ph=w,v='douleur' if 1<=i<=8 else 'calme',pP=(g(0,3,2,0,0),0,0)),g(0,-16,-9,-2,0))
 def effets(im,q,M,i,devant):
     if M=='attaque' and not devant and i in(5,6): # trace du bâton, moitié rouge moitié noire
         cx,cy=PX+14,PY-46;d=np.hypot(xx-cx,yy-cy);a=np.degrees(np.arctan2(yy-cy,xx-cx));lo,hi=((-128,-52),(-78,-8))[i-5];f=np.clip((a-lo)/(hi-lo),0,1);z=(a>lo)&(a<hi)&(d<58)&(d>58-12*f);im[z]=(216,40,40,220) if i==5 else (150,20,28,150);z&=d<58-6*f;im[z]=(30,24,30,210) if i==5 else (30,24,30,140)

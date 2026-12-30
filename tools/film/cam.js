@@ -1,0 +1,7 @@
+// node cam.js cle WxH rangée : une image au plus fort du pouvoir, au réglage de zoom normal du jeu
+const {chromium}=require('playwright');const [,,k,wh,ry]=process.argv,[w,h]=wh.split('x').map(Number);
+(async()=>{const b=await chromium.launch();const p=await b.newPage({viewport:{width:w,height:h}});p.on('pageerror',e=>console.log('ERR',e.message));await p.goto('http://localhost:8765/');await p.waitForTimeout(1200);
+await p.evaluate(async([k,ry])=>{const F=__fabula,D=m=>new Promise(r=>setTimeout(r,m));F.lancer([k,...['heviosso','gu','dan','sakpata','legba']].slice(0,5),{ai:['anubis','isis','seth','sobek','sekhmet'],first:'af'});F.setFog(false);await D(2500);const G=F.G,x=9,y=+ry;G.units.length=0;for(let i=-2;i<5;i++)for(let j=-1;j<3;j++)if(F.map[y+j]&&F.map[y+j][x+i])F.map[y+j][x+i].t='grass';
+const u=F.mkUnit('af',k,x,y),a=F.mkUnit('af','gu',x+1,y+1),v=F.mkUnit('ak','anubis',x+2,y);G.units.push(u,a,v);u.acted=u.moved=false;F.deselect();F.centerOn(x,y);await D(300);const al=F.altars.slice().sort((p,q)=>Math.hypot(p.x-x,p.y-y)-Math.hypot(q.x-x,q.y-y))[0];
+const t={yemoja:[x+1,y+1],oshun:[x+1,y+1],ochosi:[x+2,y],esu:[al.x+(al.x>1?-1:1),al.y]}[k]||[x+1,y];window.FINI=0;F.doPower(u,t).then(()=>FINI=1)},[k,ry]);
+await p.waitForTimeout(2750);await p.screenshot({path:`cam_${k}_${wh}_${ry}.png`});await p.waitForFunction(()=>FINI,null,{timeout:9000});await p.waitForTimeout(900);await p.screenshot({path:`cam_${k}_${wh}_${ry}_fin.png`});await b.close()})()

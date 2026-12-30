@@ -42,6 +42,9 @@ def plie(J,H,A,an):
     return o
 p['piedP']=plie(JP,JP[3],JP[5],0);p['piedL']=plie(JL,JL[3],JL[5],0)
 PAS=np.array([(0,72,-3,-14),(1,50,0,-3),(3,8,0,0),(5,-34,-3,5),(6,-56,-15,18),(7,-66,-34,30),(9,-20,-44,22),(11,54,-16,-8),(12,72,-3,-14)],float);SPL=CubicSpline(PAS[:,0],PAS[:,1:],bc_type='periodic')
+def debout(e):
+    """jambes de repos (e=0 : pieds rapprochés, à plat) qui s'écartent jusqu'au pas du dessin (e=1)"""
+    return dict(piedP=plie(JL,(268-6*e,444),(238-98*e,643-24*e),30*e),piedL=plie(JA,(288+12*e,444),(292+30*e,645),0))
 def marche(J,i,cx,s):ax,le,an=SPL(i%12);return plie(J,(cx,440-6*abs(s)+6),(cx+ax,645+le),an)
 VX,VY,VN=165,10,160;m.VIS={k:p['tete'] for k in('calme','douleur','pouvoir','effort')}
 def propre(a):l,_=nd.label((a.min(2)>135)&(np.ptp(a,2)<40));b=set(np.unique(np.concatenate([l[0],l[:,-1],l[:,0]])))-{0};o=a.copy();o[np.isin(l,list(b))]=(18,12,20);return o
@@ -88,18 +91,18 @@ droit=lambda q,W=0:(q.__setitem__('wL',W-q.get('pen',0)-q['bL']-q['aL']),q)[1] #
 LACHE=False
 def pose(M,i):
     w=2*math.pi*i/12;s,co=math.sin(w),math.cos(w)
-    if M=='repos':return droit(dict(ty=3*s,bP=1.5*s,aP=-3-2*s,bL=-14-1.5*s,aL=-8+1.5*s,ond=2.5*s,ph=w,tete=1.6*math.sin(w+.7)),4)
+    if M=='repos':return droit(dict(ty=3*s,bP=1.5*s,aP=-3-2*s,bL=-14-1.5*s,aL=-8+1.5*s,ond=2.5*s,ph=w,tete=1.6*math.sin(w+.7),pieces=debout(0)),4)
     if M=='marche':return droit(dict(y=-6*abs(s),pen=4,ond=-4+7*co,ph=w*2,bP=22*co,aP=-14+8*co,bL=-20+7*co,aL=-14+4*co,pieces=dict(piedL=marche(JA,i,284,s),piedP=marche(JL,i+6,272,s)),tete=-2+1.5*s),10+4*co)
     g=lambda *L:cl(list(zip((0,2,4,5,6,8,11),L)),i)
     if M=='attaque': # il lève l'arc, tire la corde jusqu'à la poitrine, lâche
-        return droit(dict(pen=g(0,-2,-4,-4,3,2,0),x=g(0,-5,-12,-12,-4,-2,0),bL=g(-14,-74,-86,-86,-84,-60,-14),aL=g(-8,14,20,20,18,6,-8),bP=g(0,-50,64,68,84,40,0),aP=g(-3,-34,-160,-164,-120,-70,-3),tir=g(0,.1,1,1,0,0,0),tete=g(0,0,1,1,-3,-2,0),ond=g(0,5,9,9,-10,-6,0),ph=w,v='effort' if 1<=i<=7 else 'calme',fl=2<=i<=5,pL=(g(0,2,3,3,2,1,0),0,0),pP=(g(0,-3,-8,-8,-6,-3,0),0,0)),g(4,0,0,0,-10,-6,4))
+        return droit(dict(pieces=debout(g(0,.8,1,1,1,.7,0)),pen=g(0,-2,-4,-4,3,2,0),x=g(0,-5,-12,-12,-4,-2,0),bL=g(-14,-74,-86,-86,-84,-60,-14),aL=g(-8,14,20,20,18,6,-8),bP=g(0,-50,64,68,84,40,0),aP=g(-3,-34,-160,-164,-120,-70,-3),tir=g(0,.1,1,1,0,0,0),tete=g(0,0,1,1,-3,-2,0),ond=g(0,5,9,9,-10,-6,0),ph=w,v='effort' if 1<=i<=7 else 'calme',fl=2<=i<=5,pL=(g(0,2,3,3,2,1,0),0,0),pP=(g(0,-3,-8,-8,-6,-3,0),0,0)),g(4,0,0,0,-10,-6,4))
     if M=='pouvoir' and LACHE: # flèche partie : la corde est revenue, la main reste ouverte en arrière
-        z=2*math.pi*(i-4)/8;s=math.sin(z);return droit(dict(y=-5-2*s,pen=-3,bL=-92+2*s,aL=18-s,bP=84-3*s,aP=-120+3*s,tir=0,tete=-1+s,ond=9*s,ph=z,v='pouvoir',pL=(4,0,0),pP=(-10,0,0)),-14)
+        z=2*math.pi*(i-4)/8;s=math.sin(z);return droit(dict(pieces=debout(.9),y=-5-2*s,pen=-3,bL=-92+2*s,aL=18-s,bP=84-3*s,aP=-120+3*s,tir=0,tete=-1+s,ond=9*s,ph=z,v='pouvoir',pL=(4,0,0),pP=(-10,0,0)),-14)
     if M=='pouvoir': # l'arc bandé vers le ciel de la forêt ; 4-11 en boucle
         L=min(1,i/4);L=L*L*(3-2*L);z=2*math.pi*(i-4)/8 if i>=4 else 0;s=math.sin(z)
-        return droit(dict(y=-6*L-2*s*L,pen=-6*L,bL=-14-80*L+2*s,aL=-8+26*L-s,bP=70*L-2*s,aP=-3-164*L+2*s,tir=L,tete=-2*L+s,ond=(7+9*s)*L,ph=z,v='pouvoir' if i>=2 else 'calme',L=L,fl=i>=2,pL=(4*L,0,0),pP=(-10*L,0,0)),4-14*L)
+        return droit(dict(pieces=debout(.9*L),y=-6*L-2*s*L,pen=-6*L,bL=-14-80*L+2*s,aL=-8+26*L-s,bP=70*L-2*s,aP=-3-164*L+2*s,tir=L,tete=-2*L+s,ond=(7+9*s)*L,ph=z,v='pouvoir' if i>=2 else 'calme',L=L,fl=i>=2,pL=(4*L,0,0),pP=(-10*L,0,0)),4-14*L)
     g=lambda *L:cl(list(zip((0,2,5,8,11),L)),i)
-    return droit(dict(pen=g(0,-13,-7,-1,0),x=g(0,-23,-18,-7,0),ty=g(0,8,8,3,0),tete=g(0,-9,8,4,0),bP=g(0,30,20,7,0),aP=g(-3,-46,-32,-10,-3),bL=g(-14,-44,-34,-20,-14),aL=g(-8,-24,-18,-10,-8),ond=g(0,15,7,-5,0),ph=w,v='douleur' if 1<=i<=8 else 'calme',pP=(g(0,3,2,0,0),0,0)),g(4,-14,-8,2,4))
+    return droit(dict(pieces=debout(g(0,.6,.5,.2,0)),pen=g(0,-13,-7,-1,0),x=g(0,-23,-18,-7,0),ty=g(0,8,8,3,0),tete=g(0,-9,8,4,0),bP=g(0,30,20,7,0),aP=g(-3,-46,-32,-10,-3),bL=g(-14,-44,-34,-20,-14),aL=g(-8,-24,-18,-10,-8),ond=g(0,15,7,-5,0),ph=w,v='douleur' if 1<=i<=8 else 'calme',pP=(g(0,3,2,0,0),0,0)),g(4,-14,-8,2,4))
 def effets(im,q,M,i,devant):
     T,h,g=reperes(q);t=q.get('tir',0)
     n=np.array(h) if t>.15 else (T[0]+T[1])/2

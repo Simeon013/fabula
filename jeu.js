@@ -476,7 +476,11 @@ function uiPad(){const p={t:0,b:0,l:0,r:0};const R=cv.getBoundingClientRect();if
  for(const q in p)p[q]=Math.min(p[q]*k,(q==="t"||q==="b"||q==="mt"?BVH:BVW)*T/zoom*.45);return p}
 function clampAxe(v,vue,monde,a,b){const lib=vue-a-b;if(lib>=monde)return(monde-vue)/2+(b-a)/2;return Math.max(-a,Math.min(monde-vue+b,v))}
 // la mini-carte ne réduit pas la zone visée, mais on peut faire défiler le coin qu'elle cache
-function clampCam(){const vw=(BVW/zoom)*T,vh=(BVH/zoom)*T,p=uiPad();cam.x=clampAxe(cam.x,vw,W*T,p.l,Math.max(p.r,p.mr||0));cam.y=clampAxe(cam.y,vh,H*T,Math.max(p.t,p.mt||0),p.b)}
+function clampCam(){const vw=(BVW/zoom)*T,vh=(BVH/zoom)*T,p=uiPad();cam.x=clampAxe(cam.x,vw,W*T,p.l,Math.max(p.r,p.mr||0));const lo=clampAxe(-1e9,vh,H*T,Math.max(p.t,p.mt||0),p.b),hi=clampAxe(1e9,vh,H*T,Math.max(p.t,p.mt||0),p.b);cam.y=Math.max(lo-CIEL,Math.min(hi,cam.y))}
+// pendant un grand pouvoir, la caméra monte pour montrer le ciel, même au bord de la carte ; elle redescend ensuite doucement
+let CIEL=0,cielOn=false;
+function panCiel(x,y,sous){const vh=(BVH/zoom)*T,p=uiPad(),pied=y*T+28,v=visee(x,y),lo=clampAxe(-1e9,vh,H*T,Math.max(p.t,p.mt||0),p.b);
+ const cy=Math.min(v.y,Math.max(pied-140-p.t,pied+36+sous+p.b-vh));CIEL=Math.max(0,lo-cy);cielOn=true;$("partie").classList.add("ciel");camGoal={x:v.x,y:cy}}
 function visee(x,y){const vw=(BVW/zoom)*T,vh=(BVH/zoom)*T,p=uiPad();return{x:x*T+16-(p.l+(vw-p.l-p.r)/2),y:y*T+16-(p.t+(vh-p.t-p.b)/2)}}
 function centerOn(x,y){const v=visee(x,y);cam.x=v.x;cam.y=v.y;clampCam();camGoal=null}
 function panTo(x,y){camGoal=visee(x,y)}
@@ -1001,8 +1005,8 @@ POW.ochosi.ai=u=>{let best=null;for(const v of foesOf(u).filter(v=>man(v,u)<=5))
 POW.esu.ai=u=>{const ts=POW.esu.tiles(u);let best=null;for(const a of altars.filter(a=>!allie(a.team,u.team))){if(man(a,u)<=depOf(u)+1)continue;for(const t of ts){if(cheb({x:t[0],y:t[1]},a)>1)continue;const sc=(a.v>1?5:4)-danger(u,t[0],t[1])*.5;if(!best||sc>best.s)best={s:sc,t}}}return best};
 for(const k of ["ogun","oya"])POW[k].ai=u=>({s:k==="oya"?oyaPushes(u).length*2.4:friendsOf(u).filter(v=>cheb(v,u)<=2).length*1.5});
 async function doPower(u,t){rec({a:"p",id:u.id,t:t||null},u);ACTEUR=u;stat("pouvoir",u.k);if(u.team===ME&&human(ME))voir("pouvoir");const h=HEROES[u.k],hid=u.team!==ME&&!vis2(u);if(t&&t[0]!==u.x)u.face=Math.sign(t[0]-u.x);u.pose="pouvoir";COPIE=null;
- if(!hid){panTo(u.x,u.y);S_("cutin");await cutin(u.k);S_("pouvoir",u.k)}
- log(`${h.name} : ${h.pow}.`,u.team===ME?"ok":"ia");await POW[u.k].run(u,t,hid);u.pose=null;u.cd=h.cd;u.acted=true;u.moved=true;computeVis()}
+ const ciel=!hid&&!!window.FabulaVodun&&FINES.includes(u.k);if(!hid){if(ciel)panCiel(u.x,u.y,t&&t[1]>u.y?(t[1]-u.y)*T:0);else panTo(u.x,u.y);S_("cutin");await cutin(u.k);S_("pouvoir",u.k)}
+ log(`${h.name} : ${h.pow}.`,u.team===ME?"ok":"ia");try{await POW[u.k].run(u,t,hid)}finally{if(ciel){cielOn=false;$("partie").classList.remove("ciel");panTo(u.x,u.y)}}u.pose=null;u.cd=h.cd;u.acted=true;u.moved=true;computeVis()}
 
 // ---------- ordinateur ----------
 const dcache=new Map();
@@ -1493,6 +1497,7 @@ function end(){cv.style.transform="";for(const v of G.units){v.hit=false;if(!v.o
 // ---------- boucle de rendu ----------
 function frame(t){requestAnimationFrame(frame);if(!G)return;try{frameBody(t)}catch(err){console.error(err);ctx.setTransform(Q,0,0,Q,0,0);if(fx)end()}}
 function frameBody(t){
+ if(!cielOn&&CIEL){CIEL=CIEL<1?0:CIEL*.88;clampCam()}
  if(camGoal){cam.x+=(camGoal.x-cam.x)*.12;cam.y+=(camGoal.y-cam.y)*.12;clampCam();if(Math.abs(camGoal.x-cam.x)+Math.abs(camGoal.y-cam.y)<2)camGoal=null}
  ctx.setTransform(zoom*Q,0,0,zoom*Q,0,0);ctx.imageSmoothingEnabled=false;ctx.clearRect(0,0,LW/zoom,LH/zoom);
  const vw=(BVW/zoom)*T,vh=(BVH/zoom)*T;ctx.drawImage(base,cam.x,cam.y,vw,vh,0,0,vw,vh);if(G.opts.seche){ctx.fillStyle="rgba(226,150,52,"+Math.min(.24,.08+G.turn*.018)+")";ctx.fillRect(0,0,vw,vh)}
