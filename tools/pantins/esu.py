@@ -47,6 +47,7 @@ def sans_halo(a):
 for v_ in('douleur','pouvoir','effort'):
     f_=f'{D}/atelier/esu_{v_}.png'
     if os.path.exists(f_):b_=S0.copy();n=propre(eclaire(np.array(Image.open(f_).convert('RGB').resize((VN,VN),Image.LANCZOS)).astype(np.float32)));b_[VY:VY+VN,VX:VX+VN]=sans_halo(n) if v_=='pouvoir' else n;m.VIS[v_]=m.morceau(tete,b_)
+for V_ in m.VIS.values():V_[(((X_-267)/5)**2+((Y_-127)/5.)**2<1)&(V_[...,1]>95),:3]=OMBRE # pas de boucle d'oreille, il n'en a pas au repos
 def droit(q,W):q['wP']=W-q.get('pen',0)-q['bP']-q['aP'];return q # W : angle du bâton par rapport au sol
 def pose(M,i):
     w=2*math.pi*i/12;s,co=math.sin(w),math.cos(w)
