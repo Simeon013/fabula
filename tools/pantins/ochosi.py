@@ -6,7 +6,7 @@ from scipy.interpolate import CubicSpline
 Y0,X0=220,90
 b0=np.array(Image.open(f'{D}/atelier/ochosi_dieu.png').convert('RGB'));g0=np.array(Image.open(f'{D}/atelier/ochosi_sans_guide.png').convert('RGB'));sans=f'{D}/atelier/ochosi_sans.png'
 if os.path.exists(sans):
-    n=np.array(Image.open(sans).convert('RGB').resize((260,260),Image.LANCZOS));f=np.ones((260,260,1),np.float32);f[:12]=np.linspace(0,1,12)[:,None,None];f[-14:]=np.minimum(f[-14:],np.linspace(1,0,14)[:,None,None]);g0[Y0:Y0+260,X0:X0+260]=n*f+g0[Y0:Y0+260,X0:X0+260]*(1-f)
+    n=cv2.warpAffine(np.array(Image.open(sans).convert('RGB')),np.float32([[.88235533,.00578752,17.413],[-.01743973,.8012457,68.974]]),(384,384),flags=cv2.INTER_LANCZOS4|cv2.WARP_INVERSE_MAP,borderMode=cv2.BORDER_REPLICATE);n=np.array(Image.fromarray(n).resize((260,260),Image.LANCZOS)) # l'outil avait changé le cadrage : recalé sur l'original;f=np.ones((260,260,1),np.float32);f[:12]=np.linspace(0,1,12)[:,None,None];f[-14:]=np.minimum(f[-14:],np.linspace(1,0,14)[:,None,None]);g0[Y0:Y0+260,X0:X0+260]=n*f+g0[Y0:Y0+260,X0:X0+260]*(1-f)
 Image.fromarray(g0).save(f'{D}/ochosi_corps.png')
 J=dict(EP=(206,214),CP=(172,318),MP=(180,430),EL=(292,214),CL=(312,318),ML=(347,392),cou=(262,158),taille=(262,335),pP=(262,440),pL=(300,440))
 A=((0,0),620,44,(262,680),J,(350,190),900)
