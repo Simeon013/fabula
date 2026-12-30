@@ -56,7 +56,7 @@ def pose(M,i):
         return dict(pen=g(0,-10,-10,8,16,14,0),x=g(0,-14,-12,26,36,30,0),bP=g(0,-142,-146,-104,-62,-44,0),aP=g(0,-62,-66,-14,-8,-8,0),wP=g(0,-18,-22,14,34,30,0),bL=g(0,-46,-48,14,34,28,0),aL=g(0,-34,-34,-20,-12,-14,0),tete=g(0,4,4,-5,-8,-6,0),ond=g(0,12,13,-20,-24,-16,0),ph=w,v='effort' if 2<=i<=8 else 'calme',pL=(g(0,-2,-2,14,18,14,0),0,0),pP=(g(0,2,2,-12,-16,-12,0),0,0))
     if M=='pouvoir': # machette dressée vers le ciel ; 4-11 en boucle
         L=min(1,i/4);L=L*L*(3-2*L);z=2*math.pi*(i-4)/8 if i>=4 else 0;s=math.sin(z)
-        return dict(y=-8*L-3*s*(i>=4),bP=-128*L-2*s,aP=-46*L+2*s,wP=52*L,bL=-22*L+2*s,aL=-34*L,tete=-7*L,ond=10*s*L,ph=z,v='pouvoir' if i>=2 else 'effort',pP=(-10*L,0,0),pL=(12*L,0,0),L=L)
+        return dict(y=-8*L-3*s*(i>=4),bP=-192*L-2*s,aP=-14*L+2*s,wP=88*L,bL=-22*L+2*s,aL=-34*L,tete=-7*L,ond=10*s*L,ph=z,v='pouvoir' if i>=2 else 'effort',pP=(-10*L,0,0),pL=(12*L,0,0),L=L)
     g=lambda *L:cl(list(zip((0,2,5,8,11),L)),i)
     return dict(pen=g(0,-13,-7,-1,0),x=g(0,-24,-20,-8,0),ty=g(0,8,8,3,0),tete=g(0,-8,8,4,0),bP=g(0,16,12,4,0),aP=g(0,-20,-14,-4,0),wP=g(0,-14,-10,-4,0),bL=g(0,-40,-30,-10,0),aL=g(0,-50,-36,-12,0),ond=g(0,20,10,-6,0),ph=w,v='douleur' if 1<=i<=8 else 'calme',pP=(g(0,3,2,0,0),0,0),pL=(g(0,2,1,0,0),0,0))
 def effets(im,q,M,i,devant):
