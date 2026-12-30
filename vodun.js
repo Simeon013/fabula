@@ -1,7 +1,7 @@
 /* Fabula — grands effets des Vodun : pouvoirs (une couche derrière les personnages, une devant) et ce qui reste au sol (portes, ponts, marques d'orage).
    Images tirées des maquettes validées : img/effets, voir tools/pantins/effets_jeu.py. Deux pixels d'image par pixel de carte. */
 (function(){"use strict";
-const IM={};for(const n of ["belier_calme","belier_rugit","porte","porte_petite","gubasa","miroir","miroir_verre","soleil","lune","dan_tete","oshe"]){const i=new Image();i.src=`img/effets/${n}.png`;IM[n]=i}
+const IM={};for(const n of ["belier_calme","belier_rugit","porte","porte_petite","gubasa","miroir","miroir_verre","soleil","lune","dan_tete","oshe","machette","machette_feu"]){const i=new Image();i.src=`img/effets/${n}.png`;IM[n]=i}
 const lis=(a,b,t)=>{const k=Math.min(1,Math.max(0,(t-a)/(b-a)));return k*k*(3-2*k)},{sin,cos,PI,abs,max,min,floor,round,hypot,sqrt}=Math;
 const OR="255,214,100",BL="255,252,228",BRAISE="255,132,40",TERRE="196,66,40",EAU="44,122,192",CLAIR="112,204,236",ECUME="232,250,255",ARG="190,206,248",ARC=["#e8413c","#f08a2c","#f6d23c","#4fb84a","#3a86e0","#8a52c8"];
 let c,E; // toile et contexte du moment
@@ -59,6 +59,23 @@ shango:{d:3000,axe:[-5.5,-50],t0:1.72,pas:.17,
   for(let i=0;i<L.length;i++){const[X,Y]=pied(...L[i]),z=(s-t0-i*pas)/.34;if(z>=0&&z<1){const h=floor(s*26);foudre(X+(alea(h+i)-.5)*30,Y-185,X,Y-5,h+i*9,5.2*(1-z*.6),1,ROUGE);if(z<.6)foudre(X+(alea(h+i+4)-.5)*60,Y-170,X+(alea(h+2)-.5)*14,Y-5,h+i*5+3,2.4*(1-z),.9,ROUGE);for(let j=0;j<12;j++){const a=-.2-2.8*j/11,R=30*sqrt(z);carre(X+cos(a)*R,Y-5+sin(a)*R*.9+22*z*z,2.5-2*z,["#fffaf0","#ff6054","#5c3a34"][j%3])}
     const w=f.vs.find(q=>q.x===L[i][0]&&q.y===L[i][1]);if(w&&!(f.h=f.h||{})[i]){f.h[i]=1;touche(w,f.dmgV||2,["#fffaf0","#ff6054","#ffd0a0"],34)}}flash(max(0,1-abs(s-t0-i*pas-.03)/.07),ROUGE[2],.2)}
   E.shake(s>t0&&s<t0+pas*L.length+.2);for(let j=0;j<22;j++){const h=(j*13+s*40*(2+j%3))%95;if(s>.3&&s<2.7)carre(x+sin(j*2.9)*40,y+4-h,1+(j%4===0)*.5,j%2?"#ff6054":"#ffe2be",.9)}}},
+// Ogun : le fer fondu monte de la terre et devient une machette géante au-dessus de lui ; trois coups de marteau la forgent, puis chaque allié reçoit sa lame brûlante
+ogun:{d:3000,cps:[1.02,1.3,1.58],
+ fond(s,x,y,u,f){const n=lis(0,.4,s)*(1-lis(2.7,3.15,s)),HY=y-94;nuit(.64*n,"22,10,8");halo(x,y-6,88,BRAISE,.3*n);cercle(x,y,38*lis(.05,.5,s),15*lis(.05,.5,s),s*1.4,BRAISE,n);
+  const m=lis(.2,.95,s),c1=lis(1.78,1.92,s),fer=lis(1.3,1.7,s),q=1-c1;
+  if(m>0&&m<1)for(let j=0;j<34;j++){const t=(alea(j)+s*1.5)%1,a=j*2.4+t*5,R=(46-38*t)*(1-.3*m);carre(x+cos(a)*R,y-2-t*(62+52*m)+sin(a)*R*.3*(1-t),3-1.5*t,["#fff0b4","#ff9a30","#e2541c"][j%3],lis(0,.1,t)*(1-lis(.85,1,t)))}
+  if(m>0&&q>0){rayons(x,HY,12,s*.4,150,s>1?OR:BRAISE,.5*m*q);halo(x,HY,58,BRAISE,.45*m*q);let k=0;for(const t of this.cps)k=max(k,1-abs(s-t-.02)/.09);const tr=E.reduce?0:sin(s*95)*2.2*max(0,k);
+   const e=1.12+.1*max(0,k);this.lame(x+tr,HY,e,m,q*(1-fer),"machette_feu");if(fer>0)this.lame(x+tr,HY,e,1,q*fer,"machette")}
+  for(const v of f.al){const[X,Y]=pied(v.x,v.y),i=f.al.indexOf(v),z=lis(2.17+i*.07,2.2+i*.07,s)*(1-lis(2.8,3.15,s));if(z>0){halo(X,Y-14,24,BRAISE,.55*z);ell(X,Y,15,6,BRAISE,.4*z);ell(X,Y,15,6,OR,z,1.5);const b=Y-48+2*sin(s*5+i);halo(X,b-8,17,OR,.5*z);img("machette_feu",X,b,{e:.5,al:z})}onde(X,Y,(s-2.2-i*.07)/.4,24,OR,2)}},
+ lame(x,y,e,m,al,n){const i=IM[n];if(al<=0||!i.width)return;const h=i.height*e*.5;c.save();c.beginPath();c.rect(x-60,y+h/2-h*m-1,120,h*m+3);c.clip();img(n,x,y,{e,al});c.restore();if(m<1){halo(x,y+h/2-h*m,11,BL,.8*al);ell(x,y+h/2-h*m,9,2.5,BL,al)}},
+ devant(s,x,y,u,f){const HY=y-94,d=u.face<0?-1:1;
+  this.cps.forEach((t,i)=>{const z=(s-t)/.5;if(z<0||z>1)return;const hy=HY-26+i*20;flash(max(0,1-z*5),"255,226,176",.3);for(let j=0;j<30;j++){const g=j%2?1:-1,v=.3+.7*alea(j+i*40),X=x+g*(5+v*78*z**.65),Y=hy-26*v*sin(PI*min(1,z*1.1))*alea(j+9)*2+96*v*z*z;carre(X,Y,2.6-2.2*z,["#fffbe0","#ffc04a","#ff7a22"][j%3],1-z*.6)}ell(x,hy,12+64*z,3+11*z,BL,(1-z)*.9,2);onde(x,y,z,70,BRAISE,2.5)});
+  E.shake(this.cps.some(t=>s>t&&s<t+.13));flash(max(0,1-abs(s-1.84)/.1),"255,214,140",.4);
+  f.al.forEach((v,i)=>{const[X,Y]=pied(v.x,v.y),t0=1.8+i*.07,q=lis(t0,t0+.4,s),ar=t0+.4,fin=lis(2.75,3.1,s);if(s<t0||fin>=1)return;const gx=X,gy=Y-48;
+   if(q<1){const P=z=>[x+(gx-x)*z,HY+(gy-HY)*z-26*sin(PI*z)];for(let k=3;k>=0;k--){const w=max(0,q-k*.05),[a,b]=P(w);img("machette_feu",a,b,{e:.5,ang:d*6.283*w,al:k?.22:1})}}
+   else{const z=s-ar;for(let j=0;j<10;j++){const h=(j*7+s*40)%34;carre(X+10*sin(j*2.4+s*4),Y-h,1.5+(j%3===0)*.5,["#fff0b4","#ff9a30","#e2541c"][j%3],(1-fin)*(1-h/40))}
+    if(!(f.hh=f.hh||{})[i]){f.hh[i]=1;v.flash=E.t;E.burst(v.x*E.T+16,v.y*E.T+14,["#fffbe0","#ffc04a","#ff7a22"],20)}}});
+  for(let j=0;j<22;j++){const h=(j*17+s*46*(2+j%3))%100;if(s>.3&&s<2.8)carre(x+sin(j*3.1)*62,y+8-h,1+(j%5===0)*.5,j%2?"#ff8428":"#ffd678",.9)}}},
 heviosso:{d:2700,fond(s,x,y,u,f){const n=lis(0,.4,s)*(1-lis(2.6,3.1,s)),d=u.face<0?-1:1,[tx,ty]=pied(...f.at);nuit(.6*n,"14,16,40");belier(x,y,lis(.4,1,s)*(1-lis(2.5,2.95,s)),d,s>1.7,s);cercle(x,y,31,12,s*2,OR,n);
   const o=lis(.95,1.2,s)*(1-lis(2.4,2.7,s)),ex=x+d*31,ey=y-68.5;if(o>0){halo(ex,ey,22,OR,.6*o);ell(ex,ey,8,3.6*o,BL,1);c.fillStyle=`rgba(${BL},${.8*o})`;c.fillRect(ex-22*o,ey-.5,44*o,1)}
   const r=lis(1.15,1.4,s)*(1-lis(1.9,2.1,s));if(r>0){const q=lis(1.15,1.4,s),X=ex+(tx-ex)*q,Y=ey+(ty-9-ey)*q;for(const[w,col,a]of[[7,OR,.35],[1.5,BL,1]]){c.strokeStyle=`rgba(${col},${a*r})`;c.lineWidth=w;c.beginPath();c.moveTo(ex,ey);c.lineTo(X,Y);c.stroke()}}

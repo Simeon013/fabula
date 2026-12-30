@@ -48,7 +48,10 @@ const POUVOIR={
   for(const f of[587,880,1480,2210])tone(t+1.05,{type:"triangle",f,a:.03,dec:.7,vol:.045});for(let i=0;i<4;i++)noise(t+1.45+i*.12,{a:.04,f:500,f2:1500,q:1.4,dec:.07,vol:.2});
   for(let i=0;i<4;i++){const s=t+1.61+i*.16,v=i===3?1.25:1;noise(s,{ft:"highpass",a:.002,f:1500,dec:.07,vol:.42*v});tone(s,{f:120-8*i,f2:36,a:.003,dec:.24,vol:.42*v});noise(s+.02,{ft:"lowpass",f:900,f2:90,dec:.3,vol:.34*v})}
   noise(t+2.2,{ft:"lowpass",a:.05,f:420,f2:60,dec:1.5,vol:.5})},
- ogun:t=>{for(let i=0;i<3;i++){const s=t+i*.22;for(const f of[820,1310,1970,2650])tone(s,{type:"triangle",f,dec:.5-i*.08,vol:.07})}noise(t+.7,{ft:"lowpass",f:600,dec:.9,vol:.22});for(let i=0;i<8;i++)noise(t+.7+Math.random()*.8,{f:3000,q:6,dec:.03,vol:.1})},
+ // calé sur vodun.js : le métal gronde et monte, trois coups de marteau (0,95 s, 1,22 s, 1,48 s), puis les lames filent et se posent
+ ogun:t=>{noise(t,{ft:"lowpass",a:.7,f:120,f2:420,dec:.3,vol:.38});tone(t+.1,{type:"sawtooth",f:55,f2:110,a:.7,dec:.15,vol:.1});for(let i=0;i<9;i++)noise(t+.15+i*.085,{f:1800+i*220,q:5,dec:.04,vol:.09});
+  [.955,1.22,1.48].forEach((d,i)=>{const s=t+d,v=i===2?1.25:1;impact(s,i===2);for(const f of[523,1310,1970,2650,3620])tone(s,{type:"triangle",f:f*(1+i*.06),a:.002,dec:.55+i*.25,vol:.065*v});for(let j=0;j<4;j++)noise(s+.05+j*.05,{f:4200,q:7,dec:.03,vol:.09})});
+  noise(t+1.69,{a:.08,f:700,f2:3200,q:1,dec:.35,vol:.26});for(let i=0;i<3;i++){const s=t+2.06+i*.066;tone(s,{type:"triangle",f:1480+i*240,dec:.6,vol:.07});noise(s,{ft:"highpass",f:2500,dec:.06,vol:.16})}noise(t+2.05,{ft:"lowpass",a:.05,f:500,f2:90,dec:.8,vol:.26})},
  oshun:t=>{[1046,1318,1568,2093].forEach((f,i)=>tone(t+.15+i*.12,{f,dec:.6,vol:.08}));noise(t,{a:.2,f:900,q:.7,dec:1,vol:.08});for(let i=0;i<6;i++)tone(t+.3+i*.11,{f:600+Math.random()*500,f2:1400,dec:.06,vol:.05})},
  oya:t=>{const s=ac.createBufferSource(),fl=ac.createBiquadFilter(),g=ac.createGain(),lfo=ac.createOscillator(),lg=ac.createGain();s.buffer=noiseBuf;fl.type="bandpass";fl.Q.value=3;fl.frequency.value=700;
   lfo.frequency.value=3.5;lg.gain.value=450;lfo.connect(lg);lg.connect(fl.frequency);g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(.45,t+.8);g.gain.exponentialRampToValueAtTime(.0001,t+2.1);

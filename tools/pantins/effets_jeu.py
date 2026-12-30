@@ -27,3 +27,9 @@ if q=='dan':
 if q=='oshe': # la double hache de Shango, agrandie en foudre
     import shango as p,cv2,scipy.ndimage as nd
     a=p.p['armeP'][36:364,66:190];w=cv2.resize(a,(62,164),interpolation=cv2.INTER_AREA);m=w[...,3]>.45;o=w[...,:3]/np.maximum(w[...,3:],.02);L=o.max(2,keepdims=True);o=np.clip(o*1.25+np.array((36,22,18)),0,255);v=nd.binary_dilation(m,iterations=2)&~m;b=m&~nd.binary_erosion(m);o[b]=o[b]*.3+np.array((255,226,190))*.7;o[v]=(120,16,28);sauve('oshe',np.pad(o,((3,3),(3,3),(0,0))) if 0 else o,m|v)
+if q=='machette': # la machette d'Ogun dressée pointe en haut : en fer, puis en métal fondu
+    import ogun as p,cv2,scipy.ndimage as nd
+    M=cv2.getRotationMatrix2D((245,500),45.9+90,1);M[:,2]+=(-125,-320)
+    a=cv2.warpAffine(p.p['armeP'],M,(240,360),flags=cv2.INTER_CUBIC);a=np.clip(a,0,None);w=cv2.resize(a,(172,258),interpolation=cv2.INTER_AREA);m=nd.median_filter(nd.binary_opening(nd.binary_fill_holes(w[...,3]>.45),np.ones((5,5))).astype(np.uint8),7)>0;o=w[...,:3]/np.maximum(w[...,3:],.02);v=nd.binary_dilation(m,iterations=2)&~m;b=m&~nd.binary_erosion(m,iterations=2)
+    L=o.max(2);fer=np.clip(o*1.35+20,0,255);fer[b]=fer[b]*.35+np.array((255,196,120))*.65;fer[v]=(74,26,12);sauve('machette',fer,m|v)
+    t=np.clip(nd.gaussian_filter(L,1)/150,0,1)[...,None];feu=np.array((255,120,24))*(1-t)+np.array((255,232,150))*t;feu[b]=(255,252,220);feu[v]=(196,52,12);sauve('machette_feu',feu,m|v)
