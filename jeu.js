@@ -152,7 +152,7 @@ const ANIM={oya:{d:"/pixellab",m:[26,46],g:[41,72],sz:53},yemoja:{d:"/pixellab",
 if(!ANCIENS)for(const k of SCULPTEES)ANIM[k]={m:[36,68],g:[60,112],sz:80,n:12,haut:22,d:SCULPT1?"/v1":""};
 // Vodun et Orishas redessinés : dessins tirés d'un modèle d'images, animés en pantin (tools/pantins), deux fois plus fins que la carte
 const FINES=[...VODUN,"shango","ogun","oshun","oya","yemoja","esu","ochosi"];for(const k of FINES)ANIM[k]={m:[36,68],g:[60,112],sz:160,n:12,haut:22,fin:2,d:"/flux"};
-ANIM.mawulisa.k=ANIM.oshun.k=[...ANIM_K,"nu"]; // « nu » : bras levés sans les astres, qui volent au-dessus d'elle pendant le pouvoir
+ANIM.mawulisa.k=ANIM.oshun.k=ANIM.ochosi.k=[...ANIM_K,"nu"]; // « nu » : bras levés sans les astres, qui volent au-dessus d'elle pendant le pouvoir
 // dans la vitrine (petit jeu dans un cadre), on ne charge que les Légendes de la scène
 function chargeAnim(hk){const H0=HEROES[hk],A0=ANIM[hk];if(!A0||H0.anim)return;H0.anim={};H0.big={};const ks=A0.k||ANIM_K;
  const sh=new Image();sh.onload=()=>{ks.forEach((k,r)=>{H0.anim[k]=[];for(let i=0;i<(A0.n||9);i++){const c=document.createElement("canvas");c.width=c.height=A0.sz;c.getContext("2d").drawImage(sh,i*A0.sz,r*A0.sz,A0.sz,A0.sz,0,0,A0.sz,A0.sz);c.footX=A0.m[0];c.bottom=A0.m[1];c.ok=true;H0.anim[k].push(A0.fin?figHD(c,A0.m[0],A0.m[1],A0.fin):c)}})};sh.src=`${hk}${A0.d||""}/m.png`;
@@ -163,7 +163,7 @@ function animFrame(u,H0,t){if(ANIM[u.k].n)return animSculpte(u,H0,t);const key0=
  if(key0==="repos"){const q=ANIM[u.k].idle;i=q?q[Math.floor((t+u.id*170)/150)%q.length]:Math.floor((t+u.id*170)/140)%9}else if(key0==="marche")i=1+Math.floor(e/62)%8;
  else if(key0==="pouvoir")i=Math.floor(e/85)%9;else i=Math.min(8,Math.floor(e/(key0==="attaque"?92:70)));return L[i]}
 // l'arme arrive au moment où le jeu compte le coup : 0-4 élan, 5 et 6 frappe, 7-11 retour ; une riposte part de l'image 3
-function animSculpte(u,H0,t){const p=u.walking&&u.pose!=="pouvoir"?"marche":u.pose||"repos",L=H0.anim[p==="prep"||p==="frappe"?"attaque":p==="pouvoir"&&H0.anim.nu&&fx&&fx.k===u.k&&fx.u===u?"nu":p]||H0.anim.repos;if(!L)return null;
+function animSculpte(u,H0,t){const p=u.walking&&u.pose!=="pouvoir"?"marche":u.pose||"repos",L=H0.anim[p==="prep"||p==="frappe"?"attaque":p==="pouvoir"&&H0.anim.nu&&fx&&fx.k===u.k&&fx.u===u&&(u.k!=="ochosi"||fx.tire)?"nu":p]||H0.anim.repos;if(!L)return null;
  if(u.animK!==p){u.animD=p==="frappe"&&u.animK!=="prep"?3:5;u.animK=p;u.animT=t}const e=Math.max(0,t-u.animT)*SPD,m=Math.floor;
  return L[p==="marche"?m(e/45)%12:p==="prep"?Math.min(4,m(e/62)):p==="frappe"?Math.min(11,u.animD+m(e/(u.animD===3?75:55))):p==="pouvoir"?(e<300?m(e/75):4+m((e-300)/85)%8):p==="touche"?Math.min(11,m(e/53)):m((t+u.id*170)/130)%12]}
 // image au pixel plus fin que la carte (« fin » pixels de dessin par pixel de carte), voir tools/pantins ; pied en px,bas

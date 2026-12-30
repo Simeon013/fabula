@@ -77,6 +77,7 @@ def fleche(im,n,d):
     for k in range(8):ligne(im,b+d*k-o*(4-k*.5),b+d*k+o*(4-k*.5),CONTOUR if k<1 else (206,212,216),1)
     for k in(1,3,5):ligne(im,n+d*k,n+d*(k-2)-o*2,(232,214,180));ligne(im,n+d*k,n+d*(k-2)+o*2,(178,140,96))
 droit=lambda q,W=0:(q.__setitem__('wL',W-q.get('pen',0)-q['bL']-q['aL']),q)[1] # W : angle de l'arc par rapport au sol
+LACHE=False
 def pose(M,i):
     w=2*math.pi*i/12;s,co=math.sin(w),math.cos(w)
     if M=='repos':return droit(dict(ty=3*s,bP=1.5*s,aP=-3-2*s,bL=-14-1.5*s,aL=-8+1.5*s,ond=2.5*s,ph=w,tete=1.6*math.sin(w+.7)),4)
@@ -84,6 +85,8 @@ def pose(M,i):
     g=lambda *L:cl(list(zip((0,2,4,5,6,8,11),L)),i)
     if M=='attaque': # il lève l'arc, tire la corde jusqu'à la poitrine, lâche
         return droit(dict(pen=g(0,-2,-4,-4,3,2,0),x=g(0,-5,-12,-12,-4,-2,0),bL=g(-14,-74,-86,-86,-84,-60,-14),aL=g(-8,14,20,20,18,6,-8),bP=g(0,-50,64,68,84,40,0),aP=g(-3,-34,-160,-164,-120,-70,-3),tir=g(0,.1,1,1,0,0,0),tete=g(0,0,1,1,-3,-2,0),ond=g(0,5,9,9,-10,-6,0),ph=w,v='effort' if 1<=i<=7 else 'calme',fl=2<=i<=5,pL=(g(0,2,3,3,2,1,0),0,0),pP=(g(0,-3,-8,-8,-6,-3,0),0,0)),g(4,0,0,0,-10,-6,4))
+    if M=='pouvoir' and LACHE: # flèche partie : la corde est revenue, la main reste ouverte en arrière
+        z=2*math.pi*(i-4)/8;s=math.sin(z);return droit(dict(y=-5-2*s,pen=-3,bL=-92+2*s,aL=18-s,bP=84-3*s,aP=-120+3*s,tir=0,tete=-1+s,ond=9*s,ph=z,v='pouvoir',pL=(4,0,0),pP=(-10,0,0)),-14)
     if M=='pouvoir': # l'arc bandé vers le ciel de la forêt ; 4-11 en boucle
         L=min(1,i/4);L=L*L*(3-2*L);z=2*math.pi*(i-4)/8 if i>=4 else 0;s=math.sin(z)
         return droit(dict(y=-6*L-2*s*L,pen=-6*L,bL=-14-80*L+2*s,aL=-8+26*L-s,bP=70*L-2*s,aP=-3-164*L+2*s,tir=L,tete=-2*L+s,ond=(7+9*s)*L,ph=z,v='pouvoir' if i>=2 else 'calme',L=L,fl=i>=2,pL=(4*L,0,0),pP=(-10*L,0,0)),4-14*L)
@@ -95,4 +98,7 @@ def effets(im,q,M,i,devant):
     if not devant:ligne(im,T[0],n,CORDE) # le haut de la corde passe derrière le visage
     if devant==(1 if t>.15 else 0):ligne(im,n,T[1],CORDE)
     if devant and q.get('fl') and t>.6:fleche(im,n,g-n)
-if __name__=='__main__':m.planche(pose,effets,'ochosi_planche.png',64)
+def planche(sortie='ochosi_planche.png'): # sixième rangée : après le tir
+    global LACHE
+    LACHE=False;m.planche(pose,effets,sortie,64);a=Image.open(f'{D}/{sortie}');a.load();LACHE=True;m.planche(pose,effets,sortie,64);b=Image.open(f'{D}/{sortie}').crop((0,3*C,12*C,4*C));LACHE=False;q=Image.new('RGBA',(12*C,6*C));q.paste(a,(0,0));q.paste(b,(0,5*C));q.save(f'{D}/{sortie}',optimize=True)
+if __name__=='__main__':planche()
