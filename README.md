@@ -6,16 +6,17 @@ Jeu de stratégie au tour par tour en pixel art, inspiré des mythologies d'Afri
 
 ## Ce qu'on peut faire
 
-- **Seul** : partie rapide contre l'ordinateur (3 difficultés, 3 tailles de carte), trois sagas (Orishas, Akan et Égypte, 23 missions).
+- **Seul** : partie rapide contre l'ordinateur (3 difficultés, 3 tailles de carte), quatre sagas (Orishas, Akan, Égypte et Vodun, 29 missions).
 - **S'entraîner** : 7 leçons guidées, puzzles en un tour, une épreuve par Légende, survie, partie libre.
 - **À plusieurs** : 2, 3 ou 4 joueurs, sur le même appareil ou en ligne (code ou lien ; adversaire au hasard à 2). Chacun pour soi ou 2 contre 2.
-- 19 Légendes jouables, chacune avec sa fiche.
+- 26 Légendes jouables, chacune avec sa fiche et une petite scène qui la montre en plein jeu.
 
 ## Les Légendes en mouvement
 
 ![Les 7 Orishas](docs/gifs/pantheon-orishas.gif)
 ![Les 5 Akan](docs/gifs/pantheon-akan.gif)
 ![Les 7 Légendes d'Égypte](docs/gifs/pantheon-egypte.gif)
+![Les 7 Vodun](docs/gifs/pantheon-vodun.gif)
 
 Un GIF par Légende dans [docs/gifs](docs/gifs), fabriqués par `python3 tools/gifs.py`.
 
@@ -47,6 +48,8 @@ Les règles de sécurité `firestore.rules` ne partent pas avec le site : après
 |---|---|
 | `index.html` | Les écrans et le style |
 | `jeu.js` | Le moteur : carte, règles, ordinateur, interface, sagas |
+| `vodun.js` | Les grands effets de pouvoir des Vodun |
+| `vitrine.js` | La petite scène qui montre une Légende en plein jeu |
 | `entrainement.js` | Leçons, puzzles, épreuves, survie, partie libre |
 | `quatre.js` | Préparation des parties à 3 ou 4 sur le même appareil |
 | `enligne.js`, `enligne4.js` | Parties en ligne à 2, puis à 3 ou 4 |

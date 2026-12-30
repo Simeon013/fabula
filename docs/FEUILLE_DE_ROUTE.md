@@ -137,7 +137,16 @@ Décisions de l'étape :
   - Akan, « Le Tabouret d'or » : Le pot de la sagesse, Tano contre la Mort, La reine se lève, Le Tabouret caché. Les deux dernières racontent la guerre de 1900 : en face, seulement des soldats du gouverneur, et la vraie fin.
   - Nouveaux objectifs : faire tomber le Foyer adverse (`foyer`), arriver avant l'ombre d'Owuo (`course`), porter un objet jusqu'à une cachette (`porter`), jouer sans recruter (`noBuy`).
   - L'écran d'une saga s'ouvre sur la prochaine mission à jouer.
-- ⏳ Prochaines sagas, dans l'ordre décidé : 1) **Vodun** (Heviosso, Legba, Mami Wata, Sakpata, Gu, Dan, Mawu-Lisa), 2) Grèce, 3) Nordiques, 4) Asie, un pays à la fois. Rome et le Mandé (Soundiata Keita…) plus tard.
+- ✅ 30 décembre : **saga du Vodun** (peuples fon et éwé). 7 Légendes (Mawu-Lisa, Legba, Heviosso, Gu, Sakpata, Dan, Mami Wata), 6 missions en 2 chapitres (29 au total), une épreuve par Légende.
+  - Nouveaux objectifs : passer par plusieurs lieux (`parcours`), allumer des feux de forge (`forge`), sécheresse (`seche`), crue (`crue`).
+  - Personnages : dessin généré gratuitement sur la machine, réduit à la taille du jeu, découpé puis animé en code (`tools/pantins/`). Planches fines (cases de 160 px) dans `<clé>/flux/`. Anciennes versions gardées.
+  - Grands effets de pouvoir dans `vodun.js` : la scène s'assombrit et le Vodun agit en grand.
+  - Équilibre : 682 parties entre ordinateurs, toutes terminées ; de 42 à 59 % de victoires pour les 26 Légendes.
+  - Religion bien vivante : aucun Vodun montré comme un monstre, aucun rituel représenté.
+- ✅ 30 décembre : **nouveau menu des Légendes** (choix d'équipe et présentation). Chaque Légende se montre en plein jeu dans une petite scène (`vitrine.js`), avec ses chiffres, son pouvoir et son illustration.
+- ⏳ Illustrations peintes des Vodun d'après leurs nouveaux personnages : Legba et Heviosso faites, les 5 autres en cours (anciennes gardées dans `tools/planches/legendes_v1/`).
+- ⏳ Rendre les pouvoirs des Orishas, des Akan et de l'Égypte aussi spectaculaires que ceux des Vodun.
+- ⏳ Prochaines sagas, dans l'ordre décidé : 1) Grèce, 2) Nordiques, 3) Asie, un pays à la fois. Rome et le Mandé (Soundiata Keita…) plus tard.
 - ⏳ Plus de Légendes akan (5 seulement).
 - ✅ 28 décembre : les 5 Akan sculptés en code (Tano, Yaa Asantewaa, Sasabonsam, Anansi, Asase Yaa).
 - ✅ 28 décembre : Shango, Ogun et Oshun sculptés en code, têtes de profil dessinées à la main. Anciennes versions gardées (`?anciens`).
