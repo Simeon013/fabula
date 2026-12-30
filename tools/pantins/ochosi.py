@@ -48,7 +48,11 @@ for v_ in('douleur','pouvoir','effort'):
     f_=f'{D}/atelier/ochosi_{v_}.png'
     if os.path.exists(f_):
         b_=S0.copy();b_[VY:VY+VN,VX:VX+VN]=propre(eclaire(np.array(Image.open(f_).convert('RGB').resize((VN,VN),Image.LANCZOS)).astype(np.float32)));garde=(Y_<np.interp(X_,(200,298,304),(110,76,74)))|((X_<228)&(Y_>85));b_[garde]=S0[garde] # bonnet, plumes et nattes d'origine ; seul le visage change
-        fl_=(X_>304)&(Y_>120)&(Y_<133)&(b_[...,0]>120)&(b_[...,2]<110)&(v_=='effort');b_[fl_]=(18,12,20);m.VIS[v_]=m.morceau(tete,b_)
+        fl_=(X_>304)&(Y_>120)&(Y_<133)&(b_[...,0]>120)&(b_[...,2]<110)&(v_=='effort');b_[fl_]=(18,12,20)
+        if v_=='pouvoir': # moustache inventée effacée, œil qui brille encore en petit
+            Q=np.zeros(b_.shape[:2],np.uint8);cv2.fillPoly(Q,[np.array([[165+(x-900)/2.781,10+y/2.781] for x,y in((1226,372),(1224,338),(1250,308),(1296,304),(1298,319),(1264,328),(1246,344),(1241,372))]).round().astype(np.int32)],1);q_=cv2.dilate((Q*(b_.max(2)<95)).astype(np.uint8),np.ones((3,3)));b_=cv2.inpaint(b_.clip(0,255).astype(np.uint8),q_*Q,4,cv2.INPAINT_TELEA).astype(np.float32)
+            for a1,a2,c_ in((8,5,(40,190,60)),(6,3.6,(120,255,110)),(3.6,2,(240,255,215))):b_[((X_-283)/a1)**2+((Y_-103)/a2)**2<1]=c_
+        m.VIS[v_]=m.morceau(tete,b_)
 # l'arc : le bois se courbe quand la corde est tirée, la poignée reste dans la main
 a_=np.array(Image.open(f"{D}/atelier/ochosi_arc{'' if os.path.exists(f'{D}/atelier/ochosi_arc.png') else '_ref'}.png").convert('RGB')).astype(np.float32);d_=np.abs(a_-np.median(a_[:4].reshape(-1,3),0)).max(2)
 l_,n_=nd.label(nd.binary_opening(d_>40,np.ones((5,5))));t_=nd.sum(np.ones_like(l_),l_,range(n_+1)) if n_ else [0];b_=l_==(1+int(np.argmax(t_[1:])));k_=int(b_[240:272].any(0).nonzero()[0].mean());E_=.86;PE=1.35
