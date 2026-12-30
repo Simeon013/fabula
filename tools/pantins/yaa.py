@@ -79,7 +79,7 @@ def pose(M,i):
         return dict(pen=G(0,-9,-8,14,11,0),x=G(0,-14,-12,22,16,0),bP=G(0,-168,-164,-58,-44,0),aP=G(0,-34,-36,-6,-10,0),wP=G(16,2,0,24,30,16),bL=G(8,-26,-24,30,24,8),aL=G(14,-40,-38,-24,-18,14),tete=G(0,5,4,-8,-6,0),ond=(G(0,8,6,-14,-10,0),G(.2,.04,.02,-.06,0,.2)),ph=w,v='effort' if 2<=i<=8 else 'calme',pieces=PJ(G(246,226,224,206,214,246),G(268,284,286,334,322,268),G(0,0,0,8,6,0),0,0,G(0,10,8,0,0,0)))
     if M=='pouvoir': # sabre dressé vers le ciel, l'autre poing appelle ses guerriers ; 4-11 en boucle
         L=min(1,i/4);L=L*L*(3-2*L);z=2*math.pi*(i-4)/8 if i>=4 else 0;s=math.sin(z) if i>=4 else 0
-        return dict(y=-2*s,pen=-3*L+s,bP=-122*L-4*s,aP=-28*L+2*s,wP=16+38*L+3*s,bL=8-78*L-6*s,aL=14-62*L-9*s,tete=-6*L+s,ond=((-10+8*s)*L,.2-.24*L),ph=z,v='pouvoir' if i>=2 else 'effort' if i else 'calme',pieces=PJ(246-26*L,268+34*L))
+        return dict(y=-2*s,pen=-3*L+s,bP=-122*L-4*s,aP=-28*L+2*s,wP=16+38*L+3*s,bL=8-78*L-6*s,aL=14-62*L-9*s,tete=-6*L+s,ond=((-10+8*s)*L,.2-.24*L),ph=z,v='pouvoir' if i>=2 else 'effort' if i else 'calme',pieces=PJ(246-10*L,268+12*L))
     G=lambda *L:cl(list(zip((0,2,5,8,11),L)),i)
     return dict(pen=G(0,-13,-8,-1,0),x=G(0,-20,-16,-6,0),ty=G(0,7,6,2,0),tete=G(0,-7,7,3,0),bP=G(0,22,16,6,0),aP=G(0,-40,-28,-8,0),wP=G(16,34,28,20,16),bL=G(8,-38,-26,0,8),aL=G(14,-46,-32,0,14),ond=(G(0,14,6,-4,0),G(.2,.02,.06,.16,.2)),ph=w,v='douleur' if 1<=i<=8 else 'calme',pieces=PJ(G(246,220,226,242,246),G(268,280,278,270,268)))
 def pointe(q): # bout du sabre, dans la case

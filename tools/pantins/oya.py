@@ -68,7 +68,7 @@ def pose(M,i):
         return dict(pieces=debout(g(0,.7,1,1,1,.8,0)),pen=g(0,-9,-10,6,13,11,0),x=g(0,-13,-13,20,32,26,0),bL=g(0,-138,-142,-96,-52,-42,0),aL=g(0,-34,-36,-12,-6,-8,0),wL=g(0,10,8,10,6,4,0),bP=g(0,20,22,34,42,32,0),aP=g(0,-30,-30,-26,-20,-16,0),tete=g(0,5,5,-3,-7,-5,0),ond=g(0,16,17,-20,-28,-18,0),ph=w,v='effort' if 2<=i<=8 else 'calme',avant=int(5<=i<=9),pL=(g(0,-2,-2,12,16,12,0),0,0),pP=(g(0,2,2,-10,-14,-10,0),0,0))
     if M=='pouvoir': # l'épée appelle le vent ; 4-11 en boucle
         L=min(1,i/4);L=L*L*(3-2*L);z=2*math.pi*(i-4)/8 if i>=4 else 0;s=math.sin(z)
-        return dict(pieces=debout(.9*L),y=-9*L-3*s*L,bL=-150*L-3*s,aL=-14*L+2*s,wL=38*L,bP=62*L+3*s,aP=-34*L-3*s,tete=-8*L+s,ond=(20+14*s)*L,ph=2*z,v='pouvoir' if i>=2 else 'calme',L=L,pP=(-8*L,0,0),pL=(8*L,0,0))
+        return dict(pieces=debout(.2*L),y=-1.5*s*L,pen=-3*L+.8*s,bL=-146*L-3*s,aL=-22*L+2*s,wL=34*L+2*s,bP=13*L+2*s,aP=-20*L-2*s,tete=-6*L+s,ond=(13+13*s)*L,ph=2*z,v='pouvoir' if i>=2 else 'calme',L=L) # droite et calme : seul le vent bouge
     g=lambda *L:cl(list(zip((0,2,5,8,11),L)),i)
     return dict(pieces=debout(g(0,.6,.5,.2,0)),pen=g(0,-13,-7,-1,0),x=g(0,-23,-18,-7,0),ty=g(0,8,8,3,0),tete=g(0,-9,8,4,0),bP=g(0,24,18,6,0),aP=g(0,-44,-32,-10,0),bL=g(0,-24,-16,-5,0),aL=g(0,-26,-18,-6,0),wL=g(0,16,10,3,0),ond=g(0,20,9,-6,0),ph=w,v='douleur' if 1<=i<=8 else 'calme',pP=(g(0,3,2,0,0),0,0))
 def effets(im,q,M,i,devant):
