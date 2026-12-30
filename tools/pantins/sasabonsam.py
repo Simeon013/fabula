@@ -32,6 +32,20 @@ av=P((436,268),(452,282),(480,298),(505,338),(530,356),(562,374),(582,400),(582,
 h0=P((288,186),(312,184),(330,200),(326,224),(306,232),(286,234),(268,244),(228,254),(216,240),(222,220),(250,206))
 p['av']=m.sous(m.morceau(av),os_((432,284),(462,318),36));p['ha']=m.sous(m.morceau(h0),os_((302,208),(228,236),38))
 EP,CO0,EL=(304,208),(226,236),(352,214);CO,PO=(436,290),(512,372);HP,HL=(272,372),(326,388);GP,GL=(286,484),(396,462);NQ=(282,186);COU=(350,190)
+# --- bras proche, vu de l'extérieur : un seul dessin (sasabonsam_bras.sh), plié au coude par rotation autour de l'articulation, sans couture
+BR=next(f for f in(f'{D}/atelier/sasabonsam_bras_ok.png',f'{D}/atelier/sasabonsam_bras_modele2.png') if os.path.exists(f));b_=np.array(Image.open(BR).convert('RGB')).astype(np.float32);yb,xb=np.mgrid[0:b_.shape[0],0:b_.shape[1]].astype(np.float32)
+z_=nd.label(b_.min(2)>125)[0];f_=np.isin(z_,[n for n in range(1,z_.max()+1) if (z_==n).sum()>60]);EB,CB,SB=(108,80),(128,398),.35
+d_=nd.distance_transform_edt(~f_);bo=(d_<9)&(b_.max(2)<40)&(yb<150);iy,ix=nd.distance_transform_edt(bo|f_,return_indices=True)[1];b_[bo]=b_[iy[bo],ix[bo]] # pas de trait autour de l'épaule : elle se fond dans le buste
+BRAS=np.dstack([b_,(~f_).astype(np.float32)]);
+BRAS[...,:3]=BRAS[...,:3]*np.array((1.0,1.02,1.03))+np.array((3,3,6));q_=(nd.distance_transform_edt(~f_)<9)&(yb>=150);BRAS[q_,:3]=NOIR # même teinte et même épaisseur de trait que le corps
+BRAS[...,:3]*=BRAS[...,3:];YG,XG=(np.mgrid[0:560,0:480]*2).astype(np.float32);YG-=100;XG-=140
+TU,TF=np.degrees(math.atan2(EB[1]-CB[1],EB[0]-CB[0])),-12.
+def plie(d):
+    """le bras avec le coude ouvert de d degrés de plus que sur le dessin ; le haut du bras ne bouge pas"""
+    X,Y=XG-CB[0],YG-CB[1];r=np.hypot(X,Y);t=np.degrees(np.arctan2(Y,X));ph=np.minimum(40,np.degrees(np.arcsin(np.minimum(1,78/np.maximum(r,1)))))
+    u=(t-TU)%360;w=(TF-TU)%360;W_=w+d # u : angle depuis le haut du bras ; l'avant-bras est à w sur le dessin, à W_ une fois plié
+    i0,i1=ph,W_-ph;o0,o1=W_+ph,360-ph;s_=np.where(u<=i0,u,np.where(u<i1,ph+(u-i0)*(w-2*ph)/np.maximum(i1-i0,1),np.where(u<=o0,u-d,np.where(u<o1,w+ph+(u-o0)*(360-w-2*ph)/np.maximum(o1-o0,1),u))))
+    a=np.radians(s_+TU);return cv2.remap(BRAS,(CB[0]+r*np.cos(a)).astype(np.float32),(CB[1]+r*np.sin(a)).astype(np.float32),cv2.INTER_LINEAR,borderValue=(0,0,0,0))
 def corps(s,q,B=None,T=(C*K,C*K)):
     p_={**POSE,**q};J=s.p;c=np.zeros((T[1],T[0],4),np.float32);B=s.B if B is None else B;U=B@R(p_['pen'],(300,340),p_['x'],p_['y']);G=B@R(p_['pen']*.4,(300,340),p_['x'],p_['y'])
     def pose(o,M,ombre=1.):
@@ -41,12 +55,14 @@ def corps(s,q,B=None,T=(C*K,C*K)):
         A=cv2.remap(J['aile'],(NQ[0]+ca*X+sa*Y).astype(np.float32),(NQ[1]-sa*X+ca*Y).astype(np.float32),cv2.INTER_LINEAR)
         pose(A,U@R(0,(0,0),dx,dy)@R(a,NQ)@R(-24,NQ)@np.array([[1,0,0],[0,k,NQ[1]*(1-k)],[0,0,1]])@R(24,NQ),o)
     def bras(e,b,a,o):h=U@R(b,e)@R(0,(0,0),e[0]-EP[0],e[1]-EP[1])@R(-88,EP);A=h@np.array([*CO0,1.]);A0=np.linalg.inv(B)@A;V=B@R(0,(0,0),A0[0]-CO[0],A0[1]-CO[1])@R(a+p_['pen'],CO);pose(J['av'],V,o);pose(J['ha'],h,o)
+    def bras_ext(e,b,a): # b : haut du bras, a : avant-bras (0 = pose du dessin d'origine) ; le coude ne s'ouvre jamais à l'envers
+        d=max(-22,min(72,(47+a)-(72+b)+97.6));I=plie(d);h=U@R(b-13.6,e)@np.array([[SB,0,e[0]-SB*EB[0]],[0,SB,e[1]-SB*EB[1]],[0,0,1]])@np.array([[2,0,-140],[0,2,-100],[0,0,1.]]);pose(I,h)
     def jambe(cu,ti,H,Ge,a,b,dx,o):h=G@R(0,(0,0),dx,0)@R(a,H);pose(J[ti],h@R(b,Ge),o);pose(J[cu],h,o)
     al=p_.get('ail',(0,1,0));ar=p_.get('ail2',al);ailes(ar[0]+24,ar[1]*.95,ar[2],52,-8,.62);bras(EL,p_['bL'],p_['aL_'] if 'aL_' in p_ else 0,.7)
     jambe('cuL','tiL',HL,GL,p_['jL'][0],p_['jL'][1],-38,.68);ailes(*al,0,0,1)
-    jambe('cuP','tiP',HP,GP,p_['jP'][0],p_['jP'][1],0,1);pose(J['buste'],U);pose(J['poils'],G);pose(s.VIS.get(p_['v'],J['tete']),U@R(p_['tete'],COU));bras(EP,p_['bP'],p_['aP'],1);return c
+    jambe('cuP','tiP',HP,GP,p_['jP'][0],p_['jP'][1],0,1);pose(J['buste'],U);pose(J['poils'],G);pose(s.VIS.get(p_['v'],J['tete']),U@R(p_['tete'],COU));bras_ext(EP,p_['bP'],p_['aP']);return c
 Marionnette.corps=corps
-REPOS=dict(ail=(0,1,0),bP=8,aP=6,bL=-34,aL_=-14,jL=(30,-6),jP=(0,0))
+REPOS=dict(ail=(0,1,0),bP=12,aP=-34,bL=-34,aL_=-14,jL=(30,-6),jP=(0,0))
 VX,VY,VN=290,60,190;m.VIS={v:p['tete'] for v in('calme','douleur','pouvoir','effort')}
 for v_ in('douleur','pouvoir','effort'):
     n_=f'{D}/atelier/sasabonsam_{v_}.png'
@@ -60,17 +76,17 @@ def pose(M,i):
     w=2*math.pi*i/12;s,co=math.sin(w),math.cos(w);R_=REPOS
     G=lambda *L:cl(list(zip((0,3,4,6,8,11),L)),i)
     if M=='repos':
-        a,y=bat(w);a2,_=bat(w-.35);return dict(y=VOL+13*y,ail=a,ail2=a2,bP=8+3*s,aP=6-5*s,bL=-34+3*s,aL_=-14+4*s,jL=(30+3*math.sin(w-.8),-6-5*math.sin(w-1.4)),jP=(3*math.sin(w-.5),-5*math.sin(w-1.2)),tete=1.5*math.sin(w+.6))
+        a,y=bat(w);a2,_=bat(w-.35);return dict(y=VOL+13*y,ail=a,ail2=a2,bP=12+3*s,aP=-34-5*s,bL=-34+3*s,aL_=-14+4*s,jL=(30+3*math.sin(w-.8),-6-5*math.sin(w-1.4)),jP=(3*math.sin(w-.5),-5*math.sin(w-1.2)),tete=1.5*math.sin(w+.6))
     if M=='marche': # il avance en volant : corps penché, jambes qui traînent derrière
-        a,y=bat(w,48,-12);a2,_=bat(w-.35,48,-12);return dict(y=VOL-6+16*y,pen=17,ail=a,ail2=a2,bP=-8+4*s,aP=-14-5*s,bL=-40+4*s,aL_=-26+4*s,jL=(44+4*math.sin(w-.8),6-6*math.sin(w-1.4)),jP=(22+4*math.sin(w-.5),12-6*math.sin(w-1.2)),tete=-12+1.5*s)
+        a,y=bat(w,48,-12);a2,_=bat(w-.35,48,-12);return dict(y=VOL-6+16*y,pen=17,ail=a,ail2=a2,bP=6+4*s,aP=-46-5*s,bL=-40+4*s,aL_=-26+4*s,jL=(44+4*math.sin(w-.8),6-6*math.sin(w-1.4)),jP=(22+4*math.sin(w-.5),12-6*math.sin(w-1.2)),tete=-12+1.5*s)
     if M=='attaque': # il se cabre, ailes levées, puis fond en avant et lacère des deux mains
-        return dict(y=VOL+G(0,-24,-26,26,16,0),x=G(0,-26,-26,34,24,0),pen=G(0,-14,-14,24,16,0),ail=(G(32,36,36,-52,-20,32),G(1,1,1,.95,.85,1),G(0,-4,0,14,-8,0)),bP=G(8,-96,-98,-34,-18,8),aP=G(6,-74,-76,18,16,6),bL=G(-34,-104,-106,-46,-40,-34),aL_=G(-14,-84,-86,10,4,-14),jP=(G(0,-12,-12,26,18,0),G(0,16,16,10,6,0)),jL=(G(30,6,6,48,42,30),G(-6,10,10,6,0,-6)),tete=G(0,8,8,-14,-8,0),v='effort' if 2<=i<=8 else 'calme')
+        return dict(y=VOL+G(0,-24,-26,26,16,0),x=G(0,-26,-26,34,24,0),pen=G(0,-14,-14,24,16,0),ail=(G(32,36,36,-52,-20,32),G(1,1,1,.95,.85,1),G(0,-4,0,14,-8,0)),bP=G(12,38,42,-46,-20,12),aP=G(-34,-20,-18,-8,-10,-34),bL=G(-34,-104,-106,-46,-40,-34),aL_=G(-14,-84,-86,10,4,-14),jP=(G(0,-12,-12,26,18,0),G(0,16,16,10,6,0)),jL=(G(30,6,6,48,42,30),G(-6,10,10,6,0,-6)),tete=G(0,8,8,-14,-8,0),v='effort' if 2<=i<=8 else 'calme')
     if M=='pouvoir': # il s'élève d'un grand coup d'ailes, jambes en avant, griffes ouvertes ; 4-11 en boucle
         L=min(1,i/4);a,y=bat(2*math.pi*(i-4)/8 if i>=4 else 0,48,-10);a2,_=bat(2*math.pi*(i-4)/8-.35 if i>=4 else 0,48,-10);z=2*math.pi*(i-4)/8 if i>=4 else 0;s=math.sin(z)
         if i<4:a=(cl([(0,38),(1,-40),(4,38)],i),1,8*math.sin(i*1.5));a2=a
-        return dict(y=VOL+cl([(0,0),(1,24),(4,-36)],min(i,4))+(14*(y-math.cos(-1.1)) if i>=4 else 0),pen=-10*L,ail=a,ail2=a2,bP=8-74*L+4*s,aP=6-58*L-5*s,bL=-34-52*L-4*s,aL_=-14-52*L+5*s,jP=(-24*L+3*s,-16*L),jL=(30-26*L+3*s,-6-24*L),tete=4*L+s,v='pouvoir' if i>=2 else 'calme')
+        return dict(y=VOL+cl([(0,0),(1,24),(4,-36)],min(i,4))+(14*(y-math.cos(-1.1)) if i>=4 else 0),pen=-10*L,ail=a,ail2=a2,bP=12-58*L+4*s,aP=-34-50*L-5*s,bL=-34-52*L-4*s,aL_=-14-52*L+5*s,jP=(-24*L+3*s,-16*L),jL=(30-26*L+3*s,-6-24*L),tete=4*L+s,v='pouvoir' if i>=2 else 'calme')
     G=lambda *L:cl(list(zip((0,2,5,8,11),L)),i)
-    return dict(y=VOL+G(0,34,24,4,0),x=G(0,-26,-20,-8,0),pen=G(0,-20,-12,-2,0),ail=(G(32,-30,6,30,32),G(1,.8,.9,1,1),G(0,14,-10,0,0)),bP=G(8,34,24,10,8),aP=G(6,-40,-26,0,6),bL=G(-34,-70,-56,-38,-34),aL_=G(-14,-50,-36,-16,-14),jP=(G(0,-28,-18,-4,0),G(0,-14,8,2,0)),jL=(G(30,-2,10,26,30),G(-6,-20,0,-4,-6)),tete=G(0,-10,8,3,0),v='douleur' if 1<=i<=8 else 'calme')
+    return dict(y=VOL+G(0,34,24,4,0),x=G(0,-26,-20,-8,0),pen=G(0,-20,-12,-2,0),ail=(G(32,-30,6,30,32),G(1,.8,.9,1,1),G(0,14,-10,0,0)),bP=G(12,34,26,16,12),aP=G(-34,-62,-56,-40,-34),bL=G(-34,-70,-56,-38,-34),aL_=G(-14,-50,-36,-16,-14),jP=(G(0,-28,-18,-4,0),G(0,-14,8,2,0)),jL=(G(30,-2,10,26,30),G(-6,-20,0,-4,-6)),tete=G(0,-10,8,3,0),v='douleur' if 1<=i<=8 else 'calme')
 def effets(im,q,M,i,devant):
     if not devant and M!='pouvoir': # son ombre reste au sol, plus petite quand il monte
         h=(-q['y'])*.128;r=max(9,21-h*.32);z=((xx-PX-2)/r)**2+((yy-PY+1)/(r*.3))**2<1;im[z]=(10,8,14,120)
