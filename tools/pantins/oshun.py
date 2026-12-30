@@ -21,7 +21,7 @@ aL=P((318,312),(330,322),(348,345),(362,362),(388,388),(388,418),(354,418),(342,
 robe=P((236,316),(320,316),(318,392),(340,470),(352,540),(372,618),(330,642),(200,642),(130,634),(118,612),(40,610),(40,570),(70,552),(122,560),(170,490),(192,430),(192,384),(203,358),(236,345))&~aL
 cache=avant|bras;fr=m.src.copy();zi=(nd.binary_dilation(cache,iterations=5)&P((196,345),(256,345),(258,480),(200,480))).astype(np.uint8);fr=cv2.inpaint(np.clip(fr,0,255).astype(np.uint8),zi,7,cv2.INPAINT_TELEA).astype(np.float32)
 zp=zi.astype(bool);fr[zp]=fr[zp]*.6+(np.array(ORO)+(np.array(OR)-np.array(ORO))*np.clip((X_-196)/60,0,1)[...,None])[zp]*.4
-robe&=~((m.src[...,0]>m.src[...,1]*1.7)&(m.src[...,0]<130)&(Y_>622));p['robe']=m.morceau(robe,fr)
+robe&=~((m.src[...,0]>m.src[...,1]*1.7)&(m.src[...,0]<130)&(Y_>622));pale=nd.binary_dilation((np.ptp(fr,2)<95)&(fr.min(2)>75)&(Y_>300)&(Y_<470)&(X_<262),iterations=2);fr[pale]=(188,124,30);p['robe']=m.morceau(robe,fr)
 piP=P((146,690),(148,626),(212,626),(240,650),(240,690));piL=P((318,690),(322,622),(362,612),(420,640),(420,690))
 p['piedP']=m.sous(m.morceau(piP&~robe),m.os((205,540),(172,634),26,OMBRE));p['piedL']=m.sous(m.morceau(piL&~robe),m.os((322,540),(342,630),26,PEAU,OMBRE));p['piedP'][...,:3]*=.92
 def articule(o,G0,A0):
@@ -36,10 +36,17 @@ PAS=np.array([(0,48,-2,-12,30),(1,34,0,-3,27),(3,6,0,0,15),(5,-22,-3,5,2),(6,-38
 SPL=CubicSpline(PAS[:,0],PAS[:,1:],bc_type='periodic')
 def jambe_marche(o,i,cx):
     f,ay=JAMBE[o];ax,le,an,gx=SPL(i%12);return f((cx+gx,540),(cx+ax,ay+le),an)
+def propre(a,v): # le fond clair collé au profil devient contour ; le halo des yeux ne garde que leur éclat
+    n=a.shape[0];o=a.copy();l,_=nd.label(a.min(2)>135);b=set(np.unique(np.concatenate([l[0],l[:,0],l[:,-1]])))-{0};o[np.isin(l,list(b))]=(18,12,20)
+    if v=='pouvoir':
+        k=n/384;q=np.zeros((n,n),np.uint8);cv2.fillPoly(q,[(np.array([(226,222),(262,190),(302,176),(338,182),(352,215),(352,262),(300,268),(236,268)])*k).astype(np.int32)],1);z=(q>0)&(a[...,0]>120)&(a[...,1]>a[...,0]*.55)
+        o[z]=np.array(PEAU)*1.25;y_,x_=np.mgrid[0:n,0:n]/k
+        for ex,rx in((272,21),(334,11)):o[((x_-ex)/rx)**2+((y_-222)/9.5)**2<1]=(255,232,140)
+    return o
 VX,VY,VN=165,20,180;m.VIS=dict(calme=p['tete'],douleur=p['tete'],pouvoir=p['tete'],effort=p['tete'])
 for v_ in('douleur','pouvoir','effort'):
     f_=f'{D}/atelier/oshun_{v_}.png'
-    if os.path.exists(f_):b_=m.src.copy();b_[VY:VY+VN,VX:VX+VN]=eclaire(np.array(Image.open(f_).convert('RGB').resize((VN,VN),Image.LANCZOS)).astype(np.float32));m.VIS[v_]=avec_tresses(m.morceau(tete,b_))
+    if os.path.exists(f_):b_=m.src.copy();b_[VY:VY+VN,VX:VX+VN]=propre(eclaire(np.array(Image.open(f_).convert('RGB').resize((VN,VN),Image.LANCZOS)).astype(np.float32)),v_);m.VIS[v_]=avec_tresses(m.morceau(tete,b_))
 ASTRE=True # faux : le miroir est dessiné par vodun.js pendant le pouvoir
 def pose(M,i):
     w=2*math.pi*i/12;s,co=math.sin(w),math.cos(w)
