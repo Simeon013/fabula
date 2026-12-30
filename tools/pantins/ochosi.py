@@ -53,6 +53,7 @@ l_,n_=nd.label(nd.binary_opening(d_>40,np.ones((5,5))));t_=nd.sum(np.ones_like(l
 def arc(t):
     u=(Y_-J['ML'][1])/E_+256;q=np.clip((u-256)/236,-1.1,1.1);fl=30*t*np.abs(q)**2;x=((X_-J['ML'][0]+fl)/(E_*PE)+k_).astype(np.float32);u=(256+(u-256)*(1+.05*t)).astype(np.float32)
     al=cv2.remap(b_.astype(np.float32),x,u,cv2.INTER_LINEAR);c=cv2.remap(np.where(b_[...,None],a_,0).astype(np.float32),x,u,cv2.INTER_LINEAR);return np.dstack([c,al])
+a_=np.where((a_.max(2)>60)[...,None],a_*(1.3,1.5,1.35),a_).clip(0,235) # bois un peu plus clair, lisible en petit
 ARC=[arc(t/6) for t in range(7)];ys=np.nonzero(b_)[0].min()+16,np.nonzero(b_)[0].max()-16;xs=[b_[y].nonzero()[0].mean() for y in ys]
 def reperes(q):
     """bouts de l'arc, main qui tire et poignée, dans la case"""
