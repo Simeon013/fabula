@@ -7,7 +7,7 @@ def eclaire(a):
     r,v,b=a[...,0],a[...,1],a[...,2];z=(r>45)&(v>r*.42)&(v<r*.68)&(b<v)&(r<150);o=a.copy()
     for c in range(3):o[...,c]=np.where(z,a[...,c]*1.06,a[...,c])
     t=(r>v*1.12)&(b>v*1.05)&(r<170)|((b>v)&(b>r*.9)&(np.ptp(a,2)>9)&(r<120)) # le tissu, trop sombre une fois réduit
-    for c in range(3):o[...,c]=np.where(t&~z&(Y_>180),np.minimum(a[...,c]*1.38+4,255),o[...,c])
+    for c in range(3):o[...,c]=np.where(t&~z&((Y_>180) if a.shape[0]==m.H else False),np.minimum(a[...,c]*1.38+4,255),o[...,c])
     return o
 m.src=eclaire(m.src);S0=m.src
 tete=P((140,175),(140,10),(330,10),(330,130),(306,172),(266,166),(264,184),(222,184),(218,172),(196,180))
@@ -57,7 +57,7 @@ def pose(M,i):
         return dict(y=-7*abs(s),pen=3,ond=-10+10*co,ph=w*2,bP=14*co,aP=-10-7*co,bL=-9*co,aL=-8-5*co,wL=4,pieces=PJ,tete=-1.5)
     g=lambda *L:cl(list(zip((0,3,4,5,6,8,11),L)),i)
     if M=='attaque': # elle lève l'épée, fend l'air devant elle et la jupe suit
-        return dict(pen=g(0,-9,-10,6,13,11,0),x=g(0,-13,-13,20,32,26,0),bL=g(0,-138,-142,-96,-52,-42,0),aL=g(0,-34,-36,-12,-6,-8,0),wL=g(0,10,8,10,6,4,0),bP=g(0,20,22,34,42,32,0),aP=g(0,-30,-30,-26,-20,-16,0),tete=g(0,5,5,-3,-7,-5,0),ond=g(0,16,17,-20,-28,-18,0),ph=w,v='effort' if 2<=i<=8 else 'calme',avant=int(3<=i<=9),pL=(g(0,-2,-2,12,16,12,0),0,0),pP=(g(0,2,2,-10,-14,-10,0),0,0))
+        return dict(pen=g(0,-9,-10,6,13,11,0),x=g(0,-13,-13,20,32,26,0),bL=g(0,-138,-142,-96,-52,-42,0),aL=g(0,-34,-36,-12,-6,-8,0),wL=g(0,10,8,10,6,4,0),bP=g(0,20,22,34,42,32,0),aP=g(0,-30,-30,-26,-20,-16,0),tete=g(0,5,5,-3,-7,-5,0),ond=g(0,16,17,-20,-28,-18,0),ph=w,v='effort' if 2<=i<=8 else 'calme',avant=int(5<=i<=9),pL=(g(0,-2,-2,12,16,12,0),0,0),pP=(g(0,2,2,-10,-14,-10,0),0,0))
     if M=='pouvoir': # l'épée appelle le vent ; 4-11 en boucle
         L=min(1,i/4);L=L*L*(3-2*L);z=2*math.pi*(i-4)/8 if i>=4 else 0;s=math.sin(z)
         return dict(y=-9*L-3*s*L,bL=-150*L-3*s,aL=-14*L+2*s,wL=38*L,bP=62*L+3*s,aP=-34*L-3*s,tete=-8*L+s,ond=(20+14*s)*L,ph=2*z,v='pouvoir' if i>=2 else 'calme',L=L,pP=(-8*L,0,0),pL=(8*L,0,0))
