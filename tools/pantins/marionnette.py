@@ -57,7 +57,7 @@ class Marionnette:
         bl=U@R(p['bL'],J['EL']);bp=U@R(p['bP'],J['EP']);al,ap=bl@R(p['aL'],J['CL']),bp@R(p['aP'],J['CP'])
         arme=lambda c,M,j,w:pose(s.p[c],M@R(w,J[j])) if c in s.p else None # l'arme passe derrière les doigts
         loin=lambda:(pose(s.p['brasL'],bl),arme('armeL',al,'ML',p['wL']),pose(s.p['avL'],al))
-        pres=lambda:(pose(s.p['brasP'],bp),arme('armeP',ap,'MP',p['wP']),pose(s.p['avP'],ap))
+        pres=lambda:(pose(s.p['brasP'],bp),pose(s.p['avP'],ap),arme('armeP',ap,'MP',p['wP']),pose(s.p['mainP'],ap)) if 'mainP' in s.p else (pose(s.p['brasP'],bp),arme('armeP',ap,'MP',p['wP']),pose(s.p['avP'],ap))
         if not p['avant']:loin()
         for o,k in(('piedL','pL'),('piedP','pP')):dx,dy,a=p[k];pose(s.p[o],s.B@R(a,J[k],dx+p['x'],dy))
         pose(s.p['buste'],U);pose(s.ondule(s.p['robe'],p['ond'],p['ph']),G)
