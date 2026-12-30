@@ -488,7 +488,7 @@ body #enl p,body #enl label.l,body #enl input{font-family:var(--fp);font-weight:
 .eq-slots{display:flex;gap:12px}.sl-g{flex:1 1 0;display:grid;gap:4px}.sl-g>small{font-family:var(--fp);font-size:16px;color:var(--doux);white-space:nowrap}.sl-r{display:flex;gap:6px}
 .slot{flex:1 1 0;display:grid;justify-items:center;align-content:center;gap:2px;padding:4px 2px;min-height:76px;background:#102036;border:2px solid var(--allie);color:var(--texte);cursor:pointer;container-type:inline-size}
 .slot canvas{width:44px!important;height:44px!important}.slot b{font-size:clamp(.55rem,15cqi,.85rem);line-height:1.1;text-align:center;max-width:100%;overflow-wrap:anywhere}
-.slot:hover{border-color:var(--ennemi)}.slot.vide{line-height:1;background:none;border-style:dashed;border-color:#6b5038;color:#8a745c;font-size:1.3rem;cursor:default}
+.eq-box>p:empty{display:none}.eq-box{position:relative}.eq-outils{display:flex;gap:8px}.eq-outils .btn2{flex:1 1 0;min-width:0;min-height:40px;white-space:nowrap;display:flex;align-items:center;justify-content:center;gap:8px}.de{image-rendering:pixelated;flex:none;width:auto;height:24px;margin-block:-3px}.slot .de{height:36px;margin:0;opacity:.7}.slot:hover .de{opacity:1}@media (max-height:540px){.slot .de{height:28px}}.slot:hover{border-color:var(--ennemi)}.slot.vide:hover{border-color:var(--or)}.slot.vide{line-height:1;background:none;border-style:dashed;border-color:#6b5038;color:#8a745c;font-size:1.3rem;cursor:pointer}
 .sl-g:last-child .slot{background:#241a14;border-color:#8a6a48}.sl-g:last-child .slot.vide{line-height:1;background:none;border-color:#6b5038}
 .pick-info{display:flex;gap:10px;align-items:center;justify-content:space-between;font-size:17px;line-height:1.2}.lg-c em i{font-style:normal}.pick-info{position:relative}.pick-info>.pile{flex:1}.pick-info>.pile>span{display:grid;gap:4px;align-content:start}.pi-n{padding-right:118px;min-height:40px;display:flow-root}.pick-info .btn2{position:absolute;top:6px;right:8px;min-height:38px!important}.pile{display:grid;min-width:0}.pile>*{grid-area:1/1;min-width:0}.pile>.fant{visibility:hidden;pointer-events:none}.pick b .pile{align-items:center}.pick-info .btn2{flex:none}
 .codex-box{display:flex;flex-direction:column;gap:10px;width:min(1120px,100%);overflow:hidden!important;max-height:100%}
@@ -519,6 +519,8 @@ body #enl p,body #enl label.l,body #enl input{font-family:var(--fp);font-weight:
 /* rien ne dépend de la longueur des textes : cadres de hauteur fixe, la scène prend la place qui reste */
 @media (min-width:900px) and (min-height:600px){#codex .codex-box,#equipe .eq-box{height:min(900px,100%)}#equipe .eq-box{display:flex;flex-direction:column}#equipe .eq-corps{flex:1;min-height:0;grid-template-rows:minmax(0,1fr)}#codex .cx-corps{flex:1;overflow:hidden;grid-template-rows:minmax(0,1fr)}#eqDetail:not([hidden]),#cxFiche:not([hidden]){display:flex;flex-direction:column;height:100%;min-height:0}#codex .lg-scene,#equipe .lg-scene{flex:1 1 0;min-height:110px;max-height:none;aspect-ratio:auto}.lg-tx{flex:none;gap:7px}.cx-corps>*,.eq-corps>*{min-height:0;max-height:100%;overflow:auto;padding:3px}.slot{height:88px}}
 @media (max-width:420px){.pick b{font-family:var(--fp)!important;font-size:14px!important;font-weight:400;line-height:1.05;letter-spacing:0}.lg-c.ta em,.lg-c em i{display:none}.lg-c b{font-size:.86rem}.lg-c small{gap:6px}.pick{padding:6px 1px!important}.pick canvas{width:calc(100% - 8px)!important}}
+@media (max-height:540px) and (min-width:560px){.eq-outils{z-index:9;position:absolute;top:0;right:18px;width:min(330px,44%)}.eq-outils .btn2{min-height:38px;font-size:.85rem;padding-inline:8px}.eq-box>.tete{padding-right:min(340px,46%)}.eq-box>.tete h2{font-size:1.15rem;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}}
+@media (max-width:420px){.eq-outils .btn2{font-size:.8rem;padding-inline:6px;gap:6px}}
 @media (max-width:370px){.picks{grid-template-columns:repeat(3,minmax(0,1fr))!important;grid-template-rows:repeat(3,1fr)}.pick canvas{max-width:56px}}
 @media (max-height:540px) and (min-width:560px){.slot{height:40px}.pick b{font-family:var(--fp)!important;font-size:16px!important;font-weight:400;line-height:1;white-space:nowrap}.pi-t{display:none!important}.pi-n{min-height:0;padding-right:130px;line-height:1.1}.pick-info{padding:9px 10px;min-height:0;font-size:16px}.pick-info .btn2{top:1px;min-height:32px!important;padding-block:2px}}
 #bRefaire[hidden]{display:none}#partie.neuve #conseil{animation:consigne .5s steps(2) 5}@keyframes consigne{50%{background:#6b4310;border-color:#fff}}.reduit #partie.neuve #conseil{animation:none}
@@ -656,6 +658,7 @@ canvas[data-ic="Chemin"]{background:url(data:image/png;base64,iVBORw0KGgoAAAANSU
    <div class="tete"><button type="button" class="ret" id="bRetour" aria-label="Retour">‹</button><h2>Choisis tes 5 Légendes</h2></div>
    <p>Les 3 premières entrent en jeu, les 2 autres attendent au Foyer.</p>
    <div class="eq-corps"><div class="eq-g">
+    <div class="eq-outils"><button type="button" class="btn2 t-k" id="eqHasard">Aléatoire</button><button type="button" class="btn2 t-k" id="eqVider">Tout enlever</button></div>
     <div id="eqSlots" class="eq-slots" role="group" aria-label="Ton équipe"></div>
     <div id="eqPan" class="seg eq-pan" role="group" aria-label="Peuple"></div>
     <div id="picks" class="picks"></div>
@@ -725,20 +728,20 @@ canvas[data-ic="Chemin"]{background:url(data:image/png;base64,iVBORw0KGgoAAAANSU
  <div id="fin" class="voile" hidden><div class="panel2 vbox fin-box" id="finBox"><h2 id="finT">Victoire</h2><p id="finP"></p><div id="finMvp" class="mvp" hidden></div><div id="finBar" class="fbar"></div><div class="stats" id="finS"></div><p id="finRev" aria-live="polite" hidden></p>
   <div style="display:flex;gap:8px;flex-wrap:wrap;justify-content:center"><button type="button" class="btn2 t-a" id="finCamp" hidden>Campagne</button><button type="button" class="btn2 t-a" id="bRevanche" hidden>Revanche</button><button type="button" class="btn2 t-k" id="rejouer">Rejouer</button><button type="button" class="btn2 t-k" id="finTitre">Écran titre</button></div></div></div>
 </div>
-<script src="v2.js?v=202612300200"></script>
-<script src="music.js?v=202612300200"></script>
-<script src="sfx.js?v=202612300200"></script>
+<script src="v2.js?v=202612300226"></script>
+<script src="music.js?v=202612300226"></script>
+<script src="sfx.js?v=202612300226"></script>
 <div id="reglages" class="voile" hidden><div class="panel2 vbox regbox" role="dialog" aria-labelledby="regT"><div class="tete"><h2 id="regT">Réglages</h2><button type="button" class="ret fx" id="regFermer" aria-label="Fermer">×</button></div><div id="regCorps"></div></div></div>
 <div id="demande" class="voile" hidden><div class="panel2 vbox dembox" role="alertdialog"><p id="demT"></p><div class="dem-b"><button type="button" class="btn2 t-k" id="demNon">Annuler</button><button type="button" class="btn2 t-a" id="demOui">Oui</button></div></div></div>
-<script src="titre.js?v=202612300200"></script>
-<script src="vodun.js?v=202612300200"></script>
-<script src="jeu.js?v=202612300200"></script>
-<script src="entrainement.js?v=202612300200"></script>
-<script src="vitrine.js?v=202612300200"></script>
-<script src="quatre.js?v=202612300200"></script>
-<script src="enligne.js?v=202612300200"></script>
-<script src="enligne4.js?v=202612300200"></script>
-<script src="reactions.js?v=202612300200"></script>
-<script type="module" src="compte.js?v=202612300200"></script>
+<script src="titre.js?v=202612300226"></script>
+<script src="vodun.js?v=202612300226"></script>
+<script src="jeu.js?v=202612300226"></script>
+<script src="entrainement.js?v=202612300226"></script>
+<script src="vitrine.js?v=202612300226"></script>
+<script src="quatre.js?v=202612300226"></script>
+<script src="enligne.js?v=202612300226"></script>
+<script src="enligne4.js?v=202612300226"></script>
+<script src="reactions.js?v=202612300226"></script>
+<script type="module" src="compte.js?v=202612300226"></script>
 </body>
 </html>
