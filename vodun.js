@@ -1,7 +1,7 @@
 /* Fabula — grands effets des Vodun : pouvoirs (une couche derrière les personnages, une devant) et ce qui reste au sol (portes, ponts, marques d'orage).
    Images tirées des maquettes validées : img/effets, voir tools/pantins/effets_jeu.py. Deux pixels d'image par pixel de carte. */
 (function(){"use strict";
-const IM={};for(const n of ["belier_calme","belier_rugit","porte","porte_petite","gubasa","miroir","miroir_verre","soleil","lune","dan_tete","oshe","machette","machette_feu","abebe","tabouret","fromager"]){const i=new Image();i.src=`img/effets/${n}.png`;IM[n]=i}
+const IM={};for(const n of ["belier_calme","belier_rugit","porte","porte_petite","gubasa","miroir","miroir_verre","soleil","lune","dan_tete","oshe","machette","machette_feu","abebe","tabouret","fromager","aile","aile_loin"]){const i=new Image();i.src=`img/effets/${n}.png`;IM[n]=i}
 // les guerriers d'or de Yaa Asantewaa : la marche des soldats du jeu, changée en lumière
 let ARMEE=null;{const i=new Image();i.onload=()=>{const k=document.createElement("canvas");k.width=i.width;k.height=i.height;const g=k.getContext("2d");g.drawImage(i,0,0);const d=g.getImageData(0,0,k.width,k.height),p=d.data;for(let q=0;q<p.length;q+=4){const l=(p[q]*.4+p[q+1]*.4+p[q+2]*.2)/255;p[q]=min(255,96+230*l);p[q+1]=min(250,34+270*l);p[q+2]=16+190*l*l}g.putImageData(d,0,0);ARMEE=k};i.src="img/soldat_ak_anim.png"}
 const lis=(a,b,t)=>{const k=Math.min(1,Math.max(0,(t-a)/(b-a)));return k*k*(3-2*k)},{sin,cos,PI,abs,max,min,floor,round,hypot,sqrt}=Math;
@@ -248,6 +248,37 @@ anansi:{d:3400,
   if(f.en&&s>2.45&&!f.n){f.n=1;v.flash=E.t;const X=v.x,Y=v.y;v.x=f.a[0];v.y=f.a[1];E.annonce(v,{_dep:1});v.x=X;v.y=Y}
   if(f.en){const g=lis(2.2,2.45,s);if(g>0)for(let i=0;i<4;i++){c.strokeStyle=`rgba(255,250,236,${.95*g})`;c.lineWidth=1.4;c.beginPath();const y=A[1]-3-i*4;c.moveTo(px(A[0]-11),px(y));c.quadraticCurveTo(px(A[0]),px(y+(i%2?5:-2)),px(A[0]+11),px(y-2));c.stroke()}}
   flash(max(0,1-abs(s-2.14)/.12),"240,226,255",.3);E.shake(s>2.1&&s<2.35)}},
+// Horus : l'Œil s'ouvre dans le ciel, ses deux ailes se déploient ; il monte dans le soleil, son ombre de faucon court sur le sol, puis il fond sur l'ennemi
+horus:{d:3700,H:2.12,
+ vol(f,u,s){const k1=lis(.85,1.35,s),k2=lis(1.78,this.H,s),A=f.from,B=f.to,d=Math.sign(f.tg.x-B[0])||Math.sign(f.tg.x-A[0])||(u.face<0?-1:1),w=s<1.7?0:1,q=k2*k2;
+  u.px=w?B[0]-d*2.6*(1-q):A[0];u.py=w?B[1]:A[1];u.vol=w?3.6*(1-q):3.4*k1*k1+.12*sin(s*9)*lis(.5,.8,s)*(1-k1);u.al=w?lis(1.78,1.86,s):1-lis(1.18,1.34,s);u.face=w?d:Math.sign(f.tg.x-A[0])||u.face;return d},
+ aile(X,Y,d,ang,e,al,loin){const i=IM[loin?"aile_loin":"aile"];if(!i||!i.complete||!i.width||al<=0||e<=0)return;c.save();c.imageSmoothingEnabled=false;c.globalAlpha=al;c.translate(px(X),px(Y));c.scale(d,1);c.rotate(ang);c.scale(e*.5,.5*(.55+.45*e));c.drawImage(i,-i.width+8,-i.height+8);c.restore()},
+ ailes(s,u,al){const[X,Y0]=pied(u.px,u.py-u.vol),d=u.face<0?-1:1,o=lis(.35,.85,s)*(1-lis(2.55,2.95,s)),b=sin(s*(s<1.7?13:8))*.16*(1-lis(2.1,2.4,s)),p=s>1.7?lis(1.78,1.95,s)*(1-lis(2.05,2.3,s)):0;if(o<=0)return;this.aile(X-d*1,Y0-33,d,.85*o-.5-b*.8-p*.9,.92*o,al,1);this.aile(X-d*4,Y0-31,d,.28*o-.45-b-p*.75,o,al)},
+ oeil(X,Y,k,ouv,al,e){if(k<=0||al<=0)return;c.save();c.translate(X,Y);c.scale(e,e);c.lineCap="round";c.lineJoin="round";const P=[[[-50,-20],[-24,-36],[14,-35],[52,-19]],[[-50,0],[-26,-20*ouv-2],[12,-20*ouv-2],[34,0],[58,4]],[[-50,0],[-26,17*ouv+1],[10,17*ouv+1],[34,0]],[[-4,15],[-3,26],[-7,40]],[[10,14],[20,30],[38,38],[52,32],[52,20],[42,19],[41,27]]];
+  const tr=(w,col,a)=>{c.strokeStyle=`rgba(${col},${a*al})`;c.lineWidth=w;for(const L of P){const n=24,m=n*k;c.beginPath();for(let i=0;i<=m;i++){const t=i/n*(L.length-1),j=min(L.length-2,floor(t)),q=t-j,p0=L[max(0,j-1)],p1=L[j],p2=L[j+1],p3=L[min(L.length-1,j+2)],h=z=>.5*(2*p1[z]+(p2[z]-p0[z])*q+(2*p0[z]-5*p1[z]+4*p2[z]-p3[z])*q*q+(3*p1[z]-p0[z]-3*p2[z]+p3[z])*q*q*q);c.lineTo(h(0),h(1))}c.stroke()}};
+  tr(15,OR,.16);tr(9,"30,22,60",.9);tr(5.5,"226,172,62",1);tr(1.8,"255,246,206",1);if(ouv>.2){c.save();c.scale(1,min(1,ouv));ell(-4,-1,14,14,"255,190,60",al);ell(-4,-1,9.5,9.5,"24,34,92",al);ell(-7,-4,3,3,"255,255,255",al);c.restore()}c.restore()},
+ fond(s,x,y,u,f){this.vol(f,u,s);const n=lis(0,.4,s)*(1-lis(3,3.45,s)),A=pied(...f.from),B=pied(...f.to),V=pied(f.tg.x,f.tg.y),cx=(A[0]+V[0])/2,cy=max(52,min(A[1],V[1])-92),T=E.T;nuit(.55*n,"12,26,72");
+  // le soleil se lève derrière l'Œil
+  const so=lis(.2,.9,s)*(1-lis(2.5,3,s)),z=lis(1.45,1.7,s)*(1-lis(2.2,2.6,s));rayons(cx,cy,14,s*.35,190,OR,(.4+.3*z)*so);halo(cx,cy,64,"255,190,90",.42*so);ell(cx,cy,42,42,"255,206,110",.32*so);
+  this.oeil(cx,cy,lis(.15,.75,s),lis(.55,.85,s)*(1-.9*max(0,1-abs(s-1.4)/.07)),1-lis(2.5,2.9,s),.8);
+  // la portée, puis la proie
+  const a=.36*lis(.05,.3,s)*(1-lis(.9,1.25,s));if(a>0)for(let j=-5;j<=5;j++)for(let i=-5;i<=5;i++)if((i||j)&&abs(i)+abs(j)<=5){c.fillStyle=`rgba(${OR},${a})`;c.fillRect((f.from[0]+i)*T+E.ox+3,(f.from[1]+j)*T+E.oy+3,T-6,T-6)}
+  cercle(V[0],V[1],30-7*lis(1.2,1.9,s),12-3*lis(1.2,1.9,s),-s*2,s>1.2?"255,110,70":OR,n*lis(.7,1,s));
+  // son ombre de faucon passe sur le sol
+  const q=(s-1.3)/.5;if(q>0&&q<1){const X=A[0]+(V[0]-A[0])*q,Y=A[1]+(V[1]-A[1])*q,d=V[0]<A[0]?-1:1,b=5*sin(q*14);c.fillStyle=`rgba(4,8,28,${.62*sin(q*PI)})`;c.beginPath();c.moveTo(X+d*17,Y);c.quadraticCurveTo(X+d*9,Y-4,X+d*2,Y-4);c.quadraticCurveTo(X-d*8,Y-15-b,X-d*22,Y-18-b);c.quadraticCurveTo(X-d*12,Y-7,X-d*9,Y-2);c.lineTo(X-d*22,Y-4);c.lineTo(X-d*22,Y+4);c.lineTo(X-d*9,Y+2);c.quadraticCurveTo(X-d*12,Y+7,X-d*22,Y+18+b);c.quadraticCurveTo(X-d*8,Y+15+b,X+d*2,Y+4);c.quadraticCurveTo(X+d*9,Y+4,X+d*17,Y);c.fill()}
+  const[SX,SY]=pied(u.px,u.py);if(u.vol>.05)ell(SX,SY,max(7,15-u.vol*2.4),max(2.5,5-u.vol*.7),"0,0,0",.42*u.al);
+  // traînée de lumière du piqué
+  const t=lis(1.78,this.H,s)*(1-lis(2.2,2.5,s));if(t>0){const d=u.face<0?-1:1,X0=B[0]-d*110,Y0=B[1]-150;for(const[w,col,al]of[[26,"255,190,80",.28],[13,"255,220,130",.55],[4,"255,252,230",.95]]){const[X,Y]=pied(u.px,u.py-u.vol),l=hypot(X-X0,Y-22-Y0)||1,nx=-(Y-22-Y0)/l*w/2,ny=(X-X0)/l*w/2;c.fillStyle=`rgba(${col},${al*t})`;c.beginPath();c.moveTo(X0,Y0);c.lineTo(X+nx,Y-22+ny);c.lineTo(X-nx,Y-22-ny);c.fill()}}
+  this.ailes(s,u,u.al)},
+ devant(s,x,y,u,f){const A=pied(...f.from),V=pied(f.tg.x,f.tg.y),H=this.H,v=f.tg;
+  // le souffle de l'envol
+  onde(A[0],A[1],(s-.85)/.5,54,BL,3);for(let i=0;i<16;i++){const q=(s-.85)/.6;if(q>0&&q<1)carre(A[0]+(i-7.5)*5*(1+1.4*q),A[1]-9*sin(q*PI)*alea(i),2.5-1.5*q,i%2?"#e8dcc0":"#b8a888",1-q)}
+  if(s>H&&!f.h){f.h=1;touche(v,f.dmgV,["#fff6d8","#f2c14e","#3a62b8","#2fa39a"],40)}
+  onde(V[0],V[1],(s-H)/.5,64,OR,3);onde(V[0],V[1],(s-H-.1)/.5,64,BL,2);const g=(s-H)/.3;if(g>0&&g<1)for(let i=0;i<8;i++){const a=i*PI/4+.2,r=8+30*g;c.strokeStyle=`rgba(255,240,180,${1-g})`;c.lineWidth=3-2*g;c.beginPath();c.moveTo(V[0]+cos(a)*r*.5,V[1]-18+sin(a)*r*.5);c.lineTo(V[0]+cos(a)*r,V[1]-18+sin(a)*r);c.stroke()}
+  // des plumes d'or et de lapis retombent
+  for(let i=0;i<14;i++){const q=(s-.7-alea(i)*1.7)/1.1;if(q>0&&q<1){const P=i%2?A:V,X=P[0]+(alea(i+5)-.5)*80+7*sin(q*7+i),Y=P[1]-64+62*q;c.save();c.globalAlpha=sin(q*PI);c.translate(px(X),px(Y));c.rotate(.9*sin(q*7+i)+.5);c.fillStyle="#16204e";c.fillRect(-1.75,-5.5,3.5,11);c.fillStyle=["#3a62b8","#2fa39a","#e2ae44"][i%3];c.fillRect(-1,-4.75,2,9.5);c.fillStyle="#fff0b4";c.fillRect(-.25,-4.75,.5,10);c.restore()}}
+  flash(max(0,1-abs(s-1.33)/.1),"255,226,150",.3);flash(max(0,1-abs(s-H)/.12),"255,236,180",.45);E.shake(s>H&&s<H+.22);if(s>2.2){u.px=f.to[0];u.py=f.to[1]}},
+ fin(f){delete f.u.vol;delete f.u.al}},
 // Anubis : la pesée du cœur, comme dans le Livre des morts. Le cœur de l'ennemi quitte sa poitrine et monte sur la grande balance, face à la plume de Maât ; il est trop lourd
 anubis:{d:3600,P:1.25,V:2.3,
  geo(x,y,f){const[X,Y]=pied(f.tg.x,f.tg.y),d=X<x?-1:1;return{X,Y,d,cx:(x+X)/2,by:min(max(y,Y),max(min(y,Y)-22,117)),get e(){return min(1,max(.5,(this.by-17)/98))}}}, // toute la balance reste sous la barre du haut
