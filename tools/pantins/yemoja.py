@@ -51,7 +51,7 @@ SPL=CubicSpline(PAS[:,0],PAS[:,1:],bc_type='periodic')
 def jambe_marche(o,i,cx):
     f,ay=JAMBE[o];ax,le,an,gx=SPL(i%12);return f((cx+gx,540),(cx+ax,ay+le),an)
 VX,VY,VN=175,12,170;m.VIS={k:p['tete'] for k in('calme','douleur','pouvoir','effort')}
-def propre(a):l,_=nd.label((a.min(2)>125)&(np.ptp(a,2)<40));b=set(np.unique(np.concatenate([l[0],l[:,-1]])))-{0};o=a.copy();o[np.isin(l,list(b))]=(18,12,20);return o
+def propre(a):l,_=nd.label(((a.min(2)>125)&(np.ptp(a,2)<40))|((a[...,2]>a[...,0]*1.5)&(a[...,2]>70)));b=set(np.unique(np.concatenate([l[0],l[:,-1]])))-{0};o=a.copy();o[nd.binary_dilation(np.isin(l,list(b)))]=(18,12,20);return o # enlève le fond, gris ou bleu
 def sans_halo(a):
     r,v,b=a[...,0],a[...,1],a[...,2];n=a.shape[0];y,x=np.mgrid[0:n,0:n];q=(x>.56*n)&(y>.40*n)&(y<.66*n);z=q&(b>r*1.02)&(b>70)&(np.ptp(a,2)>14);c=nd.binary_dilation(q&(a.min(2)>165),iterations=1);o=a.copy();o[z]=PEAU;o[c]=(214,240,255);return o
 for v_ in('douleur','pouvoir','effort'):
@@ -59,6 +59,9 @@ for v_ in('douleur','pouvoir','effort'):
     if os.path.exists(f_):
         b_=S0.copy();n=eclaire(np.array(Image.open(f_).convert('RGB').resize((VN,VN),Image.LANCZOS)).astype(np.float32));n=propre(n);b_[VY:VY+VN,VX:VX+VN]=sans_halo(n) if v_=='pouvoir' else n
         o=m.morceau(tete,b_);o[z]=p['tete'][z];m.VIS[v_]=o
+if 'pouvoir' in m.VIS and os.path.exists(f'{D}/atelier/yemoja_pouvoir.png'): # un œil lumineux, pas une lunette : on retire le halo et on repose l'œil
+    V_=m.VIS['pouvoir'];h_=(((X_-284)/17)**2+((Y_-103)/13.)**2<1)&(V_[...,:3].max(2)>40)&~((Y_<95)&(V_[...,:3].max(2)<75));V_[h_,:3]=np.median(V_[112:122,296:302,:3].reshape(-1,3),0)
+    V_[((X_-289)/9.5)**2+((Y_-102)/6.5)**2<1]=(120,196,240,1);V_[((X_-289)/7)**2+((Y_-102)/4.3)**2<1]=(214,246,255,1);V_[((X_-290)/4)**2+((Y_-102)/2.8)**2<1]=(246,254,255,1)
 def pose(M,i):
     w=2*math.pi*i/12;s,co=math.sin(w),math.cos(w)
     if M=='repos':return dict(ty=3*s,bP=-1.4*s,aP=-2+1.6*s,wP=2*s,bL=-2*s,aL=-2*s,ond=4*s,ph=w,tete=.8*math.sin(w+.7))
@@ -70,7 +73,7 @@ def pose(M,i):
         return dict(pen=g(0,-7,-3,9,7,0),x=g(0,-10,-4,15,11,0),bP=g(0,-168,-150,-66,-46,0),aP=g(0,-38,-34,-6,-10,0),wP=g(0,4,10,24,14,0),bL=g(0,-20,-14,12,10,0),aL=g(0,-34,-28,-14,-12,0),tete=g(0,4,1,-4,-3,0),ond=g(0,13,4,-20,-14,0),ph=w,v='effort' if 2<=i<=8 else 'calme',pL=(g(0,0,2,9,6,0),0,0))
     if M=='pouvoir': # éventail vers le ciel, l'autre main appelle la mer ; 4-11 en boucle
         L=min(1,i/4);L=L*L*(3-2*L);z=2*math.pi*(i-4)/8 if i>=4 else 0;s=math.sin(z)
-        return dict(y=-8*L-3*s*L,bP=-138*L-3*s,aP=-22*L+3*s,wP=(48+4*s)*L,bL=-66*L+4*s,aL=-44*L-4*s,tete=-7*L+s,ond=(6+12*s)*L,ph=z,v='pouvoir' if i>=2 else 'calme',L=L)
+        return dict(y=-8*L-3*s*L,bP=-96*L-3*s,aP=-40*L+3*s,wP=(26+4*s)*L,bL=-66*L+4*s,aL=-44*L-4*s,tete=-7*L+s,ond=(6+12*s)*L,ph=z,v='pouvoir' if i>=2 else 'calme',L=L)
     g=lambda *L:cl(list(zip((0,2,5,8,11),L)),i)
     return dict(pen=g(0,-12,-6,-1,0),x=g(0,-22,-17,-6,0),ty=g(0,7,7,2,0),tete=g(0,-7,7,3,0),bP=g(0,20,14,5,0),aP=g(0,-40,-28,-8,0),wP=g(0,-14,-8,-2,0),bL=g(0,-40,-28,-9,0),aL=g(0,-54,-38,-12,0),ond=g(0,18,8,-6,0),ph=w,v='douleur' if 1<=i<=8 else 'calme',pP=(g(0,3,2,0,0),0,0))
 def effets(im,q,M,i,devant):
