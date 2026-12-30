@@ -912,7 +912,7 @@ const POW={
   run:async(u,t,hid)=>{const v=unitAt(...t);await play({k:"oshun",u,tg:v},hid);if(v){const h=Math.min(RULES.soin,v.max-v.pv);v.pv+=h;v.heal=performance.now();v.healV=h;guerir(v)}}},
  oya:{tiles:null,run:async(u,t,hid)=>{const ps=oyaPushes(u);await play({k:"oya",u,ps},hid);for(const p of ps){p.v.x=p.v.px=p.to[0];p.v.y=p.v.py=p.to[1];p.v.buf.push({dep:-1,t:2});if(p.hit)hurt(p.v,1,u.team)}}},
  yemoja:{tiles:u=>friendsOf(u).filter(v=>man(v,u)<=2).map(v=>[v.x,v.y]),
-  run:async(u,t,hid)=>{const v=unitAt(...t);await play({k:"yemoja",u,tg:v},hid);if(v)v.shield={v:RULES.bouclier,t:2}}},
+  run:async(u,t,hid)=>{const v=unitAt(...t);await play({k:"yemoja",u,tg:v,val:RULES.bouclier},hid);if(v)v.shield={v:RULES.bouclier,t:2}}},
  esu:{tiles:u=>{const o=[],occ=new Set(live().map(v=>key(v.x,v.y)));for(const a of altars){if(u.team===ME&&fogOn&&!(vis[a.y][a.x]))continue;for(const[dx,dy]of D8){const X=a.x+dx,Y=a.y+dy;if(!blocked(X,Y,u.team)&&!occ.has(key(X,Y))&&!o.some(q=>q[0]===X&&q[1]===Y))o.push([X,Y])}}return o},
   run:async(u,t,hid)=>{await play({k:"esu",u,dest:t},hid);u.x=u.px=t[0];u.y=u.py=t[1];u.buf.push({atq:1,t:2});computeVis()}},
  ochosi:{tiles:u=>foesOf(u).filter(v=>man(v,u)<=5&&(u.team!==ME||seen(v))).map(v=>[v.x,v.y]),
@@ -1352,7 +1352,7 @@ function drawBolt(p,a=1,branch){const path=()=>{ctx.beginPath();p.forEach((q,j)=
 function burst(x,y,cols,n=24){for(let p=0;p<n;p++)parts.push({x,y,vx:(Math.random()-.5)*3,vy:-Math.random()*3,life:1,c:cols[p%cols.length]})}
 function hitMark(v,t,n){v.hit=true;v.flash=t;v.dmg=t;v.dmgV=n}
 // grands effets des Vodun (vodun.js) : une couche derrière les personnages, une devant
-const VD=()=>window.FabulaVodun,envV=(t,q)=>({ctx,T,ox:-cam.x,oy:-cam.y,t,W:W*T,H:H*T,map,G,P,reduce,parts,burst,hitMark,shake,figure:k=>{const h=HEROES[k],L=h.anim&&h.anim.repos;return L&&L[Math.floor(t/130)%L.length]},poser:dessineHD,vu:(x,y)=>tileSeenOrExpl(x,y),allie:tm=>allie(tm,ME),...q});
+const VD=()=>window.FabulaVodun,envV=(t,q)=>({ctx,T,ox:-cam.x,oy:-cam.y,t,W:W*T,H:H*T,map,G,P,reduce,parts,burst,hitMark,shake,panTo,figure:k=>{const h=HEROES[k],L=h.anim&&h.anim.repos;return L&&L[Math.floor(t/130)%L.length]},poser:dessineHD,vu:(x,y)=>tileSeenOrExpl(x,y),allie:tm=>allie(tm,ME),...q});
 const fxV=(t,q)=>envV(t,{fx,u:fx&&fx.u,e:fx?Math.max(0,(t-fx.t0)*SPD):0,...q});
 function runFx(t){if(!fx)return;if(VD()&&VD().fx[fx.k]&&fx.u){const E=fxV(t);fx.u.pose="pouvoir";if(VD().devant(fx.k,E))end();return}const e=Math.max(0,(t-fx.t0)*SPD),u=fx.u,ox=-cam.x,oy=-cam.y;
  if(fx.k==="walk"){const per=fx.per,P0=fx.path,seg=Math.floor(e/per),k=(e%per)/per;
