@@ -248,6 +248,32 @@ anansi:{d:3400,
   if(f.en&&s>2.45&&!f.n){f.n=1;v.flash=E.t;const X=v.x,Y=v.y;v.x=f.a[0];v.y=f.a[1];E.annonce(v,{_dep:1});v.x=X;v.y=Y}
   if(f.en){const g=lis(2.2,2.45,s);if(g>0)for(let i=0;i<4;i++){c.strokeStyle=`rgba(255,250,236,${.95*g})`;c.lineWidth=1.4;c.beginPath();const y=A[1]-3-i*4;c.moveTo(px(A[0]-11),px(y));c.quadraticCurveTo(px(A[0]),px(y+(i%2?5:-2)),px(A[0]+11),px(y-2));c.stroke()}}
   flash(max(0,1-abs(s-2.14)/.12),"240,226,255",.3);E.shake(s>2.1&&s<2.35)}},
+// Sekhmet : l'Œil de Rê rougit derrière elle, elle aspire la chaleur du désert, puis son rugissement la rend en un torrent de feu qui change le sol en braise
+sekhmet:{d:3500,R:1.32,
+ geo(u,f){const[x,y]=pied(u.px,u.py),[dx,dy]=f.dir,h=abs(dx),d=u.face<0?-1:1,mx=x+(h?dx:d)*(h?13:9),my=y-36;return{x,y,mx,my,dx,dy,ax:x+dx*74,ay:h?y-12:y-12+dy*74}},
+ q:(u,p)=>1.42+.2*(max(abs(p[0]-u.x),abs(p[1]-u.y))-1)+.05*abs(max(-1,min(1,(p[0]-u.x)*(p[1]-u.y)))),
+ fond(s,x,y,u,f){const g=this.geo(u,f),T=E.T,n=lis(0,.4,s)*(1-lis(2.8,3.2,s));nuit(.56*n,"46,6,10");
+  // le disque de l'Œil de Rê
+  const k=lis(.05,.85,s)*(1-lis(2.6,3.05,s)),cy=y-58,p=E.reduce?0:sin(s*9)*1.5;if(k>0){rayons(x,cy,16,s*.3,150+40*lis(1.2,1.5,s),"255,96,40",.42*k);halo(x,cy,58*k,"255,70,30",.5*k);ell(x,cy,37*k+p,37*k+p,"255,150,60",.95*k);ell(x,cy,34*k+p,34*k+p,"206,30,28",k);ell(x,cy-4,27*k+p,26*k+p,"232,56,34",k);ell(x-5,cy-10,16*k,14*k,"250,98,48",.9*k)
+   for(let i=0;i<20;i++){const a=i*PI/10+s*.5,h=6+6*alea(i+floor(s*12)),R=37*k;c.fillStyle=`rgba(255,${120+80*(i%2)},50,${.8*k})`;c.beginPath();c.moveTo(x+cos(a-.09)*R,cy+sin(a-.09)*R);c.lineTo(x+cos(a)*(R+h*k),cy+sin(a)*(R+h*k));c.lineTo(x+cos(a+.09)*R,cy+sin(a+.09)*R);c.fill()}}
+  // les cases visées, puis la braise
+  for(const q of f.ts){const X=q[0]*T+E.ox,Y=q[1]*T+E.oy,a=lis(.1,.4,s)*(1-lis(1.3,1.5,s)),b=lis(0,.15,s-this.q(u,q))*(1-lis(2.75,3.2,s));if(a>0){c.fillStyle=`rgba(255,110,60,${.3*a})`;c.fillRect(X+1,Y+1,T-2,T-2);c.strokeStyle=`rgba(255,170,90,${.95*a})`;c.lineWidth=1.5;c.strokeRect(X+2.5,Y+2.5,T-5,T-5)}
+   if(b>0){c.fillStyle=`rgba(120,34,20,${.72*b})`;c.fillRect(X,Y,T,T);for(let i=0;i<11;i++){const z=.55+.45*sin(s*7+i*2+q[0]);c.fillStyle=`rgba(${i%3?"255,122,36":"255,206,96"},${z*b})`;c.fillRect(px(X+3+alea(i+q[0]*7)*24),px(Y+4+alea(i*3+q[1]*5)*24),2+3*alea(i+9),1.5)}}}
+ },
+ devant(s,x,y,u,f){const g=this.geo(u,f),R=this.R,T=E.T,{mx,my,dx,dy,ax,ay}=g,nx=dx?0:1,ny=dx?1:0;
+  // elle aspire la chaleur
+  if(s>.35&&s<R)for(let i=0;i<44;i++){const z=((s-.35)*1.5+alea(i)*1.2)%1.2/1;if(z>1)continue;const a=alea(i+3)*6.28,r=(26+62*alea(i+8))*(1-z)**1.4,o=lis(.35,.6,s);carre(mx+cos(a+z*2)*r,my+sin(a+z*2)*r*.8,1.5+1.5*alea(i+5),["#ffe9a8","#ffb040","#f0642c"][i%3],o*min(1,z*3))}
+  const ch=lis(.7,R,s)*(1-lis(R,R+.12,s));if(ch>0){halo(mx,my,15*ch,"255,170,60",.7*ch);ell(mx,my,3.5*ch,3.5*ch,"255,250,214",ch)}
+  // le torrent
+  const o=lis(R,R+.3,s)*(1-lis(2.25,2.6,s)),L=lis(R,R+.42,s),fi=lis(2.2,2.6,s);if(o>0){const w=48*(.92+.08*sin(s*40)),pt=(v,e)=>{const D=fi*.8+(1-fi*.8)*v*L,b=4+(w-4)*D**1.15;return[mx+(ax-mx)*D+nx*b*e,my+(ay-my)*D+ny*b*e*.95]};
+   for(const[e,col,al]of[[1,"176,30,18",.42],[.8,"232,84,26",.6],[.55,"255,158,46",.75],[.26,"255,238,170",.95]]){c.fillStyle=`rgba(${col},${al*o})`;c.beginPath();const N=12;for(let i=0;i<=N;i++){const[X,Y]=pt(i/N,e*(1+.16*sin(i*2.3-s*34)));i?c.lineTo(X,Y):c.moveTo(X,Y)}for(let i=0;i<=6;i++){const v=1-i/3,[X,Y]=pt(1+.1*(1-v*v)+.05*sin(i*3+s*40),e*v);c.lineTo(X,Y)}for(let i=N;i>=0;i--){const[X,Y]=pt(i/N,-e*(1+.16*sin(i*2.7-s*31)));c.lineTo(X,Y)}c.fill()}
+   if(!E.reduce)for(let i=0;i<64;i++){const v=(alea(i)+s*(1.6+alea(i+2)))%1,[X,Y]=pt(v*1.08,(alea(i+6)-.5)*1.9);carre(X,Y-5*v,2+3*alea(i+4)*v,v<.35?"#fff6cc":v<.62?"#ffc04a":v<.85?"#f0682a":"#8a2a20",o)}}
+  // l'onde du rugissement
+  for(let i=0;i<4;i++){const z=(s-R-i*.17)/.55;if(z>0&&z<1){const a=Math.atan2(ay-my,ax-mx),r=8+62*z;c.strokeStyle=`rgba(255,244,204,${.85*(1-z)})`;c.lineWidth=2.5-1.5*z;c.beginPath();c.arc(mx,my,r,a-.62,a+.62);c.stroke()}}
+  // flammes sur les cases, coups sur chaque victime
+  for(const q of f.ts){const[X,Y]=pied(...q),z=s-this.q(u,q),b=lis(0,.12,z)*(1-lis(2.6,3.05,s));if(b>0)for(let i=0;i<5;i++){const h=(9+9*alea(i+floor(s*11)*3+q[0]))*b*(1-.35*lis(2,2.6,s)),X0=X-12+i*6+alea(i+q[1])*3,Y0=Y+3-(i%2)*7;for(const[e,col]of[[1,"#d8401e"],[.7,"#ff9a2e"],[.4,"#ffeaa0"]]){c.fillStyle=col;c.beginPath();c.moveTo(X0-3.6*e,Y0);c.quadraticCurveTo(X0-3.6*e,Y0-h*.5*e,X0+1.5*sin(s*14+i),Y0-h*e);c.quadraticCurveTo(X0+3.6*e,Y0-h*.5*e,X0+3.6*e,Y0);c.fill()}}}
+  f.vus=f.vus||[];for(const v of f.vs)if(!f.vus.includes(v)&&s>this.q(u,[v.x,v.y])+.06){f.vus.push(v);touche(v,f.dmgV,["#ffeaa0","#ff9a2e","#d8401e"],26)}
+  flash(max(0,1-abs(s-R-.03)/.12),"255,190,100",.4);E.shake(s>R&&s<2.2)}},
 // Horus : l'Œil s'ouvre dans le ciel, ses deux ailes se déploient ; il monte dans le soleil, son ombre de faucon court sur le sol, puis il fond sur l'ennemi
 horus:{d:3700,H:2.12,
  vol(f,u,s){const k1=lis(.85,1.35,s),k2=lis(1.78,this.H,s),A=f.from,B=f.to,d=Math.sign(f.tg.x-B[0])||Math.sign(f.tg.x-A[0])||(u.face<0?-1:1),w=s<1.7?0:1,q=k2*k2;
