@@ -2,7 +2,7 @@
 Les anciennes images de <clé>/ ne bougent pas. À lancer depuis la racine : python3 tools/pantins/vers_jeu.py [clé…]"""
 import os,sys
 from PIL import Image
-K=['heviosso','sakpata','legba','mamiwata','gu','dan','mawulisa']
+K=['shango','heviosso','sakpata','legba','mamiwata','gu','dan','mawulisa']
 for k in sys.argv[1:] or K:
     p=Image.open(f'tools/pantins/{k}_planche.png').convert('RGBA');os.makedirs(f'{k}/flux',exist_ok=True)
     if k=='mawulisa': # 6e rangée : le pouvoir sans les astres dans les mains (ils volent au-dessus d'elle)

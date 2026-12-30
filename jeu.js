@@ -150,8 +150,8 @@ if(ANCIENS)for(const hk in REAL){const H0=HEROES[hk];H0.frames={};H0.big={};cons
 const ANIM={oya:{d:"/pixellab",m:[26,46],g:[41,72],sz:53},yemoja:{d:"/pixellab",m:[26,45],g:[41,71],sz:53},esu:{d:"/pixellab",m:[29,49],g:[46,78],sz:58,idle:[0,1,2,3,4,4,3,2,1]},ochosi:{d:"/pixellab",m:[29,49],g:[46,78],sz:58,k:["repos","marche","attaque"],idle:[0,1,2,3,4,3,2,1]}},ANIM_K=["repos","marche","attaque","pouvoir","touche"];
 // Légendes sculptées en code (tools/sculpte) : 12 images par mouvement ; « haut » = vide au-dessus de la tête
 if(!ANCIENS)for(const k of SCULPTEES)ANIM[k]={m:[36,68],g:[60,112],sz:80,n:12,haut:22,d:SCULPT1?"/v1":""};
-// Vodun : dessins tirés d'un modèle d'images, animés en pantin (tools/pantins), deux fois plus fins que la carte
-for(const k of VODUN)ANIM[k]={m:[36,68],g:[60,112],sz:160,n:12,haut:22,fin:2,d:"/flux"};
+// Vodun et Orishas redessinés : dessins tirés d'un modèle d'images, animés en pantin (tools/pantins), deux fois plus fins que la carte
+const FINES=[...VODUN,"shango"];for(const k of FINES)ANIM[k]={m:[36,68],g:[60,112],sz:160,n:12,haut:22,fin:2,d:"/flux"};
 ANIM.mawulisa.k=[...ANIM_K,"nu"]; // « nu » : bras levés sans les astres, qui volent au-dessus d'elle pendant le pouvoir
 // dans la vitrine (petit jeu dans un cadre), on ne charge que les Légendes de la scène
 function chargeAnim(hk){const H0=HEROES[hk],A0=ANIM[hk];if(!A0||H0.anim)return;H0.anim={};H0.big={};const ks=A0.k||ANIM_K;
@@ -906,7 +906,7 @@ function sasaSpot(u,v){if(man(u,v)===1)return[v.x,v.y];let best=null;for(const[d
 const POW={
  shango:{tiles:u=>lineTiles(u,FOUDRE),
   ai:u=>{let best=null;for(const[dx,dy]of D4){const t=[u.x+dx,u.y+dy];const s=shangoVictims(u,t).reduce((a,v)=>a+valKill(v,2),0);if(!best||s>best.s)best={s,t}}return best},
-  run:async(u,t,hid)=>{const vs=shangoVictims(u,t);u.face=Math.sign(t[0]-u.x)||u.face;await play({k:"shango",u,vs,dir:dirOf(u,t),dmgV:2},hid);for(const v of vs)hurt(v,2,u.team)}},
+  run:async(u,t,hid)=>{const vs=shangoVictims(u,t);u.face=Math.sign(t[0]-u.x)||u.face;const[dx,dy]=dirOf(u,t),ts=[];for(let i=1;i<=FOUDRE;i++)if(map[u.y+dy*i]?.[u.x+dx*i])ts.push([u.x+dx*i,u.y+dy*i]);await play({k:"shango",u,vs,ts,dir:[dx,dy],dmgV:2},hid);for(const v of vs)hurt(v,2,u.team)}},
  ogun:{tiles:null,run:async(u,t,hid)=>{const al=friendsOf(u).filter(v=>cheb(v,u)<=2);await play({k:"ogun",u,al},hid);for(const v of al)v.buf.push({atq:1,feu:1,t:2});log(`Forge : ${al.length} allié${al.length>1?"s":""} +1 attaque et coups brûlants pendant 2 tours.`,u.team===ME?"ok":"ia")}},
  oshun:{tiles:u=>friendsOf(u).filter(v=>man(v,u)<=3).map(v=>[v.x,v.y]),
   run:async(u,t,hid)=>{const v=unitAt(...t);await play({k:"oshun",u,tg:v},hid);if(v){const h=Math.min(RULES.soin,v.max-v.pv);v.pv+=h;v.heal=performance.now();v.healV=h;guerir(v)}}},

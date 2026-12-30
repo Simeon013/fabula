@@ -24,3 +24,6 @@ if q=='astres':
 if q=='dan':
     import pouvoir_dan as p,scipy.ndimage as nd
     o,a=p.tete(0,0,0,.36);v=nd.binary_dilation(a,iterations=2)&~a;o=o.copy();o[v]=p.dn.CONTOUR;sauve('dan_tete',o,a|v);print('ancre 80,80')
+if q=='oshe': # la double hache de Shango, agrandie en foudre
+    import shango as p,cv2,scipy.ndimage as nd
+    a=p.p['armeP'][36:364,66:190];w=cv2.resize(a,(62,164),interpolation=cv2.INTER_AREA);m=w[...,3]>.45;o=w[...,:3]/np.maximum(w[...,3:],.02);L=o.max(2,keepdims=True);o=np.clip(o*1.25+np.array((36,22,18)),0,255);v=nd.binary_dilation(m,iterations=2)&~m;b=m&~nd.binary_erosion(m);o[b]=o[b]*.3+np.array((255,226,190))*.7;o[v]=(120,16,28);sauve('oshe',np.pad(o,((3,3),(3,3),(0,0))) if 0 else o,m|v)
