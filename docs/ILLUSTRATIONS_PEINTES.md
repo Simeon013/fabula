@@ -13,3 +13,9 @@ Images : `tools/pantins/atelier/peint_<clé>.webp`. Rien n'est remplacé dans `i
 ## Lumière (constat en comparant avec les anciennes)
 
 Les anciennes sont plus vives et plus dramatiques : fond sombre, contour de lumière dorée sur les épaules et le visage, couleurs franches, personnage plus près. La première série peinte est plus terne. Pour la suite, remplacer « soft / muted natural colors » par « dramatic fantasy card painting, strong golden rim light on the hair and shoulders, dark glowing background, rich deep colors », et cadrer au-dessus de la taille.
+
+**Décision de l'utilisateur (30 décembre) : la lumière des anciennes.** Repeindre donc les neuf (7 Orishas, Mawu, Mami Wata) avec les descriptions des nouvelles figures et la consigne d'origine (docs/PORTRAITS.md) :
+
+> Digital painting filling the entire canvas edge to edge, no frame, no border, no text. Front-facing portrait from head to waist of *[Légende : peau très foncée, traits ouest-africains, coiffure, tenue et objet de sa figure]*, *[décor sombre lié au mythe]*, warm ember and gold rim light on hair and shoulders, rich deep colors, rich painterly brushwork, stylized game character art, centered. Exactly two arms, bare forehead with no mark.
+
+Ordre : Ogun, Oya (cuivre, sans garde, tissu droit), Yemoja (éventail rond, longues tresses, robe bleue et blanche), Mami Wata, Shango, Oshun, Èṣù, Ochosi, Mawu.
