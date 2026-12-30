@@ -486,8 +486,8 @@ body #enl p,body #enl label.l,body #enl input{font-family:var(--fp);font-weight:
 .eq-slots{display:flex;gap:12px}.sl-g{flex:1 1 0;display:grid;gap:4px}.sl-g>small{font-family:var(--fp);font-size:16px;color:var(--doux);white-space:nowrap}.sl-r{display:flex;gap:6px}
 .slot{flex:1 1 0;display:grid;justify-items:center;align-content:center;gap:2px;padding:4px 2px;min-height:76px;background:#102036;border:2px solid var(--allie);color:var(--texte);cursor:pointer;container-type:inline-size}
 .slot canvas{width:44px!important;height:44px!important}.slot b{font-size:clamp(.55rem,15cqi,.85rem);line-height:1.1;text-align:center;max-width:100%;overflow-wrap:anywhere}
-.slot:hover{border-color:var(--ennemi)}.slot.vide{background:none;border-style:dashed;border-color:#6b5038;color:#8a745c;font-size:1.3rem;cursor:default}
-.sl-g:last-child .slot{background:#241a14;border-color:#8a6a48}.sl-g:last-child .slot.vide{background:none;border-color:#6b5038}
+.slot:hover{border-color:var(--ennemi)}.slot.vide{line-height:1;background:none;border-style:dashed;border-color:#6b5038;color:#8a745c;font-size:1.3rem;cursor:default}
+.sl-g:last-child .slot{background:#241a14;border-color:#8a6a48}.sl-g:last-child .slot.vide{line-height:1;background:none;border-color:#6b5038}
 .pick-info{display:flex;gap:10px;align-items:center;justify-content:space-between;font-size:17px;line-height:1.2}.pick-info span{flex:1}.pick-info .btn2{flex:none}
 .codex-box{display:flex;flex-direction:column;gap:10px;width:min(1120px,100%);overflow:hidden!important;max-height:100%}
 .cx-corps{display:grid;gap:18px;overflow:auto;align-items:start;min-height:0}.cx-liste{display:grid;gap:10px}.cx-liste .cx-orig{margin:0;font-size:17px}
@@ -511,7 +511,7 @@ body #enl p,body #enl label.l,body #enl input{font-family:var(--fp);font-weight:
 @media (max-width:899px){.lg-js{grid-template-columns:1fr 1fr!important;gap:6px 14px}#codex.detail .lg-nom b{display:none}#codex.detail .lg-scene.ill{aspect-ratio:3/4;max-height:62vh}}
 @media (max-width:520px){.slot b{display:none}.slot{min-height:56px!important}}
 @media (max-width:360px){.lg-c em{display:none}.sl-g>small{font-size:13px}.lg-c{padding:6px 8px}}
-@media (max-height:540px) and (min-width:560px){.eq-box>p{display:none}.slot b{display:none}.slot{min-height:0;padding:2px}.slot canvas{width:34px!important;height:34px!important}.pick canvas{max-width:58px}.eq-g{gap:8px}.codex-box{gap:6px}#codex.detail .lg-scene.ill{aspect-ratio:16/10}}
+@media (max-height:540px) and (min-width:560px){.eq-box>p{display:none}.slot b{display:none}.slot{min-height:0;padding:2px}.slot canvas{width:34px!important;height:34px!important}.pick canvas{max-width:44px}.pick{padding:4px}.pick b{font-size:.8rem}.eq-g{gap:6px;overflow:hidden;padding-top:7px}#equipe .eq-pan button{min-height:34px;padding:3px 6px}.sl-g{grid-template-columns:auto 1fr;align-items:center;gap:8px}.sl-g>small{white-space:normal;width:62px;line-height:1.05;font-size:15px}.codex-box{gap:6px}#codex.detail .lg-scene.ill{aspect-ratio:16/10}}
 @media (min-width:900px) and (min-height:700px){.eq-box{gap:8px}.pick{padding:4px 6px}.pick canvas{width:60px!important;height:60px!important}}
 @media (max-height:540px){.tete{padding-bottom:4px}.ret{width:38px;height:38px}}
 #bRefaire[hidden]{display:none}#partie.neuve #conseil{animation:consigne .5s steps(2) 5}@keyframes consigne{50%{background:#6b4310;border-color:#fff}}.reduit #partie.neuve #conseil{animation:none}
@@ -717,20 +717,20 @@ canvas[data-ic="Chemin"]{background:url(data:image/png;base64,iVBORw0KGgoAAAANSU
  <div id="fin" class="voile" hidden><div class="panel2 vbox fin-box" id="finBox"><h2 id="finT">Victoire</h2><p id="finP"></p><div id="finMvp" class="mvp" hidden></div><div id="finBar" class="fbar"></div><div class="stats" id="finS"></div><p id="finRev" aria-live="polite" hidden></p>
   <div style="display:flex;gap:8px;flex-wrap:wrap;justify-content:center"><button type="button" class="btn2 t-a" id="finCamp" hidden>Campagne</button><button type="button" class="btn2 t-a" id="bRevanche" hidden>Revanche</button><button type="button" class="btn2 t-k" id="rejouer">Rejouer</button><button type="button" class="btn2 t-k" id="finTitre">Écran titre</button></div></div></div>
 </div>
-<script src="v2.js?v=202612300100"></script>
-<script src="music.js?v=202612300100"></script>
-<script src="sfx.js?v=202612300100"></script>
+<script src="v2.js?v=202612300112"></script>
+<script src="music.js?v=202612300112"></script>
+<script src="sfx.js?v=202612300112"></script>
 <div id="reglages" class="voile" hidden><div class="panel2 vbox regbox" role="dialog" aria-labelledby="regT"><div class="tete"><h2 id="regT">Réglages</h2><button type="button" class="ret fx" id="regFermer" aria-label="Fermer">×</button></div><div id="regCorps"></div></div></div>
 <div id="demande" class="voile" hidden><div class="panel2 vbox dembox" role="alertdialog"><p id="demT"></p><div class="dem-b"><button type="button" class="btn2 t-k" id="demNon">Annuler</button><button type="button" class="btn2 t-a" id="demOui">Oui</button></div></div></div>
-<script src="titre.js?v=202612300100"></script>
-<script src="vodun.js?v=202612300100"></script>
-<script src="jeu.js?v=202612300100"></script>
-<script src="entrainement.js?v=202612300100"></script>
-<script src="vitrine.js?v=202612300100"></script>
-<script src="quatre.js?v=202612300100"></script>
-<script src="enligne.js?v=202612300100"></script>
-<script src="enligne4.js?v=202612300100"></script>
-<script src="reactions.js?v=202612300100"></script>
-<script type="module" src="compte.js?v=202612300100"></script>
+<script src="titre.js?v=202612300112"></script>
+<script src="vodun.js?v=202612300112"></script>
+<script src="jeu.js?v=202612300112"></script>
+<script src="entrainement.js?v=202612300112"></script>
+<script src="vitrine.js?v=202612300112"></script>
+<script src="quatre.js?v=202612300112"></script>
+<script src="enligne.js?v=202612300112"></script>
+<script src="enligne4.js?v=202612300112"></script>
+<script src="reactions.js?v=202612300112"></script>
+<script type="module" src="compte.js?v=202612300112"></script>
 </body>
 </html>
