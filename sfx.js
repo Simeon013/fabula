@@ -27,6 +27,7 @@ const ARME={
  baton:t=>{noise(t,{f:1200,f2:2400,q:1.5,dec:.14,vol:.3});tone(t+.12,{type:"square",f:620,f2:420,dec:.06,vol:.12});tone(t+.13,{type:"triangle",f:300,f2:180,dec:.08,vol:.15})},
  tir:t=>{tone(t,{type:"sawtooth",f:180,f2:120,a:.002,dec:.12,vol:.18});tone(t,{type:"triangle",f:360,f2:240,dec:.1,vol:.1});noise(t+.02,{f:3500,f2:1500,q:3,dec:.3,vol:.18})},
  souffle:t=>{noise(t,{a:.06,f:500,f2:2200,q:.8,dec:.35,vol:.3});tone(t+.08,{f:1320,dec:.3,vol:.04});tone(t+.14,{f:1760,dec:.3,vol:.03})},
+ vague:t=>{noise(t,{ft:"lowpass",a:.12,f:400,f2:1600,dec:.4,vol:.4});noise(t+.12,{a:.08,f:2800,f2:900,q:.6,dec:.42,vol:.16});for(let i=0;i<4;i++)tone(t+.14+i*.06,{f:360+i*70,f2:760+i*60,dec:.05,vol:.045})},
  reflet:t=>{for(const f of[1760,2637,3520])tone(t,{f,a:.003,dec:.45,vol:.05});noise(t+.02,{a:.05,f:1500,f2:5200,q:1.6,dec:.24,vol:.2});tone(t+.1,{type:"triangle",f:880,f2:1320,dec:.25,vol:.07})},
  griffe:t=>{for(let i=0;i<3;i++)noise(t+i*.05,{f:3000+i*500,f2:1200,q:4,dec:.07,vol:.22});tone(t+.1,{type:"sawtooth",f:90,f2:60,dec:.2,vol:.12})}
 };
@@ -36,7 +37,7 @@ const flecheVol=(t,d)=>noise(t,{f:4000,f2:2000,q:5,a:.02,dec:d,vol:.12});
 // ---------- par Légende : arme, voix, pouvoir ----------
 const L={
  shango:{arme:"hache",voix:{f:110,vowel:"o"}},ogun:{arme:"lame",voix:{f:105,vowel:"u"}},oshun:{arme:"reflet",voix:{f:300,vowel:"e",drop:.7}},
- oya:{arme:"lame",voix:{f:250,vowel:"a"}},yemoja:{arme:"souffle",voix:{f:200,vowel:"o",drop:.75}},esu:{arme:"baton",voix:{f:190,vowel:"e"}},
+ oya:{arme:"lame",voix:{f:250,vowel:"a"}},yemoja:{arme:"vague",voix:{f:200,vowel:"o",drop:.75}},esu:{arme:"baton",voix:{f:190,vowel:"e"}},
  ochosi:{arme:"tir",voix:{f:140,vowel:"u"}},mami:{arme:"souffle",voix:{f:260,vowel:"o"}},anansi:{arme:"baton",voix:{f:220,vowel:"e"}},
  anubis:{arme:"baton",voix:{f:95,vowel:"o"}},horus:{arme:"lame",voix:{f:175,vowel:"a"}},isis:{arme:"souffle",voix:{f:270,vowel:"e"}},osiris:{arme:"baton",voix:{f:120,vowel:"o",drop:.8}},seth:{arme:"lame",voix:{f:85,vowel:"e",drop:.6}},sobek:{arme:"griffe",voix:{f:70,vowel:"o",drop:.5}},
  tano:{arme:"lourd",voix:{f:115,vowel:"o"}},yaa:{arme:"lame",voix:{f:235,vowel:"a"}},sasabonsam:{arme:"griffe",voix:{f:75,vowel:"u",drop:.5}},asase:{arme:"souffle",voix:{f:190,vowel:"o",drop:.8}},soldat:{arme:"lame",voix:{f:170,vowel:"a"}},sekhmet:{arme:"griffe",voix:{f:150,vowel:"a"}},
