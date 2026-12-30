@@ -37,7 +37,9 @@ const L={
  oya:{arme:"lame",voix:{f:250,vowel:"a"}},yemoja:{arme:"souffle",voix:{f:200,vowel:"o",drop:.75}},esu:{arme:"baton",voix:{f:190,vowel:"e"}},
  ochosi:{arme:"tir",voix:{f:140,vowel:"u"}},mami:{arme:"souffle",voix:{f:260,vowel:"o"}},anansi:{arme:"baton",voix:{f:220,vowel:"e"}},
  anubis:{arme:"baton",voix:{f:95,vowel:"o"}},horus:{arme:"lame",voix:{f:175,vowel:"a"}},isis:{arme:"souffle",voix:{f:270,vowel:"e"}},osiris:{arme:"baton",voix:{f:120,vowel:"o",drop:.8}},seth:{arme:"lame",voix:{f:85,vowel:"e",drop:.6}},sobek:{arme:"griffe",voix:{f:70,vowel:"o",drop:.5}},
- tano:{arme:"lourd",voix:{f:115,vowel:"o"}},yaa:{arme:"lame",voix:{f:235,vowel:"a"}},sasabonsam:{arme:"griffe",voix:{f:75,vowel:"u",drop:.5}},asase:{arme:"souffle",voix:{f:190,vowel:"o",drop:.8}},soldat:{arme:"lame",voix:{f:170,vowel:"a"}},sekhmet:{arme:"griffe",voix:{f:150,vowel:"a"}}};
+ tano:{arme:"lourd",voix:{f:115,vowel:"o"}},yaa:{arme:"lame",voix:{f:235,vowel:"a"}},sasabonsam:{arme:"griffe",voix:{f:75,vowel:"u",drop:.5}},asase:{arme:"souffle",voix:{f:190,vowel:"o",drop:.8}},soldat:{arme:"lame",voix:{f:170,vowel:"a"}},sekhmet:{arme:"griffe",voix:{f:150,vowel:"a"}},
+ heviosso:{arme:"lourd",voix:{f:80,vowel:"o",drop:.6}},sakpata:{arme:"baton",voix:{f:125,vowel:"a"}},legba:{arme:"baton",voix:{f:160,vowel:"e",drop:.8}},mamiwata:{arme:"souffle",voix:{f:280,vowel:"o"}},
+ gu:{arme:"lame",voix:{f:100,vowel:"u"}},dan:{arme:"griffe",voix:{f:65,vowel:"e",drop:.5}},mawulisa:{arme:"souffle",voix:{f:240,vowel:"a",drop:.8}}};
 const POUVOIR={
  shango:t=>{noise(t,{ft:"lowpass",a:.8,f:120,f2:300,dec:.3,vol:.35});tone(t,{type:"sawtooth",f:40,f2:70,a:.8,dec:.2,vol:.12});
   noise(t+1,{ft:"highpass",f:1500,dec:.08,vol:.6});noise(t+1.02,{ft:"lowpass",f:900,f2:80,dec:1.4,vol:.55});for(let i=0;i<6;i++)noise(t+1.05+i*.06,{f:4000,q:8,dec:.03,vol:.15})},
@@ -62,7 +64,15 @@ const POUVOIR={
  seth:t=>{noise(t,{a:.4,f:400,f2:1800,q:.8,dec:1,vol:.38});noise(t+.2,{ft:"highpass",a:.3,f:3500,dec:.9,vol:.12});tone(t+.7,{type:"sawtooth",f:62,f2:40,dec:.6,vol:.14})},
  anubis:t=>{[147,220].forEach(f=>tone(t,{type:"triangle",f,a:.1,dec:1,vol:.1}));for(let i=0;i<3;i++)tone(t+.2+i*.22,{type:"triangle",f:880-i*60,dec:.12,vol:.07});tone(t+1.05,{f:98,f2:49,dec:.9,vol:.4});noise(t+1.05,{ft:"lowpass",f:500,f2:120,dec:.5,vol:.25})},
  sekhmet:t=>{tone(t,{type:"sawtooth",f:110,f2:70,a:.08,dec:.45,vol:.16});noise(t+.05,{ft:"lowpass",a:.1,f:500,f2:200,dec:.5,vol:.25});noise(t+.4,{a:.12,f:900,f2:300,q:.6,dec:.8,vol:.4});for(let i=0;i<8;i++)noise(t+.6+i*.08,{f:2600,q:6,dec:.03,vol:.1})},
- sobek:t=>{noise(t,{ft:"lowpass",a:.15,f:300,f2:900,dec:.3,vol:.3});tone(t+.05,{type:"sawtooth",f:58,f2:44,dec:.4,vol:.18});impact(t+.47,true);noise(t+.47,{f:1800,q:2,dec:.08,vol:.3})}
+ sobek:t=>{noise(t,{ft:"lowpass",a:.15,f:300,f2:900,dec:.3,vol:.3});tone(t+.05,{type:"sawtooth",f:58,f2:44,dec:.4,vol:.18});impact(t+.47,true);noise(t+.47,{f:1800,q:2,dec:.08,vol:.3})},
+ heviosso:t=>{noise(t,{ft:"lowpass",a:.7,f:90,f2:220,dec:.6,vol:.4});tone(t+.5,{type:"sawtooth",f:75,f2:48,a:.1,dec:.6,vol:.16});tone(t+1.1,{f:1400,f2:700,dec:.25,vol:.07});noise(t+1.2,{ft:"highpass",f:2500,dec:.08,vol:.3})},
+ orage:t=>{for(const d of[0,.16,.34]){noise(t+.6+d,{ft:"highpass",f:1500,dec:.08,vol:.5});noise(t+.62+d,{ft:"lowpass",f:900,f2:80,dec:1.1,vol:.4})}},
+ sakpata:t=>{noise(t,{a:.5,f:300,f2:1400,q:.8,dec:.9,vol:.32});for(let i=0;i<14;i++)noise(t+.4+i*.07,{f:2600+Math.random()*1500,q:7,dec:.03,vol:.09});tone(t+1.6,{type:"triangle",f:150,f2:80,dec:.5,vol:.18})},
+ legba:t=>{noise(t+.4,{ft:"lowpass",a:.3,f:180,f2:320,dec:.4,vol:.3});impact(t+1.3,true);noise(t+1.3,{ft:"lowpass",f:420,f2:90,dec:.9,vol:.45});for(let i=0;i<3;i++){noise(t+2.1+i*.1,{ft:"lowpass",f:500,f2:150,dec:.2,vol:.3});tone(t+2.1+i*.1,{type:"triangle",f:140,f2:90,dec:.12,vol:.2})}},
+ gu:t=>{for(let i=0;i<4;i++)for(const f of[760,1240,1900])tone(t+.4+i*.12,{type:"triangle",f:f+i*60,dec:.35,vol:.05});noise(t+.9,{a:.4,f:900,f2:3200,q:1.2,dec:.3,vol:.22});impact(t+1.75,true);for(const f of[620,1010,1630,2440])tone(t+1.75,{type:"triangle",f,dec:.8,vol:.07});noise(t+1.75,{ft:"lowpass",f:700,f2:120,dec:.7,vol:.35})},
+ dan:t=>{tone(t+.1,{type:"sawtooth",f:60,f2:95,a:.2,dec:.5,vol:.14});noise(t+.4,{a:.4,f:500,f2:1600,q:.7,dec:.5,vol:.25});[523,587,659,784,880,1046].forEach((f,i)=>tone(t+1.2+i*.08,{f,a:.02,dec:.8,vol:.06}))},
+ mamiwata:t=>{noise(t,{ft:"lowpass",a:.4,f:350,f2:900,dec:.8,vol:.26});[659,831,988,1318].forEach((f,i)=>tone(t+.4+i*.1,{f,a:.05,dec:.8,vol:.06}));tone(t+1.4,{f:2093,f2:2637,dec:.5,vol:.06});for(let i=0;i<6;i++)tone(t+.8+i*.07,{f:500+i*70,f2:1100+i*60,dec:.05,vol:.04})},
+ mawulisa:t=>{[196,294,392].forEach(f=>tone(t,{f,a:.6,dec:1.2,vol:.07}));[784,988,1175].forEach((f,i)=>tone(t+.7+i*.14,{f,a:.03,dec:.7,vol:.05}));noise(t+1.5,{a:.12,f:900,f2:3000,q:.6,dec:.7,vol:.22});[523,659,784,1046].forEach(f=>tone(t+1.65,{type:"triangle",f,dec:1,vol:.05}))}
 };
 const UI={
  select:t=>{tone(t,{type:"square",f:660,dec:.04,vol:.05});tone(t+.04,{type:"square",f:990,dec:.05,vol:.05})},

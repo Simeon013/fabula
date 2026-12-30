@@ -165,11 +165,25 @@ const EPREUVES=[
  {k:"sekhmet",consigne:"Élimine les quatre soldats pendant ce tour.",indice:"Le souffle touche la case devant Sekhmet, puis 3 cases de large. Mets-toi bien en face.",
   unites:[af("sekhmet",3,6),ak(null,3,2,{pv:2}),ak(null,2,1,{pv:2}),ak(null,3,1,{pv:2}),ak(null,4,1,{pv:2})],ok:tousVaincus,sol:[["m",0,3,3],["p",0,3,2]]},
  {k:"sobek",consigne:"Yaa Asantewaa veut achever ton soldat, qui ne peut plus bouger. Garde-le en vie jusqu'à ton prochain tour.",indice:"Une victime des Mâchoires du Nil ne peut pas se déplacer à son prochain tour. Colle Sobek à la reine.",actif:true,
-  unites:[af("sobek",2,4),af(null,3,6,{pv:1,fige:true}),ak("yaa",3,2)],ok:enVie(1),perdu:()=>hors(cours.u[1]),sol:[["m",0,2,2],["p",0,3,2],["fin"]]}
+  unites:[af("sobek",2,4),af(null,3,6,{pv:1,fige:true}),ak("yaa",3,2)],ok:enVie(1),perdu:()=>hors(cours.u[1]),sol:[["m",0,2,2],["p",0,3,2],["fin"]]},
+ {k:"mawulisa",consigne:"Ce tour-ci, Mawu-Lisa montre le visage du Soleil. Élimine les trois soldats d'un coup.",indice:"Le Soleil touche tous les ennemis à 2 cases ou moins. Cherche la case qui est assez près des trois.",
+  unites:[af("mawulisa",2,6,{soleil:true}),ak(null,1,2,{pv:1}),ak(null,5,2,{pv:1}),ak(null,3,1,{pv:1})],ok:tousVaincus,sol:[["m",0,3,3],["p",0,null]]},
+ {k:"legba",consigne:"Ton soldat blessé ne peut plus bouger. Garde-le en vie jusqu'à ton prochain tour.",indice:"Les ennemis n'ont qu'un passage, large de 3 cases. Place Legba face à lui et ferme la case du milieu : ses deux côtés se ferment aussi.",actif:true,
+  carte:[".......",".......",".......","mm...mm",".......",".......","......."],unites:[af("legba",1,6),af(null,3,5,{pv:1,fige:true}),ak("yaa",3,1),ak(null,2,1)],ok:enVie(1),perdu:()=>hors(cours.u[1]),sol:[["m",0,3,6],["p",0,3,3],["fin"]]},
+ {k:"dan",consigne:"Prends l'autel de l'autre rive pendant ce tour.",indice:"Dan pose son arc-en-ciel droit devant lui, sur 4 cases. Aligne-le avec l'autel : ton soldat y avancera sans rien dépenser.",
+  carte:["...ww..","...ww..","...ww..","...ww..","...ww..","...ww..","...ww.."],autels:[[5,3]],unites:[af("dan",0,5),af(null,1,5)],ok:autelsBleus(1),sol:[["m",0,1,3],["p",0,2,3],["m",1,5,3],["fin"]]},
+ {k:"heviosso",consigne:"Tano et son soldat se croient à l'abri sur l'autre rive. Vaincs-les en 2 tours.",indice:"La foudre tombe au début de ton prochain tour : 4 dégâts sur la case marquée, 2 juste à côté. Marque la bonne case.",tours:2,
+  carte:["...w...","...w...","...w...","...w...","...w...","...w...","...w..."],unites:[af("heviosso",0,4),ak("tano",5,2,{pv:4}),ak(null,6,3,{pv:2})],ok:tousVaincus,sol:[["m",0,2,3],["p",0,5,2],["fin"]]},
+ {k:"sakpata",consigne:"Yaa Asantewaa et son soldat sont sur l'autre rive. Vaincs-les en 4 tours.",indice:"La fièvre dure 3 tours et gagne le voisin. Le premier malade perd donc un point de vie de plus que le second : choisis bien.",tours:4,
+  carte:["...w...","...w...","...w...","...w...","...w...","...w...","...w..."],unites:[af("sakpata",0,5),ak("yaa",4,2,{pv:3}),ak(null,5,2,{pv:2})],ok:tousVaincus,sol:[["m",0,2,3],["p",0,4,2],["fin"],["fin"],["fin"]]},
+ {k:"gu",consigne:"Élimine les quatre soldats pendant ce tour.",indice:"Les Lames frappent les 8 cases autour de Gu, même en diagonale. Va te placer au milieu.",
+  unites:[af("gu",1,5),ak(null,2,2,{pv:2}),ak(null,4,2,{pv:2}),ak(null,4,4,{pv:2}),ak(null,3,2,{pv:2})],ok:tousVaincus,sol:[["m",0,3,3],["p",0,null]]},
+ {k:"mamiwata",consigne:"Shango a déjà agi. Élimine quand même les trois soldats pendant ce tour.",indice:"Le Miroir copie le pouvoir d'une Légende à 3 cases ou moins, même si elle a déjà agi. Mets-toi au bout de la ligne des soldats.",
+  unites:[af("mamiwata",1,5),af("shango",2,5,{fige:true}),ak(null,4,3,{pv:2}),ak(null,5,3,{pv:2}),ak(null,6,3,{pv:2})],ok:tousVaincus,sol:[["m",0,3,3],["p",0,2,5,4,3]]}
 ].map(e=>Object.assign({id:"e_"+e.k,titre:L[e.k].name},e));
 // ---------- survie ----------
 const SURVIE={id:"survie",titre:"Survie",carte:["....f......","..h.....f..",".....m.....","...........",".f.......h.","...........","..h........",".....m...f.","..f........"],foyer:[5,4],solidite:10,equipe:true,actif:true,survie:true};
-const VAGUE_K=["tano","yaa","sasabonsam","anansi","shango","ogun","oya","seth","sobek","sekhmet"];
+const VAGUE_K=["tano","yaa","sasabonsam","anansi","shango","ogun","oya","seth","sobek","sekhmet","gu","heviosso","sakpata"];
 function vague(G){const n=G.turn,bords=[[0,0],[10,8],[10,0],[0,8],[0,4],[10,4],[5,0],[5,8]],vivants=G.units.filter(u=>u.team==="ak"&&!u.oubli).length;
  let nb=Math.min(1+Math.floor(n/2),14-vivants);const leg=n%3===0;
  for(let i=0;i<nb;i++){const b=bords[(n*3+i)%bords.length],p=F.freeNear(b[0]+cours.X0,b[1]+cours.Y0);if(!p)continue;const k=leg&&i===0?VAGUE_K[(Math.floor(n/3)-1)%VAGUE_K.length]:null,u=F.mkUnit("ak",k,p[0],p[1]);
