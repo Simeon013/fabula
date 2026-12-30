@@ -53,7 +53,7 @@ VX,VY,VN=205,140,160;m.VIS={k:p['tete'] for k in('calme','douleur','pouvoir','ef
 for v_ in('douleur','pouvoir','effort'):
     f_=f'{D}/atelier/horus_{v_}.png'
     if os.path.exists(f_):
-        b_=S0.copy();b_[VY:VY+VN,VX:VX+VN]=np.array(Image.open(f_).convert('RGB').resize((VN,VN),Image.LANCZOS)).astype(np.float32);n_=P((284,150),(356,150),(356,262),(284,262));b_[~n_]=S0[~n_];m.VIS[v_]=retouche(m.morceau(tete|(n_&(X_<356)&(Y_>165)&(Y_<240)),b_))
+        b_=S0.copy();b_[VY:VY+VN,VX:VX+VN]=np.array(Image.open(f_).convert('RGB').resize((VN,VN),Image.LANCZOS)).astype(np.float32);n_=P((284,150),(344,150),(343,215),(337,250),(335,262),(284,262));b_[~n_]=S0[~n_];m.VIS[v_]=retouche(m.morceau(tete|(n_&(X_<356)&(Y_>165)&(Y_<240)),b_))
         if v_!='douleur':oeil(m.VIS[v_],(255,236,130) if v_=='pouvoir' else (255,170,40),1.6 if v_=='pouvoir' else 1.2)
 droit=lambda q,W=0:(q.__setitem__('wL',W-q.get('pen',0)-q['bL']-q['aL']),q)[1]
 def pose(M,i):
