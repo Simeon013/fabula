@@ -51,8 +51,8 @@ p['robe']=m.morceau(robe)
 bu=P((184,184),(210,165),(225,150),(232,138),(285,160),(300,181),(313,187),(323,208),(320,236),(306,256),(307,325),(199,325),(203,298),(195,282),(184,262),(184,230),(196,194))
 p['buste']=m.morceau(bu&~tete);m.peint(p['buste'],P((186,190),(214,166),(226,140),(286,140),(292,186),(230,212)),OMBRE);m.peint(p['buste'],P((186,190),(200,186),(196,240),(186,262)),OMBRE)
 m.visages('shango',tete,(160,0,180))
-yeux=((X_-281)/8)**2+((Y_-107)/5)**2<1
-o=m.VIS['pouvoir']=m.VIS['pouvoir'].copy();o[yeux]=(255,250,225,1)
+for v_ in('douleur','pouvoir','effort'): # mêmes retouches de peau et de tresses que le dessin de base
+    if os.path.exists(f'shango_visage_{v_}.png'):b_=m.src.copy();b_[0:180,160:340]=np.array(Image.open(f'shango_visage_{v_}.png').convert('RGB').resize((180,180),Image.LANCZOS)).astype(np.float32);m.VIS[v_]=m.morceau(tete,tresses(eclaire(b_)))
 def pose(M,i):
     w=2*math.pi*i/12;s,co=math.sin(w),math.cos(w)
     if M=='repos':return dict(ty=3.5*s,bP=-1.5*s,aP=1.5*s,bL=20-1.8*s,aL=40-1.2*s,ond=2*s,ph=w,tete=.6*math.sin(w+.6))
