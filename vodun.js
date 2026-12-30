@@ -190,9 +190,9 @@ asase:{d:3400,A:1.35,F:1.75,
   const g=lis(this.A,this.A+.55,s),reb=g>=1?1+.03*sin((s-this.A)*9)*(1-lis(this.A+.55,this.A+1.3,s)):g;if(g>0){rayons(x,y-88,12,s*.18,150,"216,236,130",.34*g*q);this.arbre(x-(u.face<0?-1:1)*4,y-3,1,reb,min(1,g*3)*q,E.reduce?0:.014*sin(s*2.4))}
   const D=[];for(let i=-1;i<=1;i++)for(let j=-1;j<=1;j++)if(i||j)D.push([u.x+i,u.y+j]);D.forEach(([a,b],i)=>{const[X,Y]=pied(a,b);this.racines(s,x,y,X,Y,i,q)});
   // jeunes arbres des cases derrière elle
-  f.ts.forEach(([a,b],i)=>{if(b<=u.y)this.jeune(s,a,b,i,q)})},
- jeune(s,a,b,i,q){const[X,Y]=pied(a,b),t=this.pas(i),z=(s-t)/.32,k=z<=0?0:z>=1?1+.07*sin(min(PI*2,(z-1)*7)):lis(0,1,z)*1.0;if(k<=0)return;this.arbre(X-8,Y-7,.3,k,.96*q,0);this.arbre(X+8,Y-1,.36,k,.96*q,0);if(z<2)for(let j=0;j<9;j++){const w=min(1,z/2),d=(alea(i*9+j)-.5)*40;carre(X+d*w,Y-4-30*w*alea(j+i)+24*w*w,2-w,["#8ccf4e","#5a9a3c","#8a5a34"][j%3],1-w)}},
- devant(s,x,y,u,f){const q=1-lis(2.9,3.3,s);f.ts.forEach(([a,b],i)=>{if(b>u.y)this.jeune(s,a,b,i,q)});
+  f.ts.forEach(([a,b],i)=>{if(b<=u.y)this.jeune(s,a,b,i,q,u)})},
+ jeune(s,a,b,i,q,u){if(E.G.units.some(o=>o.x===a&&o.y===b))return;const e=b<u.y?.24:.15,[X,Y]=pied(a,b),t=this.pas(i),z=(s-t)/.32,k=z<=0?0:z>=1?1+.07*sin(min(PI*2,(z-1)*7)):lis(0,1,z)*1.0;if(k<=0)return;this.arbre(X-8,Y-9,e*.85,k,.96*q,0);this.arbre(X+8,Y-3,e,k,.96*q,0);if(e<.2)this.arbre(X-3,Y+1,e*.9,k,.96*q,0);if(z<2)for(let j=0;j<9;j++){const w=min(1,z/2),d=(alea(i*9+j)-.5)*40;carre(X+d*w,Y-4-30*w*alea(j+i)+24*w*w,2-w,["#8ccf4e","#5a9a3c","#8a5a34"][j%3],1-w)}},
+ devant(s,x,y,u,f){const q=1-lis(2.9,3.3,s);f.ts.forEach(([a,b],i)=>{if(b>u.y)this.jeune(s,a,b,i,q,u)});
   // les racines s'enroulent autour des ennemis pris dans la forêt
   (f.vs||[]).forEach((v,i)=>{const[X,Y]=pied(v.x,v.y),k=lis(1.95+i*.08,2.35+i*.08,s);if(k<=0)return;for(let b=0;b<3;b++){const h=(7+b*7)*k;for(const[w,col]of[[3.6,"20,12,14"],[2.2,"118,74,40"],[.6,"196,138,78"]]){c.strokeStyle=`rgba(${col},${q})`;c.lineWidth=w;c.lineCap="round";c.beginPath();const n=14*k;for(let j=0;j<=n;j++){const a=-.3+j/14*3.7+b*.5;const p=[X+cos(a)*(11-b*1.6),Y-2-h+sin(a)*4-j*.35];j?c.lineTo(px(p[0]),px(p[1])):c.moveTo(px(p[0]),px(p[1]))}c.stroke()}}
    if(k>=.9&&!(f.h=f.h||{})[i]){f.h[i]=1;v.flash=E.t;E.annonce(v,{_dep:1});E.burst(v.x*E.T+16,v.y*E.T+20,["#8ccf4e","#8a5a34","#d6965a"],16)}});
