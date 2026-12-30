@@ -50,8 +50,9 @@ def pose(M,i):
     w=2*math.pi*i/12;S,co=math.sin(w),math.cos(w)
     if M=='repos':return dict(ty=4*S,bP=1.6*S,aP=-1.2*S,bL=-1.6*S,aL=1.4*S,wL=.8*S,tete=1.2*math.sin(w-.7),cape=-4+4*S,ph=w)
     if M=='marche': # un vrai pas de profil : la jambe qui avance plie le genou
-        def pas(f):return 19*math.cos(f),max(0,math.sin(f))
-        (a,u),(b,v)=pas(w),pas(w+math.pi);return dict(y=-6+7*abs(co),pen=4,tete=-3,cape=-20+6*S,ph=w,bP=-20*co,aP=-10-8*co,bL=3*co,aL=-3*co,wL=2*S,cP=-15+a-8*u,tP=34*u,xP=32*(1-co),xL=-32*(1-co),cL=12+b-8*v,tL=34*v)
+        d,*Q=foulee(i,106,119,1.05,38,20,62);o=dict(y=d-18,pen=4,tete=-3,cape=-20+6*S,ph=w,bP=18*co,aP=-10-8*co,bL=3*co,aL=-3*co,wL=2*S,xP=34,xL=-34)
+        for k,a0,v0,(G,A,an) in zip('PL',(-15.4,17.3),(-25,-1),Q):a=math.degrees(math.atan2(*G));v=math.degrees(math.atan2(A[0]-G[0],A[1]-G[1]));v=v*.35 if v>0 else v*.9;o['c'+k]=a0-a;o['t'+k]=(v0-v)-(a0-a)
+        return o
     g=lambda *L:cl(list(zip((0,3,4,6,8,11),L)),i)
     if M=='attaque': # la hache part derrière la tête puis s'abat droit devant
         return dict(x=g(0,-20,0,30,20,0),pen=g(0,-12,0,14,9,0),ty=g(0,-4,-2,8,4,0),bL=g(0,-88,-62,16,12,0),aL=g(0,-42,-24,4,2,0),wL=g(0,66,56,72,44,0),bP=g(0,-24,-6,36,20,0),aP=g(0,-30,-20,-16,-8,0),tete=g(0,6,0,-9,-5,0),cape=g(0,20,-8,-44,-18,0),cL=g(0,3,-6,-12,-8,0),tL=g(0,2,8,8,5,0),cP=g(0,-4,0,8,5,0),ph=w,v='effort' if 2<=i<=8 else 'calme')

@@ -28,8 +28,8 @@ def pose(M,i):
     w=2*math.pi*i/12;s,co=math.sin(w),math.cos(w)
     if M=='repos':return dict(ty=3.5*s,bP=1.4*s,bL=-1.6*s,aL=1.5*s,wP=-1.4*s,ond=2*s,ph=w,tete=.7*math.sin(w+.6))
     if M=='marche':
-        pas=lambda f:(32*math.cos(f),-20*max(0,-math.sin(f)),-12*max(0,-math.sin(f)));a,b=pas(w),pas(w+math.pi)
-        return dict(y=-6*abs(s),pen=3,ond=-10+6*s,ph=w*2,bP=11*co+4,aP=-8-4*co,wP=8-6*co,bL=-16*co,aL=-14+6*co,pP=(b[0]+26,b[1],b[2]),pL=(a[0]-26,a[1],a[2]),tete=-2)
+        a_,b_,d_=pieds(i,278,226,330,0.8)
+        return dict(y=d_,pen=3,ond=-10+6*s,ph=w*2,bP=11*co+4,aP=-8-4*co,wP=8-6*co,bL=-16*co,aL=-14+6*co,pP=a_,pL=b_,tete=-2)
     if M=='attaque': # un grand coup de balai qui soulève la terre
         g=lambda *L:cl(list(zip((0,4,5,6,8,11),L)),i)
         return dict(pen=g(0,-8,9,12,7,0),x=g(0,-14,22,28,14,0),bP=g(0,44,-34,-58,-30,0),aP=g(0,64,-30,-34,-20,0),wP=g(0,26,-18,-26,-6,0),bL=g(0,-22,24,28,14,0),aL=g(0,-40,-20,-16,-10,0),tete=g(0,4,-5,-6,-3,0),ond=g(0,14,-24,-22,12,0),ph=w,v='effort' if 2<=i<=8 else 'calme')

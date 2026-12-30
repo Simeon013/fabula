@@ -43,7 +43,11 @@ def debout(e,x=0,y=0):
     def j(J,cx,ax):h,a0=J[3],J[5];return plie(J,(cx+(h[0]-cx)*e,h[1]-13+17*e),(ax+(a0[0]-ax)*e,642),0)
     return dict(piedP=j(JP,266,238),piedL=j(JL,290,282))
 PAS=np.array([(0,72,-3,-14),(1,50,0,-3),(3,8,0,0),(5,-34,-3,5),(6,-56,-15,18),(7,-66,-34,30),(9,-20,-44,22),(11,54,-16,-8),(12,72,-3,-14)],float);SPL=CubicSpline(PAS[:,0],PAS[:,1:],bc_type='periodic')
-def marche(J,i,cx,s):ax,le,an=SPL(i%12);return plie(J,(cx,446-7*abs(s)+7),(cx+ax,J[5][1]+le),an)
+def marche(i,amp=1.12):
+    """vrai pas humain ; rend les jambes et la descente du bassin"""
+    l=[(math.dist(J[3],J[4]),math.dist(J[4],J[5])) for J in(JP,JL)];d,*Q=foulee(i,sum(q[0] for q in l)/2,sum(q[1] for q in l)/2,amp);o=[]
+    for J,cx,(g,a,an),(l1,l2) in zip((JP,JL),(272,280),Q,l):y=642-(l1+l2)+d;o.append(plie(J,(cx,y),(cx+a[0],y+a[1]),an))
+    return dict(piedP=o[0],piedL=o[1]),d
 VX,VY,VN=190,15,160;m.VIS={k:p['tete'] for k in('calme','douleur','pouvoir','effort')}
 def propre(a):l,_=nd.label((a.min(2)>135)&(np.ptp(a,2)<40));b=set(np.unique(np.concatenate([l[0],l[:,-1],l[:,0]])))-{0};o=a.copy();o[np.isin(l,list(b))]=(18,12,20);return o
 def sans_halo(a):
@@ -63,7 +67,7 @@ def pose(M,i):
     w=2*math.pi*i/12;s,co=math.sin(w),math.cos(w)
     if M=='repos':return droit(dict(ty=3*s,bP=-45-1.2*s,aP=36+1.5*s,bL=-2*s,aL=-2*s,ond=2.5*s,ph=w,tete=1.6*math.sin(w+.7),pieces=debout(0)),0)
     if M=='marche':
-        return droit(dict(y=-7*abs(s),pen=3,ond=-4+7*co,ph=w*2,bP=-50+10*co,aP=36-8*co,bL=-22*co,aL=-14-9*co,pieces=dict(piedL=marche(JL,i,288,0),piedP=marche(JP,i+6,276,0)),tete=-1.5+1.5*s),7*co)
+        J_,d_=marche(i);return droit(dict(y=d_,pen=3,ond=-4+7*co,ph=w*2,bP=-50+10*co,aP=36-8*co,bL=-22*co,aL=-14-9*co,pieces=J_,tete=-1.5+1.5*s),7*co)
     g=lambda *L:cl(list(zip((0,3,4,5,6,8,11),L)),i)
     if M=='attaque': # le bâton part en arrière puis s'abat
         return droit(dict(pieces=debout(g(0,.7,1,1,1,.8,0)),pen=g(0,-9,-9,7,14,12,0),x=g(0,-14,-13,22,34,28,0),bP=g(-45,-112,-114,-84,-66,-62,-45),aP=g(36,42,42,46,44,44,36),bL=g(0,26,28,30,36,28,0),aL=g(0,-26,-26,-30,-34,-24,0),tete=g(0,5,5,-4,-8,-6,0),ond=g(0,11,12,-14,-18,-12,0),ph=w,v='effort' if 2<=i<=8 else 'calme',pL=(g(0,-2,-2,12,16,12,0),0,0),pP=(g(0,2,2,-8,-12,-8,0),0,0)),g(0,-36,-40,30,80,74,0))

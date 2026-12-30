@@ -60,8 +60,9 @@ def pose(M,i):
     w=2*math.pi*i/12;s,co=math.sin(w),math.cos(w)
     if M=='repos':return dict(pieces=debout(0),ty=3*s,bP=-1.6*s,aP=2*s,bL=-2*s,aL=-1.5*s,wL=1.5*s,ond=5*s,ph=w,tete=.9*math.sin(w+.7))
     if M=='marche':
-        PJ=dict(piedL=jambe_marche('piedL',i,252),piedP=jambe_marche('piedP',i+6,240))
-        return dict(y=-7*abs(s),pen=3,ond=-10+10*co,ph=w*2,bP=14*co,aP=-10-7*co,bL=-9*co,aL=-8-5*co,wL=4,pieces=PJ,tete=-1.5)
+        d_,*Q=foulee(i,104,140,1.12);PJ={} # vrai pas humain, le bassin suit la jambe d'appui
+        for o_,cx,(g_,a_,an_) in zip(('piedP','piedL'),(246,256),Q):f_,ay=JAMBE[o_];y_=ay-244+d_;PJ[o_]=f_((cx+g_[0],y_+g_[1]),(cx+a_[0],y_+a_[1]),an_)
+        return dict(y=d_,pen=3,ond=-10+10*co,ph=w*2,bP=14*co,aP=-10-7*co,bL=-9*co,aL=-8-5*co,wL=4,pieces=PJ,tete=-1.5)
     g=lambda *L:cl(list(zip((0,3,4,5,6,8,11),L)),i)
     if M=='attaque': # elle lève l'épée, fend l'air devant elle et la jupe suit
         return dict(pieces=debout(g(0,.7,1,1,1,.8,0)),pen=g(0,-9,-10,6,13,11,0),x=g(0,-13,-13,20,32,26,0),bL=g(0,-138,-142,-96,-52,-42,0),aL=g(0,-34,-36,-12,-6,-8,0),wL=g(0,10,8,10,6,4,0),bP=g(0,20,22,34,42,32,0),aP=g(0,-30,-30,-26,-20,-16,0),tete=g(0,5,5,-3,-7,-5,0),ond=g(0,16,17,-20,-28,-18,0),ph=w,v='effort' if 2<=i<=8 else 'calme',avant=int(5<=i<=9),pL=(g(0,-2,-2,12,16,12,0),0,0),pP=(g(0,2,2,-10,-14,-10,0),0,0))

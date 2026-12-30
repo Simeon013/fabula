@@ -30,8 +30,8 @@ def pose(M,i):
     w=2*math.pi*i/12;s,co=math.sin(w),math.cos(w)
     if M=='repos':return dict(ty=3.5*s,bP=1.8*s,aP=-1.5*s,bL=-1.2*s,wL=1.2*s,ond=2*s,ph=w,tete=.6*math.sin(w+.6))
     if M=='marche':
-        pas=lambda f:(40*math.cos(f),-24*max(0,-math.sin(f)),-14*max(0,-math.sin(f)));a,b=pas(w),pas(w+math.pi)
-        return dict(y=-7*abs(s),pen=4,ond=-9+6*s,ph=w*2,bP=18*co,aP=-12-6*co,bL=-13*co,aL=-8+4*co,wL=6*co,pP=(b[0]+24,b[1],b[2]),pL=(a[0]-24,a[1],a[2]),tete=-2)
+        a_,b_,d_=pieds(i,267,208,326,0.95)
+        return dict(y=d_,pen=4,ond=-9+6*s,ph=w*2,bP=18*co,aP=-12-6*co,bL=-13*co,aL=-8+4*co,wL=6*co,pP=a_,pL=b_,tete=-2)
     if M=='attaque': # le sabre monte derrière la tête puis s'abat
         g=lambda *L:cl(list(zip((0,4,5,6,8,11),L)),i)
         return dict(pen=g(0,-10,10,14,8,0),x=g(0,-14,26,32,16,0),bL=g(0,-158,-84,-44,-26,0),aL=g(0,-46,-14,-4,-6,0),wL=g(0,-22,-6,2,3,0),bP=g(0,-14,34,38,18,0),aP=g(0,-34,-30,-30,-14,0),tete=g(0,4,-6,-7,-3,0),ond=g(0,12,-24,-22,12,0),ph=w,v='effort' if 2<=i<=8 else 'calme',pL=(g(0,-2,14,16,8,0),0,0),pP=(g(0,2,-16,-18,-8,0),0,0))

@@ -57,8 +57,9 @@ def pose(M,i):
     w=2*math.pi*i/12;s,co=math.sin(w),math.cos(w)
     if M=='repos':return dict(ty=3.5*s,bP=-1.5*s,aP=1.5*s,bL=20-1.8*s,aL=40-1.2*s,ond=2*s,ph=w,tete=.6*math.sin(w+.6))
     if M=='marche':
-        PJ=dict(piedL=jambe_marche('piedL',i,251),piedP=jambe_marche('piedP',i+6,246))
-        return dict(y=-7*abs(s),pen=4,ond=-6+9*co,ph=w*2,bP=7*co,aP=-6*co,wP=4,bL=20-14*co,aL=28-6*co,pieces=PJ,tete=-2)
+        d_,*Q=foulee(i,100,128,1.12);PJ={} # vrai pas humain, le bassin suit la jambe d'appui
+        for o_,cx,(g_,a_,an_) in zip(('piedP','piedL'),(248,254),Q):f_,ay=JAMBE[o_];y_=ay-228+d_;PJ[o_]=f_((cx+g_[0],y_+g_[1]),(cx+a_[0],y_+a_[1]),an_)
+        return dict(y=d_,pen=4,ond=-6+9*co,ph=w*2,bP=7*co,aP=-6*co,wP=4,bL=20-14*co,aL=28-6*co,pieces=PJ,tete=-2)
     if M=='attaque': # la hache passe derrière la tête puis s'abat devant lui
         g=lambda *L:cl(list(zip((0,3,4,5,6,8,11),L)),i)
         return dict(pen=g(0,-11,-10,9,16,14,0),x=g(0,-16,-14,24,34,28,0),bP=g(0,96,104,214,248,256,360),aP=g(0,-104,-104,-138,-146,-138,0),wP=g(0,-26,-34,-4,12,6,-360),bL=g(20,-8,-10,40,58,50,20),aL=g(40,-6,-8,40,46,44,40),tete=g(0,5,5,-5,-8,-6,0),ond=g(0,13,14,-22,-26,-16,0),ph=w,v='effort' if 2<=i<=8 else 'calme',pL=(g(0,-2,-2,16,20,16,0),0,0),pP=(g(0,2,2,-16,-20,-14,0),0,0))

@@ -1,6 +1,7 @@
 """Mawu : le dessin de Flux découpé en membres, animé, puis réduit au style du jeu.
 Écrit mawulisa_planche.png (12 images x 5 mouvements, cases de 160 px fins = 80 px de carte, pied en 72,136)."""
 import sys,os,math;import numpy as np,cv2;from PIL import Image;from scipy import ndimage as nd
+from marionnette import pieds
 D=os.path.dirname(os.path.abspath(__file__));CONTOUR=(18,12,20);C=160;K=8;ECH=76*K/711;PX,PY=72,136 # K : finesse de travail avant réduction
 PIED=(305,741) # point du dessin posé sur le pied de la case
 src=np.array(Image.open(D+'/mawulisa_base.png').convert('RGB')).astype(np.float32);H0,W0=src.shape[:2]
@@ -78,8 +79,7 @@ def pose(m,i):
     if m=='repos':
         return dict(ty=3.5*s,bP=1.5*s,bL=-1.5*s,ond=2*s,ph=w,tete=.6*s,sol=(15,-32+1.6*s,1),lun=(-15,-32-1.6*s,1))
     if m=='marche':
-        pas=lambda f:(38*math.cos(f),-22*max(0,-math.sin(f)),-14*max(0,-math.sin(f)))
-        a,b=pas(w),pas(w+math.pi);return dict(y=-5*abs(s),pen=3,ond=-10+5*s,ph=w*2,bP=16*co,aP=-10-6*co,bL=-14*co,aL=-12+6*co,pP=(b[0]+4,b[1],b[2]),pL=(a[0]-22,a[1],a[2]),tete=-2,sol=(15,-33+1.5*s,1),lun=(-16,-33-1.5*s,1))
+        a_,b_,d_=pieds(i,284,250,318,0.9);return dict(y=d_,pen=3,ond=-10+5*s,ph=w*2,bP=16*co,aP=-10-6*co,bL=-14*co,aL=-12+6*co,pP=a_,pL=b_,tete=-2,sol=(15,-33+1.5*s,1),lun=(-16,-33-1.5*s,1))
     if m=='attaque': # élan 0-4, coup 5-6, retour 7-11
         g=lambda *L:cl(list(zip((0,4,5,6,8,11),L)),i)
         return dict(pen=g(0,-7,8,9,5,0),x=g(0,-8,14,16,8,0),bL=g(0,24,-74,-78,-50,0),aL=g(0,-70,-12,-8,-20,0),bP=g(0,14,30,28,14,0),aP=g(0,-24,-14,-14,-8,0),tete=g(0,4,-4,-4,-2,0),ond=g(0,10,-20,-16,10,0),ph=w,avant=0,

@@ -29,8 +29,8 @@ def pose(M,i):
     w=2*math.pi*i/12;s,co=math.sin(w),math.cos(w)
     if M=='repos':return dict(ty=3.5*s,bP=1.6*s,aP=-1.5*s,bL=-1.6*s,aL=1.5*s,ond=2*s,ph=w,tete=1.1*math.sin(w+.6))
     if M=='marche':
-        pas=lambda f:(34*math.cos(f),-22*max(0,-math.sin(f)),-14*max(0,-math.sin(f)));a,b=pas(w),pas(w+math.pi)
-        return dict(y=-6*abs(s),pen=4,ond=-10+6*s,ph=w*2,bP=17*co,aP=-12-6*co,bL=-15*co,aL=-14+6*co,pP=(b[0]+30,b[1],b[2]),pL=(a[0]-30,a[1],a[2]),tete=-3+1.5*s)
+        a_,b_,d_=pieds(i,140,76,204,0.9)
+        return dict(y=d_,pen=4,ond=-10+6*s,ph=w*2,bP=17*co,aP=-12-6*co,bL=-15*co,aL=-14+6*co,pP=a_,pL=b_,tete=-3+1.5*s)
     if M=='attaque': # il ferme le passage : paume lancée droit devant
         g=lambda *L:cl(list(zip((0,4,5,6,8,11),L)),i)
         return dict(pen=g(0,-9,11,13,7,0),x=g(0,-14,26,30,14,0),bL=g(0,34,-76,-80,-46,0),aL=g(0,-104,-10,-6,-26,0),bP=g(0,16,38,38,18,0),aP=g(0,-30,-34,-36,-16,0),tete=g(0,5,-7,-8,-3,0),ond=g(0,12,-26,-22,12,0),ph=w,v='effort' if 2<=i<=8 else 'calme',avant=0,

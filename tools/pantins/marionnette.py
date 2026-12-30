@@ -82,6 +82,23 @@ class Marionnette:
         l=o.max(2,keepdims=True);mn=o.min(2,keepdims=True);o=np.where((l>170)&(l-mn<70),o*(170+(l-170)*(blanc-170)/85)/np.maximum(l,1),o) # seuls les blancs sont adoucis
         a=a&nd.binary_opening(a,np.ones((2,2)));v=nd.binary_dilation(a,iterations=2)&~a;o[v]=CONTOUR;return np.dstack([o,np.full((C,C),255)]).astype(np.uint8),a|v
 
+# la marche humaine : angles mesurés de la hanche, du genou et de la cheville (en degrés) au fil d'un cycle, du talon posé (0) au talon posé (100)
+_T=[0,10,20,30,40,50,60,70,80,90,100]
+_HANCHE,_GENOU,_CHEVILLE=[25,22,14,5,-4,-10,-5,12,22,26,25],[4,13,14,8,4,9,36,62,52,18,4],[0,-6,3,8,11,5,-16,-8,0,1,0]
+def foulee(i,l1,l2,amp=1,h=44,talon=16,bout=58):
+    """image i sur 12 : la jambe proche pose le talon à l'image 0, la lointaine à l'image 6. Rend la descente du bassin, puis pour chaque jambe
+    (genou, cheville) comptés depuis la hanche et l'angle du pied. Le bassin suit la jambe d'appui : le pied posé touche toujours le sol."""
+    from scipy.interpolate import CubicSpline
+    f=[CubicSpline(_T,L,bc_type='periodic') for L in(_HANCHE,_GENOU,_CHEVILLE)]
+    def une(c):
+        a,k,e=(float(g(c%100)) for g in f);a*=amp;k*=.35+.65*amp if amp<1 else amp;p=a-k+e;p=p*(.62 if p<0 else .5);u,v,q=map(math.radians,(a,a-k,p))
+        G=(l1*math.sin(u),l1*math.cos(u));A=(G[0]+l2*math.sin(v),G[1]+l2*math.cos(v));return G,A,-p,A[1]+h*math.cos(q)+max(talon*math.sin(q),-bout*math.sin(q))
+    P,L=une(i*100/12),une(i*100/12+50);d=l1+l2+h-max(P[3],L[3]);return d,P[:3],L[:3]
+
+def pieds(i,c,xP,xL,amp,l1=108,l2=122):
+    """la même marche pour une robe longue : seuls les pieds se voient. c : milieu du corps, xP et xL : chevilles du dessin. Rend pP, pL et la descente du bassin"""
+    d,P,L=foulee(i,l1,l2,amp);v=lambda q,x,k:(c+k+q[1][0]-x,q[1][1]+d-l1-l2,q[2]);return v(P,xP,-5),v(L,xL,5),d
+
 def eclat(im,x,y,c,n=2):
     x,y=int(x),int(y)
     if 0<=x<C-n and 0<=y<C-n:im[y:y+n,x:x+n]=(*c,255)

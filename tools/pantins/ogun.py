@@ -53,8 +53,9 @@ def pose(M,i):
     w=2*math.pi*i/12;s,co=math.sin(w),math.cos(w)
     if M=='repos':return dict(pieces=debout(0),ty=3.5*s,bP=-1.5*s,aP=1.5*s,wP=1.2*s,bL=-1.5*s,aL=-1.5*s,ond=2*s,ph=w,tete=.6*math.sin(w+.6))
     if M=='marche':
-        PJ=dict(piedL=jambe_marche('piedL',i,246),piedP=jambe_marche('piedP',i+6,238))
-        return dict(y=-7*abs(s),pen=3,ond=-5+8*co,ph=w*2,bP=9*co,aP=-8-5*co,wP=6,bL=-12*co,aL=-14-6*co,pieces=PJ,tete=-2)
+        d_,*Q=foulee(i,100,122,1.12);PJ={} # vrai pas humain, le bassin suit la jambe d'appui
+        for o_,cx,(g_,a_,an_) in zip(('piedP','piedL'),(242,250),Q):f_,ay=JAMBE[o_];y_=ay-222+d_;PJ[o_]=f_((cx+g_[0],y_+g_[1]),(cx+a_[0],y_+a_[1]),an_)
+        return dict(y=d_,pen=3,ond=-5+8*co,ph=w*2,bP=9*co,aP=-8-5*co,wP=6,bL=-12*co,aL=-14-6*co,pieces=PJ,tete=-2)
     if M=='attaque': # la machette monte derrière la tête, puis s'abat devant lui, tranchant en avant
         g=lambda *L:cl(list(zip((0,3,4,5,6,8,11),L)),i)
         return dict(pieces=debout(g(0,.7,1,1,1,.8,0)),pen=g(0,-10,-10,8,16,14,0),x=g(0,-14,-12,26,36,30,0),bP=g(0,-142,-146,-104,-62,-44,0),aP=g(0,-62,-66,-14,-8,-8,0),wP=g(0,-18,-22,14,34,30,0),bL=g(0,-46,-48,14,34,28,0),aL=g(0,-34,-34,-20,-12,-14,0),tete=g(0,4,4,-5,-8,-6,0),ond=g(0,12,13,-20,-24,-16,0),ph=w,v='effort' if 2<=i<=8 else 'calme',pL=(g(0,-2,-2,14,18,14,0),0,0),pP=(g(0,2,2,-12,-16,-12,0),0,0))

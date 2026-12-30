@@ -52,8 +52,9 @@ def pose(M,i):
     w=2*math.pi*i/12;s,co=math.sin(w),math.cos(w)
     if M=='repos':return dict(ty=3*s,bP=-1.6*s,aP=-2+2*s,bL=-2*s,aL=-3*s,ond=3*s,ph=w,tete=1.1*math.sin(w+.7),mir=(0,2.2*math.sin(w-.6),3*math.sin(w),max(0,1-abs(i-5)/2.)))
     if M=='marche':
-        PJ=dict(piedL=jambe_marche('piedL',i,262),piedP=jambe_marche('piedP',i+6,250))
-        return dict(y=-6*abs(s),pen=1.5,ond=-9+9*co,ph=w*2,bP=13*co,aP=-9-7*co,bL=-13*co,aL=-8-6*co,pieces=PJ,tete=-1+1.2*math.sin(2*w),mir=(-4+1.5*math.sin(w-1),2.5*math.sin(2*w-1.2),-9+3*s,0))
+        d_,*Q=foulee(i,104,98,.85);PJ={} # vrai pas humain, le bassin suit la jambe d'appui
+        for o_,cx,(g_,a_,an_) in zip(('piedP','piedL'),(256,264),Q):f_,ay=JAMBE[o_];y_=ay-202+d_;PJ[o_]=f_((cx+g_[0],y_+g_[1]),(cx+a_[0],y_+a_[1]),an_)
+        return dict(y=d_,pen=1.5,ond=-9+9*co,ph=w*2,bP=13*co,aP=-9-7*co,bL=-13*co,aL=-8-6*co,pieces=PJ,tete=-1+1.2*math.sin(2*w),mir=(-4+1.5*math.sin(w-1),2.5*math.sin(2*w-1.2),-9+3*s,0))
     g=lambda *L:cl(list(zip((0,3,4,6,8,11),L)),i)
     if M=='attaque': # elle tend la main : le miroir s'avance, s'incline, attrape le soleil et le renvoie
         return dict(pen=g(0,-6,-2,7,5,0),x=g(0,-9,-4,13,9,0),bL=g(0,-26,-46,-64,-56,0),aL=g(0,-62,-46,-14,-20,0),bP=g(0,10,16,30,24,0),aP=g(0,-22,-22,-26,-20,0),tete=g(0,4,0,-4,-3,0),ond=g(0,9,2,-15,-10,0),ph=w,v='effort' if 2<=i<=8 else 'calme',pL=(g(0,0,2,9,6,0),0,0),mir=(g(0,-7,-3,7,5,0),g(0,-9,-7,1,0,0),g(0,-34,-20,16,10,0),g(0,.8,1,1,.6,0)))

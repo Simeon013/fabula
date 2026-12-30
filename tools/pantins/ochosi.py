@@ -45,7 +45,11 @@ PAS=np.array([(0,72,-3,-14),(1,50,0,-3),(3,8,0,0),(5,-34,-3,5),(6,-56,-15,18),(7
 def debout(e):
     """jambes de repos (e=0 : pieds rapprochés, à plat) qui s'écartent jusqu'au pas du dessin (e=1)"""
     return dict(piedP=plie(JL,(268-6*e,444),(238-98*e,643-24*e),30*e),piedL=plie(JA,(288+12*e,444),(292+30*e,645),0))
-def marche(J,i,cx,s):ax,le,an=SPL(i%12);return plie(J,(cx,440-6*abs(s)+6),(cx+ax,645+le),an)
+def marche(i,amp=1.12):
+    """vrai pas humain ; rend les jambes et la descente du bassin"""
+    l=[(math.dist(J[3],J[4]),math.dist(J[4],J[5])) for J in(JL,JA)];d,*Q=foulee(i,sum(q[0] for q in l)/2,sum(q[1] for q in l)/2,amp);o=[]
+    for J,cx,(g,a,an),(l1,l2) in zip((JL,JA),(276,284),Q,l):y=645-(l1+l2)+d;o.append(plie(J,(cx,y),(cx+a[0],y+a[1]),an))
+    return dict(piedP=o[0],piedL=o[1]),d
 VX,VY,VN=165,10,160;m.VIS={k:p['tete'] for k in('calme','douleur','pouvoir','effort')}
 def propre(a):l,_=nd.label((a.min(2)>135)&(np.ptp(a,2)<40));b=set(np.unique(np.concatenate([l[0],l[:,-1],l[:,0]])))-{0};o=a.copy();o[np.isin(l,list(b))]=(18,12,20);return o
 for v_ in('douleur','pouvoir','effort'):
@@ -92,7 +96,7 @@ LACHE=False
 def pose(M,i):
     w=2*math.pi*i/12;s,co=math.sin(w),math.cos(w)
     if M=='repos':return droit(dict(ty=3*s,bP=1.5*s,aP=-3-2*s,bL=-14-1.5*s,aL=-8+1.5*s,ond=2.5*s,ph=w,tete=1.6*math.sin(w+.7),pieces=debout(0)),4)
-    if M=='marche':return droit(dict(y=-6*abs(s),pen=4,ond=-4+7*co,ph=w*2,bP=22*co,aP=-14+8*co,bL=-20+7*co,aL=-14+4*co,pieces=dict(piedL=marche(JA,i,284,s),piedP=marche(JL,i+6,272,s)),tete=-2+1.5*s),10+4*co)
+    if M=='marche':J_,d_=marche(i);return droit(dict(y=d_,pen=4,ond=-4+7*co,ph=w*2,bP=22*co,aP=-14+8*co,bL=-20+7*co,aL=-14+4*co,pieces=J_,tete=-2+1.5*s),10+4*co)
     g=lambda *L:cl(list(zip((0,2,4,5,6,8,11),L)),i)
     if M=='attaque': # il lève l'arc, tire la corde jusqu'à la poitrine, lâche
         return droit(dict(pieces=debout(g(0,.8,1,1,1,.7,0)),pen=g(0,-2,-4,-4,3,2,0),x=g(0,-5,-12,-12,-4,-2,0),bL=g(-14,-74,-86,-86,-84,-60,-14),aL=g(-8,14,20,20,18,6,-8),bP=g(0,-50,64,68,84,40,0),aP=g(-3,-34,-160,-164,-120,-70,-3),tir=g(0,.1,1,1,0,0,0),tete=g(0,0,1,1,-3,-2,0),ond=g(0,5,9,9,-10,-6,0),ph=w,v='effort' if 1<=i<=7 else 'calme',fl=2<=i<=5,pL=(g(0,2,3,3,2,1,0),0,0),pP=(g(0,-3,-8,-8,-6,-3,0),0,0)),g(4,0,0,0,-10,-6,4))

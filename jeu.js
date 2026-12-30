@@ -163,9 +163,11 @@ function animFrame(u,H0,t){if(ANIM[u.k].n)return animSculpte(u,H0,t);const key0=
  if(key0==="repos"){const q=ANIM[u.k].idle;i=q?q[Math.floor((t+u.id*170)/150)%q.length]:Math.floor((t+u.id*170)/140)%9}else if(key0==="marche")i=1+Math.floor(e/62)%8;
  else if(key0==="pouvoir")i=Math.floor(e/85)%9;else i=Math.min(8,Math.floor(e/(key0==="attaque"?92:70)));return L[i]}
 // l'arme arrive au moment où le jeu compte le coup : 0-4 élan, 5 et 6 frappe, 7-11 retour ; une riposte part de l'image 3
+// en marche, les jambes suivent la distance parcourue : le pied posé reste planté au sol (cycles de deux pas par case ; serpent et sirène ondulent plus lentement)
+const PAS_CASE={dan:.5,mamiwata:.5};
 function animSculpte(u,H0,t){const p=u.walking&&u.pose!=="pouvoir"?"marche":u.pose||"repos",L=H0.anim[p==="prep"||p==="frappe"?"attaque":p==="pouvoir"&&H0.anim.nu&&fx&&fx.k===u.k&&fx.u===u&&(u.k!=="ochosi"||fx.tire)?"nu":p]||H0.anim.repos;if(!L)return null;
  if(u.animK!==p){u.animD=p==="frappe"&&u.animK!=="prep"?3:5;u.animK=p;u.animT=t}const e=Math.max(0,t-u.animT)*SPD,m=Math.floor;
- return L[p==="marche"?m(e/45)%12:p==="prep"?Math.min(4,m(e/62)):p==="frappe"?Math.min(11,u.animD+m(e/(u.animD===3?75:55))):p==="pouvoir"?(e<300?m(e/75):4+m((e-300)/85)%8):p==="touche"?Math.min(11,m(e/53)):m((t+u.id*170)/130)%12]}
+ return L[p==="marche"?(fx&&fx.k==="walk"&&fx.u===u&&u.pas!=null?(3+m(u.pas*(PAS_CASE[u.k]||1.5)*12))%12:m(e/45)%12):p==="prep"?Math.min(4,m(e/62)):p==="frappe"?Math.min(11,u.animD+m(e/(u.animD===3?75:55))):p==="pouvoir"?(e<300?m(e/75):4+m((e-300)/85)%8):p==="touche"?Math.min(11,m(e/53)):m((t+u.id*170)/130)%12]}
 // image au pixel plus fin que la carte (« fin » pixels de dessin par pixel de carte), voir tools/pantins ; pied en px,bas
 function figHD(src,px,bas,fin=2){return{hd:src,width:src.width/fin,height:src.height/fin,footX:px,bottom:bas+1,pas:1/fin,ok:true}}
 const HDC=document.createElement("canvas"),HDG=HDC.getContext("2d");
@@ -649,7 +651,7 @@ function gameOver(t,why,delai=1100){if(G.over)return;G.over={win:t,why};if(ECO()
 
 // ---------- tour par tour ----------
 // ---------- sauvegarde de la partie en cours ----------
-const SAVE_K="fabula-partie",TRANS=["pose","walking","animK","animT","sK","sT","flash","dmg","dmgV","heal","healV","hit","reach","undo"];
+const SAVE_K="fabula-partie",TRANS=["pose","walking","pas","animK","animT","sK","sT","flash","dmg","dmgV","heal","healV","hit","reach","undo"];
 function stat(c,k){if(!G)return;const s0=G.st||(G.st={});s0[c+":"+k]=(s0[c+":"+k]||0)+1}
 function saveGame(){if(!G||G.over||AUTO||ONL()||ECO())return;try{const o=Object.assign({},G.opts);if(o.mission)o.mission=o.mission.id;
  const units=G.units.map(u=>{const c=Object.assign({},u);for(const k of TRANS)delete c[k];return c});
@@ -828,7 +830,7 @@ async function escortMove(u,o){const n0=escortOf(u,o).sort((a,c)=>man(a,u)-man(c
   if(best&&cheb({x:best[0],y:best[1]},u)<cheb(s,u)+1){await doMove(s,best[0],best[1],R,110);n++}}
  if(n)log(`${n} soldat${n>1?"s suivent":" suit"} ${name(u)}.`,"ok")}
 async function doMove(u,tx,ty,R,per){rec({a:"m",id:u.id,x:tx,y:ty,per},u);const path=pathTo(u,R||reachOf(u),tx,ty),hidden=u.team!==ME&&!path.some(([x,y])=>tileSeen(x,y));
- if(!hidden&&u.team!==ME)panTo(tx,ty);await play({k:"walk",u,path,per:per||(u.team===ME?230:210)},hidden);
+ if(!hidden&&u.team!==ME)panTo(tx,ty);await play({k:"walk",u,path,per:per||Math.min(u.team===ME?400:360,2400/Math.max(1,path.length-1))},hidden);
  u.x=u.px=tx;u.y=u.py=ty;u.moved=true;computeVis();
  if(G.tab)prendreTab(u);if(G.etapes)passerEtape(u);if(G.tab||u.team==="af"&&lieu())checkGoal();if(G.over)return;
  const f=foyerAt(tx,ty);if(f&&f!==u.team&&!MULTI()&&!(u.team==="af"&&butAff()))gameOver(u.team,u.team===ME?`${name(u)} entre dans le Foyer adverse : il est à toi.`:`${name(u)} entre dans ton Foyer : la partie est perdue.`)}
@@ -1361,7 +1363,7 @@ const fxV=(t,q)=>envV(t,{fx,u:fx&&fx.u,e:fx?Math.max(0,(t-fx.t0)*SPD):0,...q});
 function runFx(t){if(!fx)return;if(VD()&&VD().fx[fx.k]&&fx.u){const E=fxV(t);fx.u.pose="pouvoir";if(VD().devant(fx.k,E))end();return}const e=Math.max(0,(t-fx.t0)*SPD),u=fx.u,ox=-cam.x,oy=-cam.y;
  if(fx.k==="walk"){const per=fx.per,P0=fx.path,seg=Math.floor(e/per),k=(e%per)/per;
   if(seg>=P0.length-1){const z=P0[P0.length-1];u.px=z[0];u.py=z[1];u.walking=false;end();return}
-  const a=P0[seg],c=P0[seg+1];u.px=a[0]+(c[0]-a[0])*k;u.py=a[1]+(c[1]-a[1])*k;u.walking=true;if(c[0]!==a[0])u.face=Math.sign(c[0]-a[0]);
+  const a=P0[seg],c=P0[seg+1];u.pas=seg+k;u.px=a[0]+(c[0]-a[0])*k;u.py=a[1]+(c[1]-a[1])*k;u.walking=true;if(c[0]!==a[0])u.face=Math.sign(c[0]-a[0]);
   if(fx.seg!==seg){fx.seg=seg;if(tileSeen(a[0],a[1])){S_("pas");for(let i=0;i<6;i++)parts.push({x:a[0]*T+16+(Math.random()-.5)*8,y:a[1]*T+28,vx:(Math.random()-.5)*.8,vy:-Math.random()*.8,life:.6,c:i%2?"#d9b56a":"#a87b2a"})}}}
  else if(fx.k==="hit"){const a=fx.att,dx=Math.sign(u.x-a.x)||1,dy=Math.sign(u.y-a.y);a.face=Math.sign(u.x-a.x)||a.face;a.pose="frappe";
   if(e<260){const l=Math.min(1,e/260)*.45;a.px=a.x+dx*l*Math.min(1,Math.abs(u.x-a.x));a.py=a.y+dy*l*Math.min(1,Math.abs(u.y-a.y))}

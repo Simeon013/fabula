@@ -66,8 +66,9 @@ def pose(M,i):
     w=2*math.pi*i/12;s,co=math.sin(w),math.cos(w)
     if M=='repos':return dict(ty=3*s,bP=-1.4*s,aP=-2+1.6*s,wP=2*s,bL=-2*s,aL=-2*s,ond=4*s,ph=w,tete=.8*math.sin(w+.7))
     if M=='marche':
-        PJ=dict(piedL=jambe_marche('piedL',i,262),piedP=jambe_marche('piedP',i+6,250))
-        return dict(y=-6*abs(s),pen=1.5,ond=-10+9*co,ph=w*2,bP=9*co,aP=-8-5*co,wP=-4*co,bL=-13*co,aL=-8-6*co,pieces=PJ,tete=-1+math.sin(2*w))
+        d_,*Q=foulee(i,104,100,.85);PJ={} # vrai pas humain, le bassin suit la jambe d'appui
+        for o_,cx,(g_,a_,an_) in zip(('piedP','piedL'),(256,264),Q):f_,ay=JAMBE[o_];y_=ay-204+d_;PJ[o_]=f_((cx+g_[0],y_+g_[1]),(cx+a_[0],y_+a_[1]),an_)
+        return dict(y=d_,pen=1.5,ond=-10+9*co,ph=w*2,bP=9*co,aP=-8-5*co,wP=-4*co,bL=-13*co,aL=-8-6*co,pieces=PJ,tete=-1+math.sin(2*w))
     g=lambda *L:cl(list(zip((0,3,4,6,8,11),L)),i)
     if M=='attaque': # l'éventail passe derrière elle puis balaie l'air : il en part une vague
         return dict(pen=g(0,-7,-3,9,7,0),x=g(0,-10,-4,15,11,0),bP=g(0,-168,-150,-66,-46,0),aP=g(0,-38,-34,-6,-10,0),wP=g(0,4,10,24,14,0),bL=g(0,-20,-14,12,10,0),aL=g(0,-34,-28,-14,-12,0),tete=g(0,4,1,-4,-3,0),ond=g(0,13,4,-20,-14,0),ph=w,v='effort' if 2<=i<=8 else 'calme',pL=(g(0,0,2,9,6,0),0,0))
