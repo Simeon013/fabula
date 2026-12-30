@@ -248,6 +248,25 @@ anansi:{d:3400,
   if(f.en&&s>2.45&&!f.n){f.n=1;v.flash=E.t;const X=v.x,Y=v.y;v.x=f.a[0];v.y=f.a[1];E.annonce(v,{_dep:1});v.x=X;v.y=Y}
   if(f.en){const g=lis(2.2,2.45,s);if(g>0)for(let i=0;i<4;i++){c.strokeStyle=`rgba(255,250,236,${.95*g})`;c.lineWidth=1.4;c.beginPath();const y=A[1]-3-i*4;c.moveTo(px(A[0]-11),px(y));c.quadraticCurveTo(px(A[0]),px(y+(i%2?5:-2)),px(A[0]+11),px(y-2));c.stroke()}}
   flash(max(0,1-abs(s-2.14)/.12),"240,226,255",.3);E.shake(s>2.1&&s<2.35)}},
+// Isis : ses grandes ailes de lumière s'ouvrent de chaque côté, comme sur les tombeaux ; une plume part vers chaque allié, et deux ailes se referment sur lui en bouclier
+isis:{d:3600,
+ aile(X,Y,sd,o,e,al,b=0){if(o<=0||al<=0)return;c.save();c.translate(px(X),px(Y));c.scale(sd*e,e);c.globalAlpha=al;c.lineCap="round";const A=u=>[u*66*o,-(13*sin(u*PI*.8)+13*u*o)-b*12*u];
+  for(const[n,L,w,bord,corps,clair]of[[13,50,7,"#0e2a5c","#2f6fc0","#a8e8ff"],[12,31,6.4,"#0c4a58","#2bb5b0","#d8fff2"],[11,15,5.6,"#6a4210","#eeb63e","#fff6cc"]])for(let i=n-1;i>=0;i--){const u=(i+.4)/n,[x,y]=A(u),a=(.05+.95*u*u)*o+b*.25*u,l=L*(.62+.38*u),X1=x+sin(a)*l,Y1=y+cos(a)*l;
+   for(const[k,col]of[[w+2,bord],[w,corps]]){c.strokeStyle=col;c.lineWidth=k;c.beginPath();c.moveTo(x,y);c.lineTo(X1,Y1);c.stroke()}c.strokeStyle=clair;c.lineWidth=1.3;c.beginPath();c.moveTo(x,y);c.lineTo(x+sin(a)*l*.93,y+cos(a)*l*.93);c.stroke()}
+  for(const[k,col]of[[7,"#6a4210"],[4.5,"#ffd976"],[1.5,"#fffbe0"]]){c.strokeStyle=col;c.lineWidth=k;c.beginPath();for(let i=0;i<=12;i++)c.lineTo(...A(i/12));c.stroke()}c.restore()},
+ fond(s,x,y,u,f){const T=E.T,n=lis(0,.4,s)*(1-lis(2.85,3.2,s));nuit(.52*n,"8,18,58");rayons(x,y-30,14,s*.25,170,"150,240,236",.34*n);
+  // jusqu'où elle protège
+  const a=lis(.1,.45,s)*(1-lis(1.7,2.1,s));if(a>0)for(let j=-2;j<=2;j++)for(let i=-2;i<=2;i++){const z=lis(0,1,lis(.1,.8,s)*3-max(abs(i),abs(j)));if(z>0&&(i||j)){c.fillStyle=`rgba(110,226,226,${.26*a*z})`;c.fillRect((u.x+i)*T+E.ox+2,(u.y+j)*T+E.oy+2,T-4,T-4)}}
+  cercle(x,y,30*lis(.1,.6,s),11*lis(.1,.6,s),s*1.2,"130,236,230",n);
+  const o=lis(.3,.95,s)*(1-lis(2.6,3,s)),b=E.reduce?0:.5*sin(s*5);halo(x,y-32,46*o,"255,226,130",.4*o);for(const d of[-1,1])this.aile(x+d*3,y-27,d,o,1.12,lis(.3,.5,s),b)},
+ devant(s,x,y,u,f){const F=f.al.filter(v=>v!==u);
+  F.forEach((v,i)=>{const[X,Y]=pied(v.px,v.py),q=(s-1.05-i*.06)/.5;if(q>0&&q<1)for(let k=5;k>=0;k--){const z=max(0,q-k*.05),e=z*z*(3-2*z),A=x+(X-x)*e,B=y-34+(Y-y+14)*e-34*sin(PI*e);ell(A,B,4.5-k*.6,4.5-k*.6,k?"110,226,226":"255,250,214",k?.6-k*.08:1)}});
+  for(const v of f.al){const[X,Y]=pied(v.px,v.py),i=v===u?0:F.indexOf(v)*.06,z=s-1.5-i,o=v===u?0:lis(0,.28,z)*(1-lis(.95,1.2,z)),fe=lis(.4,.85,z);
+   if(o>0)for(const d of[-1,1])this.aile(X+d*(2+9*fe),Y-27+2*fe,d*(fe>.5?-1:1),max(.16,o*(1-(fe>.5?2-2*fe:2*fe)))*(fe>.5?.42:1),.56,o,0);
+   const k=lis(.8,1,z)*(1-lis(1.3,1.62,z));if(k>0){const R=19*(1+.25*(1-lis(.8,1,z)));ell(X,Y-15,R,R*1.12,"60,170,210",.24*k);ell(X,Y-15,R,R*1.12,"190,250,250",.95*k,2);ell(X,Y-15,R-3,R*1.12-3,"255,226,130",.7*k,1);for(let j=0;j<3;j++){const a=-2.5+s*2+j*2.1;c.strokeStyle=`rgba(255,255,255,${.8*k})`;c.lineWidth=2;c.beginPath();c.ellipse(X,Y-15,R-1,R*1.12-1,0,a,a+.5);c.stroke()}}
+   const m=lis(.85,1.05,z)*(1-lis(1.45,1.68,z));if(m>0){const A=px(X-13),B=px(Y-55-5*lis(.85,1.3,z));c.globalAlpha=m;c.fillStyle="#0c1c38";c.fillRect(A-2,B-2,30,15);c.fillStyle="#7fd6e6";c.fillRect(A,B,9,6);c.fillRect(A+1,B+6,7,2);c.fillRect(A+2.5,B+8,4,2);c.fillStyle="#0c1c38";c.fillRect(A+4,B+1.5,1,6);c.fillRect(A+2,B+3,5,1);c.fillStyle="#d8fff2";const G=["0100111","1110001","0100111","0000100","0000111"];G.forEach((l,j)=>[...l].forEach((p,h)=>p==="1"&&c.fillRect(A+11+h*2,B+j*2,2,2)));c.globalAlpha=1}}
+  if(s>2.32&&!f.h){f.h=1;for(const v of f.al){v.flash=E.t;E.burst(v.x*E.T+16,v.y*E.T+14,["#7fd6e6","#fff6cc","#f2c14e"],14)}}
+  for(let i=0;i<22;i++){const q=(s*.45+alea(i))%1,r=lis(.4,.9,s)*(1-lis(2.6,3,s));carre(x+(alea(i+4)-.5)*140,y+4-72*q,1.5+alea(i),i%2?"#c8fff4":"#ffe9a0",sin(q*PI)*r)}flash(max(0,1-abs(s-.95)/.14),"200,255,246",.22);flash(max(0,1-abs(s-2.32)/.12),"200,255,246",.2)}},
 // Sekhmet : l'Œil de Rê rougit derrière elle, elle aspire la chaleur du désert, puis son rugissement la rend en un torrent de feu qui change le sol en braise
 sekhmet:{d:3500,R:1.32,
  geo(u,f){const[x,y]=pied(u.px,u.py),[dx,dy]=f.dir,h=abs(dx),d=u.face<0?-1:1,mx=x+(h?dx:d)*(h?13:9),my=y-36;return{x,y,mx,my,dx,dy,ax:x+dx*74,ay:h?y-12:y-12+dy*74}},

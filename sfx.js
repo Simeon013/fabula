@@ -95,7 +95,9 @@ const POUVOIR={
  horus:t=>{const cri=(d,v)=>[1,1.5].forEach((m,i)=>{tone(t+d,{type:"sawtooth",f:1250*m,f2:1720*m,dec:.12,vol:v/(i+1)});tone(t+d+.11,{type:"sawtooth",f:1720*m,f2:900*m,dec:.42,vol:v/(i+1)})}); // le cri du faucon
   [147,220,294,440].forEach((f,i)=>tone(t+.12+i*.1,{type:"triangle",f,a:.2,dec:1.5,vol:.07}));for(let i=0;i<3;i++)noise(t+.55+i*.24,{a:.06,ft:"lowpass",f:900,f2:220,dec:.2,vol:.3}); // les ailes battent
   cri(1.05,.045);noise(t+1.25,{a:.3,f:500,f2:2400,q:1,dec:.4,vol:.18});cri(1.95,.05);noise(t+2.02,{a:.38,f:600,f2:3600,q:1,dec:.12,vol:.34});impact(t+2.45,true);[294,440,587].forEach(f=>tone(t+2.48,{type:"triangle",f,dec:.9,vol:.07}))},
- isis:t=>{[330,415,494,659,831].forEach((f,i)=>tone(t+.1+i*.09,{f,a:.04,dec:.9,vol:.06}));noise(t+.1,{a:.3,f:1200,f2:2800,q:.7,dec:.6,vol:.12});tone(t+.8,{f:1661,dec:.6,vol:.05})},
+ isis:t=>{[294,370,440,587,740,880].forEach((f,i)=>{tone(t+.1+i*.13,{type:"triangle",f,a:.03,dec:1.3,vol:.06});tone(t+.1+i*.13,{f:f*2,a:.03,dec:.8,vol:.022})}); // les cordes montent, les ailes s'ouvrent
+  noise(t+.4,{a:.35,f:500,f2:2200,q:.6,dec:.6,vol:.16});[1.12,1.18,1.24].forEach((d,i)=>tone(t+d,{f:1175+i*220,f2:1760+i*220,dec:.35,vol:.03}));noise(t+1.95,{a:.3,f:1800,f2:500,q:.7,dec:.2,vol:.16});
+  [294,440,587,880].forEach(f=>tone(t+2.55,{type:"triangle",f,a:.01,dec:1.4,vol:.055}));tone(t+2.55,{f:2349,dec:.9,vol:.03})},
  osiris:t=>{[110,165,220].forEach(f=>tone(t,{f,a:.4,dec:1.1,vol:.09}));[392,494,587,784].forEach((f,i)=>tone(t+.7+i*.1,{type:"triangle",f,dec:.6,vol:.07}));noise(t+.3,{ft:"lowpass",a:.4,f:300,f2:800,dec:.6,vol:.15})},
  seth:t=>{noise(t,{a:.4,f:400,f2:1800,q:.8,dec:1,vol:.38});noise(t+.2,{ft:"highpass",a:.3,f:3500,dec:.9,vol:.12});tone(t+.7,{type:"sawtooth",f:62,f2:40,dec:.6,vol:.14})},
  anubis:t=>{[98,147,220].forEach((f,i)=>tone(t+i*.12,{type:"triangle",f,a:.25,dec:2.2,vol:.09})); // la salle du jugement
