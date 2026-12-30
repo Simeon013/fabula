@@ -24,7 +24,7 @@ console.log(k,'début',await pv());
 await film(700);await ev(()=>{const[x,y]=P0;__fabula.onTile(x-2,y)});await film(500);
 await ev(()=>{const[x,y]=P0;__fabula.onTile(x,y)});await film(1700);
 // attaque
-await ev(([k,X])=>{const[x,y]=P0,G=__fabula.G;TX('Attaque');U.moved=false;U.dep=undefined;const e=X.e[0];window.EA=[x+e[0],y+e[1]];if(!['yemoja','ochosi'].includes(k)){__fabula.G.units.find(u=>u.x===EA[0]&&u.y===EA[1]).x=x+1;EA[0]=x+1}else if(k==='ochosi'){__fabula.G.units.find(u=>u.x===EA[0]&&u.y===EA[1]).x=x+3;EA[0]=x+3}else{__fabula.G.units.find(u=>u.x===EA[0]&&u.y===EA[1]).x=x+2;EA[0]=x+2}});
+await ev(([k,X])=>{const[x,y]=P0,G=__fabula.G;TX('Attaque');U.moved=false;U.dep=undefined;const e=X.e[0];window.EA=[x+e[0],y+e[1]];EA[0]=x+({yemoja:2,ochosi:3}[k]||1)});
 await film(400);await ev(()=>{__fabula.deselect();U.moved=true;U.acted=false;__fabula.onTile(...P0)});await film(300);await ev(()=>__fabula.onTile(...EA));await film(200);await ev(()=>{if(!U.acted)__fabula.onTile(...EA)});await film(3000);
 console.log(k,'après attaque',await pv());
 await ev(()=>{TX('');U.acted=false;U.moved=true;U.cd=0;__fabula.deselect()});await film(500);
