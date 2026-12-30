@@ -1,0 +1,6 @@
+#!/bin/bash
+# La coiffe d'Isis redessinée d'après l'ébauche, après Horus ; la suite de la file ($1) attend
+cd "$(dirname "$0")"; F=$1; while pgrep -f "^bash horus_visages.sh" >/dev/null; do sleep 1; done; kill -STOP $F; trap "kill -CONT $F" EXIT
+eval "$(sed -n '/^O=\|^cd .*M=/p;/^B=/p;/^garde()/,/^Claude/p' orishas.sh | sed 's/^cd "$(dirname "$0")"; //')"
+while ps -C sd-cli -o stat= | grep -qv Z; do sleep 1; done
+[ -f $O/isis_tete.png ] || { $B -s 23 -W 384 -H 384 -r $O/isis_tete_ref.png -o $O/isis_tete.png -p "Redraw this image as finished clean pixel art, 16-bit SNES game sprite close-up, rich shading, crisp dark outline, no flat cartoon areas. Exactly the same composition, framing, sizes, face, skin and shapes: head of the Egyptian goddess Isis, beautiful dark brown skinned African woman in strict side profile facing right, black kohl around the eye, full lips. Long black wig made of many thin tight braids also covering the top of the head. Gold headband with a small rearing golden cobra at the forehead. On top of the head a small round gold base carrying the crown: one large round shining polished golden sun disc standing between two long slender curved ivory cow horns shaped like a lyre. Wide beaded collar turquoise, red and gold. Plain flat light gray background, no text." > /opt/sd/out/isis_tete.log 2>&1; garde $O/isis_tete.png; }
