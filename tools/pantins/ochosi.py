@@ -46,7 +46,9 @@ VX,VY,VN=165,10,160;m.VIS={k:p['tete'] for k in('calme','douleur','pouvoir','eff
 def propre(a):l,_=nd.label((a.min(2)>135)&(np.ptp(a,2)<40));b=set(np.unique(np.concatenate([l[0],l[:,-1],l[:,0]])))-{0};o=a.copy();o[np.isin(l,list(b))]=(18,12,20);return o
 for v_ in('douleur','pouvoir','effort'):
     f_=f'{D}/atelier/ochosi_{v_}.png'
-    if os.path.exists(f_):b_=S0.copy();b_[VY:VY+VN,VX:VX+VN]=propre(eclaire(np.array(Image.open(f_).convert('RGB').resize((VN,VN),Image.LANCZOS)).astype(np.float32)));m.VIS[v_]=m.morceau(tete,b_)
+    if os.path.exists(f_):
+        b_=S0.copy();b_[VY:VY+VN,VX:VX+VN]=propre(eclaire(np.array(Image.open(f_).convert('RGB').resize((VN,VN),Image.LANCZOS)).astype(np.float32)));garde=(Y_<np.interp(X_,(200,298,304),(110,76,74)))|((X_<228)&(Y_>85));b_[garde]=S0[garde] # bonnet, plumes et nattes d'origine ; seul le visage change
+        fl_=(X_>304)&(Y_>120)&(Y_<133)&(b_[...,0]>120)&(b_[...,2]<110)&(v_=='effort');b_[fl_]=(18,12,20);m.VIS[v_]=m.morceau(tete,b_)
 # l'arc : le bois se courbe quand la corde est tirée, la poignée reste dans la main
 a_=np.array(Image.open(f"{D}/atelier/ochosi_arc{'' if os.path.exists(f'{D}/atelier/ochosi_arc.png') else '_ref'}.png").convert('RGB')).astype(np.float32);d_=np.abs(a_-np.median(a_[:4].reshape(-1,3),0)).max(2)
 l_,n_=nd.label(nd.binary_opening(d_>40,np.ones((5,5))));t_=nd.sum(np.ones_like(l_),l_,range(n_+1)) if n_ else [0];b_=l_==(1+int(np.argmax(t_[1:])));k_=int(b_[240:272].any(0).nonzero()[0].mean());E_=.86;PE=1.35
