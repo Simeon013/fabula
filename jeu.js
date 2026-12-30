@@ -85,7 +85,7 @@ const HEROES={
   pow:"Guerre du Tabouret d'or",powText:"Le Tabouret d'or descend du ciel : elle et tous ses alliés à 2 cases ou moins gagnent +1 attaque et +1 déplacement ce tour.",pas:"Résistance",pasText:"+1 attaque quand il lui reste moins de la moitié de ses PV.",
   acc:r=>{r(P.gold,8,6,8,2);r("#2fae7e",9,6,2,1);r("#2fae7e",13,6,2,1);r(P.mountL,19,7,1,11);r(P.gold,18,17,3,1)}},
  sasabonsam:{name:"Sasabonsam",team:"ak",origin:"Monstre des forêts · Akan",role:"Monstre",pv:9,atq:3,dep:4,cd:3,creature:true,col:{s:P.black,c:P.forestD,d:P.black,h:P.red},
-  pow:"Crochets",powText:"Saisit un ennemi à 2 cases, l'attire à côté de lui et lui inflige 2 dégâts.",pas:"Seigneur des arbres",pasText:"En forêt, il reste caché même quand il attaque, et subit 1 dégât de moins.",
+  pow:"Serres",powText:"Fond sur un ennemi à 2 cases ou moins, l'emporte dans ses serres à côté de lui et lui inflige 2 dégâts.",pas:"Seigneur des arbres",pasText:"En forêt, il reste caché même quand il attaque, et subit 1 dégât de moins.",
   acc:r=>{r(P.mountL,8,4,1,4);r(P.mountL,15,4,1,4);r(P.blackL,1,12,3,9);r(P.blackL,20,12,3,9);r(P.mountL,1,21,1,2);r(P.mountL,22,21,1,2)}},
  anansi:{name:"Anansi",team:"ak",origin:"L'araignée conteuse · Akan",role:"Ruse",pv:9,atq:2,dep:5,cd:3,col:{s:P.skin,c:P.purple,d:P.purpleD,h:P.gold},
   pow:"Fil d'araignée",powText:"Échange sa place avec une Légende à 3 cases ou moins. Un ennemi échangé reste pris dans la toile : il est ralenti.",pas:"Toile",pasText:"Les ennemis qui commencent leur tour à côté de lui ont −1 déplacement.",
@@ -151,7 +151,7 @@ const ANIM={oya:{d:"/pixellab",m:[26,46],g:[41,72],sz:53},yemoja:{d:"/pixellab",
 // Légendes sculptées en code (tools/sculpte) : 12 images par mouvement ; « haut » = vide au-dessus de la tête
 if(!ANCIENS)for(const k of SCULPTEES)ANIM[k]={m:[36,68],g:[60,112],sz:80,n:12,haut:22,d:SCULPT1?"/v1":""};
 // Vodun et Orishas redessinés : dessins tirés d'un modèle d'images, animés en pantin (tools/pantins), deux fois plus fins que la carte
-const FINES=[...VODUN,"shango","ogun","oshun","oya","yemoja","esu","ochosi","tano","yaa","asase","anansi"];for(const k of FINES)ANIM[k]={m:[36,68],g:[60,112],sz:160,n:12,haut:22,fin:2,d:"/flux"};
+const FINES=[...VODUN,"shango","ogun","oshun","oya","yemoja","esu","ochosi","tano","yaa","asase","anansi","sasabonsam"];for(const k of FINES)ANIM[k]={m:[36,68],g:[60,112],sz:160,n:12,haut:22,fin:2,d:"/flux"};
 ANIM.mawulisa.k=ANIM.oshun.k=ANIM.ochosi.k=[...ANIM_K,"nu"]; // « nu » : bras levés sans les astres, qui volent au-dessus d'elle pendant le pouvoir
 // dans la vitrine (petit jeu dans un cadre), on ne charge que les Légendes de la scène
 function chargeAnim(hk){const H0=HEROES[hk],A0=ANIM[hk];if(!A0||H0.anim)return;H0.anim={};H0.big={};const ks=A0.k||ANIM_K;
@@ -1571,9 +1571,9 @@ if(VD()){VD().sol(envV(t,{orfx:ORFX}));if(fx&&VD().fx[fx.k])VD().fond(fx.k,fxV(t
 suivreGains();
 // unités triées par profondeur
  for(const u of [...G.units].filter(u=>!u.oubli&&!u.hide&&seen(u)).sort((a,c)=>a.py-c.py)){const X=Math.round(u.px*T+ox),Y=Math.round(u.py*T+oy),bob=Math.round(Math.sin(t/320+u.id*1.7));
-  const fl=u.flash&&t-u.flash<250&&Math.floor((t-u.flash)/60)%2===0,tired=G.cur===ME&&u.team===ME&&u.acted&&!fx;if(tired)ctx.globalAlpha=.62;
+  const fl=u.flash&&t-u.flash<250&&Math.floor((t-u.flash)/60)%2===0,tired=G.cur===ME&&u.team===ME&&u.acted&&!fx;if(tired)ctx.globalAlpha=.62;const vol=(u.vol||0)*T; // vol : hauteur au-dessus de sa case ; le socle et la barre restent au sol
   if(u.k){ctx.fillStyle="rgba(0,0,0,.3)";ctx.beginPath();ctx.ellipse(X+16,Y+28,10,3.5,0,0,7);ctx.fill();
-   socle(X,Y,u.team,13,5);
+   socle(X,Y,u.team,13,5);if(vol)ctx.translate(0,-vol);if(u.al!=null)ctx.globalAlpha=u.al;
    const H0=HEROES[u.k],hop=u.walking&&!(H0.anim&&ANIM[u.k].n)?-Math.round(Math.abs(Math.sin(t/55))*2):0,WALK=H0.frames&&!H0.frames.marche2?["marche1","repos","marche1","repos"]:["marche1","marche2","repos","marche2"];
    let f=H0.anim?animFrame(u,H0,t):H0.frames&&(H0.frames[u.walking?WALK[Math.floor(t/150)%4]:(u.pose||"repos")]||H0.frames.repos);const real=f&&f.ok;if(real&&estVariante(u))f=variante(f,u.team);if(real&&u.face<0)f=flipped(f);
    const top=real?Y+28-f.bottom+(H0.anim&&ANIM[u.k].haut||0):Y+2;
@@ -1584,14 +1584,14 @@ suivreGains();
     if(fl){ctx.globalAlpha=.6;ctx.globalCompositeOperation="lighter";ctx.drawImage(f,fx0,fy0);ctx.globalCompositeOperation="source-over";ctx.globalAlpha=tired?.62:1}}}
    else{if(fl)ctx.globalCompositeOperation="lighter";{const sp0=estVariante(u)?variante(H0.sprite,u.team):H0.sprite;ctx.drawImage(u.face<0?flipped(sp0):sp0,X+4,Y+(u.walking?2+hop:2+bob*(u.pose?0:1)))};ctx.globalCompositeOperation="source-over"}}
   else{const dir=u.face||1;if(u===sel&&!fx){ctx.fillStyle=P.gold;const k=Math.sin(t/150)>0?1:0;ctx.fillRect(X+15,Y-6-k,3,3)}else peutAgir(u,X+16,Y-5,t);
-   const sp=soldierSprite(u.team,dir<0,fl),hurtT=u.pose==="touche"||(u.flash&&t-u.flash<420);socle(X,Y,u.team,15,5.5);
+   const sp=soldierSprite(u.team,dir<0,fl),hurtT=u.pose==="touche"||(u.flash&&t-u.flash<420);socle(X,Y,u.team,15,5.5);if(vol)ctx.translate(0,-vol);
    for(const[sx,sy,a]of[[-1,-3,.85],[9,1,1]]){let f=soldierFrame(u,t,sx);ctx.fillStyle="rgba(0,0,0,.28)";ctx.beginPath();ctx.ellipse(X+sx+10,Y+sy+29,7,2.2,0,0,7);ctx.fill();ctx.globalAlpha=(tired?.62:1)*a;
     if(f){if(hurtT)f=SOLD_AN[u.team][0][0];if(dir<0)f=flipped(f);const fx0=X+sx+6.5-f.footX,fy0=Y+sy+29-f.bottom;
      if(hurtT){ctx.save();ctx.translate(X+sx+6.5,Y+sy+29);ctx.rotate(-dir*.22);ctx.drawImage(f,-f.footX-dir*2,-f.bottom);if(fl){ctx.globalCompositeOperation="lighter";ctx.globalAlpha*=.6;ctx.drawImage(f,-f.footX-dir*2,-f.bottom)}ctx.restore()}
      else{ctx.drawImage(f,fx0,fy0);if(fl){ctx.globalCompositeOperation="lighter";ctx.globalAlpha*=.6;ctx.drawImage(f,fx0,fy0);ctx.globalCompositeOperation="source-over"}}}
     else{const yy=Y+sy+(u.walking?-Math.round(Math.abs(Math.sin(t/70+sx))*2):(sx>0?bob:0));ctx.drawImage(sp,X+sx,yy+28-sp.height+1)}
     ctx.globalAlpha=tired?.62:1}}
-  ctx.globalAlpha=1;
+  ctx.globalAlpha=1;if(vol)ctx.translate(0,vol);
   // barre de PV
   const bw=22,bx=X+5,by=Y+31;ctx.fillStyle=P.ink;ctx.fillRect(bx-1,by-1,bw+2,4);const sh=u.shield?u.shield.v:0,tot=Math.max(u.max,u.pv+sh);
   ctx.fillStyle=u.pv*3<=u.max?"#e2724f":P[u.team];ctx.fillRect(bx,by,Math.round(bw*u.pv/tot),2);if(sh){ctx.fillStyle="#9cc3dd";ctx.fillRect(bx+Math.round(bw*u.pv/tot),by,Math.round(bw*sh/tot),2)}

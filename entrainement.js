@@ -123,7 +123,7 @@ const PUZZLES=[
   carte:["....r..","....r..","....r..","....r..","....r..","....r..","....r.."],foyerAdv:[6,3],soliditeAdv:4,unites:[af("shango",3,3),af("anansi",1,3)],ok:()=>false,sol:[["m",1,5,3],["p",1,3,3],["a",0,6,3]]},
  {id:"p5",titre:"À la forge",consigne:"Fais tomber le Foyer rouge pendant ce tour (solidité 9).",indice:"Le pouvoir d'Ogun donne +1 attaque à tous les alliés à 2 cases ou moins. Lance-le avant d'attaquer, assez près de tout le monde.",
   foyerAdv:[3,1],soliditeAdv:9,unites:[af("ogun",3,5),af("shango",3,2),af(null,1,1),af(null,5,1)],ok:()=>false,sol:[["m",0,3,3],["p",0,null],["m",2,2,1],["m",3,4,1],["a",1,3,1],["a",2,3,1],["a",3,3,1]]},
- {id:"p6",titre:"Crochets et tonnerre",consigne:"Élimine les deux ennemis pendant ce tour.",indice:"Sasabonsam attire un ennemi juste à côté de lui. Place-le pour que l'ennemi tombe dans la ligne de Shango.",
+ {id:"p6",titre:"Serres et tonnerre",consigne:"Élimine les deux ennemis pendant ce tour.",indice:"Sasabonsam attire un ennemi juste à côté de lui. Place-le pour que l'ennemi tombe dans la ligne de Shango.",
   unites:[af("shango",1,3),af("sasabonsam",6,6),ak("yaa",4,2,{pv:4}),ak(null,3,3,{pv:2})],ok:tousVaincus,sol:[["m",1,4,4],["p",1,4,2],["p",0,3,3]]}
 ];
 // ---------- une épreuve par Légende ----------
@@ -146,7 +146,7 @@ const EPREUVES=[
   unites:[af("tano",1,5),ak("yaa",5,2,{pv:2})],ok:tousVaincus,sol:[["m",0,2,2],["p",0,3,2]]},
  {k:"yaa",consigne:"Vaincs Tano pendant ce tour.",indice:"Le pouvoir de Yaa Asantewaa renforce ses alliés à 2 cases ou moins : lance-le avant de les déplacer.",
   unites:[af("yaa",3,5),af(null,2,5),af(null,4,5),ak("tano",3,2,{pv:4})],ok:tousVaincus,sol:[["p",0,null],["m",1,2,2],["m",2,4,2],["a",1,3,2],["a",2,3,2]]},
- {k:"sasabonsam",consigne:"Vaincs Oshun, réfugiée de l'autre côté de l'eau, pendant ce tour.",indice:"Les Crochets attrapent un ennemi à 2 cases et l'amènent sur ta rive. Laisse de la place pour tes soldats.",
+ {k:"sasabonsam",consigne:"Vaincs Oshun, réfugiée de l'autre côté de l'eau, pendant ce tour.",indice:"Les Serres attrapent un ennemi à 2 cases et l'amènent sur ta rive. Laisse de la place pour tes soldats.",
   carte:["...w...","...w...","...w...","...w...","...w...","...w...","...w..."],unites:[af("sasabonsam",0,3),af("yaa",0,1),ak("oshun",4,3,{pv:4})],ok:tousVaincus,sol:[["m",0,2,3],["p",0,4,3],["m",1,1,2],["a",1,1,3]]},
  {k:"anansi",consigne:"Tano garde le grand autel et il est en pleine forme. Prends-le-lui pendant ce tour.",indice:"Approche Anansi à 3 cases ou moins, puis échange sa place avec celle de Tano.",
   autels:[[4,2,"ak",2]],unites:[af("anansi",0,5),ak("tano",4,2)],ok:autelsBleus(1),sol:[["m",0,2,3],["p",0,4,2],["fin"]]},

@@ -198,6 +198,32 @@ asase:{d:3400,A:1.35,F:1.75,
    if(k>=.9&&!(f.h=f.h||{})[i]){f.h[i]=1;v.flash=E.t;E.annonce(v,{_dep:1});E.burst(v.x*E.T+16,v.y*E.T+20,["#8ccf4e","#8a5a34","#d6965a"],16)}});
   flash(max(0,1-abs(s-this.F-.05)/.12),"210,240,150",.26);E.shake(s>this.A&&s<this.F+.35);
   for(let j=0;j<26;j++){const t=(alea(j)+s*.22)%1,a=lis(this.A+.3,this.A+.7,s)*q;carre(x+(alea(j+4)-.5)*150+10*sin(s*2+j),y-130+140*t,j%3?2:1.5,["#8ccf4e","#5fae3e","#f2d27a","#c8e88a"][j%4],a*(1-t*.5))}}},
+// Sasabonsam : la nuit tombe sur la forêt, il disparaît dans le ciel, deux yeux rouges s'ouvrent ; il fond sur sa proie, la soulève dans ses serres et la lâche devant lui
+sasa:{d:3700,
+ vol(f,u,s){const A=[u.x,u.y],B=f.from,D=f.to,v=f.tg,m=(a,b,k)=>a+(b-a)*k;let X=A[0],Y=A[1],h=0;
+  const k1=lis(.25,.7,s),k2=lis(1.05,1.42,s),k3=lis(1.5,2.15,s),k4=lis(2.4,3,s);h=2.6*k1;
+  if(s>1.05){X=m(A[0],B[0],k2);Y=m(A[1],B[1],k2);h=2.6-1.95*k2}if(s>1.5){X=m(B[0],D[0],k3);Y=m(B[1],D[1],k3);h=.65+.9*sin(k3*PI)}if(s>2.4){X=m(D[0],A[0],k4);Y=m(D[1],A[1],k4);h=.65*(1-k4)+.7*sin(k4*PI)}
+  u.px=X;u.py=Y;u.vol=h;u.al=1-lis(.5,.7,s)+lis(1.05,1.18,s);
+  if(s>1.5){const c_=lis(2.13,2.32,s);v.px=X;v.py=Y;v.vol=max(0,h-.42)*lis(1.5,1.62,s);if(s>2.13){v.px=D[0];v.py=D[1];v.vol=.23*(1-c_*c_)}}
+  if(s<2.4&&X!==A[0]||B[0]!==A[0])u.face=s>2.45?Math.sign(B[0]-A[0])||u.face:s>1.5&&D[0]!==B[0]?Math.sign(D[0]-B[0]):Math.sign(B[0]-A[0])||u.face},
+ fond(s,x,y,u,f){this.vol(f,u,s);const n=lis(.1,.6,s)*(1-lis(2.9,3.4,s)),v=f.tg;nuit(.74*n,"8,4,12");const[X,Y]=pied(...f.from),[DX,DY]=pied(...f.to);
+  // la proie visée, puis l'endroit où il va la lâcher
+  const q=lis(.55,.85,s)*(1-lis(1.5,1.65,s));if(q>0){halo(X,Y-14,44,"220,40,40",.42*q);const r=22-6*lis(.6,1.3,s);for(let i=0;i<4;i++){const a=i*PI/2+PI/4+s*.8;c.strokeStyle=`rgba(255,96,80,${q})`;c.lineWidth=2;c.beginPath();c.ellipse(X,Y-1,r,r*.45,0,a-.45,a+.45);c.stroke()}}
+  const p=lis(1.45,1.7,s)*(1-lis(2.35,2.6,s));if(p>0&&(f.to[0]!==f.from[0]||f.to[1]!==f.from[1])){c.fillStyle=`rgba(190,40,44,${.4*p})`;c.fillRect(DX-15,DY-26,30,30);c.strokeStyle=`rgba(255,120,96,${.85*p})`;c.lineWidth=1.5;c.strokeRect(DX-14.5,DY-25.5,29,29)}
+  // son ombre court sur le sol
+  const[SX,SY]=pied(u.px,u.py),h=u.vol;ell(SX,SY,max(8,17-h*2.5),max(3,5.5-h*.7),"0,0,0",.5*(1-lis(3.3,3.6,s)));
+  // les yeux dans la nuit, entre deux grandes ailes
+  const o=lis(.62,.85,s)*(1-lis(1.12,1.24,s));if(o>0){const ox=(x+X)/2,oy=min(y,Y)-62,b=.86<s&&s<.93?.15:1;c.save();c.globalAlpha=.8*o;c.fillStyle="#050308";for(const d of[-1,1]){const w=1+.06*sin(s*9);c.beginPath();c.moveTo(ox,oy+16);c.quadraticCurveTo(ox+d*50*w,oy-52,ox+d*132*w,oy-34);c.quadraticCurveTo(ox+d*112,oy-4,ox+d*116,oy+28);c.quadraticCurveTo(ox+d*92,oy+4,ox+d*78,oy+38);c.quadraticCurveTo(ox+d*58,oy+10,ox+d*42,oy+44);c.quadraticCurveTo(ox+d*24,oy+20,ox,oy+40);c.fill();c.beginPath();c.moveTo(ox+d*6,oy-14);c.quadraticCurveTo(ox+d*26,oy-26,ox+d*20,oy-50);c.quadraticCurveTo(ox+d*34,oy-22,ox+d*20,oy+6);c.fill()}c.beginPath();c.ellipse(ox,oy+4,24,28,0,0,PI*2);c.fill();c.restore();
+   for(const d of[-1,1]){halo(ox+d*10,oy,13,"255,40,30",.45*o);c.fillStyle=`rgba(255,70,48,${o})`;c.beginPath();c.moveTo(ox+d*3,oy+3*b);c.quadraticCurveTo(ox+d*10,oy-5*b,ox+d*18,oy-6*b);c.quadraticCurveTo(ox+d*13,oy+5*b,ox+d*3,oy+3*b);c.fill();c.fillStyle=`rgba(255,232,170,${o})`;c.fillRect(px(ox+d*10-1),px(oy-2*b),2,max(1,3*b))}}},
+ devant(s,x,y,u,f){const v=f.tg,[X,Y]=pied(...f.from),[DX,DY]=pied(...f.to);
+  // la plongée laisse des traînées, les griffes se referment
+  const z=(s-1.05)/.42;if(z>0&&z<1){const[UX,UY]=pied(u.px,u.py-u.vol);for(let i=0;i<7;i++){const d=(i-3)*6;c.strokeStyle=`rgba(${i%2?"220,60,56":"240,220,210"},${.7*sin(z*PI)})`;c.lineWidth=1.5;c.beginPath();c.moveTo(px(UX+d),px(UY-20));c.lineTo(px(UX+d+(x-X)*.35),px(UY-60-30*z));c.stroke()}}
+  const g=(s-1.4)/.35;if(g>0&&g<1)for(let i=0;i<4;i++){c.strokeStyle=`rgba(255,${230-120*g},${200-140*g},${1-g})`;c.lineWidth=3-2*g;c.beginPath();const a=X-15+i*9;c.moveTo(a,Y-44);c.quadraticCurveTo(a+9,Y-26,a+1,Y-44+36*min(1,g*2.4));c.stroke()}
+  if(s>1.42&&!f.g){f.g=1;v.pose="touche";E.burst(f.from[0]*E.T+16,f.from[1]*E.T+10,["#ffe6da","#e0503c","#7a1620"],18)}
+  if(s>2.28&&!f.h){f.h=1;touche(v,f.dmgV,["#ffe6da","#e0503c","#7a1620","#a08a78"],34)}
+  onde(DX,DY,(s-2.28)/.55,42,"240,200,170",3);for(let i=0;i<14;i++){const t=(s-2.28)/.6;if(t>0&&t<1)carre(DX+(i-6.5)*5*(1+t),DY-14*sin(t*PI)*alea(i),3-2*t,["#b89a78","#8a6a4a"][i%2],1-t)}
+  flash(max(0,1-abs(s-1.43)/.09),"255,70,50",.28);E.shake(s>1.42&&s<1.55||s>2.28&&s<2.46);if(s>3.05){u.px=u.x;u.py=u.y;u.vol=0}},
+ fin(f){for(const q of[f.u,f.tg]){delete q.vol;delete q.al}}},
 // Anansi : une toile immense se tisse derrière lui, son fil attrape l'autre ; deux cocons de soie se croisent en l'air, la toile se déchire et les places sont échangées
 anansi:{d:3400,
  toile(X,Y,r,k,al,ec=1,n=12){if(k<=0||al<=0)return;c.lineCap="round";for(const[w,col]of[[2.4,"60,30,84"],[1,"250,240,214"]]){c.strokeStyle=`rgba(${col},${al*(w>2?.55:1)})`;c.lineWidth=w;c.beginPath();const P=(i,q)=>[px(X+cos(i*PI*2/n+.2)*r*q),px(Y+sin(i*PI*2/n+.2)*r*q*ec)];

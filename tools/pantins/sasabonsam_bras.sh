@@ -1,0 +1,6 @@
+#!/bin/bash
+# Le bras proche de Sasabonsam vu de l'extérieur (dos de la main, pouce caché). $1 : la file à mettre en pause
+cd "$(dirname "$0")"; F=$1; kill -STOP $F; trap "kill -CONT $F" EXIT
+eval "$(sed -n '/^O=\|^cd .*M=/p;/^B=/p;/^garde()/,/^Claude/p' orishas.sh | sed 's/^cd "$(dirname "$0")"; //')"
+while ps -C sd-cli -o stat= | grep -qv Z; do sleep 2; done
+for s in 11 12 13; do [ -f $O/sasabonsam_bras_$s.png ] || { $B -s $s -W 512 -H 512 -r $O/sasabonsam_bras_ref.png -o $O/sasabonsam_bras_$s.png -p "Redraw this single monster arm alone as one clean pixel art drawing, same position, same size, same dark charcoal skin, same outline and shading, same plain grey background. It is the RIGHT arm of a creature flying to the right, seen from the OUTSIDE: we see the outer side of the upper arm, the bony point of the elbow at the back, the outer forearm muscles and tendons, then the BACK of the hand, knuckles on top, palm facing down to the ground and not visible. Four long bony fingers side by side with long curved claws reach forward and curl down like the talons of a bird of prey. The thumb is hidden behind the hand: no thumb visible. No body, nothing else, no text." > /opt/sd/out/sasabonsam_bras_$s.log 2>&1; garde $O/sasabonsam_bras_$s.png; }; done
