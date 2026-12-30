@@ -23,6 +23,7 @@ function voice(t,{f=150,drop=.6,dec=.28,vol=.22,vowel="a"}={}){const F={a:[800,1
 const ARME={
  lame:t=>{noise(t,{f:2500,f2:6000,q:2,dec:.16,vol:.35});tone(t+.12,{type:"triangle",f:1800,f2:1500,dec:.25,vol:.08});tone(t+.12,{f:2900,dec:.18,vol:.05})},
  lourd:t=>{noise(t,{f:600,f2:250,q:1,dec:.22,vol:.35});tone(t+.16,{f:110,f2:45,dec:.25,vol:.5});noise(t+.16,{ft:"lowpass",f:900,dec:.12,vol:.3})},
+ hache:t=>{noise(t,{a:.05,f:450,f2:1700,q:1.1,dec:.14,vol:.32});tone(t+.17,{f:130,f2:42,dec:.24,vol:.48});noise(t+.17,{ft:"lowpass",f:1300,f2:300,dec:.1,vol:.32});for(const f of[940,1530,2380])tone(t+.17,{type:"triangle",f,dec:.3,vol:.045})},
  baton:t=>{noise(t,{f:1200,f2:2400,q:1.5,dec:.14,vol:.3});tone(t+.12,{type:"square",f:620,f2:420,dec:.06,vol:.12});tone(t+.13,{type:"triangle",f:300,f2:180,dec:.08,vol:.15})},
  tir:t=>{tone(t,{type:"sawtooth",f:180,f2:120,a:.002,dec:.12,vol:.18});tone(t,{type:"triangle",f:360,f2:240,dec:.1,vol:.1});noise(t+.02,{f:3500,f2:1500,q:3,dec:.3,vol:.18})},
  souffle:t=>{noise(t,{a:.06,f:500,f2:2200,q:.8,dec:.35,vol:.3});tone(t+.08,{f:1320,dec:.3,vol:.04});tone(t+.14,{f:1760,dec:.3,vol:.03})},
@@ -33,7 +34,7 @@ const elan=t=>noise(Math.max(t,ac.currentTime),{a:.06,f:400,f2:1800,q:1.2,dec:.1
 const flecheVol=(t,d)=>noise(t,{f:4000,f2:2000,q:5,a:.02,dec:d,vol:.12});
 // ---------- par Légende : arme, voix, pouvoir ----------
 const L={
- shango:{arme:"lourd",voix:{f:110,vowel:"o"}},ogun:{arme:"lame",voix:{f:105,vowel:"u"}},oshun:{arme:"souffle",voix:{f:300,vowel:"e",drop:.7}},
+ shango:{arme:"hache",voix:{f:110,vowel:"o"}},ogun:{arme:"lame",voix:{f:105,vowel:"u"}},oshun:{arme:"souffle",voix:{f:300,vowel:"e",drop:.7}},
  oya:{arme:"lame",voix:{f:250,vowel:"a"}},yemoja:{arme:"souffle",voix:{f:200,vowel:"o",drop:.75}},esu:{arme:"baton",voix:{f:190,vowel:"e"}},
  ochosi:{arme:"tir",voix:{f:140,vowel:"u"}},mami:{arme:"souffle",voix:{f:260,vowel:"o"}},anansi:{arme:"baton",voix:{f:220,vowel:"e"}},
  anubis:{arme:"baton",voix:{f:95,vowel:"o"}},horus:{arme:"lame",voix:{f:175,vowel:"a"}},isis:{arme:"souffle",voix:{f:270,vowel:"e"}},osiris:{arme:"baton",voix:{f:120,vowel:"o",drop:.8}},seth:{arme:"lame",voix:{f:85,vowel:"e",drop:.6}},sobek:{arme:"griffe",voix:{f:70,vowel:"o",drop:.5}},
@@ -41,8 +42,12 @@ const L={
  heviosso:{arme:"lourd",voix:{f:80,vowel:"o",drop:.6}},sakpata:{arme:"baton",voix:{f:125,vowel:"a"}},legba:{arme:"baton",voix:{f:160,vowel:"e",drop:.8}},mamiwata:{arme:"souffle",voix:{f:280,vowel:"o"}},
  gu:{arme:"lame",voix:{f:100,vowel:"u"}},dan:{arme:"griffe",voix:{f:65,vowel:"e",drop:.5}},mawulisa:{arme:"souffle",voix:{f:240,vowel:"a",drop:.8}}};
 const POUVOIR={
- shango:t=>{noise(t,{ft:"lowpass",a:.8,f:120,f2:300,dec:.3,vol:.35});tone(t,{type:"sawtooth",f:40,f2:70,a:.8,dec:.2,vol:.12});
-  noise(t+1,{ft:"highpass",f:1500,dec:.08,vol:.6});noise(t+1.02,{ft:"lowpass",f:900,f2:80,dec:1.4,vol:.55});for(let i=0;i<6;i++)noise(t+1.05+i*.06,{f:4000,q:8,dec:.03,vol:.15})},
+ // calé sur vodun.js : ciel qui gronde, éclair dans la hache (0,6 s), hache géante (1 s), vol tournoyant, puis un coup de tonnerre par case (1,61 s + 0,16 s)
+ shango:t=>{noise(t,{ft:"lowpass",a:.5,f:90,f2:260,dec:.9,vol:.4});for(const[d,f]of[[0,98],[.2,98],[.32,130],[.5,98],[.7,98],[.82,130],[1,147],[1.12,147],[1.24,165]])tone(t+.1+d,{type:"triangle",f:f*1.35,f2:f,dec:.13,vol:.17});
+  noise(t+.6,{ft:"highpass",f:2200,dec:.1,vol:.4});for(let i=0;i<10;i++)noise(t+.62+i*.085,{f:3200+Math.random()*2200,q:7,dec:.03,vol:.13});tone(t+.6,{type:"sawtooth",f:70,f2:150,a:.75,dec:.12,vol:.09});
+  for(const f of[587,880,1480,2210])tone(t+1.05,{type:"triangle",f,a:.03,dec:.7,vol:.045});for(let i=0;i<4;i++)noise(t+1.45+i*.12,{a:.04,f:500,f2:1500,q:1.4,dec:.07,vol:.2});
+  for(let i=0;i<4;i++){const s=t+1.61+i*.16,v=i===3?1.25:1;noise(s,{ft:"highpass",a:.002,f:1500,dec:.07,vol:.42*v});tone(s,{f:120-8*i,f2:36,a:.003,dec:.24,vol:.42*v});noise(s+.02,{ft:"lowpass",f:900,f2:90,dec:.3,vol:.34*v})}
+  noise(t+2.2,{ft:"lowpass",a:.05,f:420,f2:60,dec:1.5,vol:.5})},
  ogun:t=>{for(let i=0;i<3;i++){const s=t+i*.22;for(const f of[820,1310,1970,2650])tone(s,{type:"triangle",f,dec:.5-i*.08,vol:.07})}noise(t+.7,{ft:"lowpass",f:600,dec:.9,vol:.22});for(let i=0;i<8;i++)noise(t+.7+Math.random()*.8,{f:3000,q:6,dec:.03,vol:.1})},
  oshun:t=>{[1046,1318,1568,2093].forEach((f,i)=>tone(t+.15+i*.12,{f,dec:.6,vol:.08}));noise(t,{a:.2,f:900,q:.7,dec:1,vol:.08});for(let i=0;i<6;i++)tone(t+.3+i*.11,{f:600+Math.random()*500,f2:1400,dec:.06,vol:.05})},
  oya:t=>{const s=ac.createBufferSource(),fl=ac.createBiquadFilter(),g=ac.createGain(),lfo=ac.createOscillator(),lg=ac.createGain();s.buffer=noiseBuf;fl.type="bandpass";fl.Q.value=3;fl.frequency.value=700;

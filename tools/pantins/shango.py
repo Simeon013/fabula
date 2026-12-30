@@ -1,6 +1,6 @@
 """Shango, orisha du tonnerre, roi d'Oyo : découpage, gestes et effets. Écrit shango_planche.png."""
 from marionnette import *
-m=Marionnette('shango_base.png',(0,0),672,42,(262,676),dict(EP=(170,208),CP=(130,302),MP=(126,222),EL=(308,213),CL=(330,273),cou=(246,166),taille=(256,335),pP=(190,590),pL=(308,590)),(360,215))
+m=Marionnette('shango_base.png',(0,0),672,42,(262,676),dict(EP=(170,208),CP=(130,302),MP=(126,222),EL=(308,213),CL=(330,273),cou=(246,166),taille=(256,335),pP=(194,560),pL=(302,556)),(360,215))
 P=m.poly;p=m.p;Y_,X_=np.mgrid[0:m.H,0:m.W]
 d=np.abs(m.src-np.median(m.src[:6].reshape(-1,3),0)).max(2);l,_=nd.label((d<26)&(m.src.max(2)-m.src.min(2)<16));m.f=np.isin(l,list(set(np.unique(np.concatenate([l[0],l[-1],l[:,0],l[:,-1]])))-{0})) # le pagne blanc n'est pas du fond
 m.f|=P((140,205),(147,205),(147,238),(140,238))&(d<40)
@@ -23,8 +23,13 @@ p['brasP']=m.sous(m.morceau(bras&~avant&~poing),m.os((164,232),(133,298),34,PEAU
 bL=P((312,200),(321,206),(322,221),(335,222),(334,238),(343,249),(347,258),(338,284),(322,294),(306,284),(304,256),(317,240),(314,224));aL=P((345,250),(395,262),(400,256),(440,252),(492,264),(492,296),(470,308),(410,305),(400,307),(340,307),(320,293),(334,272))
 p['brasL']=m.sous(m.morceau(bL&~aL),m.os((306,218),(328,272),32,PEAU,OMBRE));p['avL']=m.sous(m.morceau(aL),m.os((331,273),(350,279),32,PEAU))
 jambe=P((284,470),(292,487),(303,517),(323,545),(330,556),(330,600),(334,640),(386,668),(384,688),(280,674),(282,620),(287,598),(273,570),(278,533))
-g=m.morceau(jambe&(Y_>556));g=np.roll(np.roll(g,-120,1),4,0) # les deux pieds regardent l'ennemi
-p['piedP']=m.sous(g,m.os((192,540),(188,612),36,PEAU,OMBRE));p['piedL']=m.sous(m.morceau(jambe),m.os((305,540),(306,600),36,OMBRE))
+# deux pieds différents : le proche est tourné un peu vers nous et plus bas, le lointain est plus court, plus haut et dans l'ombre
+def pied(cx,ty,raccourci,biais):
+    """jambe redessinée : le pied, sous la cheville (y 632), est raccourci et penché vers nous"""
+    y,x=np.mgrid[0:m.H,0:m.W].astype(np.float32);y=y-ty;X=x-cx+306;q=np.clip((y-632)/26,0,1);u=286+(X-286)/(1-(1-raccourci)*q);v=y-biais*np.clip(u-300,0,99)*q
+    return cv2.remap(m.morceau(jambe&(Y_>556)),u.astype(np.float32),v.astype(np.float32),cv2.INTER_LINEAR)
+p['piedP']=m.sous(pied(190,3,.86,.2),m.os((194,530),(190,612),37,PEAU,OMBRE))
+loin_=pied(304,-7,.94,0);p['piedL']=m.sous(loin_,m.os((302,530),(304,606),36,OMBRE));p['piedL'][...,:3]*=.74
 robe=P((198,317),(308,317),(311,348),(321,370),(336,407),(338,433),(348,483),(346,557),(335,557),(323,546),(303,518),(292,488),(288,460),(284,470),(278,533),(276,567),(250,583),(220,589),(217,581),(160,579),(151,567),(155,533),(160,507),(163,480),(170,447),(170,420),(179,393),(184,360),(195,343))
 p['robe']=m.morceau(robe)
 bu=P((184,184),(210,165),(225,150),(232,138),(285,160),(300,181),(313,187),(323,208),(320,236),(306,256),(307,325),(199,325),(203,298),(195,282),(184,262),(184,230),(196,194))
@@ -36,8 +41,10 @@ def pose(M,i):
     w=2*math.pi*i/12;s,co=math.sin(w),math.cos(w)
     if M=='repos':return dict(ty=3.5*s,bP=-1.5*s,aP=1.5*s,bL=20-1.8*s,aL=40-1.2*s,ond=2*s,ph=w,tete=.6*math.sin(w+.6))
     if M=='marche':
-        pas=lambda f:(38*math.cos(f),-24*max(0,-math.sin(f)),-14*max(0,-math.sin(f)));a,b=pas(w),pas(w+math.pi)
-        return dict(y=-7*abs(s),pen=4,ond=-9+6*s,ph=w*2,bP=7*co,aP=-6*co,wP=4,bL=20-14*co,aL=28-6*co,pP=(b[0]+20,b[1],b[2]),pL=(a[0]-20,a[1],a[2]),tete=-2)
+        # un vrai pas : talon posé en avant, pied à plat dessous, talon qui se lève derrière, genou plié au retour
+        T=[(0,(44,0,-13)),(2,(22,0,-2)),(4,(-10,0,2)),(6,(-44,-7,24)),(8,(-24,-22,34)),(10,(20,-17,4)),(12,(44,0,-13))]
+        a,b=cl(T,i%12),cl(T,(i+6)%12)
+        return dict(y=-7*abs(s),pen=4,ond=-9+6*s,ph=w*2,bP=7*co,aP=-6*co,wP=4,bL=20-14*co,aL=28-6*co,pP=(b[0]+44,b[1],b[2]),pL=(a[0]-44,a[1],a[2]),tete=-2)
     if M=='attaque': # la hache passe derrière la tête puis s'abat devant lui
         g=lambda *L:cl(list(zip((0,3,4,5,6,8,11),L)),i)
         return dict(pen=g(0,-11,-10,9,16,14,0),x=g(0,-16,-14,24,34,28,0),bP=g(0,96,104,214,248,256,360),aP=g(0,-104,-104,-138,-146,-138,0),wP=g(0,-26,-34,-4,12,6,-360),bL=g(20,-8,-10,40,58,50,20),aL=g(40,-6,-8,40,46,44,40),tete=g(0,5,5,-5,-8,-6,0),ond=g(0,13,14,-22,-26,-16,0),ph=w,v='effort' if 2<=i<=8 else 'calme',pL=(g(0,-2,-2,16,20,16,0),0,0),pP=(g(0,2,2,-16,-20,-14,0),0,0))
