@@ -35,7 +35,7 @@ for v_ in('douleur','pouvoir','effort'):
     f_=f'{D}/atelier/sekhmet_{v_}.png'
     if os.path.exists(f_):
         b_=S0.copy();b_[VY:VY+VN,VX:VX+VN]=np.array(Image.open(f_).convert('RGB').resize((VN,VN),Image.LANCZOS)).astype(np.float32);n_=P((236,78),(362,78),(362,200),(286,200),(280,176),(252,160),(236,130));b_[~n_]=S0[~n_];m.VIS[v_]=m.morceau(tete|(n_&(X_>286)&(Y_>84)&(Y_<194)),b_)
-        if v_!='douleur':oeil(m.VIS[v_],(255,250,190) if v_=='pouvoir' else (255,240,170),1.3 if v_=='pouvoir' else 1.)
+        if v_!='douleur':oeil(m.VIS[v_],(255,214,70) if v_=='pouvoir' else (255,190,60),1.35 if v_=='pouvoir' else .9)
 def pose(M,i):
     w=2*math.pi*i/12;s,co=math.sin(w),math.cos(w)
     if M=='repos':return dict(ty=3*s,bP=-1.2*s,aP=-2+1.4*s,bL=-1.5*s,aL=2*s,ond=2*s,ph=w,tete=1.2*math.sin(w+.7))
