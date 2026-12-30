@@ -27,6 +27,7 @@ const ARME={
  baton:t=>{noise(t,{f:1200,f2:2400,q:1.5,dec:.14,vol:.3});tone(t+.12,{type:"square",f:620,f2:420,dec:.06,vol:.12});tone(t+.13,{type:"triangle",f:300,f2:180,dec:.08,vol:.15})},
  tir:t=>{tone(t,{type:"sawtooth",f:180,f2:120,a:.002,dec:.12,vol:.18});tone(t,{type:"triangle",f:360,f2:240,dec:.1,vol:.1});noise(t+.02,{f:3500,f2:1500,q:3,dec:.3,vol:.18})},
  souffle:t=>{noise(t,{a:.06,f:500,f2:2200,q:.8,dec:.35,vol:.3});tone(t+.08,{f:1320,dec:.3,vol:.04});tone(t+.14,{f:1760,dec:.3,vol:.03})},
+ reflet:t=>{for(const f of[1760,2637,3520])tone(t,{f,a:.003,dec:.45,vol:.05});noise(t+.02,{a:.05,f:1500,f2:5200,q:1.6,dec:.24,vol:.2});tone(t+.1,{type:"triangle",f:880,f2:1320,dec:.25,vol:.07})},
  griffe:t=>{for(let i=0;i<3;i++)noise(t+i*.05,{f:3000+i*500,f2:1200,q:4,dec:.07,vol:.22});tone(t+.1,{type:"sawtooth",f:90,f2:60,dec:.2,vol:.12})}
 };
 const impact=(t,heavy)=>{tone(t,{f:heavy?140:180,f2:45,dec:heavy?.25:.15,vol:.45});tone(t,{f:65,f2:35,dec:heavy?.35:.22,vol:heavy?.4:.25});noise(t,{ft:"lowpass",f:2000,f2:300,dec:.1,vol:.3});noise(t,{ft:"highpass",f:3000,dec:.03,vol:.15})};
@@ -34,7 +35,7 @@ const elan=t=>noise(Math.max(t,ac.currentTime),{a:.06,f:400,f2:1800,q:1.2,dec:.1
 const flecheVol=(t,d)=>noise(t,{f:4000,f2:2000,q:5,a:.02,dec:d,vol:.12});
 // ---------- par Légende : arme, voix, pouvoir ----------
 const L={
- shango:{arme:"hache",voix:{f:110,vowel:"o"}},ogun:{arme:"lame",voix:{f:105,vowel:"u"}},oshun:{arme:"souffle",voix:{f:300,vowel:"e",drop:.7}},
+ shango:{arme:"hache",voix:{f:110,vowel:"o"}},ogun:{arme:"lame",voix:{f:105,vowel:"u"}},oshun:{arme:"reflet",voix:{f:300,vowel:"e",drop:.7}},
  oya:{arme:"lame",voix:{f:250,vowel:"a"}},yemoja:{arme:"souffle",voix:{f:200,vowel:"o",drop:.75}},esu:{arme:"baton",voix:{f:190,vowel:"e"}},
  ochosi:{arme:"tir",voix:{f:140,vowel:"u"}},mami:{arme:"souffle",voix:{f:260,vowel:"o"}},anansi:{arme:"baton",voix:{f:220,vowel:"e"}},
  anubis:{arme:"baton",voix:{f:95,vowel:"o"}},horus:{arme:"lame",voix:{f:175,vowel:"a"}},isis:{arme:"souffle",voix:{f:270,vowel:"e"}},osiris:{arme:"baton",voix:{f:120,vowel:"o",drop:.8}},seth:{arme:"lame",voix:{f:85,vowel:"e",drop:.6}},sobek:{arme:"griffe",voix:{f:70,vowel:"o",drop:.5}},
@@ -52,7 +53,10 @@ const POUVOIR={
  ogun:t=>{noise(t,{ft:"lowpass",a:.7,f:120,f2:420,dec:.3,vol:.38});tone(t+.1,{type:"sawtooth",f:55,f2:110,a:.7,dec:.15,vol:.1});for(let i=0;i<9;i++)noise(t+.15+i*.085,{f:1800+i*220,q:5,dec:.04,vol:.09});
   [.955,1.22,1.48].forEach((d,i)=>{const s=t+d,v=i===2?1.25:1;impact(s,i===2);for(const f of[523,1310,1970,2650,3620])tone(s,{type:"triangle",f:f*(1+i*.06),a:.002,dec:.55+i*.25,vol:.065*v});for(let j=0;j<4;j++)noise(s+.05+j*.05,{f:4200,q:7,dec:.03,vol:.09})});
   noise(t+1.69,{a:.08,f:700,f2:3200,q:1,dec:.35,vol:.26});for(let i=0;i<3;i++){const s=t+2.06+i*.066;tone(s,{type:"triangle",f:1480+i*240,dec:.6,vol:.07});noise(s,{ft:"highpass",f:2500,dec:.06,vol:.16})}noise(t+2.05,{ft:"lowpass",a:.05,f:500,f2:90,dec:.8,vol:.26})},
- oshun:t=>{[1046,1318,1568,2093].forEach((f,i)=>tone(t+.15+i*.12,{f,dec:.6,vol:.08}));noise(t,{a:.2,f:900,q:.7,dec:1,vol:.08});for(let i=0;i<6;i++)tone(t+.3+i*.11,{f:600+Math.random()*500,f2:1400,dec:.06,vol:.05})},
+ // calé sur vodun.js : l'eau s'éveille, le miroir monte, le soleil le frappe (1,14 s), le rayon touche l'allié (1,5 s) et la source chante
+ oshun:t=>{noise(t,{ft:"lowpass",a:.4,f:380,f2:950,dec:1.1,vol:.2});for(let i=0;i<9;i++)tone(t+.12+i*.09,{f:480+i*62+Math.random()*90,f2:1100+i*60,dec:.05,vol:.04});[523,659,784,988].forEach((f,i)=>tone(t+.2+i*.18,{type:"triangle",f,a:.03,dec:.7,vol:.05}));
+  for(const f of[1568,2093,3136,4186])tone(t+1.12,{f,a:.004,dec:1,vol:.055});noise(t+1.12,{ft:"highpass",f:5000,dec:.12,vol:.12});noise(t+1.26,{a:.12,f:1200,f2:4200,q:1.4,dec:.3,vol:.16});
+  [784,988,1175,1568].forEach((f,i)=>tone(t+1.5+i*.06,{type:"triangle",f,a:.02,dec:1.1,vol:.06}));noise(t+1.5,{ft:"lowpass",a:.1,f:700,f2:300,dec:1,vol:.18});for(let i=0;i<10;i++)tone(t+1.55+i*.085,{f:1200+Math.random()*1300,f2:2400,dec:.05,vol:.035})},
  oya:t=>{const s=ac.createBufferSource(),fl=ac.createBiquadFilter(),g=ac.createGain(),lfo=ac.createOscillator(),lg=ac.createGain();s.buffer=noiseBuf;fl.type="bandpass";fl.Q.value=3;fl.frequency.value=700;
   lfo.frequency.value=3.5;lg.gain.value=450;lfo.connect(lg);lg.connect(fl.frequency);g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(.45,t+.8);g.gain.exponentialRampToValueAtTime(.0001,t+2.1);
   s.connect(fl);fl.connect(g);g.connect(master);s.start(t);lfo.start(t);s.stop(t+2.2);lfo.stop(t+2.2);noise(t+.8,{ft:"lowpass",f:300,dec:.5,vol:.3});noise(t+1.5,{ft:"lowpass",f:150,dec:.8,vol:.12})},

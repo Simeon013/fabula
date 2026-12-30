@@ -33,3 +33,12 @@ if q=='machette': # la machette d'Ogun dressée pointe en haut : en fer, puis en
     a=cv2.warpAffine(p.p['armeP'],M,(240,360),flags=cv2.INTER_CUBIC);a=np.clip(a,0,None);w=cv2.resize(a,(172,258),interpolation=cv2.INTER_AREA);m=nd.median_filter(nd.binary_opening(nd.binary_fill_holes(w[...,3]>.45),np.ones((5,5))).astype(np.uint8),7)>0;o=w[...,:3]/np.maximum(w[...,3:],.02);v=nd.binary_dilation(m,iterations=2)&~m;b=m&~nd.binary_erosion(m,iterations=2)
     L=o.max(2);fer=np.clip(o*1.35+20,0,255);fer[b]=fer[b]*.35+np.array((255,196,120))*.65;fer[v]=(74,26,12);sauve('machette',fer,m|v)
     t=np.clip(nd.gaussian_filter(L,1)/150,0,1)[...,None];feu=np.array((255,120,24))*(1-t)+np.array((255,232,150))*t;feu[b]=(255,252,220);feu[v]=(196,52,12);sauve('machette_feu',feu,m|v)
+if q=='abebe': # le miroir d'Oshun : grand pour le pouvoir, petit pour la planche (oshun_miroir.png)
+    import cv2,scipy.ndimage as nd
+    a=np.array(Image.open('atelier/oshun_abebe.png').convert('RGB')).astype(np.float32);l,n=nd.label(a.max(2)>60);b=set(np.unique(np.r_[l[0],l[-1],l[:,0],l[:,-1]]))-{0};f=nd.binary_dilation(np.isin(l,list(b)),iterations=3)
+    w=np.dstack([a,np.full(f.shape,255.)])*(~f)[...,None]
+    for nom,h in(('abebe',104),('petit',29)):
+        W=round(h*384/512);r=cv2.resize(w,(W,round(h*512/470)),interpolation=cv2.INTER_AREA);m=r[...,3]>120;o=r[...,:3]/np.maximum(r[...,3:]/255,.02);o=np.clip(o*(1.12 if nom=='petit' else 1.05),0,255)
+        m=np.pad(m,3);o=np.pad(o,((3,3),(3,3),(0,0)));v=nd.binary_dilation(m,iterations=2 if nom=='petit' else 1)&~m;o[v]=(18,12,20)
+        if nom=='abebe':sauve('abebe',o,m|v)
+        else:d=np.dstack([o,(m|v)*255]).astype(np.uint8);ys,xs=np.where(d[...,3]>0);Image.fromarray(d).crop((xs.min(),ys.min(),xs.max()+1,ys.max()+1)).save('oshun_miroir.png');print(xs.max()-xs.min(),ys.max()-ys.min())

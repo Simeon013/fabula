@@ -151,8 +151,8 @@ const ANIM={oya:{d:"/pixellab",m:[26,46],g:[41,72],sz:53},yemoja:{d:"/pixellab",
 // Légendes sculptées en code (tools/sculpte) : 12 images par mouvement ; « haut » = vide au-dessus de la tête
 if(!ANCIENS)for(const k of SCULPTEES)ANIM[k]={m:[36,68],g:[60,112],sz:80,n:12,haut:22,d:SCULPT1?"/v1":""};
 // Vodun et Orishas redessinés : dessins tirés d'un modèle d'images, animés en pantin (tools/pantins), deux fois plus fins que la carte
-const FINES=[...VODUN,"shango","ogun"];for(const k of FINES)ANIM[k]={m:[36,68],g:[60,112],sz:160,n:12,haut:22,fin:2,d:"/flux"};
-ANIM.mawulisa.k=[...ANIM_K,"nu"]; // « nu » : bras levés sans les astres, qui volent au-dessus d'elle pendant le pouvoir
+const FINES=[...VODUN,"shango","ogun","oshun"];for(const k of FINES)ANIM[k]={m:[36,68],g:[60,112],sz:160,n:12,haut:22,fin:2,d:"/flux"};
+ANIM.mawulisa.k=ANIM.oshun.k=[...ANIM_K,"nu"]; // « nu » : bras levés sans les astres, qui volent au-dessus d'elle pendant le pouvoir
 // dans la vitrine (petit jeu dans un cadre), on ne charge que les Légendes de la scène
 function chargeAnim(hk){const H0=HEROES[hk],A0=ANIM[hk];if(!A0||H0.anim)return;H0.anim={};H0.big={};const ks=A0.k||ANIM_K;
  const sh=new Image();sh.onload=()=>{ks.forEach((k,r)=>{H0.anim[k]=[];for(let i=0;i<(A0.n||9);i++){const c=document.createElement("canvas");c.width=c.height=A0.sz;c.getContext("2d").drawImage(sh,i*A0.sz,r*A0.sz,A0.sz,A0.sz,0,0,A0.sz,A0.sz);c.footX=A0.m[0];c.bottom=A0.m[1];c.ok=true;H0.anim[k].push(A0.fin?figHD(c,A0.m[0],A0.m[1],A0.fin):c)}})};sh.src=`${hk}${A0.d||""}/m.png`;
@@ -1369,7 +1369,10 @@ function runFx(t){if(!fx)return;if(VD()&&VD().fx[fx.k]&&fx.u){const E=fxV(t);fx.
    if(k<1){const x=sx+(tx-sx)*k,y=sy+(ty-sy)*k-Math.sin(k*3.14)*10;
     if(fl2==="fleche"){const q2=Math.max(0,k-.06),x2=sx+(tx-sx)*q2,y2=sy+(ty-sy)*q2-Math.sin(q2*3.14)*10;ctx.strokeStyle="#6b4a2e";ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(x2,y2);ctx.lineTo(x,y);ctx.stroke();ctx.fillStyle="#f6ebdc";ctx.fillRect(Math.round(x)-1,Math.round(y)-1,3,3)}
     else if(u.k==="asase"){for(let i=0;i<9;i++){const q=Math.max(0,k-(i%3)*.05),a=i*2.4+k*9,r=2+i*.7,xx=Math.round(sx+(tx-sx)*q+Math.cos(a)*r),yy=Math.round(sy+(ty-sy)*q-Math.sin(q*3.14)*12+Math.sin(a)*r);ctx.fillStyle="#1c4a2a";ctx.fillRect(xx-1,yy-1,4,3);ctx.fillStyle=["#7fc24e","#4d9a3c","#f6c44e"][i%3];ctx.fillRect(xx,yy-1,2,2)}}
-    else if(u.k==="oshun"){const q0=Math.max(0,k-.45),L=14;for(let i=0;i<=L;i++){const q=q0+(k-q0)*i/L,xx=Math.round(sx+(tx-sx)*q),yy=Math.round(sy-6+(ty-sy+6)*q),h=2+Math.round(3*i/L);ctx.fillStyle="#eeac29";ctx.fillRect(xx-2,yy-h,4,2*h);ctx.fillStyle="#fffbdc";ctx.fillRect(xx-2,yy-h+2,4,2*h-3)}}
+    else if(u.k==="oshun"){// le miroir renvoie un rayon de soleil
+     const d=u.face<0?-1:1,mx=u.x*T+16+ox+d*21,my=u.y*T-6+oy,q=Math.min(1,k/.3),al=k>.75?(1-k)*4:1,gx=mx+(tx-mx)*q,gy=my+(ty-my)*q,L=Math.hypot(tx-mx,ty-my)||1,nx=-(ty-my)/L,ny=(tx-mx)/L,tr=reduce?0:Math.sin(t/28)*.8;
+     for(const[a,b,c]of[[3,11,"255,190,60,.35"],[2,7,"255,226,120,.55"],[.7,3,"255,253,226,.95"]]){ctx.fillStyle="rgba("+c+")";ctx.globalAlpha=al;ctx.beginPath();ctx.moveTo(mx+nx*a,my+ny*a);ctx.lineTo(gx+nx*(b+tr)*q,gy+ny*(b+tr)*q);ctx.lineTo(gx-nx*(b+tr)*q,gy-ny*(b+tr)*q);ctx.lineTo(mx-nx*a,my-ny*a);ctx.fill()}
+     const w=(1-k)*13;ctx.fillStyle="#fffce6";ctx.fillRect(mx-w,my-.5,2*w,1);ctx.fillRect(mx-.5,my-w,1,2*w);ctx.fillRect(mx-1.5,my-1.5,3,3);ctx.globalAlpha=1}
     else if(u.k==="isis"){for(const[r,c]of[[6,"#2f8fb8"],[4.5,"#7fdfe6"],[2.5,"#f0fffb"]]){ctx.fillStyle=c;ctx.beginPath();ctx.arc(Math.round(x),Math.round(y),r,0,7);ctx.fill()}}
     else for(let i=0;i<5;i++){const q=Math.max(0,k-i*.05),xx=sx+(tx-sx)*q,yy=sy+(ty-sy)*q-Math.sin(q*3.14)*10;ctx.strokeStyle=(u.k==="asase"?"rgba(143,224,138,":"rgba(242,210,122,")+(1-i*.18)+")";ctx.lineWidth=2;ctx.beginPath();ctx.arc(xx,yy,6-i,-1.2,1.2);ctx.stroke()}
     if(Math.random()<.8)parts.push({x:x-ox,y:y-oy,vx:(Math.random()-.5),vy:(Math.random()-.5),life:.5,c:Math.random()<.5?"#f2d27a":"#9cc3dd"})}
