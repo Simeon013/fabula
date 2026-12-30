@@ -88,7 +88,7 @@ const HEROES={
   pow:"Crochets",powText:"Saisit un ennemi à 2 cases, l'attire à côté de lui et lui inflige 2 dégâts.",pas:"Seigneur des arbres",pasText:"En forêt, il reste caché même quand il attaque, et subit 1 dégât de moins.",
   acc:r=>{r(P.mountL,8,4,1,4);r(P.mountL,15,4,1,4);r(P.blackL,1,12,3,9);r(P.blackL,20,12,3,9);r(P.mountL,1,21,1,2);r(P.mountL,22,21,1,2)}},
  anansi:{name:"Anansi",team:"ak",origin:"L'araignée conteuse · Akan",role:"Ruse",pv:9,atq:2,dep:5,cd:3,col:{s:P.skin,c:P.purple,d:P.purpleD,h:P.gold},
-  pow:"Fil d'araignée",powText:"Échange sa place avec n'importe quelle Légende, alliée ou ennemie, à 3 cases ou moins.",pas:"Toile",pasText:"Les ennemis qui commencent leur tour à côté de lui ont −1 déplacement.",
+  pow:"Fil d'araignée",powText:"Échange sa place avec une Légende à 3 cases ou moins. Un ennemi échangé reste pris dans la toile : il est ralenti.",pas:"Toile",pasText:"Les ennemis qui commencent leur tour à côté de lui ont −1 déplacement.",
   acc:r=>{for(const s of [-1,1]){const x0=s<0?6:18;for(let k=0;k<3;k++){for(let i=0;i<4;i++)r(P.ink,x0+s*i,14+k*3-i,1,1);r(P.ink,x0+s*4,10+k*3,1,3)}}r(P.gold,10,11,1,1);r(P.gold,12,11,1,1)}},
  asase:{name:"Asase Yaa",team:"ak",origin:"Déesse de la Terre · Akan",role:"Rempart",pv:10,atq:2,dep:4,cd:4,ranged:"souffle",range:2,col:{s:P.skinL,c:P.grass,d:P.grassD,h:P.ochre},
   pow:"Terre nourricière",powText:"Les cases autour d'elle deviennent forêt pendant 3 tours. Les ennemis pris dans ses racines sont ralentis tant qu'ils y restent.",pas:"Enracinée",pasText:"Ne peut pas être déplacée de force. Regagne 1 PV par tour.",
@@ -151,7 +151,7 @@ const ANIM={oya:{d:"/pixellab",m:[26,46],g:[41,72],sz:53},yemoja:{d:"/pixellab",
 // Légendes sculptées en code (tools/sculpte) : 12 images par mouvement ; « haut » = vide au-dessus de la tête
 if(!ANCIENS)for(const k of SCULPTEES)ANIM[k]={m:[36,68],g:[60,112],sz:80,n:12,haut:22,d:SCULPT1?"/v1":""};
 // Vodun et Orishas redessinés : dessins tirés d'un modèle d'images, animés en pantin (tools/pantins), deux fois plus fins que la carte
-const FINES=[...VODUN,"shango","ogun","oshun","oya","yemoja","esu","ochosi","tano","yaa","asase"];for(const k of FINES)ANIM[k]={m:[36,68],g:[60,112],sz:160,n:12,haut:22,fin:2,d:"/flux"};
+const FINES=[...VODUN,"shango","ogun","oshun","oya","yemoja","esu","ochosi","tano","yaa","asase","anansi"];for(const k of FINES)ANIM[k]={m:[36,68],g:[60,112],sz:160,n:12,haut:22,fin:2,d:"/flux"};
 ANIM.mawulisa.k=ANIM.oshun.k=ANIM.ochosi.k=[...ANIM_K,"nu"]; // « nu » : bras levés sans les astres, qui volent au-dessus d'elle pendant le pouvoir
 // dans la vitrine (petit jeu dans un cadre), on ne charge que les Légendes de la scène
 function chargeAnim(hk){const H0=HEROES[hk],A0=ANIM[hk];if(!A0||H0.anim)return;H0.anim={};H0.big={};const ks=A0.k||ANIM_K;
@@ -958,7 +958,7 @@ const POW={
   run:async(u,t,hid)=>{const v=unitAt(...t);if(!v)return;const to=sasaSpot(u,v);await play({k:"sasa",u,tg:v,from:[v.x,v.y],to,dmgV:2},hid);v.x=v.px=to[0];v.y=v.py=to[1];hurt(v,2,u.team)}},
  anansi:{tiles:u=>live().filter(v=>v!==u&&v.k&&v.k!=="asase"&&man(v,u)<=3).map(v=>[v.x,v.y]),
   ai:u=>{let best=null;for(const v of foesOf(u).filter(v=>v.k&&man(v,u)<=3)){const s=friendsOf(u).filter(o=>cheb(o,u)<=1).length*2.5-friendsOf(u).filter(o=>cheb(o,v)<=1).length;if(!best||s>best.s)best={s,t:[v.x,v.y]}}return best},
-  run:async(u,t,hid)=>{const v=unitAt(...t);if(!v)return;await play({k:"anansi",u,target:v},hid);const a=[u.x,u.y];u.x=u.px=v.x;u.y=u.py=v.y;v.x=v.px=a[0];v.y=v.py=a[1];computeVis()}},
+  run:async(u,t,hid)=>{const v=unitAt(...t);if(!v)return;const en=!allie(v.team,u.team);await play({k:"anansi",u,target:v,en},hid);const a=[u.x,u.y];u.x=u.px=v.x;u.y=u.py=v.y;v.x=v.px=a[0];v.y=v.py=a[1];if(en){v.buf.push({dep:-1,t:2});log(`${HEROES[v.k].name} est pris dans la toile : ralenti.`,u.team===ME?"ok":"ia")}computeVis()}},
  asase:{tiles:null,
   ai:u=>{const F=foesOf(u);return{s:(F.some(v=>man(v,u)<=3)?3:0)+F.filter(v=>cheb(v,u)<=1).length}},
   run:async(u,t,hid)=>{const ts=[];for(const[dx,dy]of D8){const X=u.x+dx,Y=u.y+dy;if(!inB(X,Y))continue;const c=map[Y][X];if(["grass","sav","sand","hill"].includes(c.t)&&!foyerAt(X,Y)&&!altarAt(X,Y))ts.push([X,Y])}

@@ -198,6 +198,30 @@ asase:{d:3400,A:1.35,F:1.75,
    if(k>=.9&&!(f.h=f.h||{})[i]){f.h[i]=1;v.flash=E.t;E.annonce(v,{_dep:1});E.burst(v.x*E.T+16,v.y*E.T+20,["#8ccf4e","#8a5a34","#d6965a"],16)}});
   flash(max(0,1-abs(s-this.F-.05)/.12),"210,240,150",.26);E.shake(s>this.A&&s<this.F+.35);
   for(let j=0;j<26;j++){const t=(alea(j)+s*.22)%1,a=lis(this.A+.3,this.A+.7,s)*q;carre(x+(alea(j+4)-.5)*150+10*sin(s*2+j),y-130+140*t,j%3?2:1.5,["#8ccf4e","#5fae3e","#f2d27a","#c8e88a"][j%4],a*(1-t*.5))}}},
+// Anansi : une toile immense se tisse derrière lui, son fil attrape l'autre ; deux cocons de soie se croisent en l'air, la toile se déchire et les places sont échangées
+anansi:{d:3400,
+ toile(X,Y,r,k,al,ec=1,n=12){if(k<=0||al<=0)return;c.lineCap="round";for(const[w,col]of[[2.4,"60,30,84"],[1,"250,240,214"]]){c.strokeStyle=`rgba(${col},${al*(w>2?.55:1)})`;c.lineWidth=w;c.beginPath();const P=(i,q)=>[px(X+cos(i*PI*2/n+.2)*r*q),px(Y+sin(i*PI*2/n+.2)*r*q*ec)];
+   for(let i=0;i<n;i++){const q=min(1,k*1.6);c.moveTo(px(X),px(Y));c.lineTo(...P(i,q))}
+   for(let a=1;a<=6;a++){const q=a/6.4,m=lis(.25+a*.08,.45+a*.09,k)*n;for(let i=0;i<m;i++){const A=P(i,q),B=P(i+1,q),M=[(A[0]+B[0])/2,(A[1]+B[1])/2];c.moveTo(...A);c.quadraticCurveTo(M[0]+(X-M[0])*.16,M[1]+(Y-M[1])*.16,...B)}}c.stroke()}},
+ cocon(X,Y,k,al){if(k<=0||al<=0)return;const h=46*k;c.save();c.beginPath();c.rect(X-30,Y-h-2,60,h+6);c.clip();c.globalAlpha=.8*al;c.fillStyle="#d9cfe6";c.beginPath();c.ellipse(X,Y-21,12.5,25,0,0,PI*2);c.fill();c.fillStyle="#f8f2ff";c.beginPath();c.ellipse(X-3,Y-25,7,18,0,0,PI*2);c.fill();c.globalAlpha=al;
+  for(let i=0;i<12;i++){const y=Y+2-i*4.1,w=12.5*Math.sqrt(max(0,1-((y-Y+21)/26)**2));c.strokeStyle=i%3?"#a48fbe":"#ffffff";c.lineWidth=1;c.beginPath();c.moveTo(X-w,y);c.quadraticCurveTo(X,y+(i%2?4:-3),X+w,y-2);c.stroke()}c.restore()},
+ lieu(f,u){if(!f.a){f.a=[u.x,u.y];f.b=[f.target.x,f.target.y]}return[pied(...f.a),pied(...f.b)]},
+ fond(s,x,y,u,f){const[A,B]=this.lieu(f,u),n=lis(0,.35,s)*(1-lis(2.95,3.35,s)),v=f.target,mx=(A[0]+B[0])/2,my=(A[1]+B[1])/2-30;nuit(.6*n,"26,12,40");halo(mx,my,130,"170,110,230",.3*n);
+  const q=1-lis(2.2,2.6,s);this.toile(mx,my,118+4*sin(s*2),lis(.15,1.1,s),n*q,.92,14);
+  const w=1-lis(.9,1.4,s);if(w>0)onde(B[0],B[1],((s*1.6)%1),26,"250,224,140",2);
+  // les deux places se croisent
+  const k=lis(1.55,2.15,s),h=sin(k*PI);u.px=f.a[0]+(f.b[0]-f.a[0])*k;u.py=f.a[1]+(f.b[1]-f.a[1])*k-h*.95;v.px=f.b[0]+(f.a[0]-f.b[0])*k;v.py=f.b[1]+(f.a[1]-f.b[1])*k-h*.25;
+  if(f.en){const t=lis(2.15,2.45,s);this.toile(A[0],A[1]-4,24,t,n,.55,10)}},
+ devant(s,x,y,u,f){const[A,B]=this.lieu(f,u),v=f.target,U=pied(u.px,u.py),V=pied(v.px,v.py),q=1-lis(2.1,2.25,s);
+  // son fil part de sa main et attrape l'autre
+  const t=lis(.55,.95,s);if(t>0&&q>0)for(let i=0;i<3;i++){const X=U[0]+(V[0]-U[0])*t,Y=U[1]-24+(V[1]-U[1])*t,m=[(U[0]+X)/2,(U[1]-24+Y)/2-18*(1-t)-i*5+6*sin(s*14+i*2)*(1-lis(1,1.3,s))];for(const[w,col]of[[3,"70,36,96"],[1.2,"255,248,226"]]){c.strokeStyle=`rgba(${col},${q*(w>2?.6:1)})`;c.lineWidth=w;c.beginPath();c.moveTo(px(U[0]),px(U[1]-24+i*3));c.quadraticCurveTo(px(m[0]),px(m[1]),px(X),px(Y+i*4-4));c.stroke()}if(t<1)carre(X,Y,3,"#fff8e2",1)}
+  const k=lis(.95,1.45,s);this.cocon(V[0],V[1],k,q);this.cocon(U[0],U[1],lis(1.1,1.5,s),q);
+  if(s>2.12&&!f.h){f.h=1;for(const p of[A,B])E.burst(p[0]-E.ox,p[1]-22-E.oy,["#ffffff","#d9cfe6","#f6cf5e","#a06ad0"],30)}
+  for(const p of[A,B]){const z=(s-2.12)/.8;if(z>0&&z<1)for(let i=0;i<14;i++){const a=i*.449+.2,d=8+44*Math.sqrt(z);c.strokeStyle=`rgba(250,244,255,${1-z})`;c.lineWidth=1;c.beginPath();const X=p[0]+cos(a)*d,Y=p[1]-22+sin(a)*d*.8+16*z*z;c.moveTo(px(X),px(Y));c.lineTo(px(X+cos(a)*7),px(Y+sin(a)*7+3));c.stroke()}}
+  // l'ennemi reste collé à la toile
+  if(f.en&&s>2.45&&!f.n){f.n=1;v.flash=E.t;const X=v.x,Y=v.y;v.x=f.a[0];v.y=f.a[1];E.annonce(v,{_dep:1});v.x=X;v.y=Y}
+  if(f.en){const g=lis(2.2,2.45,s);if(g>0)for(let i=0;i<4;i++){c.strokeStyle=`rgba(255,250,236,${.95*g})`;c.lineWidth=1.4;c.beginPath();const y=A[1]-3-i*4;c.moveTo(px(A[0]-11),px(y));c.quadraticCurveTo(px(A[0]),px(y+(i%2?5:-2)),px(A[0]+11),px(y-2));c.stroke()}}
+  flash(max(0,1-abs(s-2.14)/.12),"240,226,255",.3);E.shake(s>2.1&&s<2.35)}},
 // Èṣù : le monde se coupe en deux, moitié rouge moitié noir ; il disparaît dans le carrefour et ressort près de l'autel
 esu:{d:3000,A:1.45,B:1.85,R:"214,40,44",N:"22,18,28",
  porte(s,x,y,o){if(o<=0)return;const X=40*o,Y=16*o,r=s*2.6;for(let i=0;i<2;i++){c.fillStyle=`rgba(${i?this.N:this.R},.95)`;c.beginPath();for(let k=0;k<=16;k++){const a=r+i*PI+k*PI/16;c.lineTo(x+cos(a)*X,y+sin(a)*Y)}c.fill()}for(let i=0;i<2;i++){c.fillStyle=`rgba(${i?this.R:this.N},1)`;const a=r+PI/2+i*PI;c.beginPath();c.ellipse(x+cos(a)*X*.5,y+sin(a)*Y*.5,X*.16,Y*.16,0,0,7);c.fill()}ell(x,y,X,Y,"255,238,206",1,1.5);
