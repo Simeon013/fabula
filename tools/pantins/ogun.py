@@ -43,7 +43,7 @@ def jambe_marche(o,i,cx):
     f,ay=JAMBE[o];ax,le,an,gx=SPL(i%12);return f((cx+gx,508),(cx+ax,ay+le),an)
 m.visages('ogun',tete,(175,0,175))
 for v_ in('douleur','pouvoir','effort'):
-    f_=f'{D}/ogun_visage_{v_}.png'
+    f_=f'{D}/atelier/ogun_{v_}.png'
     if os.path.exists(f_):b_=m.src.copy();b_[0:175,175:350]=np.array(Image.open(f_).convert('RGB').resize((175,175),Image.LANCZOS)).astype(np.float32);m.VIS[v_]=m.morceau(tete,eclaire(b_))
 def pose(M,i):
     w=2*math.pi*i/12;s,co=math.sin(w),math.cos(w)
