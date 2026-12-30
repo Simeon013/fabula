@@ -1000,7 +1000,7 @@ POW.yemoja.ai=u=>{let best=null;for(const v of friendsOf(u).filter(v=>man(v,u)<=
 POW.ochosi.ai=u=>{let best=null;for(const v of foesOf(u).filter(v=>man(v,u)<=5)){const sc=valKill(v,3+(v.k&&HEROES[v.k].creature?1:0),true)+(v.shield?1:0);if(!best||sc>best.s)best={s:sc,t:[v.x,v.y]}}return best};
 POW.esu.ai=u=>{const ts=POW.esu.tiles(u);let best=null;for(const a of altars.filter(a=>!allie(a.team,u.team))){if(man(a,u)<=depOf(u)+1)continue;for(const t of ts){if(cheb({x:t[0],y:t[1]},a)>1)continue;const sc=(a.v>1?5:4)-danger(u,t[0],t[1])*.5;if(!best||sc>best.s)best={s:sc,t}}}return best};
 for(const k of ["ogun","oya"])POW[k].ai=u=>({s:k==="oya"?oyaPushes(u).length*2.4:friendsOf(u).filter(v=>cheb(v,u)<=2).length*1.5});
-async function doPower(u,t){rec({a:"p",id:u.id,t:t||null},u);ACTEUR=u;stat("pouvoir",u.k);if(u.team===ME&&human(ME))voir("pouvoir");const h=HEROES[u.k],hid=u.team!==ME&&!vis2(u);u.pose="pouvoir";COPIE=null;
+async function doPower(u,t){rec({a:"p",id:u.id,t:t||null},u);ACTEUR=u;stat("pouvoir",u.k);if(u.team===ME&&human(ME))voir("pouvoir");const h=HEROES[u.k],hid=u.team!==ME&&!vis2(u);if(t&&t[0]!==u.x)u.face=Math.sign(t[0]-u.x);u.pose="pouvoir";COPIE=null;
  if(!hid){panTo(u.x,u.y);S_("cutin");await cutin(u.k);S_("pouvoir",u.k)}
  log(`${h.name} : ${h.pow}.`,u.team===ME?"ok":"ia");await POW[u.k].run(u,t,hid);u.pose=null;u.cd=h.cd;u.acted=true;u.moved=true;computeVis()}
 
