@@ -1,169 +1,89 @@
-from pantin import *
-from collections import deque
-A=np.array(Image.open('heviosso_base.png').convert('RGB')).astype(float);HH,WW=A.shape[:2];T=(WW,HH)
-from scipy import ndimage as nd
-fond=nd.label(np.abs(A-A[5,5]).max(2)<26);fond=fond[0]==fond[0][5,5]
-noir=A.max(2)<34;sat=A.max(2)-A.min(2);corps=(A.max(2)<112)&(sat<45)&~noir&~fond
-gris=(A.max(2)>=100)&(sat<24)
-def bouche(rgb,garde): # remplit ce qui n'est pas gardé par la couleur gardée la plus proche
-    i=nd.distance_transform_edt(~garde,return_distances=False,return_indices=True);return rgb[i[0],i[1]]
-peau_=bouche(A,corps&(A[:,:,2]<110))
-P={};L=lambda k,pts,piv,caps=(),**o:P.__setitem__(k,Piece(peau_,(polygone(T,pts)&~fond&~nd.binary_dilation(fond,iterations=7))|np.any([capsule(T,*c) for c in caps] or [np.zeros((HH,WW),bool)],0),1,piv,**o))
-N=dict(hanche=V(440,640),cou=V(432,392),epB=V(290,440),coB=V(252,568),maB=V(252,722),epF=V(556,440),coF=V(582,556),maF=V(618,716),haB=V(385,690),geB=V(352,880),piB=V(330,982),haF=V(498,690),geF=V(500,880),piF=V(506,982))
-# membres : le dessin, plus une articulation ronde pour qu'aucun trou ne s'ouvre
-L('brasB',[(256,392),(335,385),(345,440),(328,505),(298,575),(210,590),(205,555),(240,510),(250,440)],N['epB'],[(N['epB'],N['coB'],44,36),(N['coB'],N['coB']+.1,40,40)])
-L('avantB',[(214,545),(290,545),(288,690),(300,745),(255,768),(196,745),(203,680)],N['coB'],[(N['coB'],N['coB']+V(0,100),36,30)])
-L('brasF',[(530,392),(590,398),(600,470),(606,545),(610,580),(556,585),(540,500)],N['epF'],[(N['epF'],N['coF'],42,33),(N['coF'],N['coF']+.1,36,36)])
-L('avantF',[(548,535),(612,535),(645,660),(660,745),(596,757),(568,690),(575,672),(545,600)],N['coF'],[(N['coF'],N['coF']+V(18,90),35,29)])
-L('cuisseB',[(290,800),(420,800),(400,890),(300,890)],N['haB'],[(N['haB'],N['geB'],60,42)])
-L('jambeB',[(296,870),(395,870),(372,985),(290,985),(296,930)],N['geB'],[(N['geB'],N['piB'],42,34)])
-L('cuisseF',[(462,800),(555,800),(552,890),(462,890)],N['haF'],[(N['haF'],N['geF'],60,43)])
-L('jambeF',[(464,870),(552,870),(548,985),(466,985)],N['geF'],[(N['geF'],N['piF'],43,34)])
-L('pied',[(464,955),(552,955),(618,985),(622,1032),(464,1032)],N['piF'],[(N['piF'],N['piF']+.1,35,35)],trait=0)
-L('torse',[(300,385),(560,385),(575,440),(545,520),(540,610),(345,610),(340,540),(300,470)],N['hanche'],[(V(300,436),V(548,436),52,50),(V(400,470),V(438,585),80,84),(V(505,470),V(450,585),62,80)],sigma=26)
-L('cou',[(365,340),(505,340),(505,440),(365,440)],N['cou'],[(V(425,340),V(432,440),64,78)],trait=0)
-# tête : telle quelle, cornes comprises ; on enlève seulement le contour noir extérieur
-zt=polygone(T,[(240,130),(620,130),(620,335),(505,345),(495,385),(365,385),(365,350),(240,345)])&~fond;br=noir&nd.binary_dilation(fond|~zt,iterations=16);mt=zt&~br
-xx0=np.mgrid[:HH,:WW][1];tete=A.copy();bl=(A.min(2)>200)&(np.mgrid[:HH,:WW][1]<430)&(np.mgrid[:HH,:WW][0]>230)&(np.mgrid[:HH,:WW][0]<275)&(np.mgrid[:HH,:WW][1]>395);tete[bl]=(255,190,60)
-mt&=~nd.binary_dilation((A.min(2)>205)&(sat<14)&(xx0<395),iterations=9)&~((A.min(2)>90)&(sat<30)&(xx0<370));mt=nd.binary_opening(mt,iterations=4);lb,nb=nd.label(mt);mt=lb==1+np.argmax(nd.sum(mt,lb,range(1,nb+1)))
-tc=corps|noir;v_=np.clip((A@V(.3,.59,.11)-48)*.9+46,20,74);tete[corps]=v_[corps][:,None]*V(1.,.95,1.08);tete[noir]=(24,20,30)
-P['tete']=Piece(tete,mt,(corps|noir).astype(float),N['cou'],sigma=12,force=.8)
-# visages : petits morceaux posés sur la tête, une case = un pixel de la figurine (u,v depuis l'œil)
-PA,NR,OR,BL,RG,OS,GR,EC=(150,134,142),(18,12,24),(255,206,90),(255,255,255),(168,40,44),(244,232,206),(99,84,95),(150,214,255)
-VIS=dict(calme=[(0,0,OR),(1,0,NR),(6,0,OR),(4,5,NR),(5,5,NR)],
- colere=[(0,-1,NR),(1,-1,NR),(2,0,NR),(0,0,OR),(1,0,OR),(5,0,NR),(6,-1,NR),(6,0,OR),(3,4,NR),(4,4,OS),(5,4,OS),(6,4,NR),(4,5,NR),(5,5,NR)],
- douleur=[(-1,-1,NR),(0,-1,NR),(1,0,NR),(-1,0,PA),(0,0,PA),(1,1,PA),(-1,1,NR),(0,1,NR),(5,0,PA),(6,-1,PA),(5,1,NR),(6,0,NR),(3,4,NR),(4,4,OS),(5,4,OS),(6,4,NR),(3,5,NR),(4,5,RG),(5,5,RG),(6,5,NR),(3,6,GR),(4,6,NR),(5,6,NR),(6,6,GR)],
- fureur=[(-1,-1,NR),(0,-1,NR),(1,-1,NR),(2,0,NR),(0,0,BL),(1,0,BL),(-1,0,EC),(5,0,NR),(6,-1,NR),(6,0,BL),(3,3,OS),(4,3,NR),(5,3,OS),(3,4,NR),(4,4,RG),(5,4,RG),(6,4,NR),(3,5,NR),(4,5,RG),(5,5,RG),(6,5,NR),(4,6,OS),(5,6,OS),(3,6,GR),(6,6,GR)])
-CASE=14.4
-for k,l in VIS.items():
-    c=np.zeros((HH,WW,3));m=np.zeros((HH,WW),bool)
-    for u,v,co_ in l:
-        x0,y0=int(398+u*CASE),int(246+v*CASE);z=(slice(y0,int(246+(v+1)*CASE)),slice(x0,int(398+(u+1)*CASE)));c[z]=co_;m[z]=1
-    P[k]=Piece(c,m,3,N['cou'],trait=0)
-# collier : perles rouges, reflets changés en cauris
-rg=(A[:,:,0]>150)&(A[:,:,1]<150)&(np.mgrid[:HH,:WW][0]>345)&(np.mgrid[:HH,:WW][0]<480)&(np.mgrid[:HH,:WW][1]>325)&(np.mgrid[:HH,:WW][1]<530);co=nd.binary_closing(rg,iterations=12);cl=A.copy();cl[(A[:,:,1]>75)&rg]=(244,232,206);cl=bouche(cl,rg)
-P['collier']=Piece(cl,nd.binary_dilation(co,iterations=3),0,N['hanche'],sigma=8)
-# bracelets : l'or du dessin, porté par l'avant-bras
-for k,(x0,x1),piv in(('orB',(195,290),'coB'),('orF',(545,660),'coF')):
-    z=np.zeros((HH,WW),bool);z[635:700,x0:x1]=1;o=z&(A[:,:,0]>150)&(A[:,:,0]-A[:,:,2]>15);o=nd.binary_closing(o,iterations=8);P[k]=Piece(bouche(A,o&~noir),o,0,N[piv],sigma=10)
-for k,a,b,ep in(('annB','epB','coB',46),('annF','epF','coF',42)): # anneaux d'or aux bras
-    d=(N[b]-N[a])/np.hypot(*(N[b]-N[a]));c=N[a]+d*66;n_=V(-d[1],d[0]);m=polygone(T,[c+n_*ep-d*11,c-n_*ep-d*11,c-n_*ep+d*11,c+n_*ep+d*11]);P[k]=Piece(np.full((HH,WW,3),(238,178,66.)),m,0,N[a],sigma=9)
-# pagne : blanc plissé, bord bleu et or, ceinture du dessin
-yy,xx=np.mgrid[:HH,:WW];m=polygone(T,[(352,640),(538,640),(572,806),(312,806)]);pg=np.full((HH,WW,3),(236,236,240.));pl=np.sin((xx-440)/(1+.0028*(yy-640))/7.4);pg[pl<-.45]=(176,184,208);pg[(yy>764)&(yy<790)]=(46,92,190);pg[(yy>=790)]=(236,180,64)
-P['pagne']=Piece(pg,m,0,N['hanche'],sigma=20)
-m=polygone(T,[(425,655),(505,655),(511,862),(424,862)]);pn=np.full((HH,WW,3),(46,92,190.));pn[(xx<440)|(xx>493)]=(236,180,64);pn[yy>838]=(236,180,64);P['pan']=Piece(pn,m,0,V(465,650),sigma=16)
-z=np.zeros((HH,WW),bool);z[590:662,345:540]=1;ce=z&~fond&~corps&~noir;ce=nd.binary_closing(ce,iterations=6);P['ceinture']=Piece(bouche(A,ce&~noir),ce,0,N['hanche'],sigma=9)
-# grand drap bleu : de l'épaule à la hanche, puis il retombe derrière lui
-m=polygone(T,[(508,372),(590,392),(585,440),(470,560),(400,630),(345,630),(345,590),(430,500)]);dr=np.full((HH,WW,3),(46,92,190.));u=(xx-345)*.62+(yy-600)*.78;dr[np.sin((xx*.72+yy*.7)/11)<-.35]=(28,58,140);s=nd.distance_transform_edt(m);dr[(s<9)]=(236,180,64);P['drape']=Piece(dr,m,0,N['hanche'],sigma=14)
-m=polygone(T,[(300,385),(570,385),(560,700),(500,985),(160,985),(210,700)]);cp=np.full((HH,WW,3),(38,76,166.));w=(xx-430)/(1+.0009*(yy-385));cp[np.sin(w/15)<-.2]=(24,48,120);cp[yy>958]=(236,180,64);P['cape']=Piece(cp,m,0,V(430,400),sigma=30)
-# hache à deux lames, symbole de Heviosso
-h=Image.new('RGB',(400,700));d=ImageDraw.Draw(h);k=Image.new('L',(400,700));e=ImageDraw.Draw(k)
-def f(pts,c):d.polygon(pts,fill=c);e.polygon(pts,fill=255)
-f([(190,60),(210,60),(210,680),(190,680)],(116,70,44));f([(202,60),(210,60),(210,680),(202,680)],(82,46,32))
-for s in(1,-1):
-    X=lambda x:200+s*x
-    f([(X(10),128),(X(40),116),(X(78),74),(X(104),44)]+[(X(104+38*np.cos(t)),150+108*np.sin(t)) for t in np.linspace(-1.35,1.35,20)]+[(X(104),256),(X(78),226),(X(40),184),(X(10),172)],(176,188,206))
-    f([(X(10),130),(X(42),120),(X(80),82),(X(96),64)]+[(X(92+26*np.cos(t)),150+92*np.sin(t)) for t in np.linspace(-1.3,1.3,20)]+[(X(96),236),(X(80),218),(X(42),180),(X(10),170)],(78,92,114))
-f([(178,112),(222,112),(222,188),(178,188)],(236,180,64));f([(184,30),(216,30),(216,66),(184,66)],(236,180,64));f([(184,216),(216,216),(216,236),(184,236)],(236,180,64));f([(184,655),(216,655),(216,690),(184,690)],(236,180,64))
-P['hache']=Piece(np.array(h),np.array(k)>0,0,V(200,415),sigma=9)
-GAM=[hx('171019 2d2431 453947 63545f 877680 b7a7a8'),hx('4a2a14 8a5420 c08a34 ecb440 fbdc7c fff6cc'),hx('101a44 1c3a8c 2e5cbe 5a8ce0 a4c4f4'),hx('50587c 8a94b4 b0b8d0 dcdee8 f6f4f0 ffffff'),hx('4a0c18 8a1a22 c8282c ea5a48 f8a488'),hx('1e222e 3c4456 56627a 96a2b4 ccd6e0 f4f8fc'),hx('2e1a18 522e20 74462c 9a6a40'),hx('8a7a62 c8b898 f4e8ce fffaf0'),hx('ffb93c ffce5a')]
-PEAU=(np.median(peau_[corps]@V(.3,.59,.11)),22.)
-O=lambda a,b:np.hypot(*(N[b]-N[a]))
-REPOS=dict(x=0.,y=0.,buste=0.,tete=0.,bF=-28.,aF=-98.,hache=14.,bB=6.,aB=-6.,pB=300.,pF=520.,hB=0.,hF=0.,iB=0.,iF=0.,cape=0.,drap=0.,souffle=0.)
-def calques(p):
-    ha=N['hanche']+V(p['x'],p['y']);rel=lambda k,o,pos,a:pos+R(a)@(N[k]-N[o]);b=p['buste'];su=V(0,-p['souffle'])
-    cou=rel('cou','hanche',ha,b)+su;eB=rel('epB','hanche',ha,b)+su;eF=rel('epF','hanche',ha,b)+su
-    a0=lambda i,j:angle(N[j]-N[i])
-    def bras(e,u,v,c,m):k=e+R(u)@V(0,O(*c));h=k+R(v)@V(0,O(*m));return k,h,u-a0(*c),v-a0(*m)
-    cB,mB,uB,vB=bras(eB,b+p['bB']+a0('epB','coB'),b+p['aB'],('epB','coB'),('coB','maB'));cF,mF,uF,vF=bras(eF,b+p['bF'],b+p['aF'],('epF','coF'),('coF','maF'))
-    def jambe(h,g,pi,x,dy,inc):
-        H=rel(h,'hanche',ha,0);t=V(x,N[pi][1]-dy);k=ik(H,t,O(h,g),O(g,pi),-1);d=t-k;e=k+R(angle(d))@V(0,O(g,pi));return H,k,angle(k-H)-a0(h,g),angle(d)-a0(g,pi),e,inc
-    HB,KB,q1,q2,EB,iB=jambe('haB','geB','piB',p['pB'],p['hB'],p['iB']);HF,KF,q3,q4,EF,iF=jambe('haF','geF','piF',p['pF'],p['hF'],p['iF'])
-    ec=max(0,(KF[0]-KB[0]-150))/150.;cx=((KF[0]+KB[0])/2-426-p['x'])*.55
-    def jupe(x,y):h=np.clip((y-640)/200,0,1.3);return 440+(x-440-cx*h)/(1+.55*ec*h),y
-    def pan(x,y):h=np.clip((y-650)/250,0,1.2);return x-(cx*.9+p['drap']*26)*h*h**.3,y
-    def cape(x,y):h=np.clip((y-400)/580,0,1.2);return x+(p['cape']*150*h*h+10*np.sin(y/70+p['drap']*2)*h),y
-    W=lambda k,pos,a,d=None:(P[k],pos,a,d)
-    dv=[W('hache',mF,p['hache']),W('brasF',eF,uF),W('annF',eF,uF),W('avantF',cF,vF),W('orF',cF,vF)]
-    return [W('cape',cou+R(b)@V(-2,8),b*.5,cape),W('cuisseF',HF,q3),W('pied',EF,iF),W('jambeF',KF,q4),W('cuisseB',HB,q1),W('pied',EB,iB),W('jambeB',KB,q2),W('torse',ha+su*.5,b),W('pagne',ha,b*.2,jupe),W('pan',ha+V(25,10),0,pan),W('ceinture',ha,b*.3),W('drape',ha+su,b)]+dv+[W('cou',cou,b),W('tete',cou,b+p['tete']),W(p.get('v','calme'),cou,b+p['tete']),W('collier',ha+su,b),W('brasB',eB,uB),W('annB',eB,uB),W('avantB',cB,vB),W('orB',cB,vB)]
-PX=(56,126);SZ=140 # cellule plus grande : la hache levée ou abattue tient toute entière
-def pose(m,t):
-    f=2*np.pi*t;s,c=np.sin(f),np.cos(f);r=REPOS
-    if m=='repos':return dict(r,souffle=7+7*s,bF=r['bF']-1.5*s,aF=r['aF']-2*s,hache=r['hache']+1.5*s,bB=r['bB']+1.5*s,cape=.05*np.sin(f-1),drap=.25*np.sin(f-1.4),tete=1.2*np.sin(f-.6),y=3-3*s)
-    if m=='marche':
-        P=dict(r,x=6.,y=-2+8*np.cos(2*f),buste=4+1.5*np.cos(2*f),tete=-2.,cape=-.22+.08*np.sin(2*f),drap=.5*c)
-        for k,ph,cx in(('B',f,410),('F',f+np.pi,430)):
-            a,b=np.cos(ph),np.sin(ph);P['p'+k]=cx+100*a;P['h'+k]=50*max(0,-b)+16*max(0,-a)**2;P['i'+k]=17*max(0,-a)*(.35 if b>.3 else 1)-12*max(0,a)
-        P['bB']=4-26*c;P['aB']=P['bB']-22-10*max(0,-c);P['bF']=r['bF']+7*c;P['aF']=r['aF']+4*c;P['hache']=r['hache']+3*c;return P
-    if m=='touche': # le coup le plie en arrière, il grimace, puis se redresse en colère
-        a=dict(r,x=-46.,y=20.,buste=-17.,tete=-15.,bF=-62.,aF=-112.,hache=34.,bB=-42.,aB=-70.,pB=262.,pF=520.,hF=22.,iF=-14.,cape=.16,drap=-.6)
-        b=dict(r,x=-30.,y=44.,buste=10.,tete=9.,bF=-20.,aF=-84.,hache=24.,bB=-24.,aB=-88.,pB=270.,pF=516.,cape=-.1,drap=.4)
-        P=cles([(0,r),(.16,a),(.3,dict(a,x=-52.,buste=-19.)),(.58,b),(.72,b),(1,r)],t);P['v']='douleur' if .08<t<.76 else 'colere' if .7<t<.95 else 'calme';return P
-    if m=='pouvoir': # il se ramasse, lève la hache au ciel, la foudre y tombe, puis il désigne sa cible
-        a=dict(r,x=-8.,y=52.,buste=11.,tete=8.,bF=-14.,aF=-74.,hache=30.,bB=-20.,aB=-60.,pB=276.,pF=540.,cape=.02)
-        h=dict(r,x=4.,y=-4.,buste=-7.,tete=-9.,bF=-128.,aF=-178.,hache=0.,bB=52.,aB=26.,pB=286.,pF=545.,cape=.24,drap=-.4)
-        g=dict(r,x=26.,y=34.,buste=9.,tete=-5.,bF=-84.,aF=-92.,hache=74.,bB=40.,aB=14.,pB=268.,pF=575.,iB=14.,hB=10.,cape=.3,drap=.5)
-        P=cles([(0,r),(.17,a),(.36,h),(.64,dict(h,y=0.,cape=.3)),(.78,g),(.9,g),(1,r)],t);P['v']='colere' if .1<t<.3 or .74<t<.95 else 'fureur' if .3<=t<=.74 else 'calme';return P
-    a=dict(r,x=-34.,y=26.,buste=-9.,tete=5.,bF=-158.,aF=-212.,hache=-62.,bB=-34.,aB=-78.,pB=275.,pF=520.,cape=.06,drap=-.2)
-    a2=dict(a,x=-38.,y=30.,hache=-70.,buste=-11.)
-    b=dict(r,x=34.,y=52.,buste=13.,tete=-6.,bF=-46.,aF=-66.,hache=128.,bB=48.,aB=22.,pB=250.,pF=600.,iB=26.,hB=16.,cape=-.34,drap=.8)
-    b2=dict(b,x=38.,y=58.,hache=134.,cape=-.1,drap=.1)
-    P=cles([(0,r),(.2,a),(.32,a2),(.5,b),(.66,b2),(1,r)],t);P['v']='calme' if t<.08 or t>.88 else 'colere';return P
-def lame(p): # bout de la hache, en repère monde
-    for P_,pos,a,_ in calques(p):
-        if P_ is P['hache']:return pos+R(a)@V(0,-375),pos+R(a)@V(0,-215)
-def cadre(m,i,n=12,sz=SZ,ech=14.4,pied=PX):
-    t=i/n if m in('repos','marche') else i/(n-1);im,ID=rendu(calques(pose(m,t)),sz,ech,pied,(420,1032),GAM,PEAU)
-    if m=='attaque' and .36<t<.62: # la traînée suit exactement le chemin de la lame
-        q=lambda v:((v[0]-420)/ech+pied[0],(v[1]-1032)/ech+pied[1]);t0=max(.33,t-.13);U=np.linspace(t0,min(t,.5),14);E=[lame(pose(m,u)) for u in U];z=Image.new('L',(sz*4,sz*4));d=ImageDraw.Draw(z)
-        for j in range(13):
-            k=(j+1)/13;pts=[E[j][0],E[j+1][0],E[j+1][0]*(1-k*.8)+E[j+1][1]*k*.8,E[j][0]*(1-k*.8)+E[j][1]*k*.8];d.polygon([tuple(4*w for w in q(v)) for v in pts],fill=60+int(180*k))
-        z=np.array(z.resize((sz,sz),Image.BOX))
-        for y,x in zip(*np.where((z>45)&(im[:,:,3]==0))):im[y,x]=(*((255,255,255) if z[y,x]>190 else (190,214,250) if z[y,x]>110 else (110,150,226)),255)
-    if m=='pouvoir' and i in(4,5,6,7,8):eclair(im,i,ech,pied,t)
-    return im
-def eclair(im,i,ech,pied,t):
-    sz=len(im);e=lame(pose('pouvoir',t))[0];X=int((e[0]-420)/ech+pied[0]);Y=int((e[1]-1032)/ech+pied[1]);A_,B_,C_=(255,255,255),(150,214,255),(70,120,226)
-    def met(x,y,c,dessus=False):
-        if 0<=x<sz and 0<=y<sz and (dessus or im[y,x,3]==0 or tuple(im[y,x,:3]) in(B_,C_)):im[y,x]=(*c,255)
-    if i<8: # la foudre descend du haut de l'image jusqu'à la pointe de la hache, avec ses branches
-        rs=np.random.RandomState(i*7+5);bas=Y+3 if i>4 else int(Y*.7);xs=X+int(rs.randint(-9,10));tr=[];br=[]
-        y=0;x=xs
-        while y<bas:
-            h=min(int(rs.randint(5,10)),bas-y);cib=X if y+h>=bas and i>4 else int(round(xs+(X-xs)*(y+h)/max(1,Y)+rs.randint(-7,8)))
-            for k in range(h):
-                a,b=round(x+(cib-x)*k/h),round(x+(cib-x)*(k+1)/h);tr+=[(q,y+k) for q in range(min(a,b),max(a,b)+1)]
-            x=cib;y+=h
-            if y<bas-6: # branche
-                s_=1 if rs.rand()<.5 else -1;bx,by=x,y
-                for k in range(int(rs.randint(6,13))):bx+=s_*(k%3!=0);by+=1;br.append((bx,by))
-        g=2 if i in(5,6) else 1
-        for x,y in tr:
-            for d_ in range(-g-1,g+2):met(x+d_,y,C_)
-        for x,y in br:met(x-1,y,C_);met(x+1,y,C_)
-        for x,y in tr:
-            for d_ in range(-g,g+1):met(x+d_,y,B_)
-        for x,y in br:met(x,y,B_)
-        for x,y in tr:met(x,y,A_,True)
-    v=im[:,:,3]>0
-    if i>4: # sa lumière accroche le haut des formes, et des étincelles courent sur le fer
-        src=im.copy()
-        for y,x in zip(*np.where(v)):
-            if y>1 and im[y,x,:3].sum()>80 and tuple(src[y-1,x,:3])==CONTOUR and y>Y+2:im[y,x,:3]=(src[y,x,:3]*.45+np.array(B_)*.55).astype(int)
-        rs=np.random.RandomState(i)
-        for _ in range(9):
-            a=rs.rand()*6.28;q=rs.randint(10,17);x,y=int(X+q*np.cos(a)),int(Y+9+q*np.sin(a)*.8);met(x,y,A_);met(x+1,y,B_);met(x,y+1,B_)
+"""Heviosso, dieu du tonnerre : tête de bélier sur un corps puissant, cape, grande hache double. Écrit heviosso_planche.png."""
+from marionnette import *
+HA,WA=704,576;PEAU,OMB=(70,65,69),(46,42,48);BLEU=(12,12,104);Y,X=np.mgrid[0:HA,0:WA].astype(np.float32)
+def poly(*p):m=np.zeros((HA,WA),np.uint8);cv2.fillPoly(m,[np.array(p,np.int32)],1);return m>0
+class Belier(Marionnette):
+    def __init__(s,h=47):
+        super().__init__('heviosso_base2.png',(0,0),648,h,(286,668),dict(EP=(230,246),CP=(214,308),EL=(360,238),CL=(412,246),ML=(508,236),cou=(300,190),taille=(300,350),HP=(264,430),GP=(236,532),HL=(344,430),GL=(372,520),mach=(334,148)),(360,170),sol=628)
+        P,f=s.p,s.morceau
+        hache=poly((472,24),(570,24),(570,150),(531,150),(526,212),(518,300),(515,350),(486,350),(488,326),(498,256),(504,206),(504,150),(472,146));poing=poly((478,214),(498,204),(518,208),(536,210),(537,250),(527,264),(500,264),(478,258))
+        aL=poing|poly((404,212),(430,213),(462,218),(482,216),(482,264),(462,268),(430,282),(406,278));bL=poly((358,203),(386,204),(410,214),(412,280),(380,272),(362,266))
+        aP=poly((186,288),(214,288),(240,302),(246,330),(244,352),(250,372),(264,398),(267,428),(258,442),(238,444),(212,440),(206,410),(204,388),(200,372),(202,356),(186,326));bP=poly((188,250),(196,236),(218,226),(264,240),(269,262),(258,288),(238,302),(230,312),(186,308))
+        mante=poly((186,264),(188,236),(194,200),(218,163),(232,156),(260,156),(260,148),(274,150),(286,170),(302,178),(318,192),(332,200),(330,168),(342,172),(362,178),(378,206),(358,212),(354,224),(348,233),(334,229),(322,218),(304,212),(296,204),(258,208),(222,222),(204,236),(196,244))
+        tete=poly((224,28),(362,28),(374,100),(398,125),(394,164),(362,166),(336,160),(334,206),(300,196),(284,176),(268,150),(274,133),(224,133))&~mante
+        jupe=poly((242,320),(320,336),(358,332),(362,372),(378,406),(392,440),(392,452),(357,464),(355,536),(332,546),(303,546),(306,481),(250,479),(220,468),(222,440),(242,352))
+        buste=poly((205,232),(240,206),(300,198),(356,203),(374,206),(380,240),(368,266),(362,285),(356,310),(356,338),(244,330),(238,300),(262,262))
+        jP=poly((226,468),(300,474),(294,510),(262,545),(242,577),(208,614),(214,640),(234,652),(254,668),(252,683),(178,684),(148,656),(148,630),(172,595),(178,535),(200,508),(226,496));jL=poly((354,460),(388,449),(404,484),(396,520),(396,595),(404,614),(442,630),(470,645),(466,664),(348,662),(346,640),(352,600),(322,560),(324,540),(354,538))
+        P['hache']=s.sous(f(hache&~poing),s.os((516,206),(507,262),13,(112,54,26)));P['hache']=s.epaissit(P['hache'],Y>150,3)
+        P['aL'],P['aP']=f(aL),f(aP);u=P['aP'];z=(u[...,:3].min(2)>120)&(Y>380)&(u[...,3]>.5);u[nd.binary_dilation(z,iterations=1)&(Y>380)]=0;P['bL']=s.sous(f(bL&~mante&~buste|bL&(X>376)),s.os((358,238),(408,246),52,PEAU));P['bP']=s.sous(f(bP&~mante),s.os((230,246),(214,304),46,PEAU,OMB))
+        P['mante']=f(mante);P['buste']=f(buste&~mante&~bP&~aP);s.peint(P['buste'],poly((208,226),(240,206),(300,190),(350,200),(366,210),(366,262),(352,320),(352,338),(248,330),(240,300),(214,290)),PEAU)
+        P['jupe']=f(jupe&~aP);s.peint(P['jupe'],poly((244,356),(270,362),(270,470),(224,466),(226,440)),(226,222,238))
+        for k,j_,H_,G_ in(('P',jP,'HP','GP'),('L',jL,'HL','GL')):
+            u=j_&~jupe;P['cu'+k]=s.sous(f(u&(Y<548)),s.os(s.J[H_],s.J[G_],60,PEAU,OMB));P['ti'+k]=s.sous(f(u&(Y>=522)),s.os(s.J[G_],(s.J[G_][0],s.J[G_][1]+6),46,PEAU))
+        tour=poly((196,200),(250,212),(262,330),(300,340),(306,522),(290,526),(272,542),(240,540),(212,534),(187,532),(165,525),(140,534),(122,534),(104,522),(82,486),(72,486),(46,516),(42,462),(60,418),(100,366),(140,318),(180,258));autre=aP|bP|jupe|jP|mante|tete|buste
+        c=f(tour&~nd.binary_dilation(autre,iterations=3));z=tour&(c[...,3]<.5);bas=np.interp(X[0],[180,212,240,272,290,306],[530,534,540,542,526,522]);c[z]=(*BLEU,1);o=z&(Y>bas-24)&(X>178);c[o]=(176,130,44,1);o&=(Y<bas-20)|(Y>bas-4)|(X%11<2);c[o]=(60,38,20,1);P['cape']=c
+        T=f(tete);mach=poly((354,144),(372,151),(392,153),(388,168),(360,168),(334,161),(322,157))&tete;oe=((X-345)/11)**2+((Y-105)/8)**2<1
+        def vis(ouv,oeil):
+            o=T.copy()
+            if ouv:
+                b=T*mach[...,None];o[mach]=0;w=cv2.warpAffine(b,R(ouv,s.J['mach'])[:2],(WA,HA),flags=cv2.INTER_NEAREST);q=[(350,145),(388,150)]+[tuple((R(ouv,s.J['mach'])@np.array([x,y,1]))[:2]) for x,y in((384,157),(344,154))]
+                g=np.zeros_like(T);z=np.zeros((HA,WA),np.uint8);cv2.fillPoly(z,[np.array(q,np.int32)],1);g[z>0]=(104,26,32,1);g[(z>0)&(Y<155)&(X>362)]=(236,226,206,1);o=s.sous(o,g);o=w+o*(1-w[...,3:])
+            if oeil=='ferme':o[oe]=(*PEAU,1);z=np.zeros((HA,WA),np.uint8);cv2.polylines(z,[np.array([(334,101),(346,109),(357,106)],np.int32)],False,1,5);o[z>0]=(12,8,12,1)
+            if oeil=='feu':o[((X-345)/15)**2+((Y-104)/9)**2<1]=(255,206,84,1);o[((X-346)/9)**2+((Y-104)/5)**2<1]=(255,252,226,1)
+            return o
+        s.VIS=dict(calme=T,effort=vis(12,None),pouvoir=vis(22,'feu'),douleur=vis(18,'ferme'))
+    def vole(s,k,ph):
+        """la cape ondule derrière lui, de plus en plus fort vers l'ourlet"""
+        q=np.clip((Y-220)/300,0,1)*np.clip((330-X)/160,0,1)**.6;dx=k*q**1.4+7*np.sin(ph+q*3.4)*q;dy=k*.35*q+5*np.sin(ph+X/50)*q;return cv2.remap(s.p['cape'],X-dx.astype(np.float32),Y-dy.astype(np.float32),cv2.INTER_LINEAR)
+    def corps(s,q):
+        p={**dict(x=0,y=0,ty=0,pen=0,tete=0,bP=0,aP=0,wL=0,bL=0,aL=0,cP=0,tP=0,cL=0,tL=0,yP=0,yL=0,xP=0,xL=0,cape=0,ph=0,v='calme'),**q};J=s.J;c=np.zeros((C*K,C*K,4),np.float32);G=s.B@R(0,(0,0),p['x'],p['y']);U=G@R(p['pen'],J['taille'],0,p['ty'])
+        def pose(o,M):
+            nonlocal c;w=cv2.warpAffine(o,M[:2],(C*K,C*K),flags=cv2.INTER_LINEAR);c=w+c*(1-w[...,3:])
+        bp=U@R(p['bP'],J['EP']);ap=bp@R(p['aP'],J['CP']);bl=U@R(p['bL'],J['EL']);al=bl@R(p['aL'],J['CL']);w=al@R(p['wL'],J['ML'])
+        pose(s.vole(p['cape'],p['ph']),U);pose(s.p['bL'],bl);pose(s.p['hache'],w);pose(s.p['aL'],al)
+        for k in 'LP':h=G@R(p['c'+k],J['H'+k],p['x'+k],p['y'+k]);pose(s.p['ti'+k],h@R(p['t'+k],J['G'+k]));pose(s.p['cu'+k],h)
+        pose(s.p['buste'],U);pose(s.ondule(s.p['jupe'],p['cape']*.4,p['ph']),G@R(p['pen']*.5,J['taille'],0,p['ty']*.6))
+        pose(s.VIS[p['v']],U@R(p['tete'],J['cou']));pose(s.p['bP'],bp);pose(s.p['aP'],ap);pose(s.p['mante'],U)
+        g=w@np.array([519,92,1]);s.fer=(g[0]/K,g[1]/K);return c
+m=Belier()
+def pose(M,i):
+    w=2*math.pi*i/12;S,co=math.sin(w),math.cos(w)
+    if M=='repos':return dict(ty=4*S,bP=1.6*S,aP=-1.2*S,bL=-1.6*S,aL=1.4*S,wL=.8*S,tete=1.2*math.sin(w-.7),cape=-4+4*S,ph=w)
+    if M=='marche': # un vrai pas de profil : la jambe qui avance plie le genou
+        def pas(f):return 19*math.cos(f),max(0,math.sin(f))
+        (a,u),(b,v)=pas(w),pas(w+math.pi);return dict(y=-6+7*abs(co),pen=4,tete=-3,cape=-20+6*S,ph=w,bP=-20*co,aP=-10-8*co,bL=3*co,aL=-3*co,wL=2*S,cP=-15+a-8*u,tP=34*u,xP=32*(1-co),xL=-32*(1-co),cL=12+b-8*v,tL=34*v)
+    g=lambda *L:cl(list(zip((0,3,4,6,8,11),L)),i)
+    if M=='attaque': # la hache part derrière la tête puis s'abat droit devant
+        return dict(x=g(0,-20,0,30,20,0),pen=g(0,-12,0,14,9,0),ty=g(0,-4,-2,8,4,0),bL=g(0,-88,-62,16,12,0),aL=g(0,-42,-24,4,2,0),wL=g(0,66,56,72,44,0),bP=g(0,-24,-6,36,20,0),aP=g(0,-30,-20,-16,-8,0),tete=g(0,6,0,-9,-5,0),cape=g(0,20,-8,-44,-18,0),cL=g(0,3,-6,-12,-8,0),tL=g(0,2,8,8,5,0),cP=g(0,-4,0,8,5,0),ph=w,v='effort' if 2<=i<=8 else 'calme')
+    if M=='pouvoir': # hache dressée vers le ciel, la foudre répond ; 4-11 en boucle
+        L=min(1,i/4);L=L*L*(3-2*L);z=2*math.pi*(i-4)/8 if i>=4 else 0;S=math.sin(z)
+        return dict(ty=-5*L-3*S,pen=-3*L,tete=-9*L+1.5*S,bL=-54*L-2*S,aL=-22*L,wL=74*L+3*S,bP=26*L+3*S,aP=-34*L,cape=-22*L+10*S*L,ph=w,v='pouvoir' if i>=2 else 'calme',L=L,z=z)
+    g=lambda *L:cl(list(zip((0,2,5,8,11),L)),i)
+    return dict(x=g(0,-26,-20,-7,0),pen=g(0,-14,-8,-2,0),ty=g(0,7,8,3,0),tete=g(0,-11,10,3,0),bL=g(0,20,12,4,0),aL=g(0,-34,-22,-6,0),wL=g(0,-12,-6,-2,0),bP=g(0,-30,-18,-5,0),aP=g(0,-34,-22,-6,0),cape=g(0,30,8,-6,0),cP=g(0,-3,-2,0,0),cL=g(0,-7,-4,0,0),ph=w,v='douleur' if 1<=i<=8 else 'calme')
+ORB,ORC,OR=(255,252,228),(255,220,110),(236,150,40)
+def eclair(im,x0,y0,x1,y1,g,l=2,n=6,amp=9):
+    r=np.random.RandomState(g);L=[(x0+(x1-x0)*k/n+(r.rand()-.5)*amp*(0<k<n),y0+(y1-y0)*k/n) for k in range(n+1)];q=np.zeros((C,C),np.uint8);cv2.polylines(q,[np.array(L,np.int32)],False,1,1);d=nd.distance_transform_edt(q==0)
+    for w,c in((l+1.2,OR),(l,ORC),(l*.5,ORB)):im[d<w]=(*c,255)
+def effets(im,q,M,i,devant):
+    k=q.get('L',0) if M=='pouvoir' else 0
+    if k>0:
+        z=q['z']
+        if not devant:
+            e=np.hypot((xx-PX)/(54*k+1),(yy-PY+2)/(18*k+1));a=np.arctan2((yy-PY+2)*3,xx-PX);b=(e<1)&(e>.92)|(e<.8)&(e>.75)|(e<.92)&(e>.8)&(np.cos(10*a+z)>.75);im[b]=(*ORC,255);b=e<.75;im[b,:3]=(250,190,70);im[b,3]=(70*e[b]**2).astype(int)
+        elif i>=4:
+            gx,gy=q['g'];eclair(im,gx+(-8,6,-3,9)[i%4],0,gx,gy-9,i*7+1,2,4,10)
+            if i%2==0:
+                for s in(-1,1):x=PX+s*(44+(i*5)%9);eclair(im,x+s*4,PY-34,x,PY+2+(i%3),i*11+s,1.4,4,9)
+            for j in range(9):h=(j*17+i*8)%60;eclat(im,PX+(-1)**j*(26+(j*13)%24),PY-6-h,(ORC,ORB,OR)[j%3])
+    if M=='attaque' and i in(5,6,7) and not devant:
+        cx,cy=PX+6+(i-5)*5,PY-50+(i-5)*5;d=np.hypot(xx-cx,yy-cy);a=np.degrees(np.arctan2(yy-cy,xx-cx));lo,hi=((-100,-12),(-70,34),(-16,44))[i-5];f=np.clip((a-lo)/(hi-lo),0,1);z=(a>lo)&(a<hi)&(d<60)&(d>60-15*f);im[z]=((255,246,206,240),(255,224,130,210),(236,160,60,130))[i-5]
+    if M=='attaque' and i in(6,7) and devant:
+        gx,gy=q['g'];eclair(im,gx,gy+4,min(154,gx+3),PY,i,1.6,4,8)
+        for j in range(7):eclat(im,gx-8+j*4,gy+14+(j*7+i*5)%16,(ORB,ORC)[j%2])
 if __name__=='__main__':
-    import sys;S='/tmp/claude-0/-home-user/f271d71d-ffb3-5636-ab5e-6a676164a6fb/scratchpad/';M=['repos','marche','attaque','pouvoir','touche'];F={m:[Image.fromarray(cadre(m,i)) for i in range(12)] for m in M}
-    W=Image.new('RGBA',(SZ*12,SZ*5));Z=Image.new('RGB',(6*420,10*420),(96,128,84))
-    for j,m in enumerate(M):
-        for i,q in enumerate(F[m]):W.paste(q,(i*SZ,j*SZ));q=q.resize((420,420),0);Z.paste(q,(i%6*420,(j*2+i//6)*420),q)
-    W.save('heviosso_planche.png');Z.save(S+'pantin_tout.png')
-    for m in M:
-        for q in F[m]:
-            if np.array(q)[:,[0,-1],3].any() or np.array(q)[[0,-1],:,3].any():print('touche le bord',m,F[m].index(q))
-    G=[]
-    for m,n in(('repos',2),('marche',3),('attaque',2),('pouvoir',2),('touche',2)): # aperçu animé
-        for _ in range(n):
-            for q in F[m]:b=Image.new('RGB',(464,464),(96,128,84));q=q.resize((464,464),0);b.paste(q,(0,0),q);G.append(b)
-    G[0].save(S+'heviosso_pantin.gif',save_all=True,append_images=G[1:],duration=85,loop=0)
+    _p=pose
+    def pose(M,i):
+        q=_p(M,i)
+        if M in('attaque','pouvoir'):m.corps(q);q['g']=m.fer
+        return q
+    m.planche(pose,effets,'heviosso_planche.png',couleurs=64)
