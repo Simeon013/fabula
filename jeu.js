@@ -108,7 +108,7 @@ const HEROES={
  sobek:{name:"Sobek",team:"jn",origin:"Dieu crocodile du Nil · Égypte",role:"Monstre",pv:10,atq:2,dep:4,cd:3,creature:true,col:{s:P.grassD,c:P.gold,d:P.water,h:P.grassD},
   pow:"Mâchoires du Nil",powText:"Mord un ennemi collé à lui : 3 dégâts sans riposte, et l'ennemi ne peut pas se déplacer à son prochain tour.",pas:"Embusqué",pasText:"Dans l'eau ou une rivière, seul un ennemi collé à lui peut le voir, sauf s'il vient d'attaquer.",acc:()=>{}},
  heviosso:{name:"Heviosso",team:"jn",origin:"Vodun du tonnerre et de la justice · peuples fon et éwé",role:"Justice",pv:9,atq:3,dep:4,cd:3,col:{s:P.black,c:P.water,d:P.gold,h:P.gold},
-  pow:"Jugement",powText:"Marque une case à 4 cases ou moins. À ton prochain tour, la foudre y tombe : 4 dégâts à l'ennemi sur la case, 2 aux ennemis collés à elle. L'adversaire voit la marque et peut fuir.",pas:"Réplique du tonnerre",pasText:"Ses ripostes font 1 dégât de plus.",acc:()=>{}},
+  pow:"Jugement",powText:"Marque une case à 4 cases ou moins. À ton prochain tour, la foudre y fait 4 dégâts, et 2 aux ennemis collés. L'adversaire voit la marque.",pas:"Réplique du tonnerre",pasText:"Ses ripostes font 1 dégât de plus.",acc:()=>{}},
  sakpata:{name:"Sakpata",team:"jn",origin:"Vodun de la terre · peuples fon et éwé",role:"Usure",pv:10,atq:2,dep:4,cd:4,col:{s:P.skin,c:P.ochre,d:P.red,h:P.white},
   pow:"Fièvre",powText:"Un ennemi à 3 cases ou moins perd 1 PV au début de ses 3 prochains tours. La fièvre gagne ses alliés collés à lui.",pas:"Maître de la terre",pasText:"+1 Offrande s'il commence son tour sur un de tes autels ou collé à lui.",acc:()=>{}},
  legba:{name:"Legba",team:"jn",origin:"Vodun des carrefours, messager des dieux · peuples fon et éwé",role:"Contrôle",pv:8,atq:2,dep:5,cd:3,col:{s:P.skin,c:P.red,d:P.redD,h:P.ochre},
@@ -118,9 +118,9 @@ const HEROES={
  gu:{name:"Gu",team:"jn",origin:"Vodun du fer et de la forge · peuples fon et éwé",role:"Mêlée",pv:10,atq:2,dep:4,cd:3,col:{s:P.skin,c:P.water,d:P.trunk,h:P.mount},
   pow:"Lames",powText:"2 dégâts à tous les ennemis collés à lui, sur les 8 cases voisines.",pas:"Peau de fer",pasText:"Les attaques à distance lui font 1 dégât de moins.",acc:()=>{}},
  dan:{name:"Dan",team:"jn",origin:"Vodun serpent de l'arc-en-ciel · peuples fon et éwé",role:"Passage",pv:9,atq:2,dep:5,cd:4,col:{s:P.water,c:P.gold,d:P.red,h:P.water},
-  pow:"Arc-en-ciel",powText:"Pose un pont droit de 4 cases au plus, même sur l'eau ou la montagne, pendant 3 tours. Tes unités y avancent sans dépenser de déplacement.",pas:"Mue",pasText:"Au début de ton tour, il se débarrasse de la brûlure, de la fièvre et de ce qui le ralentit ou l'immobilise, et regagne alors 1 PV.",acc:()=>{}},
+  pow:"Arc-en-ciel",powText:"Pose un pont droit de 4 cases au plus pendant 3 tours, même sur l'eau ou la montagne. Tes unités y avancent gratuitement.",pas:"Mue",pasText:"Au début de ton tour, il guérit de la brûlure, de la fièvre et de tout ce qui le freine, et regagne alors 1 PV.",acc:()=>{}},
  mawulisa:{name:"Mawu-Lisa",team:"jn",origin:"Lune et Soleil, créatrice du monde · peuples fon et éwé",role:"Équilibre",pv:9,atq:2,dep:4,cd:3,ranged:"souffle",range:2,col:{s:P.skin,c:P.white,d:P.gold,h:P.white},
-  pow:"Deux visages",powText:"Alterne. Lune : rend 2 PV à elle et à ses alliés à 2 cases ou moins. Soleil : 1 dégât aux ennemis à 2 cases ou moins, puis 1 de brûlure à leur prochain tour.",pas:"Souffle de vie",pasText:"Tes nouveaux soldats arrivent avec 1 PV de plus.",acc:()=>{}}
+  pow:"Deux visages",powText:"Alterne, à 2 cases ou moins. Lune : rend 2 PV à elle et à ses alliés. Soleil : 1 dégât aux ennemis, puis 1 de brûlure au tour suivant.",pas:"Souffle de vie",pasText:"Tes nouveaux soldats arrivent avec 1 PV de plus.",acc:()=>{}}
 };
 const SOLDAT={name:"Soldat",pv:4,atq:1,dep:4};
 const ORISHAS=["shango","ogun","oshun","oya","yemoja","esu","ochosi"],AKAN=["tano","yaa","sasabonsam","anansi","asase"],EGYPTE=["horus","isis","osiris","seth","anubis","sekhmet","sobek"],VODUN=["mawulisa","legba","dan","heviosso","sakpata","gu","mamiwata"];
@@ -1701,15 +1701,19 @@ document.addEventListener("keydown",e=>{if(e.key==="Escape"){if(!$("codex").hidd
 const PANTHEONS=[["Orishas · Yoruba",ORISHAS],["Akan",AKAN],["Égypte",EGYPTE],["Vodun · Fon et Éwé",VODUN]];
 // ----- présentation d'une Légende : terrain vivant (vitrine.js) ou illustration, jauges, pouvoirs -----
 const escH=t=>String(t).replace(/[&<>]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;"})[c]);
+// Rien ne bouge d'une Légende à l'autre : chaque bloc de texte garde la place du plus long.
+// Les textes des autres Légendes sont empilés au même endroit, invisibles et ignorés des lecteurs d'écran.
+const pile=(ici,tous)=>`<span class="pile"><span>${ici}</span>${[...new Set(tous)].filter(t=>t!==ici).map(t=>`<span class="fant" aria-hidden="true">${t}</span>`).join("")}</span>`;
+let NOMS=null;const nomPile=k=>pile(escH(HEROES[k].name),NOMS||(NOMS=TOUS().map(q=>escH(HEROES[q].name)).filter(n=>/[ -]/.test(n)||n.length>8)));
 let VUE="jeu";
 function ficheLeg(box,k,o={}){const h=HEROES[k];if(!box.firstChild){box.innerHTML=`<div class="lg-scene"><img alt=""><span class="vit-leg" aria-live="off"></span><div class="lg-vue seg" role="group" aria-label="Affichage"><button type="button" data-v="jeu">En jeu</button><button type="button" data-v="ill">Illustration</button></div></div><div class="lg-tx"></div>`;
   box.querySelectorAll(".lg-vue button").forEach(b=>b.addEventListener("click",()=>{VUE=b.dataset.v;S_("select");montrer(box)}))}
  box.dataset.k=k;const im=box.querySelector(".lg-scene img");im.src=`img/legendes/${k}.webp`;im.alt=`Illustration de ${h.name}`;box.querySelector(".lg-scene").style.setProperty("--ill",`url(${new URL(im.src).href})`);
  const j=(l,v,m)=>`<span class="lg-j"><i>${l}</i><b>${v}</b><u aria-hidden="true">${"<s></s>".repeat(v)}${"<s class='o'></s>".repeat(Math.max(0,m-v))}</u></span>`;
- const c=(cl,et,n,t,q)=>`<div class="lg-c ${cl}"><small><span>${et}</span><b>${escH(n)}</b>${q?`<em>${q}</em>`:""}</small><p>${escH(t)}</p></div>`;
- box.querySelector(".lg-tx").innerHTML=`<div class="lg-nom"><b>${escH(h.name)}</b><span>${escH(h.role)}</span></div><p class="cx-orig">${escH(h.origin)}</p>`+
+ const c=(cl,et,f)=>{const un=q=>{const[n,t,z]=f(q,HEROES[q]);return`<small><span>${et}</span><b>${escH(n)}</b>${z?`<em>${z}</em>`:""}</small><span class="t">${escH(t)}</span>`};return`<div class="lg-c ${cl}">${pile(un(k),TOUS().map(un))}</div>`};
+ box.querySelector(".lg-tx").innerHTML=`<div class="lg-nom"><b>${escH(h.name)}</b><span>${escH(h.role)}</span></div><p class="cx-orig">${pile(escH(h.origin),TOUS().map(q=>escH(HEROES[q].origin)))}</p>`+
   `<div class="lg-js">${j("Vie",h.pv,10)}${j("Attaque",h.atq,3)}${j("Déplacement",h.dep,5)}${j("Portée",h.range||1,3)}</div>`+
-  `<div class="lg-cs">${c("po","Pouvoir",h.pow,h.powText,`tous les ${h.cd} tours`)}${c("ta","Talent",h.pas,h.pasText,"toujours actif")}${TER[k]?c("te","Terrain",TER[k][0],TER[k][1]):""}</div>`;montrer(box)}
+  `<div class="lg-cs">${c("po","Pouvoir",(q,z)=>[z.pow,z.powText,`<i>tous les </i>${z.cd} tours`])}${c("ta","Talent",(q,z)=>[z.pas,z.pasText,"toujours actif"])}${c("te","Terrain",q=>TER[q]||["Aucun","Se déplace comme tout le monde."])}</div>`;montrer(box)}
 function montrer(box){const sc=box.querySelector(".lg-scene"),ill=VUE==="ill"||!window.Vitrine;sc.classList.toggle("ill",ill);sc.querySelectorAll(".lg-vue button").forEach(b=>b.setAttribute("aria-pressed",String((b.dataset.v==="ill")===ill)));if(ill){if(window.Vitrine)Vitrine.fermer(sc)}else Vitrine.poser(sc,box.dataset.k)}
 const taire=box=>{const s=box&&box.querySelector(".lg-scene");if(s&&window.Vitrine)Vitrine.fermer(s)};
 // onglets des peuples, partagés par « Les Légendes » et le choix d'équipe
@@ -1719,7 +1723,7 @@ let CXP=0,CXK=null;
 function codex(k){const box=$("codex"),L=$("cxListe"),F=$("cxFiche"),neuf=box.hidden;box.hidden=false;const G2=large();if(!k&&G2)k=CXK&&neuf?CXK:PANTHEONS[CXP][1][0];if(k){CXP=panDe(k);CXK=k}
  box.classList.toggle("detail",!!k&&!G2);L.hidden=!!k&&!G2;F.hidden=!k;$("cxRetour").hidden=!k||G2;$("cxTitre").textContent=k&&!G2?HEROES[k].name:"Les Légendes";
  onglets($("cxPan"),CXP,null,i=>{CXP=i;codex(large()?PANTHEONS[i][1][0]:null)});$("cxPeuple").textContent=PANTHEONS[CXP][0];
- const gr=$("cxGrille");gr.innerHTML="";for(const k0 of PANTHEONS[CXP][1]){const b=document.createElement("button");b.type="button";b.className="pick";b.setAttribute("aria-pressed",String(k0===k));b.appendChild(portrait(k0,72));const n=document.createElement("b");n.textContent=HEROES[k0].name;const r=document.createElement("small");r.textContent=HEROES[k0].role;b.append(n,r);b.addEventListener("click",()=>{S_("select");codex(k0)});gr.appendChild(b)}
+ const gr=$("cxGrille");gr.innerHTML="";for(const k0 of PANTHEONS[CXP][1]){const b=document.createElement("button");b.type="button";b.className="pick";b.setAttribute("aria-pressed",String(k0===k));b.appendChild(portrait(k0,72));const n=document.createElement("b");n.innerHTML=nomPile(k0);const r=document.createElement("small");r.textContent=HEROES[k0].role;b.append(n,r);b.addEventListener("click",()=>{S_("select");codex(k0)});gr.appendChild(b)}
  if(k){ficheLeg(F,k);const cp=box.querySelector(".cx-corps");if(cp)cp.scrollTop=0;F.scrollTop=0;const ks=PANTHEONS[CXP][1],i=ks.indexOf(k),v=$("cxVoisins");v.hidden=G2;v.innerHTML="";if(!G2)for(const[d,t]of[[-1,"‹ "],[1," ›"]]){const q=ks[(i+d+ks.length)%ks.length],b=document.createElement("button");b.type="button";b.className="btn2 t-k";b.textContent=d<0?t+HEROES[q].name:HEROES[q].name+t;b.addEventListener("click",()=>{S_("select");codex(q)});v.appendChild(b)}}
  else{taire(F);$("cxVoisins").hidden=true}
  if(neuf)$("cxFerme").focus({preventScroll:true})}
@@ -1738,13 +1742,13 @@ function renderPicks(){const nb=ks=>ks.filter(k=>picks.includes(k)).length,enJeu
  onglets($("eqPan"),PANV,nb,i=>{PANV=i;renderPicks()});
  const box=$("picks"),plein=picks.length>=NP;box.innerHTML="";for(const k of PANTHEONS[PANV][1]){const h=HEROES[k],e=document.createElement("button"),i=picks.indexOf(k);e.type="button";e.className="pick"+(k===VUK?" vu":"")+(plein&&i<0?" plein":"");e.dataset.k=k;e.setAttribute("aria-pressed",String(i>=0));
   if(i>=0){const n=document.createElement("span");n.className="n";n.textContent=i+1;e.appendChild(n)}
-  e.appendChild(portrait(k,72));const b2=document.createElement("b");b2.textContent=h.name;const r=document.createElement("small");r.textContent=h.role;e.append(b2,r);
+  e.appendChild(portrait(k,72));const b2=document.createElement("b");b2.innerHTML=nomPile(k);const r=document.createElement("small");r.textContent=h.role;e.append(b2,r);
   e.addEventListener("click",()=>{const j=picks.indexOf(k);VUK=k;if(j>=0)picks.splice(j,1);else if(picks.length<NP)picks.push(k);S_("select");renderPicks()});
   e.addEventListener("pointerenter",ev=>{if(ev.pointerType!=="mouse"||VUK===k||!large())return;clearTimeout(SURV);SURV=setTimeout(()=>{VUK=k;box.querySelectorAll(".pick").forEach(q=>q.classList.toggle("vu",q.dataset.k===k));regarder()},180)});e.addEventListener("pointerleave",()=>clearTimeout(SURV));box.appendChild(e)}
  const c=$("commencer"),m=NP-picks.length;c.disabled=m>0;c.textContent=m?`Encore ${m}`:ONLP?ONLT:"Au combat";regarder()}
 let SURV=0;
 function regarder(){const p=$("pickInfo"),k=VUK,h=HEROES[k];if(large()&&!$("equipe").hidden&&$("codex").hidden){$("eqDetail").hidden=false;p.hidden=true;ficheLeg($("eqDetail"),k);return}
- $("eqDetail").hidden=true;taire($("eqDetail"));p.hidden=false;p.innerHTML=`<span><b>${escH(h.name)}</b> · ${escH(h.pow)}<br>${escH(h.powText)}</span><button type="button" class="btn2 t-k">Voir en jeu</button>`;p.querySelector("button").addEventListener("click",()=>{S_("select");VUE="jeu";codex(k)})}
+ $("eqDetail").hidden=true;taire($("eqDetail"));p.hidden=false;const un=q=>{const z=HEROES[q];return`<span class="pi-n"><b>${escH(z.name)}</b> · ${escH(z.pow)}</span><span class="pi-t">${escH(z.powText)}</span>`};p.innerHTML=`${pile(un(k),TOUS().map(un))}<button type="button" class="btn2 t-k">Voir en jeu</button>`;p.querySelector("button").addEventListener("click",()=>{S_("select");VUE="jeu";codex(k)})}
 addEventListener("resize",()=>{if(!$("codex").hidden)codex(CXK&&!$("cxFiche").hidden?CXK:null);else if(!$("equipe").hidden)regarder()});
 // ---------- Sagas : une par panthéon, chacune avec ses chapitres et ses missions ----------
 const SAGAS=[

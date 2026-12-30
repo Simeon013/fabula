@@ -488,7 +488,7 @@ body #enl p,body #enl label.l,body #enl input{font-family:var(--fp);font-weight:
 .slot canvas{width:44px!important;height:44px!important}.slot b{font-size:clamp(.55rem,15cqi,.85rem);line-height:1.1;text-align:center;max-width:100%;overflow-wrap:anywhere}
 .slot:hover{border-color:var(--ennemi)}.slot.vide{line-height:1;background:none;border-style:dashed;border-color:#6b5038;color:#8a745c;font-size:1.3rem;cursor:default}
 .sl-g:last-child .slot{background:#241a14;border-color:#8a6a48}.sl-g:last-child .slot.vide{line-height:1;background:none;border-color:#6b5038}
-.pick-info{display:flex;gap:10px;align-items:center;justify-content:space-between;font-size:17px;line-height:1.2}.pick-info span{flex:1}.pick-info .btn2{flex:none}
+.pick-info{display:flex;gap:10px;align-items:center;justify-content:space-between;font-size:17px;line-height:1.2}.lg-c em i{font-style:normal}.pick-info{position:relative}.pick-info>.pile{flex:1}.pick-info>.pile>span{display:grid;gap:4px;align-content:start}.pi-n{padding-right:118px;min-height:40px;display:flow-root}.pick-info .btn2{position:absolute;top:6px;right:8px;min-height:38px!important}.pile{display:grid;min-width:0}.pile>*{grid-area:1/1;min-width:0}.pile>.fant{visibility:hidden;pointer-events:none}.pick b .pile{align-items:center}.pick-info .btn2{flex:none}
 .codex-box{display:flex;flex-direction:column;gap:10px;width:min(1120px,100%);overflow:hidden!important;max-height:100%}
 .cx-corps{display:grid;gap:18px;overflow:auto;align-items:start;min-height:0}.cx-liste{display:grid;gap:10px}.cx-liste .cx-orig{margin:0;font-size:17px}
 .cx-vois{display:flex;gap:8px}.cx-vois .btn2{flex:1 1 0;white-space:nowrap;font-size:.85rem}
@@ -500,7 +500,7 @@ body #enl p,body #enl label.l,body #enl input{font-family:var(--fp);font-weight:
 .vit-leg{position:absolute;left:8px;top:8px;padding:3px 9px;background:rgba(13,9,7,.86);color:var(--or);font-family:var(--fp);font-size:18px}.vit-leg:empty{display:none}
 .lg-vue{position:absolute;bottom:8px;right:8px;flex-wrap:nowrap}.lg-vue button{min-height:36px;padding:4px 9px;background:rgba(26,17,12,.88)}
 .lg-tx{display:grid;gap:8px}.lg-nom{display:flex;gap:10px;align-items:center;flex-wrap:wrap}.lg-nom b{font-size:1.35rem;color:var(--or);line-height:1.1}.lg-nom span{font-family:var(--fp);font-size:17px;background:var(--contour);border:2px solid var(--reflet);padding:1px 9px}
-.lg-tx p{margin:0;font-family:var(--fp);font-size:18px;line-height:1.2}.lg-tx .cx-orig{color:var(--doux);opacity:1}
+.lg-c .pile{align-items:start}.lg-c .pile>span{display:grid;gap:2px;align-content:start}.lg-tx p,.lg-c .t{margin:0;font-family:var(--fp);font-size:18px;line-height:1.2}.lg-tx .cx-orig{color:var(--doux);opacity:1}
 .lg-js{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}.lg-j{display:grid;grid-template-columns:1fr auto;gap:3px 6px;align-items:baseline;font-family:var(--fp);font-size:17px}.lg-j i{font-style:normal;color:var(--doux);white-space:nowrap}.lg-j b{font-family:var(--fc);font-weight:400;font-size:18px}
 .lg-j u{grid-column:1/-1;display:flex;gap:2px;height:9px;text-decoration:none}.lg-j s{flex:1;background:var(--braise)}.lg-j s.o{background:#45362c}.lg-j:nth-child(1) s:not(.o){background:var(--pv)}.lg-j:nth-child(3) s:not(.o){background:#6fbf5a}.lg-j:nth-child(4) s:not(.o){background:var(--allie)}
 .lg-cs{display:grid;gap:8px}.lg-c{padding:8px 10px;background:var(--contour);border-left:4px solid var(--or);display:grid;gap:2px}.lg-c.ta{border-color:#6fb0f0}.lg-c.te{border-color:#6fbf5a}
@@ -514,6 +514,11 @@ body #enl p,body #enl label.l,body #enl input{font-family:var(--fp);font-weight:
 @media (max-height:540px) and (min-width:560px){.eq-box>p{display:none}.slot b{display:none}.slot{min-height:0;padding:2px}.slot canvas{width:34px!important;height:34px!important}.pick canvas{max-width:44px}.pick{padding:4px}.pick b{font-size:.8rem}.eq-g{gap:6px;overflow:hidden;padding-top:7px}#equipe .eq-pan button{min-height:34px;padding:3px 6px}.sl-g{grid-template-columns:auto 1fr;align-items:center;gap:8px}.sl-g>small{white-space:normal;width:62px;line-height:1.05;font-size:15px}.codex-box{gap:6px}#codex.detail .lg-scene.ill{aspect-ratio:16/10}}
 @media (min-width:900px) and (min-height:700px){.eq-box{gap:8px}.pick{padding:4px 6px}.pick canvas{width:60px!important;height:60px!important}}
 @media (max-height:540px){.tete{padding-bottom:4px}.ret{width:38px;height:38px}}
+/* rien ne dépend de la longueur des textes : cadres de hauteur fixe, la scène prend la place qui reste */
+@media (min-width:900px) and (min-height:600px){#codex .codex-box,#equipe .eq-box{height:min(900px,100%)}#equipe .eq-box{display:flex;flex-direction:column}#equipe .eq-corps{flex:1;min-height:0;grid-template-rows:minmax(0,1fr)}#codex .cx-corps{flex:1;overflow:hidden;grid-template-rows:minmax(0,1fr)}#eqDetail:not([hidden]),#cxFiche:not([hidden]){display:flex;flex-direction:column;height:100%;min-height:0}#codex .lg-scene,#equipe .lg-scene{flex:1 1 0;min-height:110px;max-height:none;aspect-ratio:auto}.lg-tx{flex:none;gap:7px}.cx-corps>*,.eq-corps>*{min-height:0;max-height:100%;overflow:auto;padding:3px}.slot{height:88px}}
+@media (max-width:420px){.pick b{font-family:var(--fp)!important;font-size:14px!important;font-weight:400;line-height:1.05;letter-spacing:0}.lg-c.ta em,.lg-c em i{display:none}.pick{padding:6px 1px!important}.pick canvas{width:calc(100% - 8px)!important}}
+@media (max-width:370px){.picks{grid-template-columns:repeat(3,minmax(0,1fr))!important;grid-template-rows:repeat(3,1fr)}.pick canvas{max-width:56px}}
+@media (max-height:540px) and (min-width:560px){.slot{height:40px}.pick b{font-family:var(--fp)!important;font-size:16px!important;font-weight:400;line-height:1;white-space:nowrap}.pi-t{display:none!important}.pi-n{min-height:0;padding-right:130px;line-height:1.1}.pick-info{padding:9px 10px;min-height:0;font-size:16px}.pick-info .btn2{top:1px;min-height:32px!important;padding-block:2px}}
 #bRefaire[hidden]{display:none}#partie.neuve #conseil{animation:consigne .5s steps(2) 5}@keyframes consigne{50%{background:#6b4310;border-color:#fff}}.reduit #partie.neuve #conseil{animation:none}
 #guide .g-n{display:block;padding-right:40px}#guide .g-q{position:absolute;top:4px;right:4px;width:36px;height:36px;padding:0 0 3px;border:0;background:none;color:#7a4a1c;font:700 1.5rem/1 var(--f);cursor:pointer}#guide .g-b:empty{display:none}
 /* mémo du terrain */
@@ -717,20 +722,20 @@ canvas[data-ic="Chemin"]{background:url(data:image/png;base64,iVBORw0KGgoAAAANSU
  <div id="fin" class="voile" hidden><div class="panel2 vbox fin-box" id="finBox"><h2 id="finT">Victoire</h2><p id="finP"></p><div id="finMvp" class="mvp" hidden></div><div id="finBar" class="fbar"></div><div class="stats" id="finS"></div><p id="finRev" aria-live="polite" hidden></p>
   <div style="display:flex;gap:8px;flex-wrap:wrap;justify-content:center"><button type="button" class="btn2 t-a" id="finCamp" hidden>Campagne</button><button type="button" class="btn2 t-a" id="bRevanche" hidden>Revanche</button><button type="button" class="btn2 t-k" id="rejouer">Rejouer</button><button type="button" class="btn2 t-k" id="finTitre">Écran titre</button></div></div></div>
 </div>
-<script src="v2.js?v=202612300131"></script>
-<script src="music.js?v=202612300131"></script>
-<script src="sfx.js?v=202612300131"></script>
+<script src="v2.js?v=202612300141"></script>
+<script src="music.js?v=202612300141"></script>
+<script src="sfx.js?v=202612300141"></script>
 <div id="reglages" class="voile" hidden><div class="panel2 vbox regbox" role="dialog" aria-labelledby="regT"><div class="tete"><h2 id="regT">Réglages</h2><button type="button" class="ret fx" id="regFermer" aria-label="Fermer">×</button></div><div id="regCorps"></div></div></div>
 <div id="demande" class="voile" hidden><div class="panel2 vbox dembox" role="alertdialog"><p id="demT"></p><div class="dem-b"><button type="button" class="btn2 t-k" id="demNon">Annuler</button><button type="button" class="btn2 t-a" id="demOui">Oui</button></div></div></div>
-<script src="titre.js?v=202612300131"></script>
-<script src="vodun.js?v=202612300131"></script>
-<script src="jeu.js?v=202612300131"></script>
-<script src="entrainement.js?v=202612300131"></script>
-<script src="vitrine.js?v=202612300131"></script>
-<script src="quatre.js?v=202612300131"></script>
-<script src="enligne.js?v=202612300131"></script>
-<script src="enligne4.js?v=202612300131"></script>
-<script src="reactions.js?v=202612300131"></script>
-<script type="module" src="compte.js?v=202612300131"></script>
+<script src="titre.js?v=202612300141"></script>
+<script src="vodun.js?v=202612300141"></script>
+<script src="jeu.js?v=202612300141"></script>
+<script src="entrainement.js?v=202612300141"></script>
+<script src="vitrine.js?v=202612300141"></script>
+<script src="quatre.js?v=202612300141"></script>
+<script src="enligne.js?v=202612300141"></script>
+<script src="enligne4.js?v=202612300141"></script>
+<script src="reactions.js?v=202612300141"></script>
+<script type="module" src="compte.js?v=202612300141"></script>
 </body>
 </html>
