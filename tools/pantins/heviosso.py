@@ -19,7 +19,7 @@ class Belier(Marionnette):
         P['mante']=f(mante);P['buste']=f(buste&~mante&~bP&~aP);s.peint(P['buste'],poly((208,226),(240,206),(300,190),(350,200),(366,210),(366,262),(352,320),(352,338),(248,330),(240,300),(214,290)),PEAU)
         P['jupe']=f(jupe&~aP);s.peint(P['jupe'],poly((244,356),(270,362),(270,470),(224,466),(226,440)),(226,222,238))
         for k,j_,H_,G_ in(('P',jP,'HP','GP'),('L',jL,'HL','GL')):
-            u=j_&~jupe;P['cu'+k]=s.sous(f(u&(Y<548)),s.os(s.J[H_],s.J[G_],60,PEAU,OMB));P['ti'+k]=s.sous(f(u&(Y>=522)),s.os(s.J[G_],(s.J[G_][0],s.J[G_][1]+6),46,PEAU))
+            u=j_&~nd.binary_dilation(jupe,iterations=2)&~(np.ptp(s.src,2)>45);P['cu'+k]=s.sous(f(u&(Y<548)),s.os(s.J[H_],s.J[G_],60,PEAU,OMB));P['ti'+k]=s.sous(f(u&(Y>=522)),s.os(s.J[G_],(s.J[G_][0],s.J[G_][1]+6),46,PEAU))
         tour=poly((196,200),(250,212),(262,330),(300,340),(306,522),(290,526),(272,542),(240,540),(212,534),(187,532),(165,525),(140,534),(122,534),(104,522),(82,486),(72,486),(46,516),(42,462),(60,418),(100,366),(140,318),(180,258));autre=aP|bP|jupe|jP|mante|tete|buste
         c=f(tour&~nd.binary_dilation(autre,iterations=3));z=tour&(c[...,3]<.5);bas=np.interp(X[0],[180,212,240,272,290,306],[530,534,540,542,526,522]);c[z]=(*BLEU,1);o=z&(Y>bas-24)&(X>178);c[o]=(176,130,44,1);o&=(Y<bas-20)|(Y>bas-4)|(X%11<2);c[o]=(60,38,20,1);P['cape']=c
         T=f(tete);mach=poly((354,144),(372,151),(392,153),(388,168),(360,168),(334,161),(322,157))&tete;oe=((X-345)/11)**2+((Y-105)/8)**2<1
