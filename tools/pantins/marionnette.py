@@ -59,7 +59,7 @@ class Marionnette:
         loin=lambda:(pose(s.p['brasL'],bl),arme('armeL',al,'ML',p['wL']),pose(s.p['avL'],al))
         pres=lambda:(pose(s.p['brasP'],bp),pose(s.p['avP'],ap),arme('armeP',ap,'MP',p['wP']),pose(s.p['mainP'],ap)) if 'mainP' in s.p else (pose(s.p['brasP'],bp),arme('armeP',ap,'MP',p['wP']),pose(s.p['avP'],ap))
         if not p['avant']:loin()
-        for o,k in(('piedL','pL'),('piedP','pP')):dx,dy,a=p[k];pose(s.p[o],s.B@R(a,J[k],dx+p['x'],dy))
+        for o,k in(('piedL','pL'),('piedP','pP')):dx,dy,a=p[k];pose(p['pieces'][o] if o in p.get('pieces',{}) else s.p[o],s.B@R(a,J[k],dx+p['x'],dy))
         pose(s.p['buste'],U);pose(s.ondule(s.p['robe'],p['ond'],p['ph']),G)
         if p['avant']:loin()
         if 'cape' in s.p:pres();pose(s.p['cape'],U)

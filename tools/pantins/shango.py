@@ -27,6 +27,21 @@ jambe=P((284,470),(292,487),(303,517),(323,545),(330,556),(330,600),(334,640),(3
 proche=P((160,572),(222,572),(222,588),(208,620),(208,646),(232,672),(232,690),(150,690),(150,660),(158,640),(164,630))
 p['piedP']=m.sous(m.morceau(proche),m.os((188,520),(186,600),42,PEAU,OMBRE))
 p['piedL']=m.sous(m.morceau(jambe&(Y_>500)),m.os((302,510),(306,606),36,OMBRE));p['piedL'][...,:3]*=.86
+# jambes articulées pour la marche : tibia (genou -> cheville) et pied (qui tourne à la cheville), tirés du dessin
+from scipy.interpolate import CubicSpline
+def articule(o,G0,A0):
+    n=o.copy();n[...,3]*=(Y_<A0[1]+6);n[...,:3]*=(Y_<A0[1]+6)[...,None];b=o.copy();z=Y_>=A0[1]-10;b[...,3]*=z;b[...,:3]*=z[...,None]
+    def f(G,A,ang):
+        u=np.subtract(A0,G0);v=np.subtract(A,G);an=math.degrees(math.atan2(v[1],v[0])-math.atan2(u[1],u[0]));k=math.hypot(*v)/math.hypot(*u)
+        E=np.array([[1,0,0],[0,k,G0[1]*(1-k)],[0,0,1]]);T=R(an,G0,G[0]-G0[0],G[1]-G0[1])@E;F=R(ang,A0,A[0]-A0[0],A[1]-A0[1])
+        a,c=(cv2.warpAffine(q,M[:2],(m.W,m.H),flags=cv2.INTER_LINEAR) for q,M in((n,T),(b,F)));return c+a*(1-c[...,3:])
+    return f
+JAMBE=dict(piedP=(articule(p['piedP'],(187,510),(184,636)),636),piedL=(articule(p['piedL'],(302,504),(307,629)),629))
+# un pas : (image, cheville x, cheville levée, angle du pied, genou x), x compté depuis le milieu du corps
+PAS=np.array([(0,58,-2,-16,40),(1,42,0,-3,36),(3,8,0,0,20),(5,-26,-3,5,2),(6,-44,-15,18,-4),(7,-54,-30,27,2),(9,-20,-38,20,34),(11,42,-14,-8,50),(12,58,-2,-16,40)],float)
+SPL=CubicSpline(PAS[:,0],PAS[:,1:],bc_type='periodic')
+def jambe_marche(o,i,cx):
+    f,ay=JAMBE[o];ax,le,an,gx=SPL(i%12);return f((cx+gx,508),(cx+ax,ay+le),an)
 robe=P((198,317),(308,317),(311,348),(321,370),(336,407),(338,433),(348,483),(346,557),(335,557),(323,546),(303,518),(292,488),(288,460),(284,470),(278,533),(276,567),(250,583),(220,589),(217,581),(160,579),(151,567),(155,533),(160,507),(163,480),(170,447),(170,420),(179,393),(184,360),(195,343))
 p['robe']=m.morceau(robe)
 bu=P((184,184),(210,165),(225,150),(232,138),(285,160),(300,181),(313,187),(323,208),(320,236),(306,256),(307,325),(199,325),(203,298),(195,282),(184,262),(184,230),(196,194))
@@ -38,10 +53,8 @@ def pose(M,i):
     w=2*math.pi*i/12;s,co=math.sin(w),math.cos(w)
     if M=='repos':return dict(ty=3.5*s,bP=-1.5*s,aP=1.5*s,bL=20-1.8*s,aL=40-1.2*s,ond=2*s,ph=w,tete=.6*math.sin(w+.6))
     if M=='marche':
-        # un vrai pas : talon posé en avant, pied à plat dessous, talon qui se lève derrière, genou plié au retour
-        T=[(0,(46,0,-9)),(1,(35,0,0)),(3,(6,0,0)),(5,(-26,0,3)),(6,(-44,-4,14)),(8,(-22,-20,20)),(10,(22,-16,2)),(12,(46,0,-9))]
-        a,b=cl(T,i%12),cl(T,(i+6)%12)
-        return dict(y=-7*abs(s),pen=4,ond=-9+6*s,ph=w*2,bP=7*co,aP=-6*co,wP=4,bL=20-14*co,aL=28-6*co,pP=(b[0]+52,b[1],b[2]),pL=(a[0]-52,a[1],a[2]),tete=-2)
+        PJ=dict(piedL=jambe_marche('piedL',i,251),piedP=jambe_marche('piedP',i+6,246))
+        return dict(y=-7*abs(s),pen=4,ond=-6+9*co,ph=w*2,bP=7*co,aP=-6*co,wP=4,bL=20-14*co,aL=28-6*co,pieces=PJ,tete=-2)
     if M=='attaque': # la hache passe derrière la tête puis s'abat devant lui
         g=lambda *L:cl(list(zip((0,3,4,5,6,8,11),L)),i)
         return dict(pen=g(0,-11,-10,9,16,14,0),x=g(0,-16,-14,24,34,28,0),bP=g(0,96,104,214,248,256,360),aP=g(0,-104,-104,-138,-146,-138,0),wP=g(0,-26,-34,-4,12,6,-360),bL=g(20,-8,-10,40,58,50,20),aL=g(40,-6,-8,40,46,44,40),tete=g(0,5,5,-5,-8,-6,0),ond=g(0,13,14,-22,-26,-16,0),ph=w,v='effort' if 2<=i<=8 else 'calme',pL=(g(0,-2,-2,16,20,16,0),0,0),pP=(g(0,2,2,-16,-20,-14,0),0,0))
