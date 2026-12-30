@@ -76,7 +76,7 @@ ogun:{d:3000,cps:[1.02,1.3,1.58],
   f.al.forEach((v,i)=>{const[X,Y]=pied(v.x,v.y),t0=1.8+i*.07,q=lis(t0,t0+.4,s),ar=t0+.4,fin=lis(2.75,3.1,s);if(s<t0||fin>=1)return;const gx=X,gy=Y-48;
    if(q<1){const P=z=>[x+(gx-x)*z,HY+(gy-HY)*z-26*sin(PI*z)];for(let k=3;k>=0;k--){const w=max(0,q-k*.05),[a,b]=P(w);img("machette_feu",a,b,{e:.5,ang:d*6.283*w,al:k?.22:1})}}
    else{const z=s-ar;for(let j=0;j<10;j++){const h=(j*7+s*40)%34;carre(X+10*sin(j*2.4+s*4),Y-h,1.5+(j%3===0)*.5,["#fff0b4","#ff9a30","#e2541c"][j%3],(1-fin)*(1-h/40))}
-    if(!(f.hh=f.hh||{})[i]){f.hh[i]=1;v.flash=E.t;E.burst(v.x*E.T+16,v.y*E.T+14,["#fffbe0","#ffc04a","#ff7a22"],20)}}});
+    if(!(f.hh=f.hh||{})[i]){f.hh[i]=1;v.flash=E.t;E.annonce(v,{atq:1});E.burst(v.x*E.T+16,v.y*E.T+14,["#fffbe0","#ffc04a","#ff7a22"],20)}}});
   for(let j=0;j<22;j++){const h=(j*17+s*46*(2+j%3))%100;if(s>.3&&s<2.8)carre(x+sin(j*3.1)*62,y+8-h,1+(j%5===0)*.5,j%2?"#ff8428":"#ffd678",.9)}}},
 // Oshun : son miroir s'envole au-dessus d'elle, attrape le soleil et le renvoie sur l'allié, dans une source d'eau dorée
 oshun:{d:2900,
@@ -162,18 +162,20 @@ yaa:{d:3400,ARR:1.45,DON:1.6,
   // les nuées s'écartent
   for(let j=0;j<16;j++){const g=j%2?1:-1,a=lis(.05,.45,s)*(1-lis(1.5,2.2,s)),X=x+g*(4+(j>>1)*13+34*k),Y=y-146+(j%3)*9-4*sin(s*2+j);ell(X,Y,19+(j%4)*3,10+(j%3)*2,j%3?"44,22,44":"62,32,54",.9*a);ell(X-g*4,Y+4,13,4,"232,164,74",.4*a*k)}
   if(k>0&&q>0){rayons(x,HY,13,s*.35,150,OR,.62*k*q);halo(x,HY,56,OR,.5*k*q)}
-  // l'armée d'or, du second rang au premier
-  this.armee(s,x,y,d,0)},
- armee(s,x,y,d,av){if(!ARMEE)return;const w=ARMEE.width/8,h=ARMEE.height/3;for(let j=0;j<14;j++){const rang=j%4;if((rang>1)!==!!av)continue;const t0=1.75+.055*(j%7)+.05*rang,z=(s-t0)/1.3;if(z<=0||z>=1)continue;const X=x+d*(-84+26*(j%7)*.6+178*z),Y=y+[-23,-10,9,22][rang],al=.92*lis(0,.18,z)*(1-lis(.68,1,z)),i=E.reduce?0:floor(s*13+j*3)%8;
-   c.save();c.imageSmoothingEnabled=false;c.globalAlpha=al;c.translate(px(X),px(Y));c.scale(d,1);c.drawImage(ARMEE,i*w,h,w,h,-w/2,-h+1,w,h);c.restore();for(let q=0;q<3;q++)carre(X-d*(8+q*6+4*alea(j+q)),Y-6-14*alea(j*3+q),1.5,"#ffd664",al*(1-q*.28))}},
+  // la portée : les cases du sol qui reçoivent la bénédiction
+  const zz=lis(this.ARR+.05,this.ARR+.5,s)*q;if(zz>0)for(let i=-2;i<=2;i++)for(let j=-2;j<=2;j++){const r=max(abs(i),abs(j)),o=lis(r*.12,r*.12+.25,zz)*zz;if(o>0){const[X,Y]=pied(u.x+i,u.y+j);c.fillStyle=`rgba(255,206,92,${.2*o})`;c.fillRect(X-15,Y-27,30,30);c.strokeStyle=`rgba(255,226,140,${.55*o})`;c.lineWidth=1;c.strokeRect(X-14.5,Y-26.5,29,29)}}
+  this.garde(s,f,u,0)},
+ // deux guerriers d'or rejoignent chaque allié et entrent en lui : c'est leur force qu'il reçoit
+ garde(s,f,u,av){if(!ARMEE)return;const w=ARMEE.width/8,h=ARMEE.height/3;f.al.forEach((v,n)=>{const[X,Y]=pied(v.x,v.y),t0=this.DON-.35+n*.05,z=(s-t0)/.75;if(z<=0||z>=1)return;for(const g of[-1,1]){if((g>0)!==!!av)continue;const k=z*z*(3-2*z),x=X-g*46*(1-k),y=Y+g*3,al=.95*lis(0,.25,z)*(1-lis(.8,1,z)),i=E.reduce?0:floor(s*13+n*3)%8;
+   c.save();c.imageSmoothingEnabled=false;c.globalAlpha=al;c.translate(px(x),px(y));c.scale(g,1);c.drawImage(ARMEE,i*w,h,w,h,-w/2,-h+1,w,h);c.restore();for(let q=0;q<4;q++)carre(x-g*(8+q*6),y-6-14*alea(n+q*3),1.5,"#ffd664",al*(1-q*.22))}})},
  devant(s,x,y,u,f){const d=u.face<0?-1:1,k=lis(.45,this.ARR,s),q=1-lis(2.95,3.3,s),HY=y-204+110*k+(k>=1?2*sin(s*3):0),A=this.ARR;
   if(k>0&&q>0){img("tabouret",x,HY,{al:min(1,k*4)*q});for(let j=0;j<16;j++){const t=(alea(j)+s*.8)%1;carre(x+(alea(j+5)-.5)*62,HY+12+46*t,1+(j%3===0)*.5,j%2?"#fff3c0":"#ffc84e",(1-t)*k*q)}}
   onde(x,HY+4,(s-A)/.55,70,BL,3);onde(x,y,(s-A-.05)/.6,82,OR,3);onde(x,y,(s-A-.18)/.6,82,BL,2);flash(max(0,1-abs(s-A-.02)/.12),"255,226,150",.42);E.shake(s>A&&s<A+.16);
   f.al.forEach((v,i)=>{const[X,Y]=pied(v.x,v.y),moi=v===u,t0=this.DON+i*.05,z=lis(t0,t0+.38,s),ar=t0+.38,fin=lis(3,3.35,s);if(s<t0||fin>=1)return;
    if(z<1)for(let j=0;j<9;j++){const w=max(0,z-j*.035),a=x+(X-x)*w,b=HY+8+(Y-22-HY-8)*w-30*sin(PI*w)*(moi?0:1);if(!j)halo(a,b,13,OR,.8);carre(a-2,b-2,5-j*.45,j<3?"#fff8d8":"#ffc84e",1-j*.1)}
    else{const o=(1-fin);c.fillStyle=`rgba(255,214,100,${.26*o*(1-lis(ar+.1,ar+.6,s)*.6)})`;c.fillRect(X-9,Y-74,18,76);ell(X,Y,15,6,OR,o,1.5);for(let j=0;j<9;j++){const h=(j*7+s*46)%44;carre(X+11*sin(j*2.4+s*3),Y-h,1.5+(j%3===0)*.5,j%2?"#fff3c0":"#ffb93a",o*(1-h/50))}
-    if(!(f.hh=f.hh||{})[i]){f.hh[i]=1;v.flash=E.t;E.burst(v.x*E.T+16,v.y*E.T+14,["#fff8d8","#ffc84e","#e2741c"],20)}onde(X,Y,(s-ar)/.4,24,OR,2)}});
-  this.armee(s,x,y,d,1)}},
+    if(!(f.hh=f.hh||{})[i]){f.hh[i]=1;v.flash=E.t;E.annonce(v,{atq:1,dep:1});E.burst(v.x*E.T+16,v.y*E.T+14,["#fff8d8","#ffc84e","#e2741c"],20)}onde(X,Y,(s-ar)/.4,24,OR,2)}});
+  this.garde(s,f,u,1)}},
 // Èṣù : le monde se coupe en deux, moitié rouge moitié noir ; il disparaît dans le carrefour et ressort près de l'autel
 esu:{d:3000,A:1.45,B:1.85,R:"214,40,44",N:"22,18,28",
  porte(s,x,y,o){if(o<=0)return;const X=40*o,Y=16*o,r=s*2.6;for(let i=0;i<2;i++){c.fillStyle=`rgba(${i?this.N:this.R},.95)`;c.beginPath();for(let k=0;k<=16;k++){const a=r+i*PI+k*PI/16;c.lineTo(x+cos(a)*X,y+sin(a)*Y)}c.fill()}for(let i=0;i<2;i++){c.fillStyle=`rgba(${i?this.R:this.N},1)`;const a=r+PI/2+i*PI;c.beginPath();c.ellipse(x+cos(a)*X*.5,y+sin(a)*Y*.5,X*.16,Y*.16,0,0,7);c.fill()}ell(x,y,X,Y,"255,238,206",1,1.5);

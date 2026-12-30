@@ -889,6 +889,24 @@ function etatsDe(u){const o=[];if(u.feu)o.push(["feu",""]);if(u.fievre)o.push(["
 // pastille de 11 px (coin en haut à gauche en x,y)
 function pastille(c,k,x,y){const e=ETATS[k];c.fillStyle=P.ink;c.fillRect(x+1,y,9,11);c.fillRect(x,y+1,11,9);c.fillStyle=e.c;c.fillRect(x+1.5,y+1,8,9);c.fillRect(x+1,y+1.5,9,8);c.fillStyle=P.ink;e.g.forEach((l,j)=>{for(let i=0;i<7;i++)if(l[i]==="#")c.fillRect(x+2+i,y+2+j,1.02,1.02)})}
 const etatIco=(k,px=22)=>{const c=document.createElement("canvas");c.width=c.height=44;c.className="et-i";c.style.width=c.style.height=px+"px";c.setAttribute("aria-hidden","true");const x=c.getContext("2d");x.scale(4,4);pastille(x,k,0,0);return c};
+// ---------- hausses et baisses : ce qu'une unité gagne ou perd en attaque et en déplacement ----------
+// une marque verte qui monte ou rouge qui descend reste à côté d'elle tant que l'effet dure ; au moment où il arrive, « +1 » s'envole au-dessus de sa tête
+const HAUT="#8fe08a",BAS="#ff8a6c",VUES=new WeakMap(),AVANT=new WeakMap();let GAINS=[];
+function bonusDe(u){const b={atq:0,dep:0,_atq:0,_dep:0};for(const q of u.buf)for(const k of["atq","dep"]){const n=q[k]||0;if(n>0)b[k]+=n;else b["_"+k]-=n}b._dep+=u.toile||0;return b}
+// pendant l'effet d'un pouvoir : le gain se montre à l'instant où il touche l'unité, avant d'être compté
+function annonce(v,g){if(AVANT.has(v))return;AVANT.set(v,g);gagne(v,g)}
+function gagne(u,g){const L=[];for(const[k,i]of[["atq","Coup"],["dep","Chemin"]]){if(g[k]>0)L.push(["+"+g[k],i,HAUT]);if(g["_"+k]>0)L.push(["−"+g["_"+k],i,BAS])}for(const k of g.etats||[])L.push([ETATS[k].n,k,ETATS[k].c]);if(L.length)GAINS.push({u,L,t0:performance.now()})}
+function suivreGains(){for(const u of G.units){if(u.oubli){VUES.delete(u);AVANT.delete(u);continue}const b=bonusDe(u);b.e=etatsDe(u).map(x=>x[0]).filter(k=>k!=="lent");const v=VUES.get(u);VUES.set(u,b);if(!v)continue;
+  const g={etats:b.e.filter(k=>!v.e.includes(k))};let n=g.etats.length;for(const k of["atq","dep","_atq","_dep"]){g[k]=Math.max(0,b[k]-v[k]);n+=g[k]}
+  if(!n)continue;const a=AVANT.get(u);if(a){AVANT.delete(u);for(const k in a)g[k]=Math.max(0,g[k]-a[k])}if(seen(u)&&!FAST)gagne(u,g)}}
+const fleche=(c,x,y,haut,col)=>{c.fillStyle=col;for(let i=0;i<3;i++)c.fillRect(x+2-i,haut?y+i:y+6-i,1+2*i,1.02);c.fillRect(x+1,haut?y+3:y,3,4)};
+// une plaque par sens, centrée sous la barre de vie : flèche, puis ce qui change (griffes = attaque, pas = déplacement)
+function marque(c,cx,y,haut,L,t){const w=9+L.reduce((a,[,n])=>a+(n>1?14:9),0),x=Math.round(cx-w/2),col=haut?HAUT:BAS,d=reduce?0:Math.sin(t/260)*.6;c.fillStyle=P.ink;c.fillRect(x-1,y,w+2,11);c.fillRect(x,y-1,w,13);c.fillStyle=haut?"#1f4a2c":"#5a2018";c.fillRect(x,y,w,11);fleche(c,x+2,y+2+(haut?-d:d),haut,col);
+ let X=x+8;for(const[icn,n]of L){c.drawImage(icoImg(icn),X,y+1,9,9);X+=9;if(n>1){c.font="8px Tiny5,monospace";c.textAlign="left";c.fillStyle=col;c.fillText(n,X,y+9);X+=5}}}
+function marques(t,ox,oy){for(const u of G.units){if(u.oubli||u.hide||!seen(u))continue;const b=bonusDe(u),a=AVANT.get(u);if(a)for(const k in a)b[k]+=a[k];let y=Math.round(u.py*T+oy)+35;for(const h of[1,0]){const L=[["Coup",b[h?"atq":"_atq"]],["Chemin",b[h?"dep":"_dep"]]].filter(q=>q[1]>0);if(L.length){marque(ctx,Math.round(u.px*T+ox)+16,y,h,L,t);y+=13}}}}
+function dessineGains(t,ox,oy){GAINS=GAINS.filter(g=>t-g.t0<2300);for(const g of GAINS){const e=t-g.t0,u=g.u,k=Math.min(1,e/220),a=Math.min(1,(2300-e)/400),z=(k<1?.4+.8*k:Math.max(1,1.2-(e-220)/500))*.85,X=u.px*T+ox+16,Y=u.py*T+oy-(u.k?20:4)-Math.min(1,e/500)*6;if(u.oubli||!seen(u))continue;
+  ctx.save();ctx.globalAlpha=a;ctx.translate(X,Y);ctx.scale(z,z);ctx.font="11px Tiny5,'Pixelify Sans',monospace";ctx.textAlign="left";
+  g.L.forEach(([txt,icn,col],i)=>{const w=Math.ceil(ctx.measureText(txt).width)+19,x=-w/2,y=-14*(g.L.length-i);ctx.fillStyle=P.ink;ctx.fillRect(x,y,w,13);ctx.fillStyle=col;ctx.fillRect(x,y+12,w,1);if(ETATS[icn])pastille(ctx,icn,x+w-13,y+.5);else ctx.drawImage(icoImg(icn),x+w-14,y,12,12);ctx.fillStyle=col;ctx.fillText(txt,x+3,y+10)});ctx.restore()}ctx.globalAlpha=1}
 // dans les textes de pouvoirs, les noms d'états prennent leur couleur
 const MOTS=[["feu",/brûlures?/gi],["fievre",/fièvre/gi],["lent",/ralenti(?:e?s?)\b/gi],["cloue",/immobilisé(?:e?s?)/gi],["bouclier",/boucliers?/gi]];
 const colore=s=>MOTS.reduce((a,[k,r])=>a.replace(r,m=>`<b class="mot" style="--e:${ETATS[k].c}">${m}</b>`),s);
@@ -932,7 +950,7 @@ const POW={
    for(const p of c.vs.slice().reverse()){hurt(p.v,2,u.team);if(p.to&&!p.v.oubli&&G.units.includes(p.v)){p.v.x=p.v.px=p.to[0];p.v.y=p.v.py=p.to[1]}else{p.v.px=p.v.x;p.v.py=p.v.y}}computeVis()}},
  yaa:{tiles:null,
   ai:u=>{const F=foesOf(u),al=friendsOf(u).filter(v=>cheb(v,u)<=2&&!v.acted&&F.some(q=>man(q,v)<=(v.k?kit(v).dep:3)+rangeOf(v)+1));return{s:al.length*1.5}},
-  run:async(u,t,hid)=>{const al=[u,...friendsOf(u).filter(v=>cheb(v,u)<=2)];await play({k:"yaa",u,al},hid);for(const v of al)v.buf.push({atq:1,dep:1,t:v.team===u.team?1:2})}},
+  run:async(u,t,hid)=>{const al=[u,...friendsOf(u).filter(v=>cheb(v,u)<=2)];await play({k:"yaa",u,al},hid);for(const v of al)v.buf.push({atq:1,dep:1,t:v.team===u.team?1:2});log(`Tabouret d'or : ${al.length>1?`Yaa et ${al.length-1} allié${al.length>2?"s":""} gagnent`:"Yaa gagne"} +1 attaque et +1 déplacement ce tour.`,u.team===ME?"ok":"ia")}},
  sasabonsam:{tiles:u=>foesOf(u).filter(v=>man(v,u)<=2&&v.k!=="asase").map(v=>[v.x,v.y]),
   ai:u=>{let best=null;for(const v of foesOf(u).filter(v=>man(v,u)<=2)){const s=valKill(v,2)+(man(v,u)>1?1:0);if(!best||s>best.s)best={s,t:[v.x,v.y]}}return best},
   run:async(u,t,hid)=>{const v=unitAt(...t);if(!v)return;const to=sasaSpot(u,v);await play({k:"sasa",u,tg:v,from:[v.x,v.y],to,dmgV:2},hid);v.x=v.px=to[0];v.y=v.py=to[1];hurt(v,2,u.team)}},
@@ -1265,7 +1283,7 @@ function updatePanel(){if(!G)return;if(ONL()&&window.FabulaEnLigne)FabulaEnLigne
   if(sel.k){const k0=sel.k;pp.title="Voir la fiche";pp.style.cursor="pointer";pp.addEventListener("click",()=>codex(k0))}
   pan.classList.toggle("ouvert",ficheOuverte);
   const d=document.createElement("div");d.className="fi";d.title="Touche pour tout lire";d.addEventListener("click",()=>{ficheOuverte=!ficheOuverte;updatePanel()});const nm=document.createElement("b");nm.className="nm";nm.textContent=sel.k?h.name:name(sel);const tg=document.createElement("span");tg.className="tg"+(mine?"":" ak");tg.textContent=(mine?"à toi":qui(sel.team))+(sel.k?" · "+h.role:"");nm.appendChild(tg);d.appendChild(nm);
-  d.appendChild(statLine(sel));{const L=etatsDe(sel);if(L.length){const z=document.createElement("span");z.className="ets";for(const[k,n]of L){const q=document.createElement("span");q.style.setProperty("--e",ETATS[k].c);q.title=ETATS[k].d;q.appendChild(etatIco(k,16));q.appendChild(document.createTextNode(ETATS[k].n+(n?" "+n:"")));if(ficheOuverte){const i=document.createElement("i");i.textContent=ETATS[k].d;q.appendChild(i)}z.appendChild(q)}d.appendChild(z)}}const pw=document.createElement("span");pw.className="pw";
+  d.appendChild(statLine(sel));{const L=etatsDe(sel),B=bonusDe(sel);if(L.length||B.atq||B.dep){const z=document.createElement("span");z.className="ets";for(const[k,n]of L){const q=document.createElement("span");q.style.setProperty("--e",ETATS[k].c);q.title=ETATS[k].d;q.appendChild(etatIco(k,16));q.appendChild(document.createTextNode(ETATS[k].n+(n?" "+n:"")));if(ficheOuverte){const i=document.createElement("i");i.textContent=ETATS[k].d;q.appendChild(i)}z.appendChild(q)}for(const[k,m]of[["atq","attaque"],["dep","déplacement"]])if(B[k]){const q=document.createElement("span");q.style.setProperty("--e",HAUT);q.textContent=`▲ +${B[k]} ${m}`;z.appendChild(q)}d.appendChild(z)}}const pw=document.createElement("span");pw.className="pw";
   pw.innerHTML=sel.k?`<b>${h.pow}</b>${sel.cd?` (dans ${sel.cd} tour${sel.cd>1?"s":""})`:""} : ${colore(h.powText)}`:mine?"Soldat : peut fonder un village sur sa case (6 Offrandes).":"Soldat adverse : 4 PV, 1 attaque.";if(porteur(sel))pw.innerHTML=`<b>Porte ${PORTE().le}</b> : −1 déplacement. S'il tombe, il faut revenir le chercher.<br>`+pw.innerHTML;d.appendChild(pw);if(sel.k&&TER[sel.k]){const tr=document.createElement("span");tr.className="pw ter";tr.innerHTML=`<b>${TER[sel.k][0]}</b> : ${TER[sel.k][1]}`;d.appendChild(tr)}pan.appendChild(d);
   if(mine&&my){const P0=sel.k&&POW[sel.k];
    if(apercu()&&VISE){const v=VISE;btn(mode==="pow"?`Lancer ${HEROES[pk(sel)].pow}`:"Attaquer","t-a",()=>onTile(v.x,v.y,true),busy,mode==="pow"?"Mythe éveillé":"Coup").dataset.g="confirmer";btn("Annuler","t-k",()=>{VISE=null;updatePanel()})}
@@ -1362,7 +1380,7 @@ function drawBolt(p,a=1,branch){const path=()=>{ctx.beginPath();p.forEach((q,j)=
 function burst(x,y,cols,n=24){for(let p=0;p<n;p++)parts.push({x,y,vx:(Math.random()-.5)*3,vy:-Math.random()*3,life:1,c:cols[p%cols.length]})}
 function hitMark(v,t,n){v.hit=true;v.flash=t;v.dmg=t;v.dmgV=n}
 // grands effets des Vodun (vodun.js) : une couche derrière les personnages, une devant
-const VD=()=>window.FabulaVodun,envV=(t,q)=>({ctx,T,ox:-cam.x,oy:-cam.y,t,W:W*T,H:H*T,map,G,P,reduce,parts,burst,hitMark,shake,panTo,figure:k=>{const h=HEROES[k],L=h.anim&&h.anim.repos;return L&&L[Math.floor(t/130)%L.length]},poser:dessineHD,vu:(x,y)=>tileSeenOrExpl(x,y),allie:tm=>allie(tm,ME),...q});
+const VD=()=>window.FabulaVodun,envV=(t,q)=>({ctx,T,ox:-cam.x,oy:-cam.y,t,W:W*T,H:H*T,map,G,P,reduce,parts,burst,hitMark,shake,panTo,figure:k=>{const h=HEROES[k],L=h.anim&&h.anim.repos;return L&&L[Math.floor(t/130)%L.length]},poser:dessineHD,annonce,vu:(x,y)=>tileSeenOrExpl(x,y),allie:tm=>allie(tm,ME),...q});
 const fxV=(t,q)=>envV(t,{fx,u:fx&&fx.u,e:fx?Math.max(0,(t-fx.t0)*SPD):0,...q});
 function runFx(t){if(!fx)return;if(VD()&&VD().fx[fx.k]&&fx.u){const E=fxV(t);fx.u.pose="pouvoir";if(VD().devant(fx.k,E))end();return}const e=Math.max(0,(t-fx.t0)*SPD),u=fx.u,ox=-cam.x,oy=-cam.y;
  if(fx.k==="walk"){const per=fx.per,P0=fx.path,seg=Math.floor(e/per),k=(e%per)/per;
@@ -1547,6 +1565,7 @@ function frameBody(t){
  const socle=(X,Y,tm,rx,ry)=>{const c=CRGB[tm],a0=ctx.globalAlpha;ctx.fillStyle=`rgba(${c},.5)`;ctx.beginPath();ctx.ellipse(X+16,Y+28,rx,ry,0,0,7);ctx.fill();ctx.strokeStyle=`rgb(${c})`;ctx.lineWidth=2;ctx.stroke();
   ctx.globalAlpha=a0*.85;ctx.fillStyle=`rgb(${c})`;const L=7,e=2;for(const[cx,cy,sx,sy]of[[X+1,Y+1,1,1],[X+T-1,Y+1,-1,1],[X+1,Y+T-1,1,-1],[X+T-1,Y+T-1,-1,-1]]){ctx.fillRect(sx>0?cx:cx-L,sy>0?cy:cy-e,L,e);ctx.fillRect(sx>0?cx:cx-e,sy>0?cy:cy-L,e,L)}ctx.globalAlpha=a0};
 if(VD()){VD().sol(envV(t,{orfx:ORFX}));if(fx&&VD().fx[fx.k])VD().fond(fx.k,fxV(t))}
+suivreGains();
 // unités triées par profondeur
  for(const u of [...G.units].filter(u=>!u.oubli&&!u.hide&&seen(u)).sort((a,c)=>a.py-c.py)){const X=Math.round(u.px*T+ox),Y=Math.round(u.py*T+oy),bob=Math.round(Math.sin(t/320+u.id*1.7));
   const fl=u.flash&&t-u.flash<250&&Math.floor((t-u.flash)/60)%2===0,tired=G.cur===ME&&u.team===ME&&u.acted&&!fx;if(tired)ctx.globalAlpha=.62;
@@ -1573,11 +1592,10 @@ if(VD()){VD().sol(envV(t,{orfx:ORFX}));if(fx&&VD().fx[fx.k])VD().fond(fx.k,fxV(t
   // barre de PV
   const bw=22,bx=X+5,by=Y+31;ctx.fillStyle=P.ink;ctx.fillRect(bx-1,by-1,bw+2,4);const sh=u.shield?u.shield.v:0,tot=Math.max(u.max,u.pv+sh);
   ctx.fillStyle=u.pv*3<=u.max?"#e2724f":P[u.team];ctx.fillRect(bx,by,Math.round(bw*u.pv/tot),2);if(sh){ctx.fillStyle="#9cc3dd";ctx.fillRect(bx+Math.round(bw*u.pv/tot),by,Math.round(bw*sh/tot),2)}
-  if(u.buf.some(q=>q.atq>0)){ctx.fillStyle=P.gold;ctx.fillRect(X+28,Y+24,3,3)}
   if(porteur(u))PORTE().des(X+27,Y+30,t,.8);
   if(u.chef){const ch=intouchable(u),g=.5+.5*Math.sin(t/220);ctx.strokeStyle=ch?"rgba(176,120,240,"+(.55+.4*g)+")":"rgba(212,85,58,"+(.4+.4*g)+")";ctx.lineWidth=2;ctx.beginPath();ctx.ellipse(X+16,Y+14,15+g*1.5,20+g*1.5,0,0,7);if(ch){ctx.fillStyle="rgba(150,90,220,.14)";ctx.fill()}ctx.stroke()}
   // états : pastilles en colonne à gauche de l'unité (le bouclier se lit déjà sur la barre de PV)
-  {const L=etatsDe(u);L.forEach(([k],i)=>pastille(ctx,k,X-5,Y+21-i*12-(Math.sin(t/260+i)>.6?1:0)))}
+  {const L=etatsDe(u);L.forEach(([k],i)=>pastille(ctx,k,X-5,Y+21-i*12-(Math.sin(t/260+i)>.6?1:0)));}
   if(u.heal&&t-u.heal<1400){ctx.font="11px Tiny5,monospace";ctx.textAlign="center";const yy=Y-4-(t-u.heal)/80;ctx.fillStyle=P.ink;ctx.fillText("+"+(u.healV||3),X+17,yy+1);ctx.fillStyle="#8fe08a";ctx.fillText("+"+(u.healV||3),X+16,yy)}
   if(u.dmg&&t-u.dmg<1400){ctx.font="11px Tiny5,monospace";ctx.textAlign="center";const yy=Y-4-(t-u.dmg)/80;ctx.fillStyle=P.ink;ctx.fillText("-"+u.dmgV,X+17,yy+1);ctx.fillStyle=P.gold;ctx.fillText("-"+u.dmgV,X+16,yy)}}
  // dégâts sur un Foyer
@@ -1598,6 +1616,7 @@ if(VD()){VD().sol(envV(t,{orfx:ORFX}));if(fx&&VD().fx[fx.k])VD().fond(fx.k,fxV(t
  if(VD())VD().orage(envV(t,{orfx:ORFX}));
  runFx(t);
  if(!fx)dessinApercu(t,ox,oy);
+ marques(t,ox,oy);dessineGains(t,ox,oy);
  // textes flottants
  floats=floats.filter(f=>t-f.t0<1800);for(const f of floats){const e=t-f.t0;if(e<0)continue;const a=Math.min(1,(1800-e)/400);ctx.globalAlpha=a;ctx.font="10px Tiny5,'Pixelify Sans',monospace";ctx.textAlign="center";
   const y=f.y+oy-6-e/45;ctx.fillStyle="#0d0907";ctx.fillText(f.txt,f.x+ox+1,y+1);ctx.fillStyle=f.col;ctx.fillText(f.txt,f.x+ox,y);ctx.globalAlpha=1}
