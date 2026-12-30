@@ -6,6 +6,7 @@ oshun:{e:[[2,0]],a:[["ogun",0,1]],bless:"ogun",pow:[0,1],t:"Eaux douces : rend 4
 oya:{e:[[2,0],[1,1],[1,-1],[0,-1]],pow:null,t:"Ouragan : repousse et ralentit tous les ennemis autour d'elle"},
 yemoja:{e:[[3,0]],a:[["ogun",1,1]],pow:[1,1],t:"Bras de la mère : un allié reçoit un bouclier de 4 PV"},
 esu:{e:[[2,0]],pow:"autel",t:"Carrefour : se téléporte à côté d'un autel, avec +1 attaque"},
+tano:{e:[[1,0],[3,0]],pow:[1,0],t:"Crue : la rivière déferle sur 3 cases, blesse et repousse tous ceux qu'elle croise"},
 ochosi:{e:[[4,0]],pow:[4,0],t:"Flèche infaillible : 3 dégâts jusqu'à 5 cases, même derrière un bouclier"}}[k];
 (async()=>{const b=await chromium.launch();const p=await b.newPage({viewport:{width:1280,height:720}});p.on('pageerror',e=>console.log('ERR',e.message));await p.clock.install();
 await p.goto('http://localhost:8765/');const run=async ms=>{for(let i=0;i<ms;i+=33)await p.clock.runFor(33)};await p.waitForTimeout(1200);await p.clock.pauseAt(Date.now()+60000);await run(1200);

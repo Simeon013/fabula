@@ -116,6 +116,42 @@ yemoja:{d:3000,
   onde(X,Y,(s-1.78)/.5,46,ECUME,3);flash(max(0,1-abs(s-1.8)/.1),"214,242,255",.35);E.shake(s>1.74&&s<1.9);if(s>1.8&&!f.h){f.h=1;v.flash=E.t;E.burst(v.x*E.T+16,v.y*E.T+12,["#e8faff","#70ccec","#ffffff"],34)}
   if(s>1.9&&s<2.95){const b="+"+(f.val||4),h=10*lis(1.9,2.4,s);c.font="12px Tiny5,monospace";c.textAlign="center";c.globalAlpha=1-lis(2.7,2.95,s);c.fillStyle="#0c1e3c";for(const[i,j]of[[1,0],[-1,0],[0,1],[0,-1]])c.fillText(b,X+i,Y-60-h+j);c.fillStyle="#d6f4ff";c.fillText(b,X,Y-60-h);c.globalAlpha=1}
   for(let j=0;j<20;j++){const h=(j*13+s*30*(2+j%3))%70;if(s>.4&&s<2.7)carre(x+sin(j*2.7)*60,y-h,1+(j%4===0)*.5,j%2?"#e8faff":"#70ccec",.85)}}},
+// Tano : il plante sa lance, la rivière sort de terre derrière lui, se dresse en une vague géante et l'emporte ; elle renverse tous ceux qu'elle croise, puis des roseaux poussent dans son lit
+tano:{d:3200,PL:.32,DEP:1.2,FIN:2.02,
+ or(f,u){return f.o=f.o||[u.x,u.y]},
+ front(s,f){const n=f.c.ts.length;return -34+30*lis(.4,this.DEP,s)+(n*32+18)*lis(this.DEP,this.FIN,s)},
+ haut(s){return lis(.42,1.1,s)*(1-lis(this.FIN-.05,2.6,s))},
+ lit(s,x,y,f,al){const[dx,dy]=f.c.dir,W=this.front(s,f),n=f.c.ts.length,k=lis(.35,.8,s);if(al<=0)return;const L=max(0,W+8);
+  for(let i=0;i<=n;i++){const q=lis(i*32-26,i*32+4,L);if(q<=0&&i)continue;const e=i?q:k,X=x+dx*i*32,Y=y+dy*i*32;ell(X,Y,(dx?24:20)*e,(dy?22:11)*e,EAU,.8*al);ell(X+dx*2,Y,(dx?20:16)*e,(dy?17:8)*e,"70,152,208",.7*al)}
+  for(let i=0;i<=n*3;i++){const z=(i+s*2.4)%(n*3+1),d=z*32/3;if(d>L)continue;ell(x+dx*d,y+dy*d+(dx?5*sin(i*2.1):0),5,1.6,ECUME,.75*al,1)}},
+ // de profil : la vague s'enroule vers l'avant
+ profil(s,x,y,d,W,m){const H=88*m;if(m<=.02)return;c.save();c.translate(x+d*W,y+4);c.scale(d,1);const b=2.5*sin(s*9);
+  for(let r=0;r<4;r++){const h=H*(1-r*.17),o=-r*9;c.fillStyle=["rgba(18,52,104,.96)","rgba(30,86,150,.95)","rgba(52,128,188,.93)","rgba(96,180,216,.9)"][r];c.beginPath();c.moveTo(-118+r*12,0);c.bezierCurveTo(-86+o*.4,-h*.12,-62+o*.5,-h*.95+b,-22+o,-h+b);c.bezierCurveTo(4+o,-h*1.04,20+o,-h*.86,21+o,-h*.6);c.bezierCurveTo(13+o,-h*.78,-5+o,-h*.74,-9+o,-h*.45);c.bezierCurveTo(-11+o,-h*.2,2+o*.6,-h*.05,10+o*.6,0);c.fill()}
+  const tr=(w,col,q)=>{c.strokeStyle=`rgba(${col},.95)`;c.lineWidth=w;c.lineCap="round";c.beginPath();c.moveTo(-72,-H*.42+b);c.bezierCurveTo(-56,-H*.84+b+q,-40,-H*.98+b+q,-22,-H+b+q);c.bezierCurveTo(4,-H*1.04+q,20,-H*.86+q,21,-H*.6+q);c.stroke()};tr(5,"150,210,236",2.5);tr(3,ECUME,0);
+  c.lineWidth=1;for(let i=0;i<9;i++){const q=(i/9+s*.9)%1;c.strokeStyle=`rgba(200,236,248,${.55*sin(PI*q)})`;c.beginPath();c.moveTo(-96+70*q+i%3*8,-H*.06-H*.72*q);c.lineTo(-88+70*q+i%3*8,-H*.12-H*.74*q);c.stroke()}
+  for(let i=0;i<7;i++){const X=-10+i*5.4,Y=-H*(1.02-.42*(i/6)**2)+b;ell(X,Y,4.4-.2*i,3.4,"150,210,236",1);ell(X-.6,Y-.9,3.3-.2*i,2.4,"244,253,255",1)}
+  for(let i=0;i<26;i++){const q=(alea(i)+s*1.6)%1;carre(-26+58*alea(i+9)+16*q,-H*(.95-.1*alea(i+3))-10*sin(PI*q)+H*.55*q*q,1.5+alea(i+5),i%3?"#f2fdff":"#96d2ec",1-q)}c.restore()},
+ // vers le haut ou le bas : un mur d'eau vu de face
+ mur(s,x,y,d,W,m){if(m<=.02)return;const Y0=y+d*W+5,L=50;for(let r=0;r<4;r++){const h=(62-14*r)*m,co=["18,52,104","30,86,150","52,128,188","84,166,210"][r],P=[];for(let i=-L;i<=L;i+=4){const e=min(1,1.5*cos(i/L*PI/2)**.6);P.push([x+i,Y0-r-h*e-(4*sin(i/8+s*7+r*1.7)+3*sin(i/4.3-s*9+r*2.1))*m*e])}c.fillStyle=`rgba(${co},.93)`;c.beginPath();c.moveTo(x-L,Y0);P.forEach(p=>c.lineTo(...p));c.lineTo(x+L,Y0);c.fill();if(r<3)for(const[w,col,q]of[[4,"150,210,236",2],[2.2,ECUME,0]]){c.strokeStyle=`rgba(${col},${(q?.6:.95)*(1-r*.25)})`;c.lineWidth=w*(1-r*.25);c.beginPath();P.forEach(([a,b],i)=>i?c.lineTo(a,b+q):c.moveTo(a,b+q));c.stroke()}}
+  for(let i=0;i<15;i++){const X=x-L*.8+i*L*.114,q=(alea(i)+s*1.3)%1,h=58*m*(1-q);c.strokeStyle=`rgba(226,246,252,${.6*sin(PI*q)*m})`;c.lineWidth=1+alea(i+3);c.beginPath();c.moveTo(X,Y0-h);c.lineTo(X+1.5*sin(i),Y0-max(0,h-11));c.stroke()}
+  for(let i=0;i<17;i++){const X=x-L+i*L/8,b=2.2*sin(s*11+i*1.7);ell(X,Y0+b*.4,5.2,3.6*m+1,"150,210,236",m);ell(X-.8,Y0-1.4+b*.4,3.8,2.4*m+.6,"244,253,255",m)}
+  for(let i=0;i<30;i++){const q=(alea(i)+s*1.5)%1;carre(x-L+2*L*alea(i+9),Y0-62*m*(.95-.2*alea(i+2))-14*sin(PI*q)+40*m*q*q,1.5+alea(i+5),i%3?"#f2fdff":"#96d2ec",1-q)}},
+ fond(s,x,y,u,f){const o=this.or(f,u),[ox,oy]=pied(...o),[dx,dy]=f.c.dir,n=lis(0,.4,s)*(1-lis(2.75,3.15,s));nuit(.56*n,"8,24,44");this.lit(s,ox,oy,f,lis(.32,.5,s)*(1-lis(2.6,3.1,s)));
+  const W=this.front(s,f),m=this.haut(s);halo(ox+dx*W-dx*20,oy+dy*W-44*m,60,CLAIR,.2*m);if(dx)this.profil(s,ox,oy,dx,W,m);else if(dy<0||s<this.DEP&&dy>0&&W<0)this.mur(s,ox,oy,dy,W,m);
+  onde(ox,oy,(s-this.PL)/.5,54,ECUME,3);onde(ox,oy,(s-this.PL-.1)/.5,54,CLAIR,2)},
+ devant(s,x,y,u,f){const o=this.or(f,u),[ox,oy]=pied(...o),[dx,dy]=f.c.dir,W=this.front(s,f),m=this.haut(s),D=max(abs(f.c.dest[0]-o[0]),abs(f.c.dest[1]-o[1])),T=E.T;
+  const a=min(D,max(0,(W-6)/T));if(s>this.DEP){u.px=o[0]+dx*a;u.py=o[1]+dy*a}const[mx,my]=pied(o[0]+dx*(s>this.DEP?a:0),o[1]+dy*(s>this.DEP?a:0));
+  if(dy>0&&(s>=this.DEP||W>=0))this.mur(s,ox,oy,dy,W,m*.8);
+  if(m>.05)for(let i=0;i<14;i++){const q=i/13,X=mx-24+48*q,b=2.5*sin(s*10+i*1.3);ell(X,my+3+b*.4,5,3.4,"96,180,216",.95*m);ell(X-1,my+1.6+b*.4,3.6,2.2,"244,253,255",m)}
+  const z=(s-this.PL)/.5;if(z>0&&z<1)for(let j=0;j<26;j++){const g=j%2?1:-1,v=.3+.7*alea(j);carre(ox+g*(3+v*34*z),oy-50*v*sin(PI*min(1,z*1.05))*alea(j+5)*1.4,2.6-2*z,j%3?"#f2fdff":"#70ccec",1-z*.6)}
+  E.shake(s>this.PL&&s<this.PL+.1||s>this.DEP+.1&&s<this.FIN);
+  f.c.vs.forEach((p,i)=>{const d=max(abs(p.from[0]-o[0]),abs(p.from[1]-o[1])),v=p.v;f.h=f.h||{};if(W>d*T-15&&!f.h[i]){f.h[i]=s;touche(v,f.dmgV||2,["#f2fdff","#70ccec","#2c7ac0"],38)}
+   if(f.h[i]&&p.to){const k=lis(f.h[i],f.h[i]+.34,s);v.px=p.from[0]+(p.to[0]-p.from[0])*k;v.py=p.from[1]+(p.to[1]-p.from[1])*k}
+   if(f.h[i]){const q=(s-f.h[i])/.6,[X,Y]=pied(v.px==null?v.x:v.px,v.py==null?v.y:v.py);if(q<1)for(let j=0;j<22;j++){const w=-PI*(.12+.76*alea(j+i*30)),l=(16+42*alea(j+4))*q;carre(X+cos(w)*l,Y-12+sin(w)*l+40*q*q,3-2.4*q,j%3?"#f2fdff":"#70ccec",1-q)}onde(X,Y,q,40,ECUME,3)}});
+  // les roseaux du fleuve poussent dans le lit, puis se couchent
+  const g=lis(1.95,2.35,s)*(1-lis(2.75,3.15,s));if(g>0)for(let i=0;i<=f.c.ts.length;i++)for(let j=0;j<6;j++){const gch=j<3?-1:1,X=ox+dx*i*32+gch*(9+2.7*(j%3))+(dy?gch*3:0),Y=oy+dy*i*32+4-(j%3)*3+(alea(i*7+j)-.5)*3,h=(15+9*alea(i*9+j))*g,b=2.2*sin(s*4+j+i);c.lineCap="butt";for(const[w,col]of[[2.6,"#16321a"],[1.4,j%2?"#5fae35":"#3f8a2c"]]){c.strokeStyle=col;c.lineWidth=w;c.beginPath();c.moveTo(X,Y);c.quadraticCurveTo(X,Y-h*.6,X+b,Y-h);c.stroke()}}
+  flash(max(0,1-abs(s-this.DEP-.1)/.1),"214,242,255",.3);for(let j=0;j<18;j++){const h=(j*13+s*30*(2+j%3))%70;if(s>.4&&s<2.8)carre(mx+sin(j*2.7)*52,my-h,1+(j%4===0)*.5,j%2?"#e8faff":"#8ed06a",.85)}},
+ fin(f){f.u.px=f.c.dest[0];f.u.py=f.c.dest[1]}},
 // Èṣù : le monde se coupe en deux, moitié rouge moitié noir ; il disparaît dans le carrefour et ressort près de l'autel
 esu:{d:3000,A:1.45,B:1.85,R:"214,40,44",N:"22,18,28",
  porte(s,x,y,o){if(o<=0)return;const X=40*o,Y=16*o,r=s*2.6;for(let i=0;i<2;i++){c.fillStyle=`rgba(${i?this.N:this.R},.95)`;c.beginPath();for(let k=0;k<=16;k++){const a=r+i*PI+k*PI/16;c.lineTo(x+cos(a)*X,y+sin(a)*Y)}c.fill()}for(let i=0;i<2;i++){c.fillStyle=`rgba(${i?this.R:this.N},1)`;const a=r+PI/2+i*PI;c.beginPath();c.ellipse(x+cos(a)*X*.5,y+sin(a)*Y*.5,X*.16,Y*.16,0,0,7);c.fill()}ell(x,y,X,Y,"255,238,206",1,1.5);

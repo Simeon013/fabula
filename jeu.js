@@ -79,7 +79,7 @@ const HEROES={
  ochosi:{name:"Ochosi",team:"af",origin:"Orisha chasseur, archer infaillible · Yoruba",role:"Tireur",pv:8,atq:2,dep:4,cd:3,ranged:"fleche",range:3,col:{s:P.skin,c:P.water,d:P.deep,h:P.ochre},
   pow:"Flèche infaillible",powText:"3 dégâts à un ennemi visible jusqu'à 5 cases, même derrière un bouclier.",pas:"Chasseur",pasText:"Attaque à 3 cases de distance. +1 dégât contre les créatures.",acc:r=>{}},
  tano:{name:"Tano",team:"ak",origin:"Dieu de la rivière Tano · Akan",role:"Assaut",pv:9,atq:3,dep:4,cd:3,col:{s:P.skin,c:P.water,d:P.deep,h:P.foam},
-  pow:"Crue",powText:"Fonce jusqu'à 3 cases en ligne droite : 2 dégâts au premier ennemi touché, repoussé d'1 case.",pas:"Fils de la rivière",pasText:"Traverse les rivières sans pénalité.",
+  pow:"Crue",powText:"La rivière déferle sur 3 cases en ligne droite et Tano avance avec elle : 2 dégâts à chaque ennemi touché, repoussé d'1 case.",pas:"Fils de la rivière",pasText:"Traverse les rivières sans pénalité.",
   acc:r=>{r(P.trunk,19,3,1,16);r(P.mountL,18,2,3,1);r(P.mountL,18,0,1,2);r(P.mountL,20,0,1,2);r(P.mountL,19,1,1,1)}},
  yaa:{name:"Yaa Asantewaa",team:"ak",origin:"Reine mère d'Ejisu · Ashanti",role:"Assaut",pv:9,atq:3,dep:4,cd:3,col:{s:P.skin,c:P.gold,d:P.red,h:P.af},
   pow:"Guerre du Tabouret d'or",powText:"Elle et les soldats à côté d'elle gagnent +2 attaque et +1 déplacement ce tour.",pas:"Résistance",pasText:"+1 attaque quand il lui reste moins de la moitié de ses PV.",
@@ -151,7 +151,7 @@ const ANIM={oya:{d:"/pixellab",m:[26,46],g:[41,72],sz:53},yemoja:{d:"/pixellab",
 // Légendes sculptées en code (tools/sculpte) : 12 images par mouvement ; « haut » = vide au-dessus de la tête
 if(!ANCIENS)for(const k of SCULPTEES)ANIM[k]={m:[36,68],g:[60,112],sz:80,n:12,haut:22,d:SCULPT1?"/v1":""};
 // Vodun et Orishas redessinés : dessins tirés d'un modèle d'images, animés en pantin (tools/pantins), deux fois plus fins que la carte
-const FINES=[...VODUN,"shango","ogun","oshun","oya","yemoja","esu","ochosi"];for(const k of FINES)ANIM[k]={m:[36,68],g:[60,112],sz:160,n:12,haut:22,fin:2,d:"/flux"};
+const FINES=[...VODUN,"shango","ogun","oshun","oya","yemoja","esu","ochosi","tano"];for(const k of FINES)ANIM[k]={m:[36,68],g:[60,112],sz:160,n:12,haut:22,fin:2,d:"/flux"};
 ANIM.mawulisa.k=ANIM.oshun.k=ANIM.ochosi.k=[...ANIM_K,"nu"]; // « nu » : bras levés sans les astres, qui volent au-dessus d'elle pendant le pouvoir
 // dans la vitrine (petit jeu dans un cadre), on ne charge que les Légendes de la scène
 function chargeAnim(hk){const H0=HEROES[hk],A0=ANIM[hk];if(!A0||H0.anim)return;H0.anim={};H0.big={};const ks=A0.k||ANIM_K;
@@ -905,9 +905,12 @@ function shangoVictims(u,t){const[dx,dy]=dirOf(u,t);return foesOf(u).filter(v=>{
 function oyaPushes(u){const occ=new Set(live().map(v=>key(v.x,v.y))),out=[];
  for(const v of foesOf(u).filter(v=>cheb(v,u)<=1&&v.k!=="asase").sort((a,c)=>cheb(c,u)-cheb(a,u))){const dx=Math.sign(v.x-u.x),dy=Math.sign(v.y-u.y);let x=v.x,y=v.y,hit=false;
   for(let s=0;s<2;s++){const X=x+dx,Y=y+dy;if(blocked(X,Y,v.team)||occ.has(key(X,Y))){hit=true;break}x=X;y=Y}occ.delete(key(v.x,v.y));occ.add(key(x,y));out.push({v,from:[v.x,v.y],to:[x,y],hit})}return out}
-function tanoCharge(u,t){const[dx,dy]=dirOf(u,t);let x=u.x,y=u.y,hv=null;const path=[[x,y]];
- for(let i=1;i<=3;i++){const X=u.x+dx*i,Y=u.y+dy*i;if(blocked(X,Y,u.team))break;const o=unitAt(X,Y);if(o){if(!allie(o.team,u.team))hv=o;break}x=X;y=Y;path.push([x,y])}
- let push=null;if(hv){const X=hv.x+dx,Y=hv.y+dy;if(!blocked(X,Y,hv.team)&&!unitAt(X,Y)&&hv.k!=="asase")push=[X,Y]}return{path,hv,push,dest:[x,y]}}
+// la crue file sur 3 cases (le relief et un Foyer l'arrêtent) : chaque ennemi touché est repoussé d'1 case, du plus loin au plus près, puis Tano avance tant que la voie est libre
+function tanoCharge(u,t){const[dx,dy]=dirOf(u,t),ts=[];for(let i=1;i<=3;i++){const X=u.x+dx*i,Y=u.y+dy*i;if(blocked(X,Y,u.team))break;ts.push([X,Y])}
+ const occ=new Set(live().map(v=>key(v.x,v.y))),vs=[];occ.delete(key(u.x,u.y));
+ for(const[x,y]of ts.slice().reverse()){const v=unitAt(x,y);if(!v||allie(v.team,u.team))continue;const X=x+dx,Y=y+dy;let to=null;
+  if(v.k!=="asase"&&!blocked(X,Y,v.team)&&!occ.has(key(X,Y))){to=[X,Y];occ.delete(key(x,y));occ.add(key(X,Y))}vs.unshift({v,from:[x,y],to})}
+ let dest=[u.x,u.y];for(const q of ts){if(occ.has(key(...q)))break;dest=q}return{ts,vs,dest,dir:[dx,dy]}}
 function sasaSpot(u,v){if(man(u,v)===1)return[v.x,v.y];let best=null;for(const[dx,dy]of D4){const X=u.x+dx,Y=u.y+dy;if(blocked(X,Y,v.team)||unitAt(X,Y))continue;const d=Math.abs(X-v.x)+Math.abs(Y-v.y);if(!best||d<best[2])best=[X,Y,d]}return best?[best[0],best[1]]:[v.x,v.y]}
 const POW={
  shango:{tiles:u=>lineTiles(u,FOUDRE),
@@ -924,8 +927,9 @@ const POW={
  ochosi:{tiles:u=>foesOf(u).filter(v=>man(v,u)<=5&&(u.team!==ME||seen(v))).map(v=>[v.x,v.y]),
   run:async(u,t,hid)=>{const v=unitAt(...t);u.face=Math.sign(t[0]-u.x)||u.face;await play({k:"ochosi",u,tg:v,dmgV:v?3+(HEROES[v.k]&&HEROES[v.k].creature?1:0):0},hid);if(v)hurt(v,3+(v.k&&HEROES[v.k].creature?1:0),u.team,true)}},
  tano:{tiles:u=>lineTiles(u),
-  ai:u=>{let best=null;for(const[dx,dy]of D4){const t=[u.x+dx,u.y+dy],c=tanoCharge(u,t);if(!c.hv)continue;const s=valKill(c.hv,2)+(c.push?0:.5);if(!best||s>best.s)best={s,t}}return best},
-  run:async(u,t,hid)=>{const c=tanoCharge(u,t);await play({k:"tano",u,c,dmgV:2},hid);u.x=u.px=c.dest[0];u.y=u.py=c.dest[1];if(c.hv){hurt(c.hv,2,u.team);if(c.push&&!c.hv.oubli&&G.units.includes(c.hv)){c.hv.x=c.hv.px=c.push[0];c.hv.y=c.hv.py=c.push[1]}}computeVis()}},
+  ai:u=>{let best=null;for(const[dx,dy]of D4){const t=[u.x+dx,u.y+dy],c=tanoCharge(u,t);if(!c.vs.length)continue;const s=c.vs.reduce((a,p)=>a+valKill(p.v,2)+(p.to?0:.5),0);if(!best||s>best.s)best={s,t}}return best},
+  run:async(u,t,hid)=>{const c=tanoCharge(u,t);u.face=c.dir[0]||u.face;await play({k:"tano",u,c,dmgV:2},hid);u.x=u.px=c.dest[0];u.y=u.py=c.dest[1];
+   for(const p of c.vs.slice().reverse()){hurt(p.v,2,u.team);if(p.to&&!p.v.oubli&&G.units.includes(p.v)){p.v.x=p.v.px=p.to[0];p.v.y=p.v.py=p.to[1]}else{p.v.px=p.v.x;p.v.py=p.v.y}}computeVis()}},
  yaa:{tiles:null,
   ai:u=>{const al=friendsOf(u).filter(v=>!v.k&&cheb(v,u)<=1&&!v.acted),near=foesOf(u).some(v=>al.some(s=>man(s,v)<=4));return{s:near?al.length*2.2:0}},
   run:async(u,t,hid)=>{const al=[u,...friendsOf(u).filter(v=>!v.k&&cheb(v,u)<=1)];await play({k:"yaa",u,al},hid);for(const v of al)v.buf.push({atq:2,dep:1,t:v.team===u.team?1:2})}},
@@ -1129,7 +1133,7 @@ function apercu(){if(VISE&&(VISE.u!==sel||VISE.m!==(mode||"")||VISE.ux!==VISE.u.
   else if(K==="seth")A.L=sethVictimes(u,[x,y]).filter(seen).map(v=>effet(v,1));
   else if(K==="sekhmet")A.L=sekhVictimes(u,sekhDir(u,[x,y])).filter(seen).map(v=>effet(v,2));
   else if(K==="anubis"){const v=uniteVue(x,y);if(v)A.L=[{v,x,y,n:v.pv,b:0,p:v.pv,mort:true,reste:0}]}
-  else if(K==="tano"){const q=tanoCharge(u,[x,y]);if(q.hv&&seen(q.hv))A.L=[{...effet(q.hv,2),pousse:!!q.push}]}
+  else if(K==="tano")A.L=tanoCharge(u,[x,y]).vs.filter(p=>seen(p.v)).map(p=>({...effet(p.v,2),pousse:!!p.to}));
   else{const v=uniteVue(x,y);if(v)A.L=[effet(v,K==="ochosi"?3+(v.k&&HEROES[v.k].creature?1:0):K==="sobek"?3:2,K==="ochosi")]}return A}
  if(mode)return null;const tg=targetsFrom(u,u.x,u.y,true).find(q=>q.x===x&&q.y===y);if(!tg)return null;const A={u,x,y,fixe:!!VISE,loin:rangeOf(u)>1};
  if(tg.foyer){const f=G.teams[tg.foyer].foyer,n=Math.max(1,atqOf(u)),p=Math.min(n,f.str);A.L=[{foyer:tg.foyer,x,y,n,b:0,p,mort:p>=f.str,reste:f.str-p}]}
@@ -1444,14 +1448,6 @@ function runFx(t){if(!fx)return;if(VD()&&VD().fx[fx.k]&&fx.u){const E=fxV(t);fx.
   if(!fx.a){fx.a=[u.x,u.y];fx.b=[v.x,v.y]}const ez=k*k*(3-2*k);u.px=fx.a[0]+(fx.b[0]-fx.a[0])*ez;u.py=fx.a[1]+(fx.b[1]-fx.a[1])*ez;v.px=fx.b[0]+(fx.a[0]-fx.b[0])*ez;v.py=fx.b[1]+(fx.a[1]-fx.b[1])*ez;
   if(k>=1&&!fx.sw){fx.sw=true;burst(fx.b[0]*T+16,fx.b[1]*T,[P.gold,P.purple,P.white]);burst(fx.a[0]*T+16,fx.a[1]*T,[P.gold,P.purple,P.white])}
   if(e>1700)end()}
- else if(fx.k==="tano"){const c=fx.c,per=120,n=c.path.length-1;u.pose="pouvoir";
-  if(e<350){const cx=u.x*T+16+ox,cy=u.y*T+24+oy;for(let j=0;j<2;j++){ctx.strokeStyle="rgba(156,195,221,"+(e/350)+")";ctx.lineWidth=2;ctx.beginPath();ctx.ellipse(cx,cy,10+j*6+e/40,4+j*2,0,0,7);ctx.stroke()}}
-  else if(e<350+n*per){const s=Math.floor((e-350)/per),k=((e-350)%per)/per,a=c.path[s],d=c.path[s+1];u.walking=true;u.px=a[0]+(d[0]-a[0])*k;u.py=a[1]+(d[1]-a[1])*k;if(d[0]!==a[0])u.face=Math.sign(d[0]-a[0]);
-   for(let i=0;i<3;i++)parts.push({x:u.px*T+16+(Math.random()-.5)*16,y:u.py*T+26,vx:(Math.random()-.5)*2,vy:-Math.random()*2,life:.6,c:Math.random()<.5?"#9cc3dd":"#4b86b4"})}
-  else{u.walking=false;u.px=c.dest[0];u.py=c.dest[1];const v=c.hv,e2=e-350-n*per;
-   if(v){if(!fx.h){fx.h=1;hitMark(v,t,2);v.pose="touche";burst(v.x*T+16,v.y*T+14,["#9cc3dd","#ffffff","#4b86b4"],30);shake(true)}
-    if(c.push){const k=Math.min(1,e2/250);v.px=v.x+(c.push[0]-v.x)*k;v.py=v.y+(c.push[1]-v.y)*k}if(e2>250)shake(false)}
-   if(e2>700)end()}}
  else if(fx.k==="sasa"){u.pose="pouvoir";const v=fx.tg,k=Math.min(1,Math.max(0,(e-400)/500)),ez=1-Math.pow(1-k,3);
   const sx=u.x*T+16+ox,sy=u.y*T+12+oy;v.px=fx.from[0]+(fx.to[0]-fx.from[0])*ez;v.py=fx.from[1]+(fx.to[1]-fx.from[1])*ez;const tx=v.px*T+16+ox,ty=v.py*T+12+oy;
   ctx.strokeStyle="#3d3848";ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(sx,sy);ctx.quadraticCurveTo((sx+tx)/2,Math.min(sy,ty)-16,tx,ty);ctx.stroke();ctx.strokeStyle=P.mountL;ctx.lineWidth=1;ctx.stroke();
