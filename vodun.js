@@ -248,6 +248,41 @@ anansi:{d:3400,
   if(f.en&&s>2.45&&!f.n){f.n=1;v.flash=E.t;const X=v.x,Y=v.y;v.x=f.a[0];v.y=f.a[1];E.annonce(v,{_dep:1});v.x=X;v.y=Y}
   if(f.en){const g=lis(2.2,2.45,s);if(g>0)for(let i=0;i<4;i++){c.strokeStyle=`rgba(255,250,236,${.95*g})`;c.lineWidth=1.4;c.beginPath();const y=A[1]-3-i*4;c.moveTo(px(A[0]-11),px(y));c.quadraticCurveTo(px(A[0]),px(y+(i%2?5:-2)),px(A[0]+11),px(y-2));c.stroke()}}
   flash(max(0,1-abs(s-2.14)/.12),"240,226,255",.3);E.shake(s>2.1&&s<2.35)}},
+// Anubis : la pesée du cœur, comme dans le Livre des morts. Le cœur de l'ennemi quitte sa poitrine et monte sur la grande balance, face à la plume de Maât ; il est trop lourd
+anubis:{d:3600,P:1.25,V:2.3,
+ geo(x,y,f){const[X,Y]=pied(f.tg.x,f.tg.y),d=X<x?-1:1;return{X,Y,d,cx:(x+X)/2,by:min(max(y,Y),max(min(y,Y)-22,117)),get e(){return min(1,max(.5,(this.by-17)/98))}}}, // toute la balance reste sous la barre du haut
+ // inclinaison du fléau : il hésite, puis le côté du cœur s'effondre
+ inc(s){return s<this.P?0:s<1.9?.13*sin((s-this.P)*11)*(1-lis(1.55,1.9,s)):.34*lis(1.92,2.12,s)-.05*sin((s-2.12)*22)*(s>2.12?max(0,1-(s-2.12)/.35):0)},
+ coeur(X,Y,k,al){if(al<=0)return;c.save();c.globalAlpha=al;c.translate(px(X),px(Y));c.scale(k,k);const f=(col,g)=>{c.fillStyle=col;c.beginPath();c.moveTo(0,8+g);c.bezierCurveTo(-13-g,0,-10-g,-10-g,-4,-8-g);c.quadraticCurveTo(0,-7-g,0,-4);c.quadraticCurveTo(0,-7-g,4,-8-g);c.bezierCurveTo(10+g,-10-g,13+g,0,0,8+g);c.fill()};f("#2a060c",1.6);f("#b3202c",0);c.fillStyle="#e8505a";c.beginPath();c.ellipse(-4,-3,2.6,3.2,-.4,0,7);c.fill();c.fillStyle="#ffd0c4";c.fillRect(-5,-5,1.5,1.5);c.fillStyle="#7a1420";c.fillRect(-1,-12,2.5,4);c.fillRect(2.5,-11,2,3);c.restore()},
+ plume(X,Y,k,al){if(al<=0)return;c.save();c.globalAlpha=al;c.translate(px(X),px(Y));c.scale(k,k);const F=(col,g)=>{c.fillStyle=col;c.beginPath();c.moveTo(0,2);c.bezierCurveTo(-8-g,-6,-8-g,-26,-2,-32-g);c.bezierCurveTo(5,-37-g,12+g,-32,9+g,-26);c.bezierCurveTo(9+g,-14,7+g,-6,0,2);c.fill()};F("#2b3a58",1.5);F("#f4f8ff",0);c.strokeStyle="#9fb4d8";c.lineWidth=.9;c.beginPath();for(let i=0;i<7;i++){const y=-5-i*3.8;c.moveTo(.6+i*.25,y);c.lineTo(-5,y-3.5);c.moveTo(.6+i*.25,y);c.lineTo(7,y-3.5)}c.stroke();c.strokeStyle="#d9a43a";c.lineWidth=1.5;c.beginPath();c.moveTo(0,5);c.quadraticCurveTo(0,-14,3,-29);c.stroke();c.restore()},
+ balance(s,g,k,al){const{cx,by,d}=g,H=88*k,a=this.inc(s)*d,L=47,top=by-H,bx=(q)=>[cx+cos(a)*L*q,top+10+sin(a)*L*q],N="#241608";c.save();c.globalAlpha=al;c.translate(cx,by);c.scale(g.e,g.e);c.translate(-cx,-by);
+  const bar=(x,y,w,h,col="#e2ae44")=>{c.fillStyle=N;c.fillRect(px(x-1),px(y-1),w+2,h+2);c.fillStyle=col;c.fillRect(px(x),px(y),w,h);c.fillStyle="#fff0b4";c.fillRect(px(x),px(y),max(1,w*.28),h);c.fillStyle="#a06a1e";c.fillRect(px(x+w*.75),px(y),max(1,w*.25),h)};
+  bar(cx-2.5,top+8,5,max(1,H-8));bar(cx-15,by-3,30,4);bar(cx-9,by-7,18,4);for(let i=0;i<3;i++){c.fillStyle=["#2f6fb8","#c03a2c","#2f8f86"][i];c.fillRect(px(cx-2.5),px(top+30+i*4),5,2)}
+  // le petit chacal d'or posé en haut
+  c.fillStyle=N;c.beginPath();c.arc(cx,top+10,6.5,0,7);c.fill();c.fillStyle="#f2c65a";c.beginPath();c.arc(cx,top+10,5,0,7);c.fill();c.fillStyle="#2f6fb8";c.beginPath();c.arc(cx,top+10,2.2,0,7);c.fill();
+  c.fillStyle=N;c.beginPath();c.moveTo(cx-d*8,top+4);c.lineTo(cx-d*8,top-4);c.lineTo(cx-d*2,top-7);c.lineTo(cx-d*1,top-15);c.lineTo(cx+d*2,top-9);c.lineTo(cx+d*10,top-7);c.lineTo(cx+d*9,top-4);c.lineTo(cx+d*3,top-2);c.lineTo(cx+d*6,top+4);c.fill();c.fillStyle="#ffd35a";c.fillRect(px(cx+d*3-.7),px(top-7),1.5,1.5);
+  for(const[w,col]of[[6,N],[3.6,"#e2ae44"],[1.1,"#fff0b4"]]){c.strokeStyle=col;c.lineWidth=w;c.lineCap="round";c.beginPath();const A=bx(-1),B=bx(1);c.moveTo(...A);c.lineTo(...B);c.stroke()}
+  const O=[];for(const q of[-1,1]){const[X,Y]=bx(q),yb=Y+40*k;for(const w of[-1,0,1]){c.strokeStyle=N;c.lineWidth=1.8;c.beginPath();c.moveTo(X,Y);c.lineTo(X+w*15,yb);c.stroke();c.strokeStyle="#f2d27a";c.lineWidth=.8;c.stroke()}c.fillStyle=N;c.beginPath();c.ellipse(X,yb,19,9,0,0,PI);c.fill();c.fillStyle="#c8902e";c.beginPath();c.ellipse(X,yb,17.5,7.5,0,0,PI);c.fill();c.fillStyle="#fff0b4";c.beginPath();c.ellipse(X,yb,18,2.4,0,0,7);c.fill();c.fillStyle="#a06a1e";c.beginPath();c.ellipse(X,yb,15.5,1.4,0,0,7);c.fill();O.push([cx+(X-cx)*g.e,by+(yb-by)*g.e])}
+  c.restore();return d>0?{pl:O[0],co:O[1]}:{pl:O[1],co:O[0]}},
+ fond(s,x,y,u,f){const g=this.geo(x,y,f),{X,Y,cx,by}=g,n=lis(0,.4,s)*(1-lis(3,3.45,s)),k=lis(.3,.95,s),q=1-lis(2.85,3.2,s),T=E.T;nuit(.68*n,"8,10,30");
+  // la salle du jugement : des colonnes dans l'ombre
+  for(let i=0;i<8;i++){const w=20,xx=cx+(i<4?i-4:i-3)*46-w/2,m=lis(.02*i,.4+.04*i,s)*n,h=190*m;c.fillStyle=`rgba(40,34,74,${.62*m})`;c.fillRect(px(xx),px(by+18-h),w,h);c.fillStyle=`rgba(96,74,60,${.6*m})`;c.fillRect(px(xx-4),px(by+18-h),w+8,7);c.fillRect(px(xx-3),px(by+13),w+6,5);for(let j=0;j<4;j++){c.fillStyle=`rgba(${["214,160,62","60,120,190","190,70,50","214,160,62"][j]},${.42*m})`;c.fillRect(px(xx),px(by+30-h+j*4),w,2)}}
+  // la portée au sol, puis l'ennemi jugé
+  const a=.42*lis(.05,.3,s)*(1-lis(1,1.4,s));if(a>0)for(let j=-2;j<=2;j++)for(let i=-2;i<=2;i++)if((i||j)&&abs(i)+abs(j)<=2){c.fillStyle=`rgba(${OR},${a})`;c.fillRect((u.x+i)*T+E.ox+2,(u.y+j)*T+E.oy+2,T-4,T-4)}
+  cercle(X,Y,24*lis(.4,.8,s),9.5*lis(.4,.8,s),s*1.5,s>2?"255,90,70":OR,n);
+  if(k>0){rayons(cx,by-70,12,s*.3,150,OR,.34*k*q);halo(cx,by-60,66,OR,.26*k*q);f.pb=this.balance(s,g,k,k*q);this.plume(f.pb.pl[0],f.pb.pl[1]-1-14*(1-lis(.8,1.15,s)),.82*g.e,lis(.75,1,s)*q)}
+  const z=lis(2.12,2.3,s)*(1-lis(2.7,3.1,s));if(z>0){const G=c.createLinearGradient(0,Y-170,0,Y);G.addColorStop(0,"rgba(255,214,100,0)");G.addColorStop(1,`rgba(255,226,150,${.6*z})`);c.fillStyle=G;c.fillRect(px(X-15),Y-170,30,172)}},
+ devant(s,x,y,u,f){const g=this.geo(x,y,f),{X,Y}=g,v=f.tg,p=f.pb;if(!p)return false;
+  // le cœur sort de la poitrine et monte sur le plateau
+  const t=lis(.72,this.P,s),fin=1-lis(2.5,2.85,s),yo=Y-17,cx=p.co[0],cy=p.co[1]-8*g.e,hx=X+(cx-X)*t,hy=yo+(cy-yo)*t-30*sin(t*PI)*(1-t),b=1+.09*max(0,sin(s*15));
+  if(s>.68&&s<this.P+.05){v.pose="touche";for(let i=0;i<18;i++){const w=t*i/18,X1=X+(cx-X)*w,Y1=yo+(cy-yo)*w-30*sin(w*PI)*(1-w);carre(X1+(alea(i)-.5)*3,Y1+(alea(i+4)-.5)*3,2,i%2?"#ffd76a":"#e8505a",.85)}}
+  if(s>.68&&fin>0){halo(hx,hy,16,"255,70,60",.4*fin);this.coeur(hx,hy,(.62+(.92*g.e-.62)*t)*b,fin)}
+  for(let i=0;i<16;i++){const q=(s-this.P)/.45;if(q>0&&q<1)carre(cx+(i-7.5)*2.6*(1+q),cy+6-14*sin(q*PI)*alea(i),2-q,"#ffe9a0",1-q)}
+  // trop lourd : le jugement tombe
+  if(s>this.V&&!f.h){f.h=1;touche(v,f.dmgV,["#ffe9a0","#e2ae44","#b3202c","#241608"],40)}
+  onde(X,Y,(s-this.V)/.55,60,OR,3);onde(X,Y,(s-this.V-.1)/.55,60,"255,90,70",2);flash(max(0,1-abs(s-this.V)/.12),"255,222,140",.42);E.shake(s>2.1&&s<2.18||s>this.V&&s<this.V+.22);
+  // son âme s'en va en poussière d'or
+  for(let i=0;i<22;i++){const q=(s-this.V-.1-alea(i)*.4)/.9;if(q>0&&q<1)carre(X+(alea(i+3)-.5)*22+6*sin(q*6+i),Y-6-78*q,2.5-1.5*q,i%3?"#ffe9a0":"#ffffff",1-q)}}},
 // Èṣù : le monde se coupe en deux, moitié rouge moitié noir ; il disparaît dans le carrefour et ressort près de l'autel
 esu:{d:3000,A:1.45,B:1.85,R:"214,40,44",N:"22,18,28",
  porte(s,x,y,o){if(o<=0)return;const X=40*o,Y=16*o,r=s*2.6;for(let i=0;i<2;i++){c.fillStyle=`rgba(${i?this.N:this.R},.95)`;c.beginPath();for(let k=0;k<=16;k++){const a=r+i*PI+k*PI/16;c.lineTo(x+cos(a)*X,y+sin(a)*Y)}c.fill()}for(let i=0;i<2;i++){c.fillStyle=`rgba(${i?this.R:this.N},1)`;const a=r+PI/2+i*PI;c.beginPath();c.ellipse(x+cos(a)*X*.5,y+sin(a)*Y*.5,X*.16,Y*.16,0,0,7);c.fill()}ell(x,y,X,Y,"255,238,206",1,1.5);

@@ -1,0 +1,6 @@
+#!/bin/bash
+# La tête d'Horus redessinée d'après l'ébauche, après les visages d'Anubis ; la suite de la file ($1) attend
+cd "$(dirname "$0")"; F=$1; while pgrep -f "^bash anubis_visages.sh" >/dev/null; do sleep 2; done; kill -STOP $F; trap "kill -CONT $F" EXIT
+eval "$(sed -n '/^O=\|^cd .*M=/p;/^B=/p;/^garde()/,/^Claude/p' orishas.sh | sed 's/^cd "$(dirname "$0")"; //')"
+while ps -C sd-cli -o stat= | grep -qv Z; do sleep 1; done
+[ -f $O/horus_tete.png ] || { $B -s 21 -W 384 -H 384 -r $O/horus_tete_ref.png -r $O/horus_faucon_ref.png -o $O/horus_tete.png -p "Redraw image 1 as finished clean pixel art, 16-bit SNES game sprite close-up, rich shading, crisp dark outline, no flat cartoon areas. Exactly the same composition, framing, sizes and shapes: head of the falcon god Horus in strict side profile facing right. Real peregrine falcon head like image 2: dark slate brown feathers on top, white feathered cheek, one dark vertical falcon stripe under the round amber eye, short hooked golden beak closed. Long striped dark blue and gold Egyptian wig. Tall Egyptian double crown: smooth white crown standing inside the red crown with its tall straight back, thin gold curl in front, gold band. Golden bronze spear point and dark wooden shaft at the right. Plain flat light gray background, no text." > /opt/sd/out/horus_tete.log 2>&1; garde $O/horus_tete.png; }

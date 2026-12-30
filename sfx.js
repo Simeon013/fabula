@@ -96,7 +96,11 @@ const POUVOIR={
  isis:t=>{[330,415,494,659,831].forEach((f,i)=>tone(t+.1+i*.09,{f,a:.04,dec:.9,vol:.06}));noise(t+.1,{a:.3,f:1200,f2:2800,q:.7,dec:.6,vol:.12});tone(t+.8,{f:1661,dec:.6,vol:.05})},
  osiris:t=>{[110,165,220].forEach(f=>tone(t,{f,a:.4,dec:1.1,vol:.09}));[392,494,587,784].forEach((f,i)=>tone(t+.7+i*.1,{type:"triangle",f,dec:.6,vol:.07}));noise(t+.3,{ft:"lowpass",a:.4,f:300,f2:800,dec:.6,vol:.15})},
  seth:t=>{noise(t,{a:.4,f:400,f2:1800,q:.8,dec:1,vol:.38});noise(t+.2,{ft:"highpass",a:.3,f:3500,dec:.9,vol:.12});tone(t+.7,{type:"sawtooth",f:62,f2:40,dec:.6,vol:.14})},
- anubis:t=>{[147,220].forEach(f=>tone(t,{type:"triangle",f,a:.1,dec:1,vol:.1}));for(let i=0;i<3;i++)tone(t+.2+i*.22,{type:"triangle",f:880-i*60,dec:.12,vol:.07});tone(t+1.05,{f:98,f2:49,dec:.9,vol:.4});noise(t+1.05,{ft:"lowpass",f:500,f2:120,dec:.5,vol:.25})},
+ anubis:t=>{[98,147,220].forEach((f,i)=>tone(t+i*.12,{type:"triangle",f,a:.25,dec:2.2,vol:.09})); // la salle du jugement
+  for(let i=0;i<5;i++){tone(t+.8+i*.34,{f:62,f2:40,dec:.13,vol:.34});tone(t+.93+i*.34,{f:54,f2:36,dec:.15,vol:.24})} // le cœur bat
+  for(let i=0;i<4;i++)tone(t+1.42+i*.2,{type:"triangle",f:1180-i*70,dec:.16,vol:.05}); // les plateaux tintent
+  noise(t+2.14,{ft:"bandpass",f:900,f2:240,dec:.3,vol:.12});[660,990].forEach(f=>tone(t+2.38,{type:"triangle",f,dec:.5,vol:.07}));
+  tone(t+2.59,{f:110,f2:34,dec:1.1,vol:.5});noise(t+2.59,{ft:"lowpass",f:700,f2:90,dec:.6,vol:.3});[196,294].forEach(f=>tone(t+2.6,{type:"triangle",f,f2:f/2,a:.02,dec:1.1,vol:.09}))},
  sekhmet:t=>{tone(t,{type:"sawtooth",f:110,f2:70,a:.08,dec:.45,vol:.16});noise(t+.05,{ft:"lowpass",a:.1,f:500,f2:200,dec:.5,vol:.25});noise(t+.4,{a:.12,f:900,f2:300,q:.6,dec:.8,vol:.4});for(let i=0;i<8;i++)noise(t+.6+i*.08,{f:2600,q:6,dec:.03,vol:.1})},
  sobek:t=>{noise(t,{ft:"lowpass",a:.15,f:300,f2:900,dec:.3,vol:.3});tone(t+.05,{type:"sawtooth",f:58,f2:44,dec:.4,vol:.18});impact(t+.47,true);noise(t+.47,{f:1800,q:2,dec:.08,vol:.3})},
  heviosso:t=>{noise(t,{ft:"lowpass",a:.7,f:90,f2:220,dec:.6,vol:.4});tone(t+.5,{type:"sawtooth",f:75,f2:48,a:.1,dec:.6,vol:.16});tone(t+1.1,{f:1400,f2:700,dec:.25,vol:.07});noise(t+1.2,{ft:"highpass",f:2500,dec:.08,vol:.3})},

@@ -102,7 +102,7 @@ const HEROES={
  seth:{name:"Seth",team:"jn",origin:"Dieu du désert, de l'orage et du chaos · Égypte",role:"Chaos",pv:10,atq:2,dep:4,cd:3,col:{s:P.black,c:P.red,d:P.redD,h:P.red},
   pow:"Tempête du désert",powText:"Zone de 3×3 cases, à 3 cases ou moins : 1 dégât aux ennemis, et −1 déplacement à leur prochain tour.",pas:"Seigneur du chaos",pasText:"+1 attaque contre un ennemi ralenti, immobilisé ou protégé par un bouclier.",acc:()=>{}},
  anubis:{name:"Anubis",team:"jn",origin:"Dieu chacal, guide et juge des morts · Égypte",role:"Exécution",pv:9,atq:2,dep:4,cd:3,col:{s:P.black,c:P.gold,d:P.deep,h:P.black},
-  pow:"Pesée du cœur",powText:"Un ennemi à 2 cases ou moins qui n'a plus que 4 PV ou moins est vaincu, même s'il a un bouclier.",pas:"Guide des âmes",pasText:"Regagne 1 PV quand une unité tombe à 2 cases de lui ou moins.",acc:()=>{}},
+  pow:"Pesée du cœur",powText:"Un ennemi à 2 cases ou moins qui n'a plus que 4 PV ou moins est vaincu, même s'il a un bouclier. 5 PV s'il a la fièvre ou une brûlure.",pas:"Guide des âmes",pasText:"Regagne 1 PV quand une unité tombe à 2 cases de lui ou moins.",acc:()=>{}},
  sekhmet:{name:"Sekhmet",team:"jn",origin:"Déesse lionne de la guerre et des fièvres · Égypte",role:"Assaut",pv:9,atq:2,dep:4,cd:4,col:{s:P.ochre,c:P.red,d:P.redD,h:P.ochre},
   pow:"Souffle brûlant",powText:"Crache le feu devant elle (1 case, puis 3 de large) : 2 dégâts, puis 1 de brûlure au prochain tour des ennemis touchés.",pas:"Soif de bataille",pasText:"+1 attaque contre un ennemi déjà blessé.",acc:()=>{}},
  sobek:{name:"Sobek",team:"jn",origin:"Dieu crocodile du Nil · Égypte",role:"Monstre",pv:10,atq:2,dep:4,cd:3,creature:true,col:{s:P.grassD,c:P.gold,d:P.water,h:P.grassD},
@@ -151,7 +151,7 @@ const ANIM={oya:{d:"/pixellab",m:[26,46],g:[41,72],sz:53},yemoja:{d:"/pixellab",
 // Légendes sculptées en code (tools/sculpte) : 12 images par mouvement ; « haut » = vide au-dessus de la tête
 if(!ANCIENS)for(const k of SCULPTEES)ANIM[k]={m:[36,68],g:[60,112],sz:80,n:12,haut:22,d:SCULPT1?"/v1":""};
 // Vodun et Orishas redessinés : dessins tirés d'un modèle d'images, animés en pantin (tools/pantins), deux fois plus fins que la carte
-const FINES=[...VODUN,"shango","ogun","oshun","oya","yemoja","esu","ochosi","tano","yaa","asase","anansi","sasabonsam"];for(const k of FINES)ANIM[k]={m:[36,68],g:[60,112],sz:160,n:12,haut:22,fin:2,d:"/flux"};
+const FINES=[...VODUN,"shango","ogun","oshun","oya","yemoja","esu","ochosi","tano","yaa","asase","anansi","sasabonsam","anubis"];for(const k of FINES)ANIM[k]={m:[36,68],g:[60,112],sz:160,n:12,haut:22,fin:2,d:"/flux"};
 ANIM.mawulisa.k=ANIM.oshun.k=ANIM.ochosi.k=[...ANIM_K,"nu"]; // « nu » : bras levés sans les astres, qui volent au-dessus d'elle pendant le pouvoir
 // dans la vitrine (petit jeu dans un cadre), on ne charge que les Légendes de la scène
 function chargeAnim(hk){const H0=HEROES[hk],A0=ANIM[hk];if(!A0||H0.anim)return;H0.anim={};H0.big={};const ks=A0.k||ANIM_K;
@@ -1018,7 +1018,7 @@ const arcVers=(u,[dx,dy])=>{const o=[];for(let i=1;i<=4;i++){const x=u.x+dx*i,y=
 // Légendes dont le pouvoir peut servir d'ici ; COPIE : celle que le joueur vient de choisir
 let COPIE=null;const miroirs=u=>live().filter(v=>v!==u&&v.k&&v.k!=="mamiwata"&&man(v,u)<=3&&(!POW[v.k].tiles||POW[v.k].tiles(u).length)),pk=u=>u&&COPIE&&COPIE.id===u.id?COPIE.k:u&&u.k;
 // Égypte : calculs partagés entre le pouvoir, l'aperçu et l'ordinateur
-const PESEE=4,pesable=v=>v.pv<=PESEE&&!intouchable(v);
+const PESEE=4,pesable=v=>v.pv<=PESEE+(v.feu||v.fievre?1:0)&&!intouchable(v);
 function horusPose(u,v){let best=null;for(const[dx,dy]of D4){const x=v.x+dx,y=v.y+dy;if(x===u.x&&y===u.y)return[x,y];if(!inB(x,y)||blocked(x,y,u.team)||foyerAt(x,y)||unitAt(x,y))continue;const d=man({x,y},u);if(!best||d<best[2])best=[x,y,d]}return best&&[best[0],best[1]]}
 const osirisQui=t=>oublies(t).filter(u=>u.k!=="osiris").sort((a,c)=>c.oubli-a.oubli)[0];
 const sethVictimes=(u,t)=>foesOf(u).filter(v=>cheb(v,{x:t[0],y:t[1]})<=1);
@@ -1293,7 +1293,7 @@ function updatePanel(){if(!G)return;if(ONL()&&window.FabulaEnLigne)FabulaEnLigne
    else if(mode==="pow"||mode==="defr")btn("Annuler","t-k",()=>{mode=null;powTiles=null;updatePanel()});
    else if(mode==="powself"){btn(`Lancer ${HEROES[pk(sel)].pow}`,"t-a",()=>{const u=sel,c=COPIE;act(()=>doPower(u,c?[c.x,c.y]:null))},busy,"Mythe éveillé");btn("Annuler","t-k",()=>{mode=null;powTiles=null;updatePanel()})}
    else{if(sel.k)btn("Pouvoir","t-o",()=>{COPIE=null;if(!P0.tiles){mode="powself";powTiles=POW_AREA[sel.k]?POW_AREA[sel.k](sel):[];updatePanel();return}
-      powTiles=P0.tiles(sel);if(!powTiles.length){log(sel.k==="osiris"?"Renaissance : personne à ramener pour l'instant.":sel.k==="anubis"?`${h.pow} : aucun ennemi à 2 cases n'a ${PESEE} PV ou moins.`:sel.k==="mamiwata"?"Miroir : aucun pouvoir à copier à 3 cases ou moins.":`${h.pow} : aucune cible possible d'ici.`);return}mode="pow";updatePanel()},busy||sel.acted||sel.cd>0,"Mythe éveillé",sel.cd?`dans ${sel.cd}`:sel.acted?"":h.pow).dataset.g="pouvoir";
+      powTiles=P0.tiles(sel);if(!powTiles.length){log(sel.k==="osiris"?"Renaissance : personne à ramener pour l'instant.":sel.k==="anubis"?`${h.pow} : aucun ennemi à 2 cases n'a ${PESEE} PV ou moins (${PESEE+1} avec fièvre ou brûlure).`:sel.k==="mamiwata"?"Miroir : aucun pouvoir à copier à 3 cases ou moins.":`${h.pow} : aucune cible possible d'ici.`);return}mode="pow";updatePanel()},busy||sel.acted||sel.cd>0,"Mythe éveillé",sel.cd?`dans ${sel.cd}`:sel.acted?"":h.pow).dataset.g="pouvoir";
     else btn("Fonder un village","t-o",()=>{const u=sel;act(()=>doFound(u))},busy||!canFound(sel),"Offrandes","6");
     if(DEFRICHE.includes(sel.k)&&!sel.acted){const fo=forestsNear(sel);btn("Défricher","t-k",()=>{powTiles=forestsNear(sel);mode="defr";updatePanel()},busy||!fo.length,"Chemin",fo.length?"forêt":"aucune forêt")}
     if(sel.k&&!sel.moved&&!sel.acted){const ne=escortOf(sel).length;if(ne)btn(escorte?`Escorte : ${ne} soldat${ne>1?"s":""}`:"Escorte : non","t-k",()=>{escorte=!escorte;updatePanel()},busy,"Égide",escorte?(ne>1?"le suivent":"le suit"):"seul")}
