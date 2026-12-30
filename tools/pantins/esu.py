@@ -48,6 +48,11 @@ for v_ in('douleur','pouvoir','effort'):
     f_=f'{D}/atelier/esu_{v_}.png'
     if os.path.exists(f_):b_=S0.copy();n=propre(eclaire(np.array(Image.open(f_).convert('RGB').resize((VN,VN),Image.LANCZOS)).astype(np.float32)));b_[VY:VY+VN,VX:VX+VN]=sans_halo(n) if v_=='pouvoir' else n;m.VIS[v_]=m.morceau(tete,b_)
 for V_ in m.VIS.values():V_[(((X_-267)/5)**2+((Y_-127)/5.)**2<1)&(V_[...,1]>95),:3]=OMBRE # pas de boucle d'oreille, il n'en a pas au repos
+if os.path.exists(f'{D}/atelier/esu_pouvoir.png'): # on retire le bijou de front inventé (front repris du visage de l'effort) et le halo ; œil rouge lumineux
+    V_=m.VIS['pouvoir'];F_=m.VIS['effort'];z=(X_>298)&(X_<324)&(Y_>66)&(Y_<91)&(F_[...,3]>.5);V_[z]=F_[z]*np.array((.86,.86,.86,1));z=((X_-301)/14)**2+((Y_-105)/9.5)**2<1;z&=(V_[...,:3].max(2)>45);V_[z,:3]=np.array(PEAU)*.92
+    z=(X_>318)&(Y_>96)&(Y_<112)&(V_[...,0]>120);V_[z,:3]=np.array(PEAU)*.8
+    e_=((X_-302)/15)**2+((Y_-100)/13.)**2;V_[(e_<1)&(e_>.56)&(Y_<94)]=(20,12,14,1) # sourcil levé
+    for a_,b_,c_ in((9,6,(70,10,14)),(7.5,4.6,(255,96,80)),(4.2,2.8,(255,244,226))):V_[((X_-302)/a_)**2+((Y_-105)/b_)**2<1]=(*c_,1)
 def droit(q,W):q['wP']=W-q.get('pen',0)-q['bP']-q['aP'];return q # W : angle du bâton par rapport au sol
 def pose(M,i):
     w=2*math.pi*i/12;s,co=math.sin(w),math.cos(w)
