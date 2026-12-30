@@ -160,12 +160,12 @@ function chargeAnim(hk){const H0=HEROES[hk],A0=ANIM[hk];if(!A0||H0.anim)return;H
 if(!window.VITRINE)for(const hk in ANIM)chargeAnim(hk);
 function animFrame(u,H0,t){if(ANIM[u.k].n)return animSculpte(u,H0,t);const key0=u.walking?"marche":(u.pose==="prep"||u.pose==="frappe")?"attaque":(u.pose||"repos"),L=H0.anim[key0]||(key0==="pouvoir"&&H0.anim.attaque)||H0.anim.repos;if(!L)return null;
  if(u.animK!==key0){u.animK=key0;u.animT=t}const e=t-u.animT;let i;
- if(key0==="repos"){const q=ANIM[u.k].idle;i=q?q[Math.floor((t+u.id*170)/150)%q.length]:Math.floor((t+u.id*170)/140)%9}else if(key0==="marche")i=1+Math.floor(t/95)%8;
+ if(key0==="repos"){const q=ANIM[u.k].idle;i=q?q[Math.floor((t+u.id*170)/150)%q.length]:Math.floor((t+u.id*170)/140)%9}else if(key0==="marche")i=1+Math.floor(e/62)%8;
  else if(key0==="pouvoir")i=Math.floor(e/85)%9;else i=Math.min(8,Math.floor(e/(key0==="attaque"?92:70)));return L[i]}
 // l'arme arrive au moment où le jeu compte le coup : 0-4 élan, 5 et 6 frappe, 7-11 retour ; une riposte part de l'image 3
 function animSculpte(u,H0,t){const p=u.walking&&u.pose!=="pouvoir"?"marche":u.pose||"repos",L=H0.anim[p==="prep"||p==="frappe"?"attaque":p==="pouvoir"&&H0.anim.nu&&fx&&fx.k===u.k&&fx.u===u?"nu":p]||H0.anim.repos;if(!L)return null;
  if(u.animK!==p){u.animD=p==="frappe"&&u.animK!=="prep"?3:5;u.animK=p;u.animT=t}const e=Math.max(0,t-u.animT)*SPD,m=Math.floor;
- return L[p==="marche"?m(t/68)%12:p==="prep"?Math.min(4,m(e/62)):p==="frappe"?Math.min(11,u.animD+m(e/(u.animD===3?75:55))):p==="pouvoir"?(e<300?m(e/75):4+m((e-300)/85)%8):p==="touche"?Math.min(11,m(e/53)):m((t+u.id*170)/130)%12]}
+ return L[p==="marche"?m(e/45)%12:p==="prep"?Math.min(4,m(e/62)):p==="frappe"?Math.min(11,u.animD+m(e/(u.animD===3?75:55))):p==="pouvoir"?(e<300?m(e/75):4+m((e-300)/85)%8):p==="touche"?Math.min(11,m(e/53)):m((t+u.id*170)/130)%12]}
 // image au pixel plus fin que la carte (« fin » pixels de dessin par pixel de carte), voir tools/pantins ; pied en px,bas
 function figHD(src,px,bas,fin=2){return{hd:src,width:src.width/fin,height:src.height/fin,footX:px,bottom:bas+1,pas:1/fin,ok:true}}
 const HDC=document.createElement("canvas"),HDG=HDC.getContext("2d");
@@ -824,7 +824,7 @@ async function escortMove(u,o){const n0=escortOf(u,o).sort((a,c)=>man(a,u)-man(c
   if(best&&cheb({x:best[0],y:best[1]},u)<cheb(s,u)+1){await doMove(s,best[0],best[1],R,110);n++}}
  if(n)log(`${n} soldat${n>1?"s suivent":" suit"} ${name(u)}.`,"ok")}
 async function doMove(u,tx,ty,R,per){rec({a:"m",id:u.id,x:tx,y:ty,per},u);const path=pathTo(u,R||reachOf(u),tx,ty),hidden=u.team!==ME&&!path.some(([x,y])=>tileSeen(x,y));
- if(!hidden&&u.team!==ME)panTo(tx,ty);await play({k:"walk",u,path,per:per||(u.team===ME?190:150)},hidden);
+ if(!hidden&&u.team!==ME)panTo(tx,ty);await play({k:"walk",u,path,per:per||(u.team===ME?230:210)},hidden);
  u.x=u.px=tx;u.y=u.py=ty;u.moved=true;computeVis();
  if(G.tab)prendreTab(u);if(G.etapes)passerEtape(u);if(G.tab||u.team==="af"&&lieu())checkGoal();if(G.over)return;
  const f=foyerAt(tx,ty);if(f&&f!==u.team&&!MULTI()&&!(u.team==="af"&&butAff()))gameOver(u.team,u.team===ME?`${name(u)} entre dans le Foyer adverse : il est à toi.`:`${name(u)} entre dans ton Foyer : la partie est perdue.`)}
