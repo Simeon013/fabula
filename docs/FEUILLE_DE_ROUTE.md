@@ -144,7 +144,7 @@ Décisions de l'étape :
   - Équilibre : 682 parties entre ordinateurs, toutes terminées ; de 42 à 59 % de victoires pour les 26 Légendes.
   - Religion bien vivante : aucun Vodun montré comme un monstre, aucun rituel représenté.
 - ✅ 30 décembre : **nouveau menu des Légendes** (choix d'équipe et présentation). Chaque Légende se montre en plein jeu dans une petite scène (`vitrine.js`), avec ses chiffres, son pouvoir et son illustration.
-- ⏳ Illustrations peintes des Vodun d'après leurs nouveaux personnages : Legba et Heviosso faites, les 5 autres en cours (anciennes gardées dans `tools/planches/legendes_v1/`).
+- ⏳ Illustrations peintes des Vodun d'après leurs nouveaux personnages : Legba, Heviosso et Gu faites, les 4 autres en cours (anciennes gardées dans `tools/planches/legendes_v1/`).
 - ⏳ Rendre les pouvoirs des Orishas, des Akan et de l'Égypte aussi spectaculaires que ceux des Vodun.
 - ⏳ Prochaines sagas, dans l'ordre décidé : 1) Grèce, 2) Nordiques, 3) Asie, un pays à la fois. Rome et le Mandé (Soundiata Keita…) plus tard.
 - ⏳ Plus de Légendes akan (5 seulement).
