@@ -50,7 +50,7 @@ REPOS=dict(ail=(0,1,0),bP=8,aP=6,bL=-34,aL_=-14,jL=(30,-6),jP=(0,0))
 VX,VY,VN=290,60,190;m.VIS={v:p['tete'] for v in('calme','douleur','pouvoir','effort')}
 for v_ in('douleur','pouvoir','effort'):
     n_=f'{D}/atelier/sasabonsam_{v_}.png'
-    if os.path.exists(n_):b_=S0.copy();b_[VY:VY+VN,VX:VX+VN]=np.array(Image.open(n_).convert('RGB').resize((VN,VN),Image.LANCZOS)).astype(np.float32);m.VIS[v_]=m.morceau(tete,b_)
+    if os.path.exists(n_):b_=S0.copy();b_[VY:VY+VN,VX:VX+VN]=np.clip(np.array(Image.open(n_).convert('RGB').resize((VN,VN),Image.LANCZOS)).astype(np.float32)*1.28+np.array((7,6,9)),0,255);m.VIS[v_]=m.morceau(tete,b_)
 def bat(w,A=45,m_=-13):
     """un battement : l'aile descend vite et tendue, remonte repliée ; la pointe suit avec retard. Rend l'aile et la montée du corps"""
     w=w%(2*math.pi);u=w/(2*math.pi);f=math.pi*min(1,u/.42) if u<.42 else math.pi+math.pi*(u-.42)/.58;v=math.sin(f)

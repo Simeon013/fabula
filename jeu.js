@@ -1896,7 +1896,7 @@ const SAGAS=[
   veillee:[["sasabonsam","Sasabonsam vit tout en haut des grands arbres de la forêt. Ses longues jambes pendent comme des lianes."],
    ["sasabonsam","Sous les arbres, il reste <b>caché</b> même quand il frappe. Sers-toi de la forêt pour surprendre l'ennemi."],
    ["shango","Shango et Oya, les Orishas de l'orage et du vent, ont traversé le fleuve."],
-   [null,"Vaincs <b>deux Légendes adverses</b>. La Crue de Tano et les Crochets de Sasabonsam t'y aideront."]],
+   [null,"Vaincs <b>deux Légendes adverses</b>. La Crue de Tano et les Serres de Sasabonsam t'y aideront."]],
   outro:"La forêt se tait. La Terre elle-même, Asase Yaa, a vu ta victoire."},
  {id:"a4",titre:"La Terre-Mère",lecon:"Une partie complète",k:"asase",team:["asase","yaa","tano","sasabonsam","anansi"],reward:null,
   opts:{ai:["shango","oya","yemoja","ochosi","esu"]},etoiles:[13,14],
