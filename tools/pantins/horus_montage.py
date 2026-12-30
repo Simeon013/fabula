@@ -16,4 +16,5 @@ w=(np.abs(P-bg).max(2)>30)&f((180,161),(272,161),(284,200),(286,262),(286,300),(
 c=f((190,0),(352,0),(352,110),(306,118),(308,167),(206,167))&~fond;q=T.copy()
 rg=(q[...,0]>110)&(q[...,1]<70);v=np.interp(X,(205,222,250,290,304),(.62,1.12,1.18,.86,.6));q[rg]=(q*(v*np.interp(Y,(10,160),(1.12,.92)))[...,None])[rg]
 bl=(q.min(2)>170)&c;v=np.interp(X-(Y-60)*.12,(226,240,258,285),(.86,1,.97,.74));q[bl]=(np.array((246,242,232))*v[...,None])[bl];o[c]=q[c]
+g=(Y>250)&(Y<260)&(X>282)&(X<312)&(o.min(2)>110);o[g]=(20,16,24) # le bas de la gorge se ferme sur le collier
 Image.fromarray(np.clip(o,0,255).astype(np.uint8)).save('atelier/horus_dieu_c.png')
