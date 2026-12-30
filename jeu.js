@@ -532,9 +532,11 @@ function goalState(){const g=G&&G.opts&&G.opts.goal;if(!g)return null;const na=a
  if(g.type==="collecte"){const n=(G.coll||[]).length;return{txt:g.txt||`Fais prendre ${g.n} autels différents par tes unités`,prog:`${n}/${g.n} ${g.mots||"morceaux"}`,done:n>=g.n}}
  if(g.type==="foyer"){const f=G.teams.ak.foyer;return{txt:"Fais tomber le Foyer adverse",prog:`solidité ${f.str}/${f.max}`,done:f.str<=0}}
  if(g.type==="course"){const n=ombreTours();return{txt:`Amène ${HEROES[g.k].name} au chevet du malade avant l'ombre d'Owuo`,prog:`l'ombre arrive dans ${n} tour${n>1?"s":""}`,done:G.units.some(u=>u.team==="af"&&u.k===g.k&&!u.oubli&&u.x===G.but[0]&&u.y===G.but[1])}}
- if(g.type==="porter"){const u=G.units.find(porteur);return{txt:"Porte le Tabouret d'or jusqu'à la cachette, dans la forêt",prog:!u?"à ramasser":u.team==="af"?`porté par ${u.k?name(u):"un soldat"}`:"volé ! Rattrape-le",done:!!u&&u.team==="af"&&u.x===G.but[0]&&u.y===G.but[1]}}
+ if(g.type==="porter"){const u=G.units.find(porteur);return{txt:PORTE().txt,prog:!u?"à aller chercher":u.team==="af"?`porté par ${u.k?name(u):"un soldat"}`:"volé ! Rattrape-le",done:!!u&&u.team==="af"&&u.x===G.but[0]&&u.y===G.but[1]}}
  if(g.type==="proteger"){const u=G.units.find(u=>u.team==="af"&&u.k===g.k);return{txt:`Garde ${HEROES[g.k].name} en vie jusqu'à la fin du tour ${g.turn}`,prog:u?`${u.pv}/${u.max} PV`:"",done:false}}
  if(g.type==="avance"){const d=G.teams.af.fer-G.teams.ak.fer;return{txt:`Aie ${g.n} Ferveur de plus que l'adversaire à la fin du tour ${g.turn}`,prog:`${d>0?"+":""}${d}/+${g.n}`,done:false}}
+ if(g.type==="parcours"){const n=G.pas||0;return{txt:`Conduis ${HEROES[g.k].name} aux ${g.n} coins du monde, dans l'ordre`,prog:`${n}/${g.n}`,done:n>=g.n}}
+ if(g.type==="forge"){const n=G.feux||0;return{txt:`Tiens la forge (l'autel du milieu) à la fin de ${g.n} de tes tours`,prog:`${n}/${g.n} lames`,done:n>=g.n}}
  if(g.type==="affaiblir"){const v=chef(),ch=intouchable(v),n=HEROES[g.k].name;
   return{txt:g.foyer?`Fais tomber le Foyer adverse, puis vaincs ${n}`:`Tiens ${g.n} autels pour affaiblir ${n}, puis vaincs-le`,prog:ch?(g.foyer?`Foyer ${G.teams.ak.foyer.str}/${G.teams.ak.foyer.max}`:`autels ${na}/${g.n}`):v?`${n} vulnérable : ${v.pv}/${v.max} PV`:"",done:!!G.chefKO}}
  return null}
@@ -542,11 +544,20 @@ function goalState(){const g=G&&G.opts&&G.opts.goal;if(!g)return null;const na=a
 const butLoin=()=>{const f=G.teams.af.foyer;return altars.reduce((b,a)=>man(a,f)>man(b,f)?a:b)};
 const chuteGagne=()=>RULES.chute&&(!G.opts.mission||!!G.opts.goal&&G.opts.goal.type==="foyer");
 // lieu à atteindre des missions « rejoindre », « course » et « porter »
-const lieu=()=>{const g=G&&G.opts&&G.opts.goal;if(!g)return null;if(g.type==="course"&&G.but)return{x:G.but[0],y:G.but[1],nom:g.lieu,vers:g.vers};if(g.type==="rejoindre"){const a=butLoin();return{x:a.x,y:a.y,nom:g.lieu||"coffre d'Osiris",vers:g.vers||"Va vers le coffre d'Osiris"}}return g.type==="porter"&&G.but?{x:G.but[0],y:G.but[1],nom:"cachette",vers:"Porte le Tabouret à la cachette"}:null};
+const lieu=()=>{const g=G&&G.opts&&G.opts.goal;if(!g)return null;if(g.type==="course"&&G.but)return{x:G.but[0],y:G.but[1],nom:g.lieu,vers:g.vers};if(g.type==="rejoindre"){const a=butLoin();return{x:a.x,y:a.y,nom:g.lieu||"coffre d'Osiris",vers:g.vers||"Va vers le coffre d'Osiris"}}if(g.type==="parcours"){const a=etape();return a?{x:a.x,y:a.y,nom:g.lieux[G.pas||0],vers:"Va vers « "+g.lieux[G.pas||0]+" »"}:null}if(g.type==="forge"){const a=forge();return a?{x:a.x,y:a.y,nom:"forge",vers:"Tiens la forge"}:null}return g.type==="porter"&&G.but?{x:G.but[0],y:G.but[1],nom:PORTE().but,vers:PORTE().vers}:null};
+// ce que l'on porte : textes et dessin selon la mission
+const OBJETS={tabouret:{nom:"Tabouret d'or",le:"le Tabouret d'or",but:"cachette",vers:"Porte le Tabouret à la cachette",txt:"Porte le Tabouret d'or jusqu'à la cachette, dans la forêt",vol:"Un soldat du gouverneur s'empare du Tabouret d'or ! Rattrape-le.",perdu:"Les soldats ont rapporté le Tabouret au gouverneur. Ce n'est pas ainsi que l'histoire s'est passée : réessaie.",des:(x,y,t,k)=>dessinTab(x,y,t,k)},
+ wututu:{nom:"Wututu",le:"l'oiseau Wututu",but:"grand feu",vers:"Conduis Wututu au grand feu",txt:"Conduis l'oiseau Wututu jusqu'au grand feu",vol:"L'oiseau Wututu est attrapé par l'adversaire ! Délivre-le.",perdu:"Wututu n'a pas pu porter le conseil de Legba. Ce n'est pas ainsi qu'on raconte l'histoire : réessaie.",des:(x,y,t,k)=>dessinOiseau(x,y,t,k)},
+ miroir:{nom:"miroir de Mami Wata",le:"le miroir de Mami Wata",but:"lagune",vers:"Rapporte le miroir à la lagune",txt:"Rapporte le miroir de Mami Wata à la lagune avant que l'eau monte",vol:"Un pillard s'empare du miroir ! Rattrape-le.",perdu:"Les pillards se sont enfuis avec le miroir. Ce n'est pas ainsi qu'on raconte l'histoire : réessaie.",des:(x,y,t,k)=>dessinMiroirM(x,y,t,k)}},
+ PORTE=()=>OBJETS[G&&G.opts.goal&&G.opts.goal.objet||"tabouret"];
+// mission « parcours » : des étapes à visiter dans l'ordre ; mission « forge » : un autel à tenir plusieurs tours
+const etape=()=>{const g=G&&G.opts&&G.opts.goal,e=G&&G.etapes;return g&&g.type==="parcours"&&e&&(G.pas||0)<e.length?altars[e[G.pas||0]]:null},forge=()=>G&&G.forge!=null&&G.opts.goal&&G.opts.goal.type==="forge"?altars[G.forge]:null;
 // mission « porter » : le Tabouret passe à l'unité qui s'arrête dessus et tombe avec elle ; le porteur perd 1 déplacement
 const porteur=u=>!!(u&&G&&G.tab&&G.tab.by===u.id);
 function poserMission(){const g=G.opts.goal;if(!g)return;const A=G.teams.af.foyer,B=G.teams.ak.foyer;
- if(g.type==="porter"){const dA=distMap(A.x,A.y),dB=distMap(B.x,B.y);let b=null,bs=99;for(let y=0;y<H;y++)for(let x=0;x<W;x++)if(map[y][x].t==="forest"&&dB[y][x]>=8&&!altarAt(x,y)&&Math.abs(dA[y][x]-20)<bs){bs=Math.abs(dA[y][x]-20);b=[x,y]}
+ if(g.type==="parcours"){const L=[];let p=A;while(L.length<g.n){const d=distMap(p.x,p.y);let b=-1;altars.forEach((a,i)=>{if(!L.includes(i)&&d[a.y][a.x]>=(L.length?5:3)&&(b<0||d[a.y][a.x]<d[altars[b].y][altars[b].x]))b=i});if(b<0)break;L.push(b);p=altars[b]}G.etapes=L;G.pas=0;g.n=L.length}
+ if(g.type==="forge"){const dA=distMap(A.x,A.y),dB=distMap(B.x,B.y);let b=0;const e=a=>Math.abs(dA[a.y][a.x]-dB[a.y][a.x])*3+dA[a.y][a.x]-(a.v>1?4:0);altars.forEach((a,i)=>{if(e(a)<e(altars[b]))b=i});G.forge=b;G.feux=0}
+ if(g.type==="porter"){const bord=(x,y)=>D4.some(([q,w])=>inB(x+q,y+w)&&["water","deep","river"].includes(map[y+w][x+q].t)),bon=g.objet==="wututu"?(x,y)=>map[y][x].t==="hill":g.objet==="miroir"?(x,y)=>["grass","sav","sand"].includes(map[y][x].t)&&bord(x,y):(x,y)=>map[y][x].t==="forest";const dA=distMap(A.x,A.y),dB=distMap(B.x,B.y);let b=null,bs=99;for(let y=0;y<H;y++)for(let x=0;x<W;x++)if(bon(x,y)&&dB[y][x]>=8&&!altarAt(x,y)&&Math.abs(dA[y][x]-20)<bs){bs=Math.abs(dA[y][x]-20);b=[x,y]}
   G.but=b||[butLoin().x,butLoin().y];const p=freeNear(A.x,A.y);G.tab={x:p[0],y:p[1],by:null}}
  if(g.type==="course"){const dA=distMap(A.x,A.y),but=altars.reduce((b,a)=>Math.abs(dA[a.y][a.x]-20)<Math.abs(dA[b.y][b.x]-20)?a:b),d=distMap(but.x,but.y),N=Math.ceil(dA[but.y][but.x]/3.2)+1;G.but=[but.x,but.y];let b=null;for(let y=0;y<H;y++)for(let x=0;x<W;x++)if(d[y][x]<99&&cheb({x,y},A)>=3&&map[y][x].t!=="river"&&(!b||d[y][x]>b[2]))b=[x,y,d[y][x]];
   const ch=[[b[0],b[1]],...chemin({x:b[0],y:b[1]},but.x,but.y)];G.ombre={ch,p:0,pas:(ch.length-1)/N}}}
@@ -555,14 +566,27 @@ const ombreTours=()=>G.ombre?Math.max(1,Math.ceil((G.ombre.ch.length-1-G.ombre.p
 function ombreAvance(){const o=G.ombre;if(!o||G.over)return;const fin=o.ch.length-1;let p1=Math.min(fin,o.p+o.pas);
  for(let i=Math.floor(o.p+1e-6)+1;i<=Math.floor(p1+1e-6);i++){const u=live().find(u=>u.team==="af"&&u.x===o.ch[i][0]&&u.y===o.ch[i][1]);if(u){log(`${name(u)} retient l'ombre d'Owuo ce tour-ci, mais perd 3 PV.`,"ia");floatAt(u.x,u.y,"Retenue !","#c9a0ff",200);o.p=Math.max(o.p,i-1);u.dmg=performance.now();u.dmgV=3;hurt(u,3,"ak");return}}
  o.p=p1;if(p1>=fin-1e-6)gameOver("ak","L'ombre d'Owuo est arrivée la première au chevet du malade. Réessaie : la retenir, c'est gagner un tour.")}
-function prendreTab(u){const t=G.tab;if(!t||t.by||u.x!==t.x||u.y!==t.y)return;t.by=u.id;t.pris=[t.x,t.y];log(u.team==="af"?`${name(u)} porte le Tabouret d'or (−1 déplacement).`:"Un soldat du gouverneur s'empare du Tabouret d'or ! Rattrape-le.",u.team==="af"?"ok":"ia");if(tileSeen(u.x,u.y))floatAt(u.x,u.y,"Tabouret d'or",P.gold,200);S_("autel",u.team==="af")}
+function prendreTab(u){const t=G.tab;if(!t||t.by||u.x!==t.x||u.y!==t.y)return;t.by=u.id;t.pris=[t.x,t.y];log(u.team==="af"?`${name(u)} porte ${PORTE().le} (−1 déplacement).`:PORTE().vol,u.team==="af"?"ok":"ia");if(tileSeen(u.x,u.y))floatAt(u.x,u.y,PORTE().nom,P.gold,200);S_("autel",u.team==="af")}
+// « parcours » : l'étape est franchie dès que la bonne Légende s'y arrête
+function passerEtape(u){const g=G.opts.goal,a=etape();if(!a||u.team!=="af"||u.k!==g.k||u.x!==a.x||u.y!==a.y)return;const n=g.lieux[G.pas];G.pas=(G.pas||0)+1;floatAt(a.x,a.y,cap(n)+" ✓",P.gold,150);S_("autel",true);log(`${name(u)} façonne « ${n} » (${G.pas}/${g.n}).`,"ok");const q=etape();if(q)setTimeout(()=>{if(G&&!G.over)panTo(q.x,q.y)},700)}
+// « crue » : l'eau gagne les cases basses, qui deviennent des gués (jamais un autel, un village ou un Foyer)
+function monterEau(){const L=[];for(let y=0;y<H;y++)for(let x=0;x<W;x++){if(!["grass","sav","sand","forest"].includes(map[y][x].t)||altarAt(x,y)||villages.some(v=>v.x===x&&v.y===y)||CAMPS().some(c=>cheb(G.teams[c].foyer,{x,y})<=1)||G.but&&G.but[0]===x&&G.but[1]===y)continue;if(D4.some(([a,b])=>inB(x+a,y+b)&&eau(map[y+b][x+a].t)))L.push([x,y])}
+ G.inonde=(G.inonde||[]).concat(L);for(const[x,y]of L)map[y][x].t="gue";dcache.clear();drawBase();if(L.length){log("L'eau monte : les cases basses deviennent des gués.","ia");banner("L'eau monte",true,"Les cases basses se couvrent d'eau")}}
+// l'oiseau Wututu : brun-roux, queue relevée, il sautille
+function dessinOiseau(cx,by,t,k=1){const h=Math.abs(Math.sin(t/260))*2,R=(c,x,y,w,q)=>{ctx.fillStyle=c;ctx.fillRect(Math.round(cx+x*k),Math.round(by-h+y*k),Math.max(1,Math.round(w*k)),Math.max(1,Math.round(q*k)))};
+ const g=ctx.createRadialGradient(cx,by-7,1,cx,by-7,15*k);g.addColorStop(0,"rgba(255,226,150,.5)");g.addColorStop(1,"rgba(255,226,150,0)");ctx.fillStyle=g;ctx.fillRect(cx-16,by-22,32,30);
+ R("#1c100a",-10,-13,5,8);R("#1c100a",-7,-11,13,9);R("#1c100a",1,-16,9,9);R("#1c100a",9,-13,4,4);
+ R("#7a3a1c",-9,-12,3,6);R("#a5532a",-6,-10,11,7);R("#7a3a1c",-5,-9,8,3);R("#c06a34",-3,-8,5,1);R("#e8cfa0",1,-6,4,3);R("#8a4624",2,-15,7,7);R("#e8cfa0",5,-10,3,2);R("#f4e9d0",5,-14,2,2);R("#1c100a",6,-13,1,1);R("#e0a83a",9,-12,3,2);R("#c98a2a",-1,-2,1,3);R("#c98a2a",2,-2,1,3)}
+function dessinMiroirM(cx,by,t,k=1){const im=window.FabulaVodun&&FabulaVodun.img.miroir;const g=ctx.createRadialGradient(cx,by-9,1,cx,by-9,17*k);g.addColorStop(0,"rgba(120,230,240,"+(.45+.15*Math.sin(t/260))+")");g.addColorStop(1,"rgba(120,230,240,0)");ctx.fillStyle=g;ctx.fillRect(cx-18,by-27,36,36);if(im&&(im.complete||im.width)&&im.width)ctx.drawImage(im,cx-9*k,by-23*k,18*k,25*k)}
+function dessinFeu(cx,by,t){for(let i=0;i<7;i++){const f=(t/700+i/7)%1,w=9*(1-f);ctx.fillStyle=f<.35?"#ffe08a":f<.65?"#f08a3c":"rgba(120,110,110,"+(1-f)+")";ctx.fillRect(Math.round(cx-w/2+Math.sin(t/160+i*2)*3),Math.round(by-4-f*26),Math.ceil(w),4)}ctx.fillStyle="#3a2418";ctx.fillRect(cx-8,by-2,16,3)}
 // mission « affaiblir » : le chef adverse ne perd pas de PV tant que la condition n'est pas remplie
 const butAff=()=>{const g=G&&G.opts&&G.opts.goal;return g&&g.type==="affaiblir"?g:null};
 const chef=()=>{const g=butAff();return g?G.units.find(u=>u.team==="ak"&&u.k===g.k&&!u.oubli):null};
 function intouchable(v){const g=v&&butAff();if(!g||v.team!=="ak"||v.k!==g.k)return false;return g.foyer?G.teams.ak.foyer.str>0:altars.filter(a=>a.team==="af").length<g.n}
 function checkGoal(endAf){const g=G&&G.opts&&G.opts.goal;if(!g||G.over)return;const st=goalState(),na=altars.filter(a=>a.team==="af").length;
- if(st.done||(endAf&&g.type==="autels"&&na>=g.n)||(endAf&&g.type==="tenir"&&G.turn>=g.turn&&na>=g.n&&G.teams.af.foyer.str>0)||(endAf&&g.type==="proteger"&&G.turn>=g.turn)||(endAf&&g.type==="avance"&&G.turn>=g.turn&&G.teams.af.fer-G.teams.ak.fer>=g.n))gameOver("af",G.opts.mission.outro);
- if(!G.over&&g.type==="porter"){const u=G.units.find(porteur),f=G.teams.ak.foyer;if(u&&u.team==="ak"&&cheb(u,f)<=1)gameOver("ak","Les soldats ont rapporté le Tabouret au gouverneur. Ce n'est pas ainsi que l'histoire s'est passée : réessaie.")}}
+ if(endAf&&g.type==="forge"&&forge().team==="af"){G.feux=(G.feux||0)+1;const f=forge();floatAt(f.x,f.y,`Lame ${G.feux}/${g.n}`,"#ffb45a",150);S_("pouvoir","ogun")}
+ if(st.done||(g.type==="forge"&&G.feux>=g.n)||(endAf&&g.type==="autels"&&na>=g.n)||(endAf&&g.type==="tenir"&&G.turn>=g.turn&&na>=g.n&&G.teams.af.foyer.str>0)||(endAf&&g.type==="proteger"&&G.turn>=g.turn)||(endAf&&g.type==="avance"&&G.turn>=g.turn&&G.teams.af.fer-G.teams.ak.fer>=g.n))gameOver("af",G.opts.mission.outro);
+ if(!G.over&&g.type==="porter"){const u=G.units.find(porteur),f=G.teams.ak.foyer;if(u&&u.team==="ak"&&cheb(u,f)<=1)gameOver("ak",PORTE().perdu)}}
 const cap=t=>t[0].toUpperCase()+t.slice(1),pseudo=t=>G&&G.opts&&G.opts.noms&&G.opts.noms[t]||"",nomCamp=t=>pseudo(t)?`${pseudo(t)} (${NOMA[t]})`:"le joueur "+NOMA[t],nomCote=t=>G.eq?(ONL()?"":"les joueurs ")+CAMPS().filter(c=>allie(c,t)).map(c=>ONL()?nomCamp(c):NOMA[c]).join(" et "):nomCamp(t);
 // une seule personne regarde cet écran (contre l'ordinateur, ou en ligne)
 const SEUL=()=>ONL()||G.hum.length===1;
@@ -584,7 +608,7 @@ function timeUp(){if(MULTI()){const c=classement(),w=c[0],e=c.find(t=>!allie(t,w
 let ACTEUR=null;
 function exploit(u,c,n){if(!G||!u||!u.k)return;const ex=G.ex||(G.ex={}),k=u.team+":"+u.k,e=ex[k]||(ex[k]={dmg:0,aut:0,ko:0});e[c]+=n}
 function hurt(v,n,by){if(v.oubli||n<=0)return 0;if(intouchable(v)){floatAt(v.x,v.y,"Protégé","#c9a0ff",200);return 0}if(v.shield){const s=Math.min(v.shield.v,n);v.shield.v-=s;n-=s;if(v.shield.v<=0)v.shield=null}v.pv-=n;if(ACTEUR&&ACTEUR.team===by){exploit(ACTEUR,"dmg",n);if(v.pv<=0&&v.k)exploit(ACTEUR,"ko",1);if(v.pv<=0&&ACTEUR.k==="mamiwata"){G.teams[by].off+=2;if(tileSeen(ACTEUR.x,ACTEUR.y))floatAt(ACTEUR.x,ACTEUR.y,"+2 Offrandes","#e8b25c",500)}}if(v.pv<=0)fall(v,by);return n}
-function fall(v,by){if(porteur(v)){Object.assign(G.tab,{by:null,pris:null,x:v.x,y:v.y});log("Le Tabouret d'or tombe à terre : passe dessus pour le ramasser.",v.team===ME?"ia":"ok")}for(const o of live())if(o.k==="anubis"&&o!==v&&cheb(o,v)<=2&&o.pv<o.max){o.pv++;o.heal=performance.now();o.healV=1}
+function fall(v,by){if(porteur(v)){Object.assign(G.tab,{by:null,pris:null,x:v.x,y:v.y});log(cap(PORTE().le)+" est à terre : passe dessus pour le reprendre.",v.team===ME?"ia":"ok")}for(const o of live())if(o.k==="anubis"&&o!==v&&cheb(o,v)<=2&&o.pv<o.max){o.pv++;o.heal=performance.now();o.healV=1}
  puff(v.x,v.y,[P[v.team],P.white,v.team==="af"?P.gold:P.ochre]);
  if(v.k){stat("oubli",v.k);let t=RULES.oubli;if(live().some(o=>o.k==="oya"&&o.team===v.team&&o!==v&&cheb(o,v)<=3))t=Math.max(1,RULES.oubli-1);if(v.k==="osiris")t=1;else{const me=G.teams[v.team];if(t>1&&!me.isis&&live().some(o=>o.k==="isis"&&o.team===v.team&&o!==v)){me.isis=true;t=1;log(`Isis murmure le Nom secret : ${name({k:v.k})} reviendra dès le prochain tour.`,v.team===ME?"ok":"ia")}}v.oubli=t;v.feu=v.cloue=0;v.fievre=null;const gl=G.opts&&G.opts.goal;if(gl&&gl.type==="affaiblir"&&v.team==="ak"&&v.k===gl.k)G.chefKO=true;v.fx=v.x;v.fy=v.y;v.pv=0;v.buf=[];v.shield=null;v.x=v.px=-9;v.y=v.py=-9;
   log(`${name({k:v.k})} est oublié${FEM.includes(v.k)?"e":""} pour ${t} tour${t>1?"s":""}. +${RULES.kill} Ferveur pour ${by===ME?"toi":MULTI()?nomCamp(by):"l'adversaire"}.`,by===ME?"ok":"ia");if(G.kills)G.kills[by]++;if(gl&&gl.type==="proteger"&&v.team==="af"&&v.k===gl.k){gameOver("ak",`${name({k:v.k})} est tombé${FEM.includes(v.k)?"e":""} avant la fin de la mission. Entoure-${FEM.includes(v.k)?"la":"le"} mieux et réessaie.`);return}addFer(by,RULES.kill);checkGoal()}
@@ -630,7 +654,7 @@ function cloud(){try{window.FabulaCompte&&FabulaCompte.change()}catch(e){}}
 function loadSave(){try{const d=JSON.parse(localStorage.getItem(SAVE_K));return d&&d.v===2&&d.G?d:null}catch(e){return null}}
 function resumeGame(){const d=loadSave();if(!d)return false;try{setTaille(d.G.opts.taille||"petite");genMap(d.seed);WIN=d.WIN;MAXT=d.MAXT;altars=d.altars;villages=d.villages;uid=d.uid;explored=d.explored;
  const g=d.G;if(g.opts.mission){const m=MISSIONS.find(m=>m.id===g.opts.mission);if(!m)throw 0;g.opts.mission=m;CAMP=m;SAGA=m.saga}else CAMP=null;
- for(const u of g.units){u.px=u.x;u.py=u.y}for(const[x,y]of g.defr||[])map[y][x].t="grass";for(const f of g.forests)map[f.y][f.x].t="forest";G=g;ME=g.opts.duo||g.camps?g.cur:"af";parts=[];fx=null;busy=false;
+ for(const u of g.units){u.px=u.x;u.py=u.y}for(const[x,y]of g.defr||[])map[y][x].t="grass";for(const[x,y]of g.inonde||[])map[y][x].t="gue";for(const f of g.forests)map[f.y][f.x].t="forest";G=g;ME=g.opts.duo||g.camps?g.cur:"af";parts=[];fx=null;busy=false;
  $("journal").innerHTML="";show("partie");drawBase();sel=null;selF=null;mode=null;const f=G.teams[ME].foyer;centerOn(f.x+2,f.y+1);
  computeVis();log("Partie reprise là où tu l'avais laissée.","ok");if(DUO()){updatePanel();relais(ME,()=>debutTour(ME,"Partie reprise"))}else debutTour(ME,"Partie reprise");return true}
  catch(e){console.error(e);clearSave();G=null;return false}}
@@ -654,7 +678,10 @@ function startTurn(team){if(G.over)return;ACTEUR=null;G.cur=team;for(const u of 
  if(team==="ak"&&ECO()&&ECO().vague)ECO().vague(G);
  if(!first){const o=incOf(team),f=ferOf(team);me.off+=o;for(const u of live())if(u.team===team&&u.k==="sakpata"&&altars.some(a=>allie(a.team,team)&&cheb(a,u)<=1)){me.off++;if(team===ME)floatAt(u.x,u.y,"+1","#e8b25c",500)}
   if(team===ME){log(`Revenus : +${o} Offrandes${f?`, +${f} Ferveur`:""}.`,"ok");floatAt(me.foyer.x,me.foyer.y,"+"+(RULES.foyerInc+me.foyer.lvl),"#e8b25c",300);
-   for(const v of villages.filter(v=>v.team===ME))floatAt(v.x,v.y,"+"+RULES.village,"#e8b25c",500);for(const a of altars.filter(a=>a.team===ME))floatAt(a.x,a.y,`+${a.v} Ferveur`,"#f2c14e",700)}addFer(team,f)}
+   for(const v of villages.filter(v=>v.team===ME))floatAt(v.x,v.y,"+"+RULES.village,"#e8b25c",500);for(const a of altars.filter(a=>a.team===ME))floatAt(a.x,a.y,`+${a.v} Ferveur`,"#f2c14e",700)}addFer(team,f)
+  // « Le ciel fermé » : la sécheresse reprend une part des Offrandes, de plus en plus
+  if(G.opts.seche&&team==="af"){const k=Math.min(me.off,1+Math.floor((G.turn-2)/3));if(k>0){me.off-=k;log(`Sécheresse : −${k} Offrande${k>1?"s":""}.`,"ia");floatAt(me.foyer.x,me.foyer.y,`Sécheresse −${k}`,"#ff9a5a",900)}}
+  if(G.opts.crue&&team==="af"&&G.turn>=G.opts.crue&&(G.turn-G.opts.crue)%2===0)monterEau()}
  if(G.over)return;if(team==="af"&&!MULTI()){(G.hist||(G.hist=[])).push({t:G.turn,fa:G.teams.af.fer,fk:G.teams.ak.fer,oa:G.teams.af.off,ok:G.teams.ak.off,aa:altars.filter(a=>a.team==="af").length,ak:altars.filter(a=>a.team==="ak").length,ua:live().filter(u=>u.team==="af").length,uk:live().filter(u=>u.team==="ak").length})}computeVis();sel=null;selF=null;mode=null;
  if(human(team)){PIL=false;IA_EN=null;saveGame();if(DUO()){updatePanel();relais(team,()=>debutTour(team))}else debutTour(team)}
  else if(ONL()&&!pilote(team)){PIL=false;IA_EN=null;banner(MULTI()?`Tour de ${pseudo(team)||"l'ordinateur"} (${NOMA[team]})`:"Tour de l'adversaire",true,"");updatePanel()}
@@ -798,7 +825,7 @@ async function escortMove(u,o){const n0=escortOf(u,o).sort((a,c)=>man(a,u)-man(c
 async function doMove(u,tx,ty,R,per){rec({a:"m",id:u.id,x:tx,y:ty,per},u);const path=pathTo(u,R||reachOf(u),tx,ty),hidden=u.team!==ME&&!path.some(([x,y])=>tileSeen(x,y));
  if(!hidden&&u.team!==ME)panTo(tx,ty);await play({k:"walk",u,path,per:per||(u.team===ME?190:150)},hidden);
  u.x=u.px=tx;u.y=u.py=ty;u.moved=true;computeVis();
- if(G.tab)prendreTab(u);if(G.tab||u.team==="af"&&lieu())checkGoal();if(G.over)return;
+ if(G.tab)prendreTab(u);if(G.etapes)passerEtape(u);if(G.tab||u.team==="af"&&lieu())checkGoal();if(G.over)return;
  const f=foyerAt(tx,ty);if(f&&f!==u.team&&!MULTI()&&!(u.team==="af"&&butAff()))gameOver(u.team,u.team===ME?`${name(u)} entre dans le Foyer adverse : il est à toi.`:`${name(u)} entre dans ton Foyer : la partie est perdue.`)}
 const forestsNear=u=>D4.map(([dx,dy])=>[u.x+dx,u.y+dy]).filter(([x,y])=>inB(x,y)&&map[y][x].t==="forest"&&!G.units.some(v=>!v.oubli&&v.x===x&&v.y===y));
 async function doDefr(u,x,y){rec({a:"d",id:u.id,x,y},u);if(!G.units.some(v=>!v.oubli&&v.x===x&&v.y===y)&&map[y][x].t==="forest"){G.forests=G.forests.filter(f=>f.x!==x||f.y!==y);map[y][x].t="grass";(G.defr=G.defr||[]).push([x,y]);redraw(x,y);if(u.team===ME||tileSeen(x,y))S_("defriche")}
@@ -974,7 +1001,7 @@ function objectives(u){const tm=u.team,me=G.teams[tm],foe=G.teams[other(tm)],o=[
  for(const v of villages)if(!allie(v.team,tm))o.push([v.x,v.y,5]);
  o.push([foe.foyer.x,foe.foyer.y,4+(foe.foyer.str<=8?6:0)+(foe.foyer.str===0?20:0)+(myN>=6?4:0)+(G.turn>=10?3:0)+(ecartFer(tm)>=6?5:0)+(siege(tm)?SIEGE.obj:0)]);
  {const g=G.opts.goal;if(G.tab){const p=G.units.find(porteur);if(!p)o.push([G.tab.x,G.tab.y,tm==="af"?16:10]);else if(p===u)o.push(tm==="af"?[G.but[0],G.but[1],26]:[me.foyer.x,me.foyer.y,24]);else if(p.team!==tm&&(tm==="af"||vuPar(p,tm)))o.push([p.x,p.y,tm==="af"?16:10])}if(g){const c=g.type==="proteger"&&tm==="ak"&&live().find(v=>v.team==="af"&&v.k===g.k&&vuPar(v,tm));if(c)o.push([c.x,c.y,9]);
-  if(tm==="af"){if((g.type==="rejoindre"||g.type==="course")&&u.k===g.k)o.push([lieu().x,lieu().y,g.type==="course"?26:16]);if(g.type==="foyer")o.push([foe.foyer.x,foe.foyer.y,14]);if(g.type==="affaiblir"){const v=chef();if(v&&!intouchable(v))o.push([v.x,v.y,14]);else if(g.foyer)o.push([foe.foyer.x,foe.foyer.y,12])}if(g.type==="collecte")altars.forEach((a,i)=>{if(!(G.coll||[]).includes(i))o.push([a.x,a.y,11])})}}}
+  if(g.type==="forge"){const f=forge();if(!(f.team===tm&&live().some(v=>v!==u&&v.team===tm&&v.x===f.x&&v.y===f.y)))o.push([f.x,f.y,tm==="af"?16:9])}if(tm==="af"){if(g.type==="parcours"&&u.k===g.k&&etape())o.push([etape().x,etape().y,40]);if((g.type==="rejoindre"||g.type==="course")&&u.k===g.k)o.push([lieu().x,lieu().y,g.type==="course"?26:16]);if(g.type==="foyer")o.push([foe.foyer.x,foe.foyer.y,14]);if(g.type==="affaiblir"){const v=chef();if(v&&!intouchable(v))o.push([v.x,v.y,14]);else if(g.foyer)o.push([foe.foyer.x,foe.foyer.y,12])}if(g.type==="collecte")altars.forEach((a,i)=>{if(!(G.coll||[]).includes(i))o.push([a.x,a.y,11])})}}}
  const threat=foesOf(u).filter(v=>man(v,me.foyer)<=5);for(const v of threat)o.push([v.x,v.y,9]);
  if(u.k||(ECO()&&foe.foyer.absent))for(const v of foesOf(u))o.push([v.x,v.y,u.pv*2>u.max?5:2]);
  return o}
@@ -1151,14 +1178,15 @@ function objectif(){if(!G||G.over||G.cur!==ME||busy)return null;const me=G.teams
  {const f=me.foyer,e=menaces(ME,foes)[0];if(e)return{t:`Ton Foyer est menacé : ${name(e)} peut l'attaquer au prochain tour (solidité ${f.str}). Bloque-le, attaque-le ou renforce le Foyer.`,x:e.x,y:e.y,danger:true}}
  for(const a of altars.filter(a=>a.team===ME)){const e=foes.find(v=>cheb(v,a)<=2);if(e)return{t:`Défends ton autel : ${name(e)} approche.`,x:e.x,y:e.y}}
  {const f=me.foyer,e=foes.find(v=>cheb(v,f)<=3);if(e)return{t:`Protège ton Foyer : ${name(e)} est tout près.`,x:e.x,y:e.y}}
- {const p=G.tab&&G.units.find(porteur);if(p&&p.team!==ME)return{t:"Les soldats ont le Tabouret : fais tomber le porteur !",x:p.x,y:p.y,danger:true}}
+ {const p=G.tab&&G.units.find(porteur);if(p&&p.team!==ME)return{t:"L'adversaire a "+PORTE().le+" : fais tomber le porteur !",x:p.x,y:p.y,danger:true}}
  for(const u of mine.filter(u=>!u.acted).sort((a,c)=>(c.k?1:0)-(a.k?1:0))){const tg=targetsFrom(u,u.x,u.y,true).find(q=>!q.v||!intouchable(q.v));if(tg)return{t:`${name(u)} peut attaquer ${tg.v?name(tg.v):"le Foyer adverse"}.`,x:tg.x,y:tg.y,u}}
  if(me.roster.length&&me.off>=invokeCost(ME))return{t:"Invoque une nouvelle Légende : touche ton Foyer.",x:me.foyer.x,y:me.foyer.y,foyer:true};
  const gl=G.opts&&G.opts.goal;
  const dir=(k,x,y,t)=>{const u=mine.find(u=>(!k||u.k===k)&&u.k&&!u.acted&&(!u.moved||canUndo(u)));if(!u)return null;const n=turnsTo(u,x,y);return{t:`${t} avec ${name(u)}`+(isFinite(n)&&n<20?` (${n} tour${n>1?"s":""}).`:"."),x,y,u}};
- if(G.tab){const p=G.units.find(porteur);if(!p){const q=mine.filter(u=>!u.acted&&(!u.moved||canUndo(u))).sort((a,c)=>man(a,G.tab)-man(c,G.tab))[0];if(q)return{t:`Ramasse le Tabouret d'or avec ${q.k?name(q):"un soldat"}.`,x:G.tab.x,y:G.tab.y,u:q}}
-  else if(!p.acted&&(!p.moved||canUndo(p))){const n=turnsTo(p,G.but[0],G.but[1]);return{t:`Porte le Tabouret à la cachette avec ${p.k?name(p):"le soldat"}`+(isFinite(n)&&n<20?` (${n} tour${n>1?"s":""}).`:"."),x:G.but[0],y:G.but[1],u:p}}}
- if(gl&&(gl.type==="rejoindre"||gl.type==="course")){const a=lieu(),q=dir(gl.k,a.x,a.y,a.vers);if(q)return q}
+ if(G.tab){const p=G.units.find(porteur);if(!p){const q=mine.filter(u=>!u.acted&&(!u.moved||canUndo(u))).sort((a,c)=>man(a,G.tab)-man(c,G.tab))[0];if(q)return{t:`Va chercher ${PORTE().le} avec ${q.k?name(q):"un soldat"}.`,x:G.tab.x,y:G.tab.y,u:q}}
+  else if(!p.acted&&(!p.moved||canUndo(p))){const n=turnsTo(p,G.but[0],G.but[1]);return{t:`${PORTE().vers} avec ${p.k?name(p):"le soldat"}`+(isFinite(n)&&n<20?` (${n} tour${n>1?"s":""}).`:"."),x:G.but[0],y:G.but[1],u:p}}}
+ if(gl&&gl.type==="forge"&&!mine.some(u=>u.x===forge().x&&u.y===forge().y)){const a=forge(),q=dir(null,a.x,a.y,"Tiens la forge");if(q)return q}
+ if(gl&&(gl.type==="rejoindre"||gl.type==="course"||gl.type==="parcours")&&lieu()){const a=lieu(),q=dir(gl.k,a.x,a.y,a.vers);if(q)return q}
  if(gl&&gl.type==="foyer"){const f=G.teams.ak.foyer,q=dir(null,f.x,f.y,"Attaque le Foyer adverse");if(q)return q}
  if(gl&&gl.type==="affaiblir"){const v=chef(),f=G.teams.ak.foyer;if(v&&!intouchable(v)&&seen(v)){const q=dir(null,v.x,v.y,`${name(v)} est affaibli : attaque-le`);if(q)return q}else if(gl.foyer&&f.str>0){const q=dir(null,f.x,f.y,"Attaque le Foyer adverse");if(q)return q}}
  // mission « vaincre » : guider vers les Légendes adverses plutôt que vers les autels
@@ -1208,7 +1236,7 @@ function updatePanel(){if(!G)return;if(ONL()&&window.FabulaEnLigne)FabulaEnLigne
   pan.classList.toggle("ouvert",ficheOuverte);
   const d=document.createElement("div");d.className="fi";d.title="Touche pour tout lire";d.addEventListener("click",()=>{ficheOuverte=!ficheOuverte;updatePanel()});const nm=document.createElement("b");nm.className="nm";nm.textContent=sel.k?h.name:name(sel);const tg=document.createElement("span");tg.className="tg"+(mine?"":" ak");tg.textContent=(mine?"à toi":qui(sel.team))+(sel.k?" · "+h.role:"");nm.appendChild(tg);d.appendChild(nm);
   d.appendChild(statLine(sel));const pw=document.createElement("span");pw.className="pw";
-  pw.innerHTML=sel.k?`<b>${h.pow}</b>${sel.cd?` (dans ${sel.cd} tour${sel.cd>1?"s":""})`:""} : ${h.powText}`:mine?"Soldat : peut fonder un village sur sa case (6 Offrandes).":"Soldat adverse : 4 PV, 1 attaque.";if(porteur(sel))pw.innerHTML="<b>Porte le Tabouret d'or</b> : −1 déplacement. S'il tombe, le Tabouret reste à terre.<br>"+pw.innerHTML;d.appendChild(pw);if(sel.k&&TER[sel.k]){const tr=document.createElement("span");tr.className="pw ter";tr.innerHTML=`<b>${TER[sel.k][0]}</b> : ${TER[sel.k][1]}`;d.appendChild(tr)}pan.appendChild(d);
+  pw.innerHTML=sel.k?`<b>${h.pow}</b>${sel.cd?` (dans ${sel.cd} tour${sel.cd>1?"s":""})`:""} : ${h.powText}`:mine?"Soldat : peut fonder un village sur sa case (6 Offrandes).":"Soldat adverse : 4 PV, 1 attaque.";if(porteur(sel))pw.innerHTML=`<b>Porte ${PORTE().le}</b> : −1 déplacement. S'il tombe, il faut revenir le chercher.<br>`+pw.innerHTML;d.appendChild(pw);if(sel.k&&TER[sel.k]){const tr=document.createElement("span");tr.className="pw ter";tr.innerHTML=`<b>${TER[sel.k][0]}</b> : ${TER[sel.k][1]}`;d.appendChild(tr)}pan.appendChild(d);
   if(mine&&my){const P0=sel.k&&POW[sel.k];
    if(apercu()&&VISE){const v=VISE;btn(mode==="pow"?`Lancer ${HEROES[pk(sel)].pow}`:"Attaquer","t-a",()=>onTile(v.x,v.y,true),busy,mode==="pow"?"Mythe éveillé":"Coup").dataset.g="confirmer";btn("Annuler","t-k",()=>{VISE=null;updatePanel()})}
    else if(mode==="pow"||mode==="defr")btn("Annuler","t-k",()=>{mode=null;powTiles=null;updatePanel()});
@@ -1440,7 +1468,7 @@ function frame(t){requestAnimationFrame(frame);if(!G)return;try{frameBody(t)}cat
 function frameBody(t){
  if(camGoal){cam.x+=(camGoal.x-cam.x)*.12;cam.y+=(camGoal.y-cam.y)*.12;clampCam();if(Math.abs(camGoal.x-cam.x)+Math.abs(camGoal.y-cam.y)<2)camGoal=null}
  ctx.setTransform(zoom*Q,0,0,zoom*Q,0,0);ctx.imageSmoothingEnabled=false;ctx.clearRect(0,0,LW/zoom,LH/zoom);
- const vw=(BVW/zoom)*T,vh=(BVH/zoom)*T;ctx.drawImage(base,cam.x,cam.y,vw,vh,0,0,vw,vh);
+ const vw=(BVW/zoom)*T,vh=(BVH/zoom)*T;ctx.drawImage(base,cam.x,cam.y,vw,vh,0,0,vw,vh);if(G.opts.seche){ctx.fillStyle="rgba(226,150,52,"+Math.min(.24,.08+G.turn*.018)+")";ctx.fillRect(0,0,vw,vh)}
  const ox=-cam.x,oy=-cam.y,x0=Math.max(0,Math.floor(cam.x/T)),y0=Math.max(0,Math.floor(cam.y/T)),x1=Math.min(W-1,x0+Math.ceil(BVW/zoom)+1),y1=Math.min(H-1,y0+Math.ceil(BVH/zoom)+1);
  for(let y=y0;y<=y1;y++)for(let x=x0;x<=x1;x++){const c=map[y][x];if(c.t==="river"){for(let k=0;k<3;k++){const ph=(t/380+hash(x,y,k))%1;ctx.fillStyle="rgba(220,240,255,"+(.75*Math.sin(Math.PI*ph))+")";ctx.fillRect(x*T+ox+Math.floor(hash(x,y,k+3)*24),y*T+oy+Math.floor(ph*30),6,1)}continue}if(!["deep","water"].includes(c.t))continue;
   for(let k=0;k<4;k++){const ph=(t/700+hash(x,y,k))%1;ctx.fillStyle=ph<.5?P.foam:P.shallow;ctx.fillRect(x*T+ox+Math.floor(hash(x,y,k+3)*27),y*T+oy+Math.floor(ph*30),4,1)}}
@@ -1459,8 +1487,8 @@ function frameBody(t){
   if(fA)ctx.drawImage(fA,TX+8,TY+2+Math.round(g));else{ctx.fillStyle="rgba("+col+",1)";ctx.fillRect(TX+13,TY+8,6,8)}}}
  // repères : autels à prendre, invocation possible au Foyer
  const fI=icoImg("Ferveur"),lab=(txt,x,y,col)=>{ctx.font="8px Tiny5,'Pixelify Sans',monospace";ctx.textAlign="center";const w=Math.ceil(ctx.measureText(txt).width)+6;ctx.fillStyle="rgba(13,9,7,.85)";ctx.fillRect(Math.round(x-w/2),y-8,w,11);ctx.fillStyle=col;ctx.fillText(txt,x,y)};
- const but=lieu();if(but&&G.tab)dessinCachette(but.x*T+ox,but.y*T+oy,t);if(G.tab&&!G.tab.by&&tileSeen(G.tab.x,G.tab.y)){dessinTab(G.tab.x*T+ox+16,G.tab.y*T+oy+26,t);if(G.cur===ME&&!G.over)lab("Tabouret d'or",G.tab.x*T+ox+16,G.tab.y*T+oy+2,"#f2d27a")}
- if(but&&G.tab&&G.cur===ME&&!G.over)lab("cachette",but.x*T+ox+16,but.y*T+oy-4,"#f2d27a");
+ const but=lieu();if(but&&(G.tab||G.etapes))dessinCachette(but.x*T+ox,but.y*T+oy,t);if(but&&G.opts.goal.objet==="wututu")dessinFeu(but.x*T+ox+16,but.y*T+oy+26,t);if(G.tab&&!G.tab.by&&tileSeen(G.tab.x,G.tab.y)){PORTE().des(G.tab.x*T+ox+16,G.tab.y*T+oy+26,t,1);if(G.cur===ME&&!G.over)lab(PORTE().nom,G.tab.x*T+ox+16,G.tab.y*T+oy+2,"#f2d27a")}
+ if(but&&(G.tab||G.etapes||G.forge!=null)&&G.cur===ME&&!G.over)lab(but.nom,but.x*T+ox+16,but.y*T+oy-4,"#f2d27a");
  if(G.cur===ME&&!G.over)for(const a of altars){if(fogOn&&!explored[a.y][a.x])continue;const X=a.x*T+ox+16,tY=a.y*T+oy;
   const on=live().find(u=>u.team===ME&&u.x===a.x&&u.y===a.y);
   if(!allie(a.team,ME)){const cl=on?"#8cc4ff":a.team?(MULTI()?P[a.team]:"#ff9b80"):"#f2d27a";lab(but&&but.x===a.x&&but.y===a.y?but.nom:on?"à toi en fin de tour":a.team?(MULTI()?"autel "+NOMA[a.team]:"autel adverse"):`autel · +${a.v} Ferveur/tour`,X,tY-6,cl);ctx.fillStyle="rgba(13,9,7,.85)";ctx.beginPath();ctx.moveTo(X-4,tY-3);ctx.lineTo(X+4,tY-3);ctx.lineTo(X,tY+2);ctx.fill()}}
@@ -1516,7 +1544,7 @@ if(VD()){VD().sol(envV(t,{orfx:ORFX}));if(fx&&VD().fx[fx.k])VD().fond(fx.k,fxV(t
   const bw=22,bx=X+5,by=Y+31;ctx.fillStyle=P.ink;ctx.fillRect(bx-1,by-1,bw+2,4);const sh=u.shield?u.shield.v:0,tot=Math.max(u.max,u.pv+sh);
   ctx.fillStyle=u.pv*3<=u.max?"#e2724f":P[u.team];ctx.fillRect(bx,by,Math.round(bw*u.pv/tot),2);if(sh){ctx.fillStyle="#9cc3dd";ctx.fillRect(bx+Math.round(bw*u.pv/tot),by,Math.round(bw*sh/tot),2)}
   if(u.buf.some(q=>q.atq>0)){ctx.fillStyle=P.gold;ctx.fillRect(X+28,Y+24,3,3)}
-  if(porteur(u))dessinTab(X+27,Y+30,t,.8);
+  if(porteur(u))PORTE().des(X+27,Y+30,t,.8);
   if(u.chef){const ch=intouchable(u),g=.5+.5*Math.sin(t/220);ctx.strokeStyle=ch?"rgba(176,120,240,"+(.55+.4*g)+")":"rgba(212,85,58,"+(.4+.4*g)+")";ctx.lineWidth=2;ctx.beginPath();ctx.ellipse(X+16,Y+14,15+g*1.5,20+g*1.5,0,0,7);if(ch){ctx.fillStyle="rgba(150,90,220,.14)";ctx.fill()}ctx.stroke()}
   // états : brûlure (flamme), immobilisé (mâchoires), ralenti par le sable
   {let ey=Y+20;const pt=(c,x,y,w,h)=>{ctx.fillStyle=c;ctx.fillRect(x,y,w,h)};if(u.feu){const f=Math.floor(t/140)%2;pt(P.ink,X,ey-1,7,9);pt("#d4553a",X+1,ey+2,5,5);pt("#f08a3c",X+2,ey+f,3,6-f);pt("#f2d27a",X+3,ey+3,1,3);ey-=10}
@@ -1551,7 +1579,7 @@ if(VD()){VD().sol(envV(t,{orfx:ORFX}));if(fx&&VD().fx[fx.k])VD().fond(fx.k,fxV(t
  ctx.setTransform(Q,0,0,Q,0,0);
  // flèches vers les autels hors de l'écran
  if(G.cur===ME&&!G.over&&!(fx&&VD()&&VD().fx[fx.k])&&!ORFX.length){const r=cv.getBoundingClientRect(),k=r.width?LW/r.width:.5,mT=118*k,mB=(parseFloat(getComputedStyle($("partie")).getPropertyValue("--basH"))||150)*k+27,mL=(innerWidth<760?14:84)*k,mR=(innerWidth<760?26:14)*k;
-  const fy=G.teams[ME].foyer,proches=but&&G.opts.goal.type!=="rejoindre"?[{x:but.x,y:but.y,team:null,nom:but.nom},...(G.ombre?[{x:G.ombre.ch[Math.floor(G.ombre.p)][0],y:G.ombre.ch[Math.floor(G.ombre.p)][1],team:null,nom:"ombre",col:"#cfa8ff"}]:[])]:MULTI()?altars.filter(a=>!allie(a.team,ME)).sort((a,c)=>cheb(a,fy)-cheb(c,fy)).slice(0,3):altars;
+  const fy=G.teams[ME].foyer,proches=but&&!["rejoindre","forge"].includes(G.opts.goal.type)?[{x:but.x,y:but.y,team:null,nom:but.nom},...(G.ombre?[{x:G.ombre.ch[Math.floor(G.ombre.p)][0],y:G.ombre.ch[Math.floor(G.ombre.p)][1],team:null,nom:"ombre",col:"#cfa8ff"}]:[])]:MULTI()?altars.filter(a=>!allie(a.team,ME)).sort((a,c)=>cheb(a,fy)-cheb(c,fy)).slice(0,3):altars;
   for(const a of proches){if(allie(a.team,ME))continue;const sx=(a.x*T+16-cam.x)*zoom,sy=(a.y*T+16-cam.y)*zoom;if(sx>=0&&sy>=0&&sx<=LW&&sy<=LH)continue;
    const cx=Math.max(mL,Math.min(LW-mR,sx)),cy=Math.max(mT,Math.min(LH-mB,sy)),ang=Math.atan2(sy-cy,sx-cx),bob=Math.sin(t/250)*2;
    ctx.save();ctx.translate(Math.round(cx+Math.cos(ang)*bob),Math.round(cy+Math.sin(ang)*bob));const cA=a.col||(a.team?P[a.team]:"#f2d27a");ctx.rotate(ang);ctx.fillStyle="rgba(13,9,7,.9)";ctx.beginPath();ctx.moveTo(25,0);ctx.lineTo(9,-9);ctx.lineTo(9,9);ctx.fill();ctx.fillStyle=cA;ctx.beginPath();ctx.moveTo(22,0);ctx.lineTo(11,-6);ctx.lineTo(11,6);ctx.fill();ctx.rotate(-ang);
@@ -1890,7 +1918,50 @@ const SAGAS=[
    ["sekhmet","Cette fois, la lionne marche avec toi. Sobek tient le fleuve, Isis étend ses ailes, Osiris rappelle ceux qui tombent."],
    ["horus","<b>Fais d'abord tomber le Foyer de Seth</b> : le voile violet se déchirera. <b>Puis vaincs-le.</b>"],
    [null,"Raconte bien cette bataille : c'est d'elle que sont nés tous les pharaons."]],
-  outro:"Horus reçoit la double couronne, et chaque pharaon portera son nom. Seth, lui, garde le désert et l'orage : le monde a besoin de sa force aussi. La saga continue…"}]}]}];
+  outro:"Horus reçoit la double couronne, et chaque pharaon portera son nom. Seth, lui, garde le désert et l'orage : le monde a besoin de sa force aussi. La saga continue…"}]}]},
+ {id:"vodun",nom:"La saga du Vodun",peuple:"Peuples fon et éwé",k:"mawulisa",needs:1,intro:"Le monde vient de naître. Le ciel et la terre se disputent la pluie, et un oiseau porte un conseil.",
+  chapitres:[{id:"v1",titre:"La querelle de la pluie",missions:[
+ {id:"v1",titre:"Le serpent et le monde",lecon:"Se déplacer loin et vite avec Dan",k:"dan",team:["dan","mawulisa"],reward:"legba",
+  opts:{startN:2,sold:0,off:0,ai:[],aiStartN:0,aiSold:0,aiOff:0,aiNoBuy:true,win:99,maxt:14,goal:{type:"parcours",k:"dan",n:4,lieux:["les collines","les vallées","les rivières","le soleil couchant"]}},etoiles:[8,11],
+  veillee:[[null,"Assieds-toi. Celle-ci vient des Fon et des Éwé. On raconte qu'au commencement il y avait Mawu-Lisa : la lune et le soleil, la douceur et la force, en un seul être."],
+   ["mawulisa","Mawu-Lisa voulut façonner le monde. Pour aller partout, elle voyagea portée par Dan, le grand serpent arc-en-ciel."],
+   ["dan","On raconte que là où Dan serpentait, la terre prenait des courbes : voilà d'où viennent les collines et les vallées."],
+   [null,"Il n'y a encore personne ici, juste un monde à faire. <b>Conduis Dan aux 4 lieux, dans l'ordre</b> : le prochain brille sur la carte. Son pouvoir <b>Arc-en-ciel</b> passe par-dessus l'eau et les montagnes."]],
+  outro:"Le monde est rond comme un serpent qui se mord la queue. On raconte que Dan s'est couché dessous, et qu'il le porte encore."},
+ {id:"v2",titre:"Le partage",lecon:"Tenir plusieurs autels avec un messager",k:"legba",team:["legba","dan","mawulisa"],reward:"sakpata",
+  opts:{startN:3,sold:3,off:6,ai:["gu","heviosso"],aiStartN:2,aiSold:2,aiOff:0,aiNoBuy:true,win:99,maxt:12,goal:{type:"autels",n:4}},etoiles:[6,9],
+  veillee:[["mawulisa","Le monde était prêt. Mawu-Lisa le partagea entre ses enfants : la terre à Sakpata, le ciel et la foudre à Heviosso, le fer à Gu."],
+   ["legba","Quand vint le tour du plus jeune, Legba, il ne restait rien. Alors on lui donna mieux : <b>la parole</b>. Lui seul comprend tous les domaines, et porte les messages de l'un à l'autre."],
+   ["heviosso","Mais des frères qui viennent de recevoir un royaume n'aiment pas beaucoup les visiteurs."],
+   [null,"Relie les domaines : <b>tiens 4 autels à la fin d'un de tes tours</b>. À côté de Legba, les pouvoirs de tes Légendes reviennent plus vite."]],
+  outro:"Depuis ce jour, on salue Legba en premier. Sans lui, aucune parole ne passe."},
+ {id:"v3",titre:"Le ciel fermé",lecon:"Tenir avec presque rien",k:"sakpata",team:["sakpata","legba","dan"],reward:null,
+  opts:{startN:3,sold:3,off:12,ai:["heviosso"],aiStartN:1,aiSold:3,aiOff:4,win:99,maxt:9,seche:true,goal:{type:"tenir",turn:8,n:2}},etoiles:null,
+  veillee:[["sakpata","Sakpata, l'aîné, descendit sur la terre avec toutes ses richesses. Heviosso, son frère, resta dans le ciel."],
+   ["heviosso","Les deux frères se disputèrent : lequel était le plus grand ? Heviosso avait gardé une chose que son frère avait oubliée : <b>la pluie</b>. Il ferma le ciel."],
+   ["sakpata","Les champs jaunirent. Les greniers se vidèrent. À quoi bon posséder la terre, si rien n'y pousse ?"],
+   [null,"À chaque tour, <b>la sécheresse te reprend des Offrandes</b>, de plus en plus. Dépense-les tôt. <b>Garde ton Foyer et 2 autels jusqu'à la fin du tour 8</b>."]],
+  outro:"La terre a tenu, mais elle a soif. Au carrefour, Legba a tout vu. Il siffle, et un petit oiseau se pose sur son bras."},
+ {id:"v4",titre:"L'oiseau Wututu",lecon:"Escorter sans se faire rattraper",k:"legba",team:["legba","sakpata","dan"],reward:"heviosso",
+  opts:{startN:3,sold:3,off:8,ai:["heviosso"],aiStartN:1,aiSold:4,aiOff:4,win:99,maxt:15,seche:true,goal:{type:"porter",objet:"wututu"}},etoiles:[8,11],
+  veillee:[["legba","On raconte que Legba envoya l'oiseau <b>Wututu</b> à Sakpata, avec un conseil : « Allume un grand feu, si grand que sa fumée monte jusqu'au ciel. »"],
+   ["sakpata","Là-haut, on verra la fumée. On comprendra que la terre brûle, et que le ciel pourrait brûler aussi."],
+   [null,"<b>Conduis Wututu jusqu'au grand feu</b>, sur la colline. Il se pose sur l'unité qui s'arrête sur sa case, et la ralentit d'un pas. Si elle tombe, reviens le chercher vite."]],
+  outro:"La fumée monte, et la première goutte tombe. Les deux frères font la paix. On raconte que depuis, quand la terre a soif, Wututu chante, et Heviosso ouvre le ciel."}]},
+ {id:"v2",titre:"Le fer et le miroir",missions:[
+ {id:"v5",titre:"Le don de Gu",lecon:"Tenir un seul lieu, coûte que coûte",k:"gu",team:["gu","sakpata","heviosso"],reward:"gu",
+  opts:{startN:3,sold:3,off:8,ai:[],aiStartN:0,aiSold:6,aiOff:8,nomSold:"Pillard",win:99,maxt:13,goal:{type:"forge",n:5}},etoiles:[7,10],
+  veillee:[["gu","La pluie est revenue, et avec elle la forêt, si épaisse que les hommes ne savaient où semer. Mawu-Lisa leur envoya <b>Gu</b>, le maître du fer."],
+   ["gu","On raconte que Gu leur apprit à forger : la houe pour le champ, la hache pour la maison, la lame pour se défendre."],
+   [null,"Des pillards veulent la forge. <b>Tiens l'autel du milieu à la fin de 5 de tes tours</b> : à chaque fois, une lame est prête. Gu encaisse bien les tirs, place-le devant."]],
+  outro:"Cinq lames, cinq outils. Gu ne reprend rien : le fer appartient maintenant à ceux qui travaillent. Aujourd'hui encore, forgerons, mécaniciens et chauffeurs le saluent."},
+ {id:"v6",titre:"Le miroir de Mami Wata",lecon:"Aller vite quand le terrain change",k:"mamiwata",team:["dan","legba","gu","heviosso","mawulisa"],reward:"mamiwata",
+  opts:{startN:3,sold:3,off:8,ai:[],aiStartN:0,aiSold:6,aiOff:6,nomSold:"Pillard",win:99,maxt:14,crue:4,goal:{type:"porter",objet:"miroir"}},etoiles:[7,10],
+  veillee:[[null,"La dernière histoire se passe sur la côte, là où la lagune rejoint la mer. On y raconte qu'une femme se coiffe au bord de l'eau en regardant son miroir."],
+   ["mamiwata","C'est <b>Mami Wata</b>. Si quelqu'un approche, elle plonge, et son miroir reste sur le sable. Alors elle vient le réclamer en rêve."],
+   ["mamiwata","À qui garde le miroir, elle ne donne rien de bon. À qui le lui rend, on dit qu'elle offre la chance."],
+   [null,"<b>Rapporte le miroir à la lagune.</b> Dès le tour 4, <b>l'eau monte</b> un tour sur deux et couvre les cases basses. Des pillards rôdent : le miroir vaut cher."]],
+  outro:"Une main sort de l'eau et prend le miroir. Le lendemain, les filets sont pleins. Mami Wata se joint à toi. Et la veillée continue…"}]}]}];
 for(const sg of SAGAS)for(const ch of sg.chapitres||[])for(const m of ch.missions){m.saga=sg;m.chap=ch}
 const MISSIONS=SAGAS.flatMap(sg=>(sg.chapitres||[]).flatMap(ch=>ch.missions));
 let CAMP=null,SAGA=null;
