@@ -153,9 +153,11 @@ if(!ANCIENS)for(const k of SCULPTEES)ANIM[k]={m:[36,68],g:[60,112],sz:80,n:12,ha
 // Vodun : dessins tirés d'un modèle d'images, animés en pantin (tools/pantins), deux fois plus fins que la carte
 for(const k of VODUN)ANIM[k]={m:[36,68],g:[60,112],sz:160,n:12,haut:22,fin:2,d:"/flux"};
 ANIM.mawulisa.k=[...ANIM_K,"nu"]; // « nu » : bras levés sans les astres, qui volent au-dessus d'elle pendant le pouvoir
-for(const hk in ANIM){const H0=HEROES[hk],A0=ANIM[hk];H0.anim={};H0.big={};const ks=A0.k||ANIM_K;
+// dans la vitrine (petit jeu dans un cadre), on ne charge que les Légendes de la scène
+function chargeAnim(hk){const H0=HEROES[hk],A0=ANIM[hk];if(!A0||H0.anim)return;H0.anim={};H0.big={};const ks=A0.k||ANIM_K;
  const sh=new Image();sh.onload=()=>{ks.forEach((k,r)=>{H0.anim[k]=[];for(let i=0;i<(A0.n||9);i++){const c=document.createElement("canvas");c.width=c.height=A0.sz;c.getContext("2d").drawImage(sh,i*A0.sz,r*A0.sz,A0.sz,A0.sz,0,0,A0.sz,A0.sz);c.footX=A0.m[0];c.bottom=A0.m[1];c.ok=true;H0.anim[k].push(A0.fin?figHD(c,A0.m[0],A0.m[1],A0.fin):c)}})};sh.src=`${hk}${A0.d||""}/m.png`;
  for(const n of ["repos","pouvoir"]){const im=new Image();im.footX=A0.g[0];im.bottom=A0.g[1];im.onload=()=>{im.ok=true;onImg()};im.src=`${hk}${A0.d||""}/${n}.png`;H0.big[n]=im}}
+if(!window.VITRINE)for(const hk in ANIM)chargeAnim(hk);
 function animFrame(u,H0,t){if(ANIM[u.k].n)return animSculpte(u,H0,t);const key0=u.walking?"marche":(u.pose==="prep"||u.pose==="frappe")?"attaque":(u.pose||"repos"),L=H0.anim[key0]||(key0==="pouvoir"&&H0.anim.attaque)||H0.anim.repos;if(!L)return null;
  if(u.animK!==key0){u.animK=key0;u.animT=t}const e=t-u.animT;let i;
  if(key0==="repos"){const q=ANIM[u.k].idle;i=q?q[Math.floor((t+u.id*170)/150)%q.length]:Math.floor((t+u.id*170)/140)%9}else if(key0==="marche")i=1+Math.floor(t/95)%8;
@@ -179,7 +181,7 @@ for(const k of ["oya","yemoja","esu","ochosi"]){const im=new Image();im.onload=(
  let d;try{d=g.getImageData(0,0,c.width,c.height).data}catch(e){d=null}let top=1;if(d)find:for(let y=0;y<c.height;y++)for(let x=0;x<c.width;x++)if(d[(y*c.width+x)*4+3]>40){top=y;break find}
  im.top=top;FACES[k]=im;if(!$("equipe").hidden)renderPicks()};im.src=`img/faces/${k}.png`}
 // bustes pixel tirés des illustrations, ou des planches (48×48, voir tools/bustes.py et tools/bustes_planche.py)
-const BUSTES={};for(const k of ILLUS){const im=new Image();im.onload=()=>{BUSTES[k]=im;if(!$("equipe").hidden)renderPicks()};im.src=`img/bustes/${k}.png`}
+const BUSTES={};if(!window.VITRINE)for(const k of ILLUS){const im=new Image();im.onload=()=>{BUSTES[k]=im;if(!$("equipe").hidden)renderPicks()};im.src=`img/bustes/${k}.png`}
 // copie adverse d'une Légende déjà jouée en face : mêmes traits, autre palette (la peau ne bouge pas)
 const VAR=new WeakMap();
 function variante(f,tm="ak"){if(!f||!f.width||f.hd)return f;let vm=VAR.get(f);if(!vm){vm={};VAR.set(f,vm)}let v=vm[tm];if(v)return v;v=document.createElement("canvas");v.width=f.width;v.height=f.height;const g=v.getContext("2d");g.drawImage(f,0,0);
@@ -1666,45 +1668,56 @@ $("bMenu").addEventListener("click",()=>{$("menu").hidden=false});$("mReprendre"
 $("mQuitter").addEventListener("click",()=>{$("menu").hidden=true;if(ONL()&&window.FabulaEnLigne){FabulaEnLigne.abandon();return}if(ECO()){FabulaEcole.quitter();return}G=null;if(CAMP){SAGA=CAMP.saga;show("campagne");renderCamp()}else show("titre")});
 $("rejouer").addEventListener("click",()=>{$("fin").hidden=true;if(ONL()&&window.FabulaEnLigne){FabulaEnLigne.finQuitter();G=null;show("titre");FabulaEnLigne.ouvrir();return}const d=!!(G&&G.opts.duo),tl=G&&G.opts.taille,df=G&&G.diff,m4=MULTI();G=null;if(m4&&window.FabulaQuatre){FabulaQuatre.ouvrir();return}if(CAMP)startMission(CAMP);else{const pk=eqLire("solo",5,TOUS());equipe(d);if(tl&&TAILLES[tl])TCH=tl;if(!d&&DIFFS[df])DIFF=df;if(pk)lancerRapide(pk)}});
 $("finTitre").addEventListener("click",()=>{if(window.FabulaEnLigne)FabulaEnLigne.finQuitter();$("fin").hidden=true;G=null;show("titre")});
-document.addEventListener("keydown",e=>{if(e.key==="Escape"){if(!$("codex").hidden)$("codex").hidden=true;else if(!$("aide").hidden)$("aide").hidden=true;else if(!$("reglages").hidden)$("reglages").hidden=true;else if(!$("menu").hidden)$("menu").hidden=true;else if(VISE){VISE=null;updatePanel()}else if(mode){mode=null;powTiles=null;updatePanel()}else if(!$("invoc").hidden)closeInvoc();else if(G&&!$("partie").hidden)$("menu").hidden=false;else{const b=document.querySelector(".ecran:not([hidden]) .tete .ret");if(b)b.click()}}});
+document.addEventListener("keydown",e=>{if(e.key==="Escape"){if(!$("codex").hidden)codexFerme();else if(!$("aide").hidden)$("aide").hidden=true;else if(!$("reglages").hidden)$("reglages").hidden=true;else if(!$("menu").hidden)$("menu").hidden=true;else if(VISE){VISE=null;updatePanel()}else if(mode){mode=null;powTiles=null;updatePanel()}else if(!$("invoc").hidden)closeInvoc();else if(G&&!$("partie").hidden)$("menu").hidden=false;else{const b=document.querySelector(".ecran:not([hidden]) .tete .ret");if(b)b.click()}}});
 // ---------- fiches des Légendes ----------
 const PANTHEONS=[["Orishas · Yoruba",ORISHAS],["Akan",AKAN],["Égypte",EGYPTE],["Vodun · Fon et Éwé",VODUN]];
-function codex(k){const L=$("cxListe"),F=$("cxFiche");$("codex").hidden=false;{const b=$("codex").firstElementChild;if(b)b.scrollTop=0;$("codex").scrollTop=0}
- if(!k){L.hidden=false;F.hidden=true;$("cxRetour").hidden=true;$("cxTitre").textContent="Les Légendes";L.innerHTML="";
-  for(const[nom,ks]of PANTHEONS){const h3=document.createElement("h3");h3.textContent=nom;L.appendChild(h3);const gr=document.createElement("div");gr.className="cx-grille";
-   for(const k0 of ks){const b=document.createElement("button");b.type="button";b.appendChild(portrait(k0,64));const n=document.createElement("b");n.textContent=HEROES[k0].name;b.appendChild(n);
-    const r=document.createElement("small");r.textContent=HEROES[k0].role;b.appendChild(r);b.addEventListener("click",()=>{S_("select");codex(k0)});gr.appendChild(b)}
-   L.appendChild(gr)}
-  $("cxFerme").focus({preventScroll:true});return}
- const h=HEROES[k];L.hidden=true;F.hidden=false;$("cxRetour").hidden=false;$("cxTitre").textContent=h.name;F.innerHTML="";
- const ill=document.createElement("div");ill.className="cx-ill";
- if(ILLUS.has(k)){const im=new Image();im.src=`img/legendes/${k}.webp`;im.alt=`Illustration de ${h.name}`;ill.appendChild(im)}
- else{ill.appendChild(portrait(k,160));const sm=document.createElement("small");sm.textContent="Illustration à venir";ill.appendChild(sm)}
- const tx=document.createElement("div");tx.className="cx-txt";
- const esc=t=>String(t).replace(/[&<>]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;"})[c]);
- tx.innerHTML=`<p class="cx-orig">${esc(h.origin)}</p><div class="cx-stats"><span>${esc(h.role)}</span><span>PV ${h.pv}</span><span>Attaque ${h.atq}</span><span>Déplacement ${h.dep}</span>`+
-  (h.range?`<span>Portée ${h.range}</span>`:"")+`<span>Pouvoir : recharge ${h.cd} tours</span></div>`+
-  `<p><b>${esc(h.pow)}</b> (pouvoir) : ${esc(h.powText)}</p><p><b>${esc(h.pas)}</b> (passif) : ${esc(h.pasText)}</p>`+(TER[k]?`<p><b>${esc(TER[k][0])}</b> (terrain) : ${esc(TER[k][1])}</p>`:"");
- F.append(ill,tx);$("cxRetour").focus({preventScroll:true})}
+// ----- présentation d'une Légende : terrain vivant (vitrine.js) ou illustration, jauges, pouvoirs -----
+const escH=t=>String(t).replace(/[&<>]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;"})[c]);
+let VUE="jeu";
+function ficheLeg(box,k,o={}){const h=HEROES[k];if(!box.firstChild){box.innerHTML=`<div class="lg-scene"><img alt=""><span class="vit-leg" aria-live="off"></span><div class="lg-vue seg" role="group" aria-label="Affichage"><button type="button" data-v="jeu">En jeu</button><button type="button" data-v="ill">Illustration</button></div></div><div class="lg-tx"></div>`;
+  box.querySelectorAll(".lg-vue button").forEach(b=>b.addEventListener("click",()=>{VUE=b.dataset.v;S_("select");montrer(box)}))}
+ box.dataset.k=k;const im=box.querySelector(".lg-scene img");im.src=`img/legendes/${k}.webp`;im.alt=`Illustration de ${h.name}`;box.querySelector(".lg-scene").style.setProperty("--ill",`url(${new URL(im.src).href})`);
+ const j=(l,v,m)=>`<span class="lg-j"><i>${l}</i><b>${v}</b><u aria-hidden="true">${"<s></s>".repeat(v)}${"<s class='o'></s>".repeat(Math.max(0,m-v))}</u></span>`;
+ const c=(cl,et,n,t,q)=>`<div class="lg-c ${cl}"><small><span>${et}</span><b>${escH(n)}</b>${q?`<em>${q}</em>`:""}</small><p>${escH(t)}</p></div>`;
+ box.querySelector(".lg-tx").innerHTML=`<div class="lg-nom"><b>${escH(h.name)}</b><span>${escH(h.role)}</span></div><p class="cx-orig">${escH(h.origin)}</p>`+
+  `<div class="lg-js">${j("Vie",h.pv,10)}${j("Attaque",h.atq,3)}${j("Déplacement",h.dep,5)}${j("Portée",h.range||1,3)}</div>`+
+  `<div class="lg-cs">${c("po","Pouvoir",h.pow,h.powText,`tous les ${h.cd} tours`)}${c("ta","Talent",h.pas,h.pasText,"toujours actif")}${TER[k]?c("te","Terrain",TER[k][0],TER[k][1]):""}</div>`;montrer(box)}
+function montrer(box){const sc=box.querySelector(".lg-scene"),ill=VUE==="ill"||!window.Vitrine;sc.classList.toggle("ill",ill);sc.querySelectorAll(".lg-vue button").forEach(b=>b.setAttribute("aria-pressed",String((b.dataset.v==="ill")===ill)));if(ill){if(window.Vitrine)Vitrine.fermer(sc)}else Vitrine.poser(sc,box.dataset.k)}
+const taire=box=>{const s=box&&box.querySelector(".lg-scene");if(s&&window.Vitrine)Vitrine.fermer(s)};
+// onglets des peuples, partagés par « Les Légendes » et le choix d'équipe
+function onglets(box,act,nb,cb){box.innerHTML="";PANTHEONS.forEach(([nom,ks],i)=>{const b=document.createElement("button"),n=nb?nb(ks):0;b.type="button";b.innerHTML=escH(nom.split(" ·")[0])+(n?`<i>${n}</i>`:"");b.title=nom;b.setAttribute("aria-pressed",String(i===act));b.addEventListener("click",()=>{S_("select");cb(i)});box.appendChild(b)})}
+const panDe=k=>Math.max(0,PANTHEONS.findIndex(([,ks])=>ks.includes(k))),large=()=>innerWidth>=900&&innerHeight>=600;
+let CXP=0,CXK=null;
+function codex(k){const box=$("codex"),L=$("cxListe"),F=$("cxFiche"),neuf=box.hidden;box.hidden=false;const G2=large();if(!k&&G2)k=CXK&&neuf?CXK:PANTHEONS[CXP][1][0];if(k){CXP=panDe(k);CXK=k}
+ box.classList.toggle("detail",!!k&&!G2);L.hidden=!!k&&!G2;F.hidden=!k;$("cxRetour").hidden=!k||G2;$("cxTitre").textContent=k&&!G2?HEROES[k].name:"Les Légendes";
+ onglets($("cxPan"),CXP,null,i=>{CXP=i;codex(large()?PANTHEONS[i][1][0]:null)});$("cxPeuple").textContent=PANTHEONS[CXP][0];
+ const gr=$("cxGrille");gr.innerHTML="";for(const k0 of PANTHEONS[CXP][1]){const b=document.createElement("button");b.type="button";b.className="pick";b.setAttribute("aria-pressed",String(k0===k));b.appendChild(portrait(k0,72));const n=document.createElement("b");n.textContent=HEROES[k0].name;const r=document.createElement("small");r.textContent=HEROES[k0].role;b.append(n,r);b.addEventListener("click",()=>{S_("select");codex(k0)});gr.appendChild(b)}
+ if(k){ficheLeg(F,k);const cp=box.querySelector(".cx-corps");if(cp)cp.scrollTop=0;F.scrollTop=0;const ks=PANTHEONS[CXP][1],i=ks.indexOf(k),v=$("cxVoisins");v.hidden=G2;v.innerHTML="";if(!G2)for(const[d,t]of[[-1,"‹ "],[1," ›"]]){const q=ks[(i+d+ks.length)%ks.length],b=document.createElement("button");b.type="button";b.className="btn2 t-k";b.textContent=d<0?t+HEROES[q].name:HEROES[q].name+t;b.addEventListener("click",()=>{S_("select");codex(q)});v.appendChild(b)}}
+ else{taire(F);$("cxVoisins").hidden=true}
+ if(neuf)$("cxFerme").focus({preventScroll:true})}
+const codexFerme=()=>{$("codex").hidden=true;taire($("cxFiche"));if(!$("equipe").hidden)renderPicks()};
 $("bLegendes").addEventListener("click",()=>{S_("select");codex()});
 $("mLegendes").addEventListener("click",()=>{$("menu").hidden=true;codex()});
 $("cxRetour").addEventListener("click",()=>{S_("select");codex()});
 $("bRefaire").addEventListener("click",()=>{if(!busy&&window.FabulaEcole)FabulaEcole.refaire()});
-$("cxFerme").addEventListener("click",()=>{$("codex").hidden=true});
-let PANV=null; // onglet de panthéon affiché sur petit écran
-function renderPicks(){const box=$("picks"),nb=ks=>ks.filter(k=>picks.includes(k)).length;box.innerHTML="";
- if(PANV===null){PANV=0;PANTHEONS.forEach(([,ks],i)=>{if(nb(ks)>nb(PANTHEONS[PANV][1]))PANV=i})}
- box.dataset.pan=PANV;const tb=$("eqPan");tb.innerHTML="";
- PANTHEONS.forEach(([nom,ks],i)=>{const b=document.createElement("button"),n=nb(ks);b.type="button";b.textContent=nom.split(" ·")[0]+(n?` (${n})`:"");b.setAttribute("aria-pressed",String(i===PANV));b.addEventListener("click",()=>{PANV=i;S_("select");renderPicks()});tb.appendChild(b)});
- for(const[pi,[nom,ks]]of PANTHEONS.entries()){const t=document.createElement("h3");t.textContent=nom;t.dataset.p=pi;box.appendChild(t);
- for(const k of ks){const h=HEROES[k],e=document.createElement("button");e.type="button";e.className="pick";e.dataset.p=pi;const i=picks.indexOf(k);e.setAttribute("aria-pressed",String(i>=0));
-  if(i>=0){const n=document.createElement("span");n.className="n";n.textContent=i<(NP===3?2:3)?(i+1)+" · en jeu":String(i+1);e.appendChild(n)}
-  e.appendChild(portrait(k,72));const b2=document.createElement("b");b2.textContent=h.name;e.appendChild(b2);const r=document.createElement("small");r.textContent=h.role;const r2=document.createElement("small");r2.className="st";r2.textContent=`PV ${h.pv} · ATQ ${h.atq}`;e.append(r,r2);
-  const info=()=>{$("pickInfo").innerHTML=`<b>${h.name}</b> · ${h.origin}<br><b>${h.pow}</b> : ${h.powText}<br><b>${h.pas}</b> : ${h.pasText}`+(TER[k]?`<br><b>${TER[k][0]}</b> : ${TER[k][1]}`:"")+`<br><button type="button" class="lien">Voir la fiche</button>`;$("pickInfo").querySelector(".lien").addEventListener("click",()=>codex(k))};
-  e.addEventListener("mouseenter",info);e.addEventListener("focus",info);
-  e.addEventListener("click",()=>{const j=picks.indexOf(k);if(j>=0)picks.splice(j,1);else if(picks.length<NP)picks.push(k);S_("select");renderPicks();info()});box.appendChild(e)}}
- const c=$("commencer");c.disabled=picks.length!==NP;c.textContent=picks.length===NP?(ONLP?ONLT:"Au combat"):`Encore ${NP-picks.length}`;
- if(!$("pickInfo").textContent)$("pickInfo").textContent="Survole ou touche une Légende pour voir son pouvoir.";}
+$("cxFerme").addEventListener("click",codexFerme);
+let PANV=null,VUK=null; // onglet ouvert, Légende regardée
+function renderPicks(){const nb=ks=>ks.filter(k=>picks.includes(k)).length,enJeu=NP===3?2:3;
+ if(PANV===null){PANV=0;PANTHEONS.forEach(([,ks],i)=>{if(nb(ks)>nb(PANTHEONS[PANV][1]))PANV=i});VUK=null}
+ if(!VUK)VUK=picks[0]||PANTHEONS[PANV][1][0];
+ // l'équipe : un emplacement par Légende ; toucher un emplacement rempli le libère
+ const sl=$("eqSlots");sl.innerHTML="";for(const[a,b,t]of[[0,enJeu,"Entrent en jeu"],[enJeu,NP,NP-enJeu>1?"Attendent au Foyer":"Attend au Foyer"]]){const g=document.createElement("div"),r=document.createElement("div");g.className="sl-g";g.style.flexGrow=b-a;const l=document.createElement("small");l.textContent=t;r.className="sl-r";for(let i=a;i<b;i++){const k=picks[i],e=document.createElement("button");e.type="button";e.className="slot"+(k?"":" vide");if(k){e.append(portrait(k,48));const n=document.createElement("b");n.textContent=HEROES[k].name;e.append(n);e.title=`Retirer ${HEROES[k].name}`;e.addEventListener("click",()=>{picks.splice(i,1);VUK=k;PANV=panDe(k);S_("select");renderPicks()})}else{e.textContent=i+1;e.disabled=true}r.append(e)}g.append(l,r);sl.append(g)}
+ onglets($("eqPan"),PANV,nb,i=>{PANV=i;renderPicks()});
+ const box=$("picks"),plein=picks.length>=NP;box.innerHTML="";for(const k of PANTHEONS[PANV][1]){const h=HEROES[k],e=document.createElement("button"),i=picks.indexOf(k);e.type="button";e.className="pick"+(k===VUK?" vu":"")+(plein&&i<0?" plein":"");e.dataset.k=k;e.setAttribute("aria-pressed",String(i>=0));
+  if(i>=0){const n=document.createElement("span");n.className="n";n.textContent=i+1;e.appendChild(n)}
+  e.appendChild(portrait(k,72));const b2=document.createElement("b");b2.textContent=h.name;const r=document.createElement("small");r.textContent=h.role;e.append(b2,r);
+  e.addEventListener("click",()=>{const j=picks.indexOf(k);VUK=k;if(j>=0)picks.splice(j,1);else if(picks.length<NP)picks.push(k);S_("select");renderPicks()});
+  e.addEventListener("pointerenter",ev=>{if(ev.pointerType!=="mouse"||VUK===k||!large())return;clearTimeout(SURV);SURV=setTimeout(()=>{VUK=k;box.querySelectorAll(".pick").forEach(q=>q.classList.toggle("vu",q.dataset.k===k));regarder()},180)});e.addEventListener("pointerleave",()=>clearTimeout(SURV));box.appendChild(e)}
+ const c=$("commencer"),m=NP-picks.length;c.disabled=m>0;c.textContent=m?`Encore ${m}`:ONLP?ONLT:"Au combat";regarder()}
+let SURV=0;
+function regarder(){const p=$("pickInfo"),k=VUK,h=HEROES[k];if(large()&&!$("equipe").hidden&&$("codex").hidden){$("eqDetail").hidden=false;p.hidden=true;ficheLeg($("eqDetail"),k);return}
+ $("eqDetail").hidden=true;taire($("eqDetail"));p.hidden=false;p.innerHTML=`<span><b>${escH(h.name)}</b> · ${escH(h.pow)}<br>${escH(h.powText)}</span><button type="button" class="btn2 t-k">Voir en jeu</button>`;p.querySelector("button").addEventListener("click",()=>{S_("select");VUE="jeu";codex(k)})}
+addEventListener("resize",()=>{if(!$("codex").hidden)codex(CXK&&!$("cxFiche").hidden?CXK:null);else if(!$("equipe").hidden)regarder()});
 // ---------- Sagas : une par panthéon, chacune avec ses chapitres et ses missions ----------
 const SAGAS=[
  {id:"orishas",nom:"La saga des Orishas",peuple:"Yoruba · Nigeria, Bénin",k:"shango",needs:0,intro:"Les divinités yoruba réveillent les autels où l'on raconte leurs histoires.",
@@ -1947,7 +1960,7 @@ function resize(){const p=$("partie");if(p.hidden)return;const r=p.getBoundingCl
  LW=Math.round(r.width/ps);LH=Math.round(r.height/ps);Q=Math.max(1,ps*Math.min(window.devicePixelRatio||1,3));Q=Math.min(Q,Math.sqrt(3.2e6/(LW*LH)));cv.width=Math.round(LW*Q);cv.height=Math.round(LH*Q);BVW=LW/T;BVH=LH/T;ctx.imageSmoothingEnabled=false;if(G)clampCam()}
 addEventListener("resize",resize);
 window.__ft=()=>powTiles[0];window.__alt=()=>altars[0];window.__scr=(x,y)=>{const r=cv.getBoundingClientRect(),k=LW/r.width/zoom;return[r.left+((x+.5)*T-cam.x)/k,r.top+((y+.5)*T-cam.y)/k]};
-window.__fabula={VODUN,doPower:(u,t)=>doPower(u,t),startTurn:t=>startTurn(t),figHD,cutin:k=>cutin(k),onTile:(x,y,d)=>onTile(x,y,d),base:()=>({cv:base,t:T}),apercu:()=>apercu(),QUATRE,MULTI_FER,COINS,NOMA,NOMJ,P,allie,elim,ferEq,classement,other:t=>other(t),DIFFS,diffDef,genMap4,SOLDAT,choisir,demander,portrait,titreMaj:()=>titreMaj(),lancer:(pk,o)=>{CAMP=null;$("journal").innerHTML="";$("fin").hidden=true;$("menu").hidden=true;show("partie");newGame(pk,o)},bonusSecond,TXT_SECOND,vider:()=>{G=null;zoom=1},zoomUn:()=>{zoom=1},panTo:(x,y)=>panTo(x,y),deselect:()=>{sel=null;selF=null;mode=null;powTiles=null;closeInvoc();updatePanel()},son:(f,...a)=>S_(f,...a),premiereFois,puff,log,get mode(){return mode},net:{etat:()=>netEtat(),charger:s=>netCharger(s),rejouer:a=>netRejouer(a),finTour:a=>netFinTour(a),demarrer:netDemarrer,equipe:netEquipe,file:()=>NETQ.splice(0),remettre:a=>{NETQ.unshift(...(a||[]))},get on(){return ONL()},get moi(){return ME},get busy(){return busy},piloter:()=>netPiloter(),conducteur:t=>conducteur(t),get ia(){return !!G&&IA_EN===G},humains:L=>{if(G&&G.camps)G.hum=L},fin:(t,why)=>{if(G&&!G.over){gameOver(t,why,300)}},quitter:()=>{G=null;$("fin").hidden=true;show("titre")}},SIEGE,zoomTest:z=>setZoom(z),finTest:(t,w)=>gameOver(t,w,0),ecran:(x,y)=>{const r=cv.getBoundingClientRect(),k=LW/r.width/zoom;return[r.left+((x+.5)*T-cam.x)/k,r.top+((y+.5)*T-cam.y)/k]},locked:()=>locked(),targetsFrom:(u,x,y)=>targetsFrom(u,x,y,true),portraitTest:(k,v)=>portrait(k,64,v?"ak":null,v),estVariante:u=>estVariante(u),setTaille:k=>setTaille(k),reachOf:u=>reachOf(u),rangeOf:u=>rangeOf(u),updatePanel:()=>updatePanel(),genMap:s=>genMap(s),centerOn:(x,y)=>centerOn(x,y),cadrer:c=>{if(G){cadrerEcole(c);const v=c.centre||[Math.floor(c.carte[0].length/2),Math.floor(c.carte.length/2)];centerOn(c.X0+v[0],c.Y0+v[1])}},seen:u=>seen(u),computeVis:()=>computeVis(),get G(){return G},get ME(){return ME},get explored(){return explored},get map(){return map},get altars(){return altars},get villages(){return villages},get fog(){return fogOn},get selF(){return selF},get CAMP(){return CAMP},HEROES,ORISHAS,AKAN,EGYPTE,TOUS,PANTHEONS,FEM,STRAT,tileScore,objectives,reachOf2:u=>reachOf(u),mkUnit,freeNear,computeVis,updatePanel,drawBase,campLoad,campSave,renderSagas,stat,fall,select:u=>select(u),clearSave,get DIFF(){return DIFF},STYLES,RULES,RULES0,get SPD(){return SPD},setSpd:v=>{SPD=v},get PAUSE(){return PAUSE},setPause:v=>{PAUSE=v},step:()=>{STEP++},get fx(){return fx},gameOver,addFer,get busy(){return busy},get AUTO(){return AUTO},get WIN(){return WIN},saveGame,resumeGame,loadSave,tap:(x,y,doigt)=>onTile(x,y,doigt),reachOf,targetsFrom,get sel(){return sel},setFast:v=>{FAST=v},setAuto:v=>{AUTO=v},endTurn,aiTurn,aiUnit,live,newGame,setFog:v=>{fogOn=v},show,MISSIONS,SAGAS,startMission,checkGoal,goalState};
+window.__fabula={VODUN,vueSur:(x,y,n)=>{zoom=Math.max(.6,LW/(n*T));centerOn(x,y)},charger:L=>L.forEach(chargeAnim),doPower:(u,t)=>doPower(u,t),startTurn:t=>startTurn(t),figHD,cutin:k=>cutin(k),onTile:(x,y,d)=>onTile(x,y,d),base:()=>({cv:base,t:T}),apercu:()=>apercu(),QUATRE,MULTI_FER,COINS,NOMA,NOMJ,P,allie,elim,ferEq,classement,other:t=>other(t),DIFFS,diffDef,genMap4,SOLDAT,choisir,demander,portrait,titreMaj:()=>titreMaj(),lancer:(pk,o)=>{CAMP=null;$("journal").innerHTML="";$("fin").hidden=true;$("menu").hidden=true;show("partie");newGame(pk,o)},bonusSecond,TXT_SECOND,vider:()=>{G=null;zoom=1},zoomUn:()=>{zoom=1},panTo:(x,y)=>panTo(x,y),deselect:()=>{sel=null;selF=null;mode=null;powTiles=null;closeInvoc();updatePanel()},son:(f,...a)=>S_(f,...a),premiereFois,puff,log,get mode(){return mode},net:{etat:()=>netEtat(),charger:s=>netCharger(s),rejouer:a=>netRejouer(a),finTour:a=>netFinTour(a),demarrer:netDemarrer,equipe:netEquipe,file:()=>NETQ.splice(0),remettre:a=>{NETQ.unshift(...(a||[]))},get on(){return ONL()},get moi(){return ME},get busy(){return busy},piloter:()=>netPiloter(),conducteur:t=>conducteur(t),get ia(){return !!G&&IA_EN===G},humains:L=>{if(G&&G.camps)G.hum=L},fin:(t,why)=>{if(G&&!G.over){gameOver(t,why,300)}},quitter:()=>{G=null;$("fin").hidden=true;show("titre")}},SIEGE,zoomTest:z=>setZoom(z),finTest:(t,w)=>gameOver(t,w,0),ecran:(x,y)=>{const r=cv.getBoundingClientRect(),k=LW/r.width/zoom;return[r.left+((x+.5)*T-cam.x)/k,r.top+((y+.5)*T-cam.y)/k]},locked:()=>locked(),targetsFrom:(u,x,y)=>targetsFrom(u,x,y,true),portraitTest:(k,v)=>portrait(k,64,v?"ak":null,v),estVariante:u=>estVariante(u),setTaille:k=>setTaille(k),reachOf:u=>reachOf(u),rangeOf:u=>rangeOf(u),updatePanel:()=>updatePanel(),genMap:s=>genMap(s),centerOn:(x,y)=>centerOn(x,y),cadrer:c=>{if(G){cadrerEcole(c);const v=c.centre||[Math.floor(c.carte[0].length/2),Math.floor(c.carte.length/2)];centerOn(c.X0+v[0],c.Y0+v[1])}},seen:u=>seen(u),computeVis:()=>computeVis(),get G(){return G},get ME(){return ME},get explored(){return explored},get map(){return map},get altars(){return altars},get villages(){return villages},get fog(){return fogOn},get selF(){return selF},get CAMP(){return CAMP},HEROES,ORISHAS,AKAN,EGYPTE,TOUS,PANTHEONS,FEM,STRAT,tileScore,objectives,reachOf2:u=>reachOf(u),mkUnit,freeNear,computeVis,updatePanel,drawBase,campLoad,campSave,renderSagas,stat,fall,select:u=>select(u),clearSave,get DIFF(){return DIFF},STYLES,RULES,RULES0,get SPD(){return SPD},setSpd:v=>{SPD=v},get PAUSE(){return PAUSE},setPause:v=>{PAUSE=v},step:()=>{STEP++},get fx(){return fx},gameOver,addFer,get busy(){return busy},get AUTO(){return AUTO},get WIN(){return WIN},saveGame,resumeGame,loadSave,tap:(x,y,doigt)=>onTile(x,y,doigt),reachOf,targetsFrom,get sel(){return sel},setFast:v=>{FAST=v},setAuto:v=>{AUTO=v},endTurn,aiTurn,aiUnit,live,newGame,setFog:v=>{fogOn=v},show,MISSIONS,SAGAS,startMission,checkGoal,goalState};
 titreMaj();
 // mode développeur : ?dev dans l'adresse (ou 7 touches sur le logo) ; ?dev=0 pour le couper
 {let on=false;try{const q=new URLSearchParams(location.search);if(q.has("dev"))localStorage.setItem("fabula-dev",q.get("dev")==="0"?"0":"1");on=localStorage.getItem("fabula-dev")==="1"}catch(e){}
@@ -1955,7 +1968,7 @@ titreMaj();
  let taps=0,tt=0;$("logo").addEventListener("click",()=>{clearTimeout(tt);tt=setTimeout(()=>taps=0,1500);if(++taps>=7){taps=0;try{localStorage.setItem("fabula-dev","1")}catch(e){}load()}})}
 requestAnimationFrame(frame);if(window.MUSIC&&!$("titre").hidden)MUSIC.play("titre");
 // plein écran sur téléphone : demandé au premier toucher d'un bouton (le navigateur exige un geste)
-function pleinEcran(){const d=document.documentElement;if(document.fullscreenElement||!d.requestFullscreen)return;d.requestFullscreen({navigationUI:"hide"}).catch(()=>{})}
+function pleinEcran(){if(window.VITRINE)return;const d=document.documentElement;if(document.fullscreenElement||!d.requestFullscreen)return;d.requestFullscreen({navigationUI:"hide"}).catch(()=>{})}
 document.addEventListener("click",e=>{if(TACTILE&&REG.pleinEcran!==false&&e.target.closest&&e.target.closest("button"))pleinEcran()},true);
 // page rechargée en pleine partie en ligne : proposer de la reprendre tout de suite (le temps tourne). Hors ligne, le bouton « Reprendre » du menu suffit.
 setTimeout(()=>{if(G||$("titre").hidden||/[?&]partie=/.test(location.search))return;const on=enLigneCode();if(!on)return;

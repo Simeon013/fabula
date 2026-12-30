@@ -475,8 +475,43 @@ body #enl p,body #enl label.l,body #enl input{font-family:var(--fp);font-weight:
 .eq-row,#quatre .cam-foot{position:sticky;bottom:0;z-index:3;background:var(--panneau);padding:8px 0 0}.eq-row{justify-content:flex-end}#quatre .cam-foot .btn2{flex:1}
 @media (max-width:520px){.eq-bas #commencer{grid-column:1/-1}.eq-bas{display:flex!important;flex-wrap:wrap}.eq-bas .eq-diff{flex:1 1 0;min-width:0;padding-left:4px;padding-right:4px;flex-direction:column;gap:0;line-height:1.15}.eq-bas .lb{font-size:.72rem;opacity:.75}.eq-bas .lb i{display:none}.eq-bas #commencer{flex:1 0 100%}}
 /* panthéons : tout s'affiche sur grand écran, des onglets ailleurs */
-.eq-pan{display:none;flex-wrap:nowrap}.eq-pan button{flex:1 1 0;min-width:0;min-height:40px;padding:6px 4px;white-space:nowrap}
-@media (max-width:899px),(max-height:699px){.eq-pan{display:flex}.picks h3{display:none}.picks[data-pan="0"]>:not([data-p="0"]),.picks[data-pan="1"]>:not([data-p="1"]),.picks[data-pan="2"]>:not([data-p="2"]){display:none}}
+.eq-pan{display:flex;flex-wrap:nowrap}.eq-pan button{flex:1 1 0;min-width:0;min-height:40px;padding:6px 4px;white-space:nowrap}
+/* ----- Légendes : choix d'équipe et présentation ----- */
+.eq-pan button{position:relative}.eq-pan button i{position:absolute;top:-7px;right:-3px;z-index:1;font-style:normal;line-height:1.1;padding:0 6px;background:var(--allie);color:#fff;border-radius:3px}
+.eq-corps{display:grid;gap:14px;align-items:start}.eq-g{display:grid;gap:10px;align-content:start}
+.picks{grid-template-columns:repeat(4,minmax(0,1fr))!important;gap:8px}
+.pick{padding:6px 4px;align-content:start}.pick canvas{width:100%!important;max-width:84px;height:auto!important;aspect-ratio:1}
+.pick:hover,.pick.vu{border-color:var(--braise)}.pick[aria-pressed="true"]{border-color:var(--allie)}.pick[aria-pressed="true"].vu{border-color:#9cc8ff}.pick.plein{opacity:.55}
+.pick .n{left:auto;right:4px;background:var(--allie);color:#fff;padding:0 7px;font-size:16px}
+.eq-slots{display:flex;gap:12px}.sl-g{flex:1 1 0;display:grid;gap:4px}.sl-g>small{font-family:var(--fp);font-size:16px;color:var(--doux);white-space:nowrap}.sl-r{display:flex;gap:6px}
+.slot{flex:1 1 0;display:grid;justify-items:center;align-content:center;gap:2px;padding:4px 2px;min-height:76px;background:#102036;border:2px solid var(--allie);color:var(--texte);cursor:pointer;container-type:inline-size}
+.slot canvas{width:44px!important;height:44px!important}.slot b{font-size:clamp(.55rem,15cqi,.85rem);line-height:1.1;text-align:center;max-width:100%;overflow-wrap:anywhere}
+.slot:hover{border-color:var(--ennemi)}.slot.vide{background:none;border-style:dashed;border-color:#6b5038;color:#8a745c;font-size:1.3rem;cursor:default}
+.sl-g:last-child .slot{background:#241a14;border-color:#8a6a48}.sl-g:last-child .slot.vide{background:none;border-color:#6b5038}
+.pick-info{display:flex;gap:10px;align-items:center;justify-content:space-between;font-size:17px;line-height:1.2}.pick-info span{flex:1}.pick-info .btn2{flex:none}
+.codex-box{display:flex;flex-direction:column;gap:10px;width:min(1120px,100%);overflow:hidden!important;max-height:100%}
+.cx-corps{display:grid;gap:18px;overflow:auto;align-items:start;min-height:0}.cx-liste{display:grid;gap:10px}.cx-liste .cx-orig{margin:0;font-size:17px}
+.cx-vois{display:flex;gap:8px}.cx-vois .btn2{flex:1 1 0;white-space:nowrap;font-size:.85rem}
+.lg{display:grid;gap:12px}.lg-scene{position:relative;aspect-ratio:16/10;background:#14100e;border:3px solid #0d0907;outline:2px solid #f08a3c66;overflow:hidden}
+.lg-scene iframe{position:absolute;inset:0;width:100%;height:100%;border:0;pointer-events:none;opacity:0;transition:opacity .25s}.lg-scene.pret iframe{opacity:1}
+.lg-scene img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 18%;display:none}.lg-scene.ill img,.lg-scene.panne img{display:block;object-fit:contain;object-position:50% 50%}
+.lg-scene::before{content:"";position:absolute;inset:-20px;background:var(--ill) 50% 30%/cover;filter:blur(14px) brightness(.45);opacity:0}.lg-scene.ill::before,.lg-scene.panne::before{opacity:1}
+.lg-scene.ill .vit-leg,.lg-scene.panne .vit-leg{display:none}
+.vit-leg{position:absolute;left:8px;top:8px;padding:3px 9px;background:rgba(13,9,7,.86);color:var(--or);font-family:var(--fp);font-size:18px}.vit-leg:empty{display:none}
+.lg-vue{position:absolute;bottom:8px;right:8px;flex-wrap:nowrap}.lg-vue button{min-height:36px;padding:4px 9px;background:rgba(26,17,12,.88)}
+.lg-tx{display:grid;gap:8px}.lg-nom{display:flex;gap:10px;align-items:center;flex-wrap:wrap}.lg-nom b{font-size:1.35rem;color:var(--or);line-height:1.1}.lg-nom span{font-family:var(--fp);font-size:17px;background:var(--contour);border:2px solid var(--reflet);padding:1px 9px}
+.lg-tx p{margin:0;font-family:var(--fp);font-size:18px;line-height:1.2}.lg-tx .cx-orig{color:var(--doux);opacity:1}
+.lg-js{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}.lg-j{display:grid;grid-template-columns:1fr auto;gap:3px 6px;align-items:baseline;font-family:var(--fp);font-size:17px}.lg-j i{font-style:normal;color:var(--doux);white-space:nowrap}.lg-j b{font-family:var(--fc);font-weight:400;font-size:18px}
+.lg-j u{grid-column:1/-1;display:flex;gap:2px;height:9px;text-decoration:none}.lg-j s{flex:1;background:var(--braise)}.lg-j s.o{background:#45362c}.lg-j:nth-child(1) s:not(.o){background:var(--pv)}.lg-j:nth-child(3) s:not(.o){background:#6fbf5a}.lg-j:nth-child(4) s:not(.o){background:var(--allie)}
+.lg-cs{display:grid;gap:8px}.lg-c{padding:8px 10px;background:var(--contour);border-left:4px solid var(--or);display:grid;gap:2px}.lg-c.ta{border-color:#6fb0f0}.lg-c.te{border-color:#6fbf5a}
+.lg-c small{display:flex;align-items:baseline;gap:8px;font-family:var(--fp);font-size:16px;color:var(--or)}.lg-c.ta small{color:#8cc4ff}.lg-c.te small{color:#8fd87a}.lg-c em{font-style:normal;color:var(--doux);margin-left:auto;white-space:nowrap}.lg-c b{font-family:var(--f);font-size:1rem;color:var(--texte);line-height:1.15}
+@media (min-width:900px) and (min-height:600px){.eq-box{width:min(1160px,100%)!important}.eq-corps,.cx-corps{grid-template-columns:minmax(0,1.12fr) minmax(0,1fr)}.cx-corps{grid-template-columns:minmax(0,1fr) minmax(0,1.15fr)}.slot{min-height:84px}.lg-c{padding:6px 10px}.lg-scene{width:100%;max-height:calc(100vh - 480px)}#equipe .lg-scene{max-height:max(190px,calc(100vh - 550px))}#equipe .eq-box>p{display:none}#codex .pick canvas{max-width:112px}#codex .pick{padding:10px 4px}}
+@media (min-width:560px) and (max-width:899px),(min-width:560px) and (max-height:599px){.picks{grid-template-columns:repeat(7,minmax(0,1fr))!important}#codex.detail .lg{grid-template-columns:1fr 1fr;align-items:start}}
+@media (max-width:420px){.lg-js{grid-template-columns:1fr 1fr;gap:6px 14px}.eq-slots{gap:8px}.sl-r{gap:4px}.sl-g>small{font-size:14px}.slot canvas{width:38px!important;height:38px!important}.slot{min-height:64px}.pick b{font-size:clamp(.5rem,13cqi,1rem)!important}}
+@media (max-width:899px){.lg-js{grid-template-columns:1fr 1fr!important;gap:6px 14px}#codex.detail .lg-nom b{display:none}#codex.detail .lg-scene.ill{aspect-ratio:3/4;max-height:62vh}}
+@media (max-width:520px){.slot b{display:none}.slot{min-height:56px!important}}
+@media (max-width:360px){.lg-c em{display:none}.sl-g>small{font-size:13px}.lg-c{padding:6px 8px}}
+@media (max-height:540px) and (min-width:560px){.eq-box>p{display:none}.slot b{display:none}.slot{min-height:0;padding:2px}.slot canvas{width:34px!important;height:34px!important}.pick canvas{max-width:58px}.eq-g{gap:8px}.codex-box{gap:6px}#codex.detail .lg-scene.ill{aspect-ratio:16/10}}
 @media (min-width:900px) and (min-height:700px){.eq-box{gap:8px}.pick{padding:4px 6px}.pick canvas{width:60px!important;height:60px!important}}
 @media (max-height:540px){.tete{padding-bottom:4px}.ret{width:38px;height:38px}}
 #bRefaire[hidden]{display:none}#partie.neuve #conseil{animation:consigne .5s steps(2) 5}@keyframes consigne{50%{background:#6b4310;border-color:#fff}}.reduit #partie.neuve #conseil{animation:none}
@@ -613,9 +648,12 @@ canvas[data-ic="Chemin"]{background:url(data:image/png;base64,iVBORw0KGgoAAAANSU
   <div class="panel2 eq-box">
    <div class="tete"><button type="button" class="ret" id="bRetour" aria-label="Retour">‹</button><h2>Choisis tes 5 Légendes</h2></div>
    <p>Les 3 premières entrent en jeu, les 2 autres attendent au Foyer.</p>
-   <div id="eqPan" class="seg eq-pan" role="group" aria-label="Panthéon"></div>
-   <div id="picks" class="picks"></div>
-   <div id="pickInfo" class="pick-info"></div>
+   <div class="eq-corps"><div class="eq-g">
+    <div id="eqSlots" class="eq-slots" role="group" aria-label="Ton équipe"></div>
+    <div id="eqPan" class="seg eq-pan" role="group" aria-label="Peuple"></div>
+    <div id="picks" class="picks"></div>
+    <div id="pickInfo" class="pick-info"></div>
+   </div><div id="eqDetail" class="lg" hidden></div></div>
    <span class="vs"></span>
    <div class="eq-row">
     <span class="eq-bas"><button type="button" class="btn2 t-k eq-diff" id="eqDiff" title="Difficulté">Normale</button><button type="button" class="btn2 t-k eq-diff" id="eqTaille" title="Taille de la carte">Carte : Petite</button><button type="button" class="btn2 t-k eq-diff" id="eqAdv" title="Panthéon adverse">En face : Akan</button><button type="button" class="btn2 t-a" id="commencer">Au combat</button></span>
@@ -663,7 +701,7 @@ canvas[data-ic="Chemin"]{background:url(data:image/png;base64,iVBORw0KGgoAAAANSU
   <button type="button" class="btn2 t-k" id="mQuitter">Abandonner la partie</button></div></div></div>
 
  <div id="codex" class="voile" hidden><div class="panel2 vbox codex-box"><div class="tete"><button type="button" class="ret" hidden id="cxRetour" aria-label="Toutes les Légendes">‹</button><h2 id="cxTitre">Les Légendes</h2><button type="button" class="ret fx" id="cxFerme" aria-label="Fermer">×</button></div>
-  <div id="cxListe" class="cx-liste"></div><div id="cxFiche" class="cx-fiche" hidden></div></div></div>
+  <div class="cx-corps"><div id="cxListe" class="cx-liste"><div id="cxPan" class="seg eq-pan" role="group" aria-label="Peuple"></div><p id="cxPeuple" class="cx-orig"></p><div id="cxGrille" class="picks"></div></div><div id="cxFiche" class="lg" hidden></div></div><div id="cxVoisins" class="cx-vois" hidden></div></div></div>
 
  <div id="aide" class="voile" hidden><div class="panel2 vbox aide-box"><div class="tete"><h2>Comment jouer</h2><button type="button" class="ret fx" id="aFerme" aria-label="Fermer">×</button></div>
   <div class="cartes" id="aCartes" tabindex="0" aria-label="Règles, à faire défiler">
@@ -679,19 +717,20 @@ canvas[data-ic="Chemin"]{background:url(data:image/png;base64,iVBORw0KGgoAAAANSU
  <div id="fin" class="voile" hidden><div class="panel2 vbox fin-box" id="finBox"><h2 id="finT">Victoire</h2><p id="finP"></p><div id="finMvp" class="mvp" hidden></div><div id="finBar" class="fbar"></div><div class="stats" id="finS"></div><p id="finRev" aria-live="polite" hidden></p>
   <div style="display:flex;gap:8px;flex-wrap:wrap;justify-content:center"><button type="button" class="btn2 t-a" id="finCamp" hidden>Campagne</button><button type="button" class="btn2 t-a" id="bRevanche" hidden>Revanche</button><button type="button" class="btn2 t-k" id="rejouer">Rejouer</button><button type="button" class="btn2 t-k" id="finTitre">Écran titre</button></div></div></div>
 </div>
-<script src="v2.js?v=202612300042"></script>
-<script src="music.js?v=202612300042"></script>
-<script src="sfx.js?v=202612300042"></script>
+<script src="v2.js?v=202612300054"></script>
+<script src="music.js?v=202612300054"></script>
+<script src="sfx.js?v=202612300054"></script>
 <div id="reglages" class="voile" hidden><div class="panel2 vbox regbox" role="dialog" aria-labelledby="regT"><div class="tete"><h2 id="regT">Réglages</h2><button type="button" class="ret fx" id="regFermer" aria-label="Fermer">×</button></div><div id="regCorps"></div></div></div>
 <div id="demande" class="voile" hidden><div class="panel2 vbox dembox" role="alertdialog"><p id="demT"></p><div class="dem-b"><button type="button" class="btn2 t-k" id="demNon">Annuler</button><button type="button" class="btn2 t-a" id="demOui">Oui</button></div></div></div>
-<script src="titre.js?v=202612300042"></script>
-<script src="vodun.js?v=202612300042"></script>
-<script src="jeu.js?v=202612300042"></script>
-<script src="entrainement.js?v=202612300042"></script>
-<script src="quatre.js?v=202612300042"></script>
-<script src="enligne.js?v=202612300042"></script>
-<script src="enligne4.js?v=202612300042"></script>
-<script src="reactions.js?v=202612300042"></script>
-<script type="module" src="compte.js?v=202612300042"></script>
+<script src="titre.js?v=202612300054"></script>
+<script src="vodun.js?v=202612300054"></script>
+<script src="jeu.js?v=202612300054"></script>
+<script src="entrainement.js?v=202612300054"></script>
+<script src="vitrine.js?v=202612300054"></script>
+<script src="quatre.js?v=202612300054"></script>
+<script src="enligne.js?v=202612300054"></script>
+<script src="enligne4.js?v=202612300054"></script>
+<script src="reactions.js?v=202612300054"></script>
+<script type="module" src="compte.js?v=202612300054"></script>
 </body>
 </html>
