@@ -25,6 +25,15 @@ m.visages('legba',tete,(146,8,280))
 y_,x_=np.mgrid[0:m.H,0:m.W]
 for v,k in(('calme',1.),('effort',.85),('pouvoir',1.12)):
     o=m.VIS[v]=m.VIS[v].copy();z=np.minimum(((x_-133-167)/9.5)**2,((x_-133-193)/8)**2)+((y_-21-90)/(6.5*k))**2<k;o[z]=(255,252,240,1)
+def fonce(o,bas=.27):
+    """peau brun très foncé, comme les autres Vodun ; le pagne rouge, la paille et les perles ne bougent pas"""
+    r,g,b=(o[...,i_]/255 for i_ in range(3));k=g/np.maximum(r,.01);z=(o[...,3]>.5)&(r>.16)&(k>bas)&(k<.62)&(b<g*(.98 if bas>.2 else 1.25))&(b/np.maximum(r,.01)<.42);l=(r*.5+g*.4+b*.1)[...,None];c=np.clip(np.where(l<.35,l/.35*np.array((92,46,26)),np.array((92,46,26))+(l-.35)/.35*np.array((62,40,26))),0,255);o=o.copy();o[z,:3]=c[z];return o
+if os.environ.get('PEAU')!='avant':
+    for k_ in p:
+        if k_ not in('robe','tete'):p[k_]=fonce(p[k_])
+    fz=P((112,78),(206,82),(206,190),(112,190))
+    for D_ in[m.VIS]:
+        for k_ in list(D_):o=D_[k_].copy();q_=fonce(o,.1);o[fz]=q_[fz];D_[k_]=o
 def pose(M,i):
     w=2*math.pi*i/12;s,co=math.sin(w),math.cos(w)
     if M=='repos':return dict(ty=3.5*s,bP=1.6*s,aP=-1.5*s,bL=-1.6*s,aL=1.5*s,ond=2*s,ph=w,tete=1.1*math.sin(w+.6))

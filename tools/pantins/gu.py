@@ -24,6 +24,8 @@ p['buste']=fer(p['buste']);p['robe']=fer(p['robe'])
 ar=np.array(Image.open(D+'/gubasa.png')).astype(np.float32);ar=np.dstack([ar[...,:3]*(ar[...,3:]>0),ar[...,3]>0]).astype(np.float32) # main en (58,76)
 p['armeL']=cv2.warpAffine(ar,(R(-17,(58,76),424-58,456-76))[:2],(m.W,m.H),flags=cv2.INTER_NEAREST)
 m.visages('gu',tete,(170,8,220))
+fv=P((238,134),(336,134),(336,212),(238,212)) # seul le visage change : le chapeau garde ses outils épaissis
+for v in('douleur','pouvoir','effort'):o=p['tete'].copy();z=fv&(m.VIS[v][...,3]>.5);o[z]=m.VIS[v][z];m.VIS[v]=o
 _tete=p['tete'];yeux=np.minimum(((X_-292)/8)**2,((X_-321)/6)**2)+((Y_-156)/5)**2<1
 o=m.VIS['pouvoir']=m.VIS['pouvoir'].copy();o[yeux]=(255,196,84,1)
 def pose(M,i):
