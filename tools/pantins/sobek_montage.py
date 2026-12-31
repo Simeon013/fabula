@@ -23,6 +23,7 @@ cv2.polylines(o,[P((288,84),(304,90),(322,97))],False,K,5)
 X,Y,N=150,0,256
 if 'monter' in sys.argv:
     q=np.array(Image.open('atelier/sobek_tete2.png').convert('RGB').resize((N,N),Image.LANCZOS)).astype(float);q+=bg-q[4,4].astype(float);p=o[Y:Y+N,X:X+N].astype(float)
+    v=(np.abs(p-bg).max(2)<12).astype(np.uint8);v[:,82:]=0;v[158:]=0;q[cv2.erode(v,np.ones((3,3)))>0]=bg # un bouquet de plumes en trop
     m=(p.max(2)<150)&(p.max(2)>30)&(q.max(2)>30)&(np.mgrid[0:N,0:N][0]>150);g=np.clip(np.median(p[m]/np.maximum(q[m],6),0),.75,1.35);print('gain',g)
     x=np.arange(N);w=np.clip(np.minimum(x,N-1-x)/8,0,1);h=np.clip((N-1-x)/14,0,1);s=(h[:,None]*w[None])[...,None];o[Y:Y+N,X:X+N]=np.clip(q*s+p*(1-s),0,255);Image.fromarray(o).save('atelier/sobek_dieu_e.png')
 else:Image.fromarray(o[Y:Y+N,X:X+N]).resize((384,384),Image.LANCZOS).save('atelier/sobek_tete2_ref.png')
