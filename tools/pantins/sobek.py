@@ -48,7 +48,7 @@ VX,VY,VN=226,136,190;m.VIS={k:p['tete'] for k in('calme','douleur','pouvoir','ef
 for v_ in('douleur','pouvoir'):
     f_=f'{D}/atelier/sobek_{v_}.png'
     if os.path.exists(f_):
-        b_=S0.copy();b_[VY:VY+VN,VX:VX+VN]=eclaire(np.array(Image.open(f_).convert('RGB').resize((VN,VN),Image.LANCZOS)).astype(np.float32));n_=P((268,190),(290,178),(300,150),(414,138),(414,322),(330,322),(318,284),(296,268),(268,262));b_[~n_]=S0[~n_];m.VIS[v_]=m.morceau(tete|(n_&(Y_<310)&~((Y_>272)&(X_<318))),b_)
+        b_=S0.copy();b_[VY:VY+VN,VX:VX+VN]=eclaire(np.array(Image.open(f_).convert('RGB').resize((VN,VN),Image.LANCZOS)).astype(np.float32));n_=P((268,190),(290,178),(300,150),(414,138),(414,322),(330,322),(318,284),(296,268),(268,262));b_[~n_]=S0[~n_];ciel=nd.binary_opening((np.ptp(b_,2)<17)&(b_.min(2)>165)&(b_.max(2)<228),iterations=2)&n_;ciel=g(ciel,2);m.VIS[v_]=m.morceau((tete|(n_&(Y_<310)&~((Y_>272)&(X_<318))))&~ciel,b_)
         if v_!='douleur':oeil(m.VIS[v_],(255,240,120),1.5)
 if os.path.exists(f'{D}/atelier/sobek_pouvoir.png'):m.VIS['effort']=m.VIS['pouvoir']
 def pose(M,i):
