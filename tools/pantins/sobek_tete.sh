@@ -1,0 +1,6 @@
+#!/bin/bash
+# La vraie couronne de Sobek en gros plan, après les visages de Seth et d'Osiris
+cd "$(dirname "$0")"; while pgrep -f "^bash \(seth\|osiris\)_visages.sh" >/dev/null; do sleep 2; done
+eval "$(sed -n '/^O=\|^cd .*M=/p;/^B=/p;/^garde()/,/^Claude/p' orishas.sh | sed 's/^cd "$(dirname "$0")"; //')"
+while ps -C sd-cli -o stat= | grep -qv Z; do sleep 1; done
+$B -s 77 -W 384 -H 384 -r $O/sobek_tete2_ref.png -o $O/sobek_tete2.png -p "Redraw this image as finished clean detailed pixel art, 16-bit SNES final boss sprite close-up, rich shading, crisp dark outline, one coherent style everywhere. Exactly the same composition, framing, sizes, pose and colors: head of the Egyptian crocodile god Sobek in strict side profile facing right, long green scaly crocodile jaws with interlocking sharp teeth, stern menacing brow, one fierce yellow eye with a slit pupil. Dark green and gold striped Egyptian wig with a gold headband. On top his crown: two horizontal twisted ram horns pointing left and right, above them a round red-orange sun disc, and behind the disc two tall straight golden ostrich plumes side by side. Turquoise and gold beaded collar at the bottom. Plain flat light gray background, no text." > /opt/sd/out/sobek_tete2.log 2>&1; garde $O/sobek_tete2.png
