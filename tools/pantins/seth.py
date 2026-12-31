@@ -45,7 +45,7 @@ JP=jambe(P((204,476),(262,476),(258,515),(250,538),(202,538),(204,510)),P((198,5
 JL=jambe(P((258,476),(303,476),(301,520),(297,547),(243,547),(246,512)),P((243,524),(299,524),(291,580),(289,636),(255,642),(251,580)),P((250,628),(289,620),(312,640),(360,656),(360,673),(250,674)),(276,415),(272,520),(272,640),44,LOIN)
 j=Jambes(m,JP,JL,(238,256),415,645);p['piedP']=j.plie(JP,JP[3],JP[5],0);p['piedL']=j.plie(JL,JL[3],JL[5],0)
 VX,VY,VN=212,40,160;m.VIS={k:p['tete'] for k in('calme','douleur','pouvoir','effort')}
-for v_ in('calme','douleur','pouvoir'):
+for v_ in('douleur','pouvoir'): # au repos : la tête validée, crocs visibles (seth_calme.png, gueule fermée, n'est pas retenue)
     f_=f'{D}/atelier/seth_{v_}.png'
     if os.path.exists(f_):
         b_=S0.copy();b_[VY:VY+VN,VX:VX+VN]=eclaire(np.array(Image.open(f_).convert('RGB').resize((VN,VN),Image.LANCZOS)).astype(np.float32));n_=P((268,84),(330,76),(371,96),(371,196),(322,196),(290,176),(280,150));b_[~n_]=S0[~n_];m.VIS[v_]=m.morceau(tete|(n_&(X_<370)&(Y_<194)&~((Y_>166)&(X_<300))),b_)
