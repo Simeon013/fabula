@@ -98,7 +98,9 @@ const POUVOIR={
  isis:t=>{[294,370,440,587,740,880].forEach((f,i)=>{tone(t+.1+i*.13,{type:"triangle",f,a:.03,dec:1.3,vol:.06});tone(t+.1+i*.13,{f:f*2,a:.03,dec:.8,vol:.022})}); // les cordes montent, les ailes s'ouvrent
   noise(t+.4,{a:.35,f:500,f2:2200,q:.6,dec:.6,vol:.16});[1.12,1.18,1.24].forEach((d,i)=>tone(t+d,{f:1175+i*220,f2:1760+i*220,dec:.35,vol:.03}));noise(t+1.95,{a:.3,f:1800,f2:500,q:.7,dec:.2,vol:.16});
   [294,440,587,880].forEach(f=>tone(t+2.55,{type:"triangle",f,a:.01,dec:1.4,vol:.055}));tone(t+2.55,{f:2349,dec:.9,vol:.03})},
- osiris:t=>{[110,165,220].forEach(f=>tone(t,{f,a:.4,dec:1.1,vol:.09}));[392,494,587,784].forEach((f,i)=>tone(t+.7+i*.1,{type:"triangle",f,dec:.6,vol:.07}));noise(t+.3,{ft:"lowpass",a:.4,f:300,f2:800,dec:.6,vol:.15})},
+ osiris:t=>{[98,147,196,294].forEach((f,i)=>tone(t+.1+i*.1,{type:"triangle",f,a:.35,dec:1.9,vol:.075}));noise(t+.15,{ft:"lowpass",a:.3,f:150,f2:420,dec:.6,vol:.34}); // le pilier se dresse
+  noise(t+.95,{a:.25,f:500,f2:1300,q:.8,dec:.6,vol:.2});for(let i=0;i<9;i++)tone(t+1.45+i*.055,{type:"triangle",f:[392,494,587,659,784][i%5]*(i>4?2:1),a:.01,dec:.35,vol:.04}); // la crue, le blé qui pousse
+  tone(t+1.8,{f:196,f2:392,a:.3,dec:.8,vol:.08});impact(t+2.85,false);[392,494,587,784,988].forEach(f=>tone(t+2.88,{type:"triangle",f,a:.02,dec:1.6,vol:.05}));tone(t+2.9,{f:1568,a:.02,dec:1.2,vol:.025})},
  seth:t=>{tone(t+.05,{type:"sawtooth",f:55,f2:88,a:.4,dec:.7,vol:.1});noise(t+.72,{ft:"highpass",a:.005,f:2600,f2:700,dec:.28,vol:.42});tone(t+.72,{type:"square",f:210,f2:38,dec:.45,vol:.13}); // la foudre rouge sur l'épée
   tone(t+.8,{type:"sawtooth",f:118,f2:62,a:.08,dec:.75,vol:.12});tone(t+.8,{type:"sawtooth",f:167,f2:84,a:.08,dec:.6,vol:.06}); // il rugit
   noise(t+1.1,{a:.7,f:260,f2:1500,q:1.4,dec:1.5,vol:.42});noise(t+1.3,{ft:"highpass",a:.6,f:3800,dec:1.3,vol:.1});for(let i=0;i<5;i++)noise(t+1.5+i*.26,{a:.12,f:500+i%2*380,f2:1300-i%2*500,q:2.4,dec:.2,vol:.2}); // la trombe tourne

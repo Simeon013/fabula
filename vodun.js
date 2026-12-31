@@ -267,6 +267,33 @@ isis:{d:3600,
    const m=lis(.85,1.05,z)*(1-lis(1.45,1.68,z));if(m>0){const A=px(X-13),B=px(Y-55-5*lis(.85,1.3,z));c.globalAlpha=m;c.fillStyle="#0c1c38";c.fillRect(A-2,B-2,30,15);c.fillStyle="#7fd6e6";c.fillRect(A,B,9,6);c.fillRect(A+1,B+6,7,2);c.fillRect(A+2.5,B+8,4,2);c.fillStyle="#0c1c38";c.fillRect(A+4,B+1.5,1,6);c.fillRect(A+2,B+3,5,1);c.fillStyle="#d8fff2";const G=["0100111","1110001","0100111","0000100","0000111"];G.forEach((l,j)=>[...l].forEach((p,h)=>p==="1"&&c.fillRect(A+11+h*2,B+j*2,2,2)));c.globalAlpha=1}}
   if(s>2.32&&!f.h){f.h=1;for(const v of f.al){v.flash=E.t;E.burst(v.x*E.T+16,v.y*E.T+14,["#7fd6e6","#fff6cc","#f2c14e"],14)}}
   for(let i=0;i<22;i++){const q=(s*.45+alea(i))%1,r=lis(.4,.9,s)*(1-lis(2.6,3,s));carre(x+(alea(i+4)-.5)*140,y+4-72*q,1.5+alea(i),i%2?"#c8fff4":"#ffe9a0",sin(q*PI)*r)}flash(max(0,1-abs(s-.95)/.14),"200,255,246",.22);flash(max(0,1-abs(s-2.32)/.12),"200,255,246",.2)}},
+// Osiris : son pilier djed se dresse derrière lui, la crue verte court jusqu'à la case, le blé pousse d'un coup et la Légende tombée se relève au milieu (ou l'allié est soigné)
+osiris:{d:3800,LV:2.15,
+ but:f=>f.tg?pied(f.tg.x,f.tg.y):pied(...f.dest),
+ djed(x,y,k,e,al){if(k<=0||al<=0)return;const H=119*e;c.save();c.globalAlpha=al;c.beginPath();c.rect(x-60,y-H*k,120,H*k+2);c.clip();c.translate(px(x),px(y+H*(1-k)));const b=(a,h,w,g,col)=>{c.fillStyle="#0c2018";c.fillRect(px(-w/2-2),px(-a-g-2),w+4,g+4);c.fillStyle=col[1];c.fillRect(px(-w/2),px(-a-g),w,g);c.fillStyle=col[0];c.fillRect(px(-w/2),px(-a-g),w*.42,g);c.fillStyle=col[2];c.fillRect(px(-w/2),px(-a-g),w,1.5)};
+  const O=["#ffe08a","#c98f2c","#fff6cc"],V=["#6fd08a","#2c8a58","#c8ffd8"],B=["#5aa0e0","#26589c","#bfe4ff"];b(0,0,30,5*e,O);b(5*e,0,24,3*e,B);b(8*e,0,13,62*e,V);for(let i=0;i<4;i++)c.fillStyle=i%2?"#ffe08a":"#0c2018",c.fillRect(-1+(i-1.5)*3,px(-68*e),1,58*e);for(let i=0;i<4;i++)b((60+i*3.4)*e,0,16,1.6*e,i%2?B:O);
+  for(let i=0;i<4;i++){const q=(75+i*9.5)*e;b(q,0,15,6*e,V);b(q+5*e,0,38-i*2,3.4*e,O);for(const g of[-1,1]){c.fillStyle="#fff6cc";c.fillRect(px(g*(18-i)-1),px(-q-9*e),2,4*e)}}b(113*e,0,18,4*e,O);c.restore()},
+ ble(x,y,h,k,ph,al){if(k<=0||al<=0)return;const H=h*k,d=2.5*sin(ph)*k,X=i=>x+d*(i*i);c.globalAlpha=al;c.fillStyle="#5aa24a";for(let i=0;i<=1;i+=.12)c.fillRect(px(X(i)),px(y-H*i*.72),1.5,H*.12+1);if(k>.45){const e=(k-.45)/.55,n=4;for(let i=0;i<n*e;i++){const yy=y-H*(.72+.1*i);for(const[sx,col]of[[-2,"#b67d22"],[0,"#ffe27a"],[1.5,"#e0a832"]]){c.fillStyle=col;c.fillRect(px(X(.9)+sx),px(yy-(sx?0:1)),2,2.5)}}}c.globalAlpha=1},
+ fond(s,x,y,u,f){const[X,Y]=this.but(f),n=lis(0,.4,s)*(1-lis(3.2,3.65,s)),d=u.face<0?-1:1;nuit(.56*n,"4,22,22");
+  const k=lis(.15,.95,s)*(1-lis(3,3.5,s));rayons(x-d*4,y-74,14,s*.25,150,"150,230,140",.34*k);halo(x-d*4,y-66,62*k,"120,220,130",.36*k);this.djed(x-d*4,y+1,k,1,.9);
+  cercle(x,y,28*lis(.1,.6,s),10*lis(.1,.6,s),s*.8,"150,236,150",n);
+  // la crue verte, et le blé qui pousse sur son passage
+  const q=lis(.85,1.45,s),o=1-lis(2.9,3.35,s),N=26;for(let i=0;i<=N*q;i++){const z=i/N,a=x+(X-x)*z,b=y+(Y-y)*z+3*sin(z*9+s*4);ell(a,b,8,3.6,"30,120,110",.4*o);ell(a,b-.5,5.5,2.2,"130,240,190",.34*o)}
+  ell(X,Y,26*lis(1.2,1.7,s),10*lis(1.2,1.7,s),"26,18,14",.85*o);ell(X,Y,26*lis(1.2,1.7,s),10*lis(1.2,1.7,s),"150,240,150",.95*o,1.5);
+  for(let i=0;i<13;i++){const a=PI+i*PI/12;this.ble(X+cos(a)*(20+4*alea(i)),Y+sin(a)*8,24+9*alea(i+3),lis(1.3+.03*i,1.75+.03*i,s),s*3+i,o)}
+  // la colonne de lumière
+  const g=lis(1.55,1.95,s)*(1-lis(2.75,3.15,s));if(g>0)for(const[w,col,al]of[[21,"70,180,100",.3],[14,"150,240,140",.34],[7,"255,246,190",.55]]){const G=c.createLinearGradient(0,Y-150,0,Y);G.addColorStop(0,`rgba(${col},0)`);G.addColorStop(1,`rgba(${col},${al*g})`);c.fillStyle=G;c.fillRect(px(X-w),Y-150,2*w,150)}
+  if(f.leve&&s>this.LV){f.leve();const v=f.v,z=lis(this.LV,2.75,s);v.al=z;v.vol=-.3*(1-z)}},
+ devant(s,x,y,u,f){const[X,Y]=this.but(f),o=1-lis(2.9,3.35,s),d=u.face<0?-1:1;
+  for(let i=0;i<9;i++){const a=.35+i*(PI-.7)/8;this.ble(X+cos(a)*24,Y+4+sin(a)*7,15+6*alea(i+9),lis(1.4+.03*i,1.85+.03*i,s),s*3+i*1.7,o)}
+  // la tête de la crue : une étincelle qui part de la crosse
+  const q=lis(.8,1.45,s);if(q>0&&q<1)for(let k=4;k>=0;k--){const z=max(0,q-k*.05),A=x+d*17+(X-x-d*17)*z,B=y-50*(1-lis(0,.3,z))-3+(Y-y)*z;ell(A,B,5-k*.7,5-k*.7,k?"130,240,170":"255,252,214",k?.6-k*.09:1)}
+  const h=lis(.45,.75,s)*(1-lis(1,1.3,s));if(h>0){halo(x+d*17,y-50,17*h,"170,255,150",.7*h)}
+  for(let i=0;i<34;i++){const v=(alea(i)+s*.55)%1,g=lis(1.5,1.9,s)*o;carre(X+cos(i*2.4+s*2)*(8+15*alea(i+3)),Y-86*v,1.5+1.5*alea(i+5),["#c8ffb0","#ffe27a","#7fe0a0"][i%3],g*sin(v*PI))}
+  for(let i=0;i<3;i++)onde(X,Y,(s-this.LV-.35-i*.13)/.6,34,i%2?"255,240,160":"140,240,150",2.5);
+  if(s>2.5&&!f.h){f.h=1;const v=f.tg;if(v)v.flash=E.t;E.burst(X-E.ox,Y-E.oy-16,["#c8ffb0","#ffe27a","#ffffff","#5fb46a"],40)}
+  flash(max(0,1-abs(s-2.5)/.16),"220,255,190",.34);E.shake(s>1.25&&s<1.6)},
+ fin(f){const v=f.v;if(v){delete v.al;delete v.vol}}},
 // Seth : la foudre rouge frappe son épée levée, le désert se lève derrière elle ; une trombe de sable prend toute la zone, soulève les ennemis et les laisse ensablés
 seth:{d:3700,H:128,
  geo(f){const[X,Y]=pied(...f.at);return[X,Y]},

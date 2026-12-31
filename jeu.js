@@ -98,7 +98,7 @@ const HEROES={
  isis:{name:"Isis",team:"jn",origin:"Déesse de la magie, sœur et épouse d'Osiris · Égypte",role:"Protection",pv:8,atq:2,dep:4,cd:5,ranged:"souffle",range:2,col:{s:P.skin,c:P.white,d:P.gold,h:P.black},
   pow:"Ailes protectrices",powText:"Elle et ses alliés à 2 cases ou moins reçoivent un bouclier de 2 pendant 2 tours.",pas:"Magie du Nom",pasText:"Une fois par partie, une autre Légende de ton équipe qui tombe revient dès ton prochain tour.",acc:()=>{}},
  osiris:{name:"Osiris",team:"jn",origin:"Roi des morts et du renouveau · Égypte",role:"Résurrection",pv:10,atq:2,dep:4,cd:3,col:{s:"#4f8a4a",c:P.white,d:P.gold,h:P.white},
-  pow:"Renaissance",powText:"Ramène à côté de lui une Légende oubliée de ton équipe, avec la moitié de ses PV. Elle peut agir tout de suite.",pas:"Mort et renaissant",pasText:"Quand il est oublié, il revient dès ton prochain tour.",acc:()=>{}},
+  pow:"Renaissance",powText:"Ramène à côté de lui une Légende oubliée de ton équipe, avec la moitié de ses PV. Elle peut agir tout de suite. Si personne n'est oublié : rend 3 PV à un allié à 3 cases ou moins.",pas:"Mort et renaissant",pasText:"Quand il est oublié, il revient dès ton prochain tour.",acc:()=>{}},
  seth:{name:"Seth",team:"jn",origin:"Dieu du désert, de l'orage et du chaos · Égypte",role:"Chaos",pv:10,atq:2,dep:4,cd:3,col:{s:P.black,c:P.red,d:P.redD,h:P.red},
   pow:"Tempête du désert",powText:"Zone de 3×3 cases, à 3 cases ou moins : 1 dégât aux ennemis, ralentis pendant 2 tours.",pas:"Seigneur du chaos",pasText:"+1 attaque contre un ennemi ralenti, immobilisé ou protégé par un bouclier.",acc:()=>{}},
  anubis:{name:"Anubis",team:"jn",origin:"Dieu chacal, guide et juge des morts · Égypte",role:"Exécution",pv:9,atq:2,dep:4,cd:3,col:{s:P.black,c:P.gold,d:P.deep,h:P.black},
@@ -151,7 +151,7 @@ const ANIM={oya:{d:"/pixellab",m:[26,46],g:[41,72],sz:53},yemoja:{d:"/pixellab",
 // Légendes sculptées en code (tools/sculpte) : 12 images par mouvement ; « haut » = vide au-dessus de la tête
 if(!ANCIENS)for(const k of SCULPTEES)ANIM[k]={m:[36,68],g:[60,112],sz:80,n:12,haut:22,d:SCULPT1?"/v1":""};
 // Vodun et Orishas redessinés : dessins tirés d'un modèle d'images, animés en pantin (tools/pantins), deux fois plus fins que la carte
-const FINES=[...VODUN,"shango","ogun","oshun","oya","yemoja","esu","ochosi","tano","yaa","asase","anansi","sasabonsam","anubis","horus","sekhmet","isis","seth"];for(const k of FINES)ANIM[k]={m:[36,68],g:[60,112],sz:160,n:12,haut:22,fin:2,d:"/flux"};
+const FINES=[...VODUN,"shango","ogun","oshun","oya","yemoja","esu","ochosi","tano","yaa","asase","anansi","sasabonsam","anubis","horus","sekhmet","isis","seth","osiris"];for(const k of FINES)ANIM[k]={m:[36,68],g:[60,112],sz:160,n:12,haut:22,fin:2,d:"/flux"};
 ANIM.mawulisa.k=ANIM.oshun.k=ANIM.ochosi.k=[...ANIM_K,"nu"]; // « nu » : bras levés sans les astres, qui volent au-dessus d'elle pendant le pouvoir
 // dans la vitrine (petit jeu dans un cadre), on ne charge que les Légendes de la scène
 function chargeAnim(hk){const H0=HEROES[hk],A0=ANIM[hk];if(!A0||H0.anim)return;H0.anim={};H0.big={};const ks=A0.k||ANIM_K;
@@ -971,9 +971,10 @@ const POW={
  isis:{tiles:null,
   ai:u=>{const f=foesOf(u);let s=0;for(const v of [u,...friendsOf(u).filter(v=>cheb(v,u)<=2)])if(!v.shield&&f.some(o=>man(o,v)<=depOf(o)+rangeOf(o)))s+=v.k?1.9:1.1;return{s}},
   run:async(u,t,hid)=>{const al=[u,...friendsOf(u).filter(v=>cheb(v,u)<=2)];await play({k:"isis",u,al},hid);for(const v of al)v.shield={v:Math.max(2,v.shield?v.shield.v:0),t:2}}},
- osiris:{tiles:u=>osirisQui(u.team)?D8.map(([dx,dy])=>[u.x+dx,u.y+dy]).filter(([x,y])=>!blocked(x,y,u.team)&&!unitAt(x,y)&&!foyerAt(x,y)):[],
-  ai:u=>{const v=osirisQui(u.team),ts=v?POW.osiris.tiles(u):[];if(!ts.length)return null;let best=null;for(const t of ts){const s=7-danger(v,t[0],t[1])*.3;if(!best||s>best.s)best={s,t}}return best},
-  run:async(u,t,hid)=>{const v=osirisQui(u.team);if(!v||unitAt(...t))return;await play({k:"osiris",u,dest:t,qui:v.k},hid);v.oubli=0;v.x=v.px=t[0];v.y=v.py=t[1];v.pv=Math.ceil(v.max/2);v.buf=[];v.shield=null;v.undo=null;v.moved=v.acted=false;G.renait=v.id;
+ osiris:{tiles:u=>osirisQui(u.team)?D8.map(([dx,dy])=>[u.x+dx,u.y+dy]).filter(([x,y])=>!blocked(x,y,u.team)&&!unitAt(x,y)&&!foyerAt(x,y)):friendsOf(u).filter(v=>v.pv<v.max&&man(v,u)<=3).map(v=>[v.x,v.y]),
+  ai:u=>{const v=osirisQui(u.team),ts=POW.osiris.tiles(u);if(!ts.length)return null;let best=null;if(!v){for(const t of ts){const w=unitAt(...t),m=Math.min(3,w.max-w.pv),s=m*1.2+(w.k?1:0);if(m>1&&(!best||s>best.s))best={s,t}}return best}for(const t of ts){const s=7-danger(v,t[0],t[1])*.3;if(!best||s>best.s)best={s,t}}return best},
+  run:async(u,t,hid)=>{const v=osirisQui(u.team),w=unitAt(...t);if(!v&&w){await play({k:"osiris",u,tg:w},hid);const h=Math.min(3,w.max-w.pv);w.pv+=h;w.heal=performance.now();w.healV=h;return}if(!v||w)return;
+   const leve=()=>{if(v.oubli){v.oubli=0;v.x=v.px=t[0];v.y=v.py=t[1];v.pv=Math.ceil(v.max/2);v.buf=[];v.shield=null;v.undo=null;v.moved=v.acted=false}};await play({k:"osiris",u,dest:t,qui:v.k,v,leve},hid);leve();G.renait=v.id;
    log(`${name(v)} revient${FEM.includes(v.k)?", ramenée":", ramené"} par Osiris.`,u.team===ME?"ok":"ia");computeVis()}},
  seth:{tiles:u=>{const o=[];for(let y=u.y-3;y<=u.y+3;y++)for(let x=u.x-3;x<=u.x+3;x++)if(inB(x,y)&&man({x,y},u)<=3)o.push([x,y]);return o},
   ai:u=>{let best=null;for(const t of POW.seth.tiles(u)){const vs=sethVictimes(u,t),s=vs.reduce((a,v)=>a+valKill(v,1)+1,0);if(vs.length&&(!best||s>best.s))best={s,t}}return best},
@@ -1293,7 +1294,7 @@ function updatePanel(){if(!G)return;if(ONL()&&window.FabulaEnLigne)FabulaEnLigne
    else if(mode==="pow"||mode==="defr")btn("Annuler","t-k",()=>{mode=null;powTiles=null;updatePanel()});
    else if(mode==="powself"){btn(`Lancer ${HEROES[pk(sel)].pow}`,"t-a",()=>{const u=sel,c=COPIE;act(()=>doPower(u,c?[c.x,c.y]:null))},busy,"Mythe éveillé");btn("Annuler","t-k",()=>{mode=null;powTiles=null;updatePanel()})}
    else{if(sel.k)btn("Pouvoir","t-o",()=>{COPIE=null;if(!P0.tiles){mode="powself";powTiles=POW_AREA[sel.k]?POW_AREA[sel.k](sel):[];updatePanel();return}
-      powTiles=P0.tiles(sel);if(!powTiles.length){log(sel.k==="osiris"?"Renaissance : personne à ramener pour l'instant.":sel.k==="anubis"?`${h.pow} : aucun ennemi à 2 cases n'a ${PESEE} PV ou moins (${PESEE+1} avec fièvre ou brûlure).`:sel.k==="mamiwata"?"Miroir : aucun pouvoir à copier à 3 cases ou moins.":`${h.pow} : aucune cible possible d'ici.`);return}mode="pow";updatePanel()},busy||sel.acted||sel.cd>0,"Mythe éveillé",sel.cd?`dans ${sel.cd}`:sel.acted?"":h.pow).dataset.g="pouvoir";
+      powTiles=P0.tiles(sel);if(!powTiles.length){log(sel.k==="osiris"?"Renaissance : personne à ramener ni à soigner à 3 cases ou moins.":sel.k==="anubis"?`${h.pow} : aucun ennemi à 2 cases n'a ${PESEE} PV ou moins (${PESEE+1} avec fièvre ou brûlure).`:sel.k==="mamiwata"?"Miroir : aucun pouvoir à copier à 3 cases ou moins.":`${h.pow} : aucune cible possible d'ici.`);return}mode="pow";updatePanel()},busy||sel.acted||sel.cd>0,"Mythe éveillé",sel.cd?`dans ${sel.cd}`:sel.acted?"":h.pow).dataset.g="pouvoir";
     else btn("Fonder un village","t-o",()=>{const u=sel;act(()=>doFound(u))},busy||!canFound(sel),"Offrandes","6");
     if(DEFRICHE.includes(sel.k)&&!sel.acted){const fo=forestsNear(sel);btn("Défricher","t-k",()=>{powTiles=forestsNear(sel);mode="defr";updatePanel()},busy||!fo.length,"Chemin",fo.length?"forêt":"aucune forêt")}
     if(sel.k&&!sel.moved&&!sel.acted){const ne=escortOf(sel).length;if(ne)btn(escorte?`Escorte : ${ne} soldat${ne>1?"s":""}`:"Escorte : non","t-k",()=>{escorte=!escorte;updatePanel()},busy,"Égide",escorte?(ne>1?"le suivent":"le suit"):"seul")}
