@@ -1,0 +1,6 @@
+#!/bin/bash
+# L'épée de Seth en gros plan, après le dessin en cours ; la file ($1) attend
+cd "$(dirname "$0")"; F=$1; kill -STOP $F; trap "kill -CONT $F" EXIT
+eval "$(sed -n '/^O=\|^cd .*M=/p;/^B=/p;/^garde()/,/^Claude/p' orishas.sh | sed 's/^cd "$(dirname "$0")"; //')"
+while ps -C sd-cli -o stat= | grep -qv Z; do sleep 1; done
+$B -s 30 -W 384 -H 384 -r $O/seth_arme_ref.png -o $O/seth_arme.png -p "Redraw this image as finished clean detailed pixel art, 16-bit SNES final boss sprite close-up, rich shading, crisp dark outline, one coherent style everywhere. Exactly the same composition, framing, sizes, pose and colors: the near dark brown fist seen from the back of the hand holds firmly the dark leather handle of one heavy ancient bronze sickle sword, small gold pommel coming out behind the fist; the blade is flat dark bronze, starts straight at the fist then widens and curves down to a sharp point, polished bright cutting edge on the lower side, engraved central groove. No guard. Behind: black pleated kilt with dark red hem, red hanging belt end, torn dark red cape at the left, dark brown legs, the far hand empty. Plain flat light gray background, no text." > /opt/sd/out/seth_arme.log 2>&1; garde $O/seth_arme.png

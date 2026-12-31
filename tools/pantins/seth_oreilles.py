@@ -22,3 +22,4 @@ z=nu([(184,96),(262,92),(262,128),(190,132)])&(v[...,0].astype(int)-v[...,2]>50)
 if 'monter' in sys.argv:
     q=np.array(Image.open('atelier/seth_oreilles.png').convert('RGB').resize((BN,BN),Image.LANCZOS)).astype(float);q+=bg-q[4,4].astype(float);y=np.arange(BN);x=np.arange(BN);s=(np.clip((U+128-y)/14,0,1)[:,None]*np.clip(np.minimum(x,BN-1-x)/6,0,1)[None])[...,None];p=o[BY:BY+BN,BX:BX+BN].astype(float);o[BY:BY+BN,BX:BX+BN]=np.clip(q*s+p*(1-s),0,255);Image.fromarray(o).save('atelier/seth_tete3.png')
 else:Image.fromarray(o).save('/tmp/claude-0/s/798190100527/scratchpad/b.png');Image.fromarray(o[BY:BY+BN,BX:BX+BN]).resize((384,384),Image.LANCZOS).save('atelier/seth_oreilles_ref.png')
+# NOTE : version refusée le 31/12, les oreilles d'origine (seth_tete2.png, seth_dieu_d.png) sont gardées.
