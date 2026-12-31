@@ -1,6 +1,6 @@
 #!/bin/bash
 # Expressions manquantes de Legba, Gu et Sakpata ; après Seth
-cd "$(dirname "$0")"; while pgrep -f "^bash egypte_[defg].sh" >/dev/null; do sleep 2; done
+cd "$(dirname "$0")"; while pgrep -f "^bash egypte_[defgh].sh" >/dev/null; do sleep 2; done
 eval "$(sed -n '/^O=\|^cd .*M=/p;/^B=/p;/^garde()/,/^Claude/p' orishas.sh | sed 's/^cd "$(dirname "$0")"; //')"
 v(){ [ -f $1_visage_$2.png ] && return; while ps -C sd-cli -o stat= | grep -qv Z; do sleep 1; done; $B -s 6 -W 384 -H 384 -r $O/$1_face_ref.png -o $1_visage_$2.png -p "Exactly the same image: same $3, same clothes, same headdress, same head position and angle, same framing, same size, same pixel art style and colors, same plain flat light grey background. Add nothing else. Change only the facial expression: $4" > /opt/sd/out/$1_visage_$2.log 2>&1; garde $1_visage_$2.png; }
 L="old African man with white beard, wide straw hat with cowries"; G="dark skinned African man with short black beard, iron hat with small iron tools"; S="dark brown skinned African man with small white dots painted on the face, cowrie cap with three feathers"
