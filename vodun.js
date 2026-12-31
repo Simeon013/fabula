@@ -294,6 +294,39 @@ osiris:{d:3800,LV:2.15,
   if(s>2.5&&!f.h){f.h=1;const v=f.tg;if(v)v.flash=E.t;E.burst(X-E.ox,Y-E.oy-16,["#c8ffb0","#ffe27a","#ffffff","#5fb46a"],40)}
   flash(max(0,1-abs(s-2.5)/.16),"220,255,190",.34);E.shake(s>1.25&&s<1.6)},
  fin(f){const v=f.v;if(v){delete v.al;delete v.vol}}},
+// Sobek : le Nil déborde sous l'ennemi ; une gueule de crocodile faite d'eau jaillit, se referme sur lui, et l'eau tourne autour de ses jambes
+sobek:{d:3600,L:58,
+ // une mâchoire d'eau vue de profil, charnière en (x,y), pointe vers d ; a : angle d'ouverture ; haut : celle du dessus
+ mach(x,y,d,a,haut,k,s,al){if(k<=0||al<=0)return;const L=this.L*k,g=haut?-1:1;c.save();c.globalAlpha=al;c.translate(px(x),px(y));c.scale(d,1);c.rotate(g*a);
+  const P=haut?[[-15,3],[-17,-9],[-10,-19],[2,-24],[12,-21],[19,-14],[40,-12],[53,-15],[61,-12],[63,-4],[60,1]]:[[-15,-3],[-16,8],[-8,15],[14,16],[40,12],[57,9],[62,3],[60,-1]],r=L/62;
+  const T=(col,e,dx=0,dy=0)=>{c.fillStyle=col;c.beginPath();P.forEach((p,i)=>{const X=(p[0]*e+dx)*r,Y=(p[1]*e+dy)*r;i?c.lineTo(X,Y):c.moveTo(X,Y)});c.closePath();c.fill()};
+  // crocs d'abord, puis la chair d'eau par-dessus leurs racines
+  for(const[w,col]of[[1.4,"#06182e"],[0,"#f2fdff"]])for(let i=0;i<9;i++){const X=(8+i*6)*r,h=(i%3===1?12:8)*r*(i>6?1.15:1);c.fillStyle=col;c.beginPath();c.moveTo(X-2.7*r-w,0);c.lineTo(X+2.7*r+w,0);c.lineTo(X+.6*r,-g*(h+w*1.8));c.fill()}
+  c.save();c.scale(1.06,1.1);T("#06182e",1);c.restore();T("#1c5c9c",.98);T("#3a92cc",.8,4,haut?-2:2);T("#7fd0ee",.5,12,haut?-6:4);
+  // l'eau coule sur les écailles
+  for(let i=0;i<16;i++){const v=(alea(i)+s*.9)%1,X=(56-66*v)*r,Y=g*(3+7*alea(i+4))*r;c.fillStyle=i%2?"#d8f6ff":"#2a76b4";c.fillRect(px(X),px(Y),5*r,1.5)}
+  if(haut){for(let i=0;i<5;i++){c.fillStyle="#06182e";c.fillRect(px((-12+i*5)*r),px((-20-(i%2)*3)*r),3*r,3*r)}c.fillStyle="#06182e";c.fillRect(px(3*r),px(-22*r),11*r,8*r);c.fillStyle="#ffe24a";c.fillRect(px(5*r),px(-20*r),7*r,4.5*r);c.fillStyle="#201400";c.fillRect(px(8.5*r),px(-20*r),1.5,4.5*r);c.fillStyle="#06182e";c.fillRect(px(54*r),px(-13*r),4*r,2.5*r)}
+  c.restore();c.globalAlpha=1},
+ geo(s,u,f){const[X,Y]=pied(f.tg.px,f.tg.py),d=f.tg.x===u.x?(u.face<0?1:-1):Math.sign(u.x-f.tg.x),k=lis(1.05,1.5,s),mord=lis(1.98,2.1,s),o=1-lis(2.55,2.95,s);return{X,Y,d,k,o,a:(.12+.62*lis(1.25,1.75,s))*(1-mord)+.05*mord,hx:X-d*(31-3*mord),hy:Y-15+26*(1-k)+18*(1-o)}},
+ fond(s,x,y,u,f){const g=this.geo(s,u,f),{X,Y,d}=g,n=lis(0,.4,s)*(1-lis(2.9,3.4,s));nuit(.55*n,"4,18,40");
+  // la case visée
+  const T=E.T,z=lis(.1,.4,s)*(1-lis(1.1,1.4,s));if(z>0){const A=f.tg.x*T+E.ox,B=f.tg.y*T+E.oy;c.fillStyle=`rgba(90,190,240,${.28*z})`;c.fillRect(A,B,T,T);c.strokeStyle=`rgba(180,236,255,${z})`;c.lineWidth=2;c.strokeRect(A+1,B+1,T-2,T-2)}
+  // la crue : elle part de ses pieds et noie le sol autour de l'ennemi
+  const q=lis(.2,1.1,s),o=1-lis(3.1,3.5,s);for(const[A,B,R,k]of[[x,y,34,lis(.1,.6,s)],[(x+X)/2,(y+Y)/2,44,q],[X,Y,56,lis(.5,1.2,s)]]){ell(A,B,R*k+2,(R*k)*.42+2,"216,246,255",.55*o);ell(A,B,R*k,R*k*.42,"16,62,118",.95*o)}
+  for(const[A,B,R,k]of[[x,y,34,lis(.1,.6,s)],[(x+X)/2,(y+Y)/2,44,q],[X,Y,56,lis(.5,1.2,s)]]){ell(A,B,R*k*.86,R*k*.35,"32,102,168",.9*o);for(let i=0;i<3;i++){const v=(s*.7+i/3)%1;ell(A,B,R*k*v*.95,R*k*v*.4,"150,220,245",.55*(1-v)*o,1.5)}}
+  halo(X,Y-30,64*g.k,"60,160,230",.32*n);
+  this.mach(g.hx,g.hy,d,g.a,1,.55+.45*g.k,s,min(1,g.k*1.6)*g.o)},
+ devant(s,x,y,u,f){const g=this.geo(s,u,f),{X,Y,d}=g,v=f.tg,o=1-lis(3.1,3.5,s);
+  this.mach(g.hx,g.hy+3,d,g.a*.55,0,.55+.45*g.k,s,min(1,g.k*1.6)*g.o*.96);
+  // l'eau bouillonne quand la gueule sort
+  const b=lis(.95,1.25,s)*(1-lis(1.7,2,s));for(let i=0;i<34;i++){const t=(alea(i)+s*1.7)%1,A=X+(alea(i+3)-.5)*92;if(b>0)carre(A,Y+4-38*sin(t*PI)*(.4+alea(i+6)),2+2*alea(i+2),["#e8faff","#7fd0ee","#2a76b4"][i%3],b)}
+  // le claquement
+  if(s>2.06&&!f.h){f.h=1;touche(v,3,["#e8faff","#7fd0ee","#2a76b4","#c8322b"],40)}
+  const m=(s-2.06)/.7;if(m>0&&m<1)for(let i=0;i<46;i++){const a=PI+alea(i)*PI,r=(26+54*alea(i+5))*m;carre(X+cos(a)*r,Y-16+sin(a)*r*.95+66*m*m,2+2.5*alea(i+8),["#ffffff","#9fe0f6","#3a92cc"][i%3],1.5*(1-m))}
+  for(let i=0;i<3;i++)onde(X,Y,(s-2.08-i*.13)/.7,48,i%2?"255,255,255":"110,206,240",3);
+  // il reste pris : des anneaux d'eau lui serrent les jambes
+  const e=lis(2.4,2.7,s)*o;if(e>0){ell(X,Y,17,7,"24,84,146",.95*e);for(let i=0;i<4;i++){const a=s*7+i*1.7,R=16-i*1.5;for(const[w,col]of[[4,"10,40,84"],[2.4,"96,196,236"],[1,"236,252,255"]]){c.strokeStyle=`rgba(${col},${e})`;c.lineWidth=w;c.beginPath();c.ellipse(X,Y-2-i*4.5,R,R*.36,0,a,a+3.4);c.stroke()}}}
+  flash(max(0,1-abs(s-2.08)/.1),"200,240,255",.4);E.shake(s>1.05&&s<1.4||s>2.06&&s<2.4)}},
 // Seth : la foudre rouge frappe son épée levée, le désert se lève derrière elle ; une trombe de sable prend toute la zone, soulève les ennemis et les laisse ensablés
 seth:{d:3700,H:128,
  geo(f){const[X,Y]=pied(...f.at);return[X,Y]},

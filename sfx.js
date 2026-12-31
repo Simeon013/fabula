@@ -113,7 +113,10 @@ const POUVOIR={
  sekhmet:t=>{noise(t+.35,{a:.85,ft:"lowpass",f:300,f2:1500,dec:.12,vol:.24});tone(t+.1,{type:"sine",f:55,f2:82,a:.9,dec:.3,vol:.2}); // elle inspire
   [[150,74,.2],[101,52,.17],[212,96,.07]].forEach(([f,g,v])=>tone(t+1.42,{type:"sawtooth",f,f2:g,a:.07,dec:1.05,vol:v}));for(let i=0;i<11;i++)noise(t+1.42+i*.075,{a:.02,ft:"lowpass",f:950-i*40,f2:320,dec:.09,vol:.42-i*.02}); // le rugissement gronde
   noise(t+1.5,{a:.12,f:1300,f2:420,q:.5,dec:1.1,vol:.34});for(let i=0;i<12;i++)noise(t+1.8+i*.11,{f:2300+(i%3)*500,q:6,dec:.03,vol:.09});impact(t+1.6,true)},
- sobek:t=>{noise(t,{ft:"lowpass",a:.15,f:300,f2:900,dec:.3,vol:.3});tone(t+.05,{type:"sawtooth",f:58,f2:44,dec:.4,vol:.18});impact(t+.47,true);noise(t+.47,{f:1800,q:2,dec:.08,vol:.3})},
+ sobek:t=>{noise(t+.1,{ft:"lowpass",a:.5,f:180,f2:620,dec:.9,vol:.36}); // la crue monte
+  noise(t+1.05,{ft:"bandpass",a:.12,f:500,f2:1500,q:.7,dec:.5,vol:.34});tone(t+1.15,{type:"sawtooth",f:46,f2:74,a:.25,dec:.75,vol:.17});tone(t+1.15,{type:"square",f:31,f2:52,a:.25,dec:.75,vol:.07}); // la gueule sort, il gronde
+  impact(t+2.06,true);noise(t+2.06,{f:2100,q:2.4,dec:.07,vol:.4});noise(t+2.1,{ft:"highpass",f:1400,f2:500,dec:.7,vol:.28});tone(t+2.06,{f:96,f2:34,dec:.5,vol:.26}); // le claquement
+  [0,.16,.32].forEach((d,k)=>tone(t+2.5+d,{f:520-90*k,f2:300-60*k,dec:.16,vol:.05}))},
  heviosso:t=>{noise(t,{ft:"lowpass",a:.7,f:90,f2:220,dec:.6,vol:.4});tone(t+.5,{type:"sawtooth",f:75,f2:48,a:.1,dec:.6,vol:.16});tone(t+1.1,{f:1400,f2:700,dec:.25,vol:.07});noise(t+1.2,{ft:"highpass",f:2500,dec:.08,vol:.3})},
  orage:t=>{for(const d of[0,.16,.34]){noise(t+.6+d,{ft:"highpass",f:1500,dec:.08,vol:.5});noise(t+.62+d,{ft:"lowpass",f:900,f2:80,dec:1.1,vol:.4})}},
  sakpata:t=>{noise(t,{a:.5,f:300,f2:1400,q:.8,dec:.9,vol:.32});for(let i=0;i<14;i++)noise(t+.4+i*.07,{f:2600+Math.random()*1500,q:7,dec:.03,vol:.09});tone(t+1.6,{type:"triangle",f:150,f2:80,dec:.5,vol:.18})},
