@@ -31,7 +31,7 @@ o_=p['tete'];corn=np.zeros((m.H,m.W,4),np.float32)
 for e_,c_ in((25,NOIR),(14,(250,238,214))):
     for s_ in(-1,1):
         L_=np.array([(255+s_*x,y) for x,y in((8,104),(26,96),(38,80),(45,60),(47,36),(44,14))],np.int32);t_=np.zeros((m.H,m.W),np.uint8);cv2.polylines(t_,[L_],False,1,e_);corn[t_>0]=(*c_,1)
-z=(corn[...,3]>0)&~(((X_-255)/31)**2+((Y_-65)/31)**2<1)&(Y_<108);o_[z]=corn[z]
+z=(corn[...,3]>0)&~(((X_-255)/31)**2+((Y_-65)/31)**2<1)&(Y_<108);cornes=z;o_[z]=corn[z]
 p['piedP']=m.sous(m.morceau(P((214,683),(249,683),(249,700),(264,716),(300,730),(313,742),(307,752),(210,750),(208,720))),m.os((232,620),(231,696),24,PEAU,OMBRE))
 p['piedL']=m.sous(m.morceau(P((256,683),(291,683),(291,698),(308,714),(345,726),(346,738),(314,738),(286,722),(264,708))),m.os((272,620),(272,694),22,LOIN));p['piedL']=m.sous(p['piedL'],m.os((274,712),(310,726),12,LOIN))
 VX,VY,VN=192,108,160;m.VIS={k:p['tete'] for k in('calme','douleur','pouvoir','effort')}
@@ -39,6 +39,7 @@ for v_ in('douleur','pouvoir','effort'):
     f_=f'{D}/atelier/isis_{v_}.png'
     if os.path.exists(f_):
         b_=S0.copy();b_[VY:VY+VN,VX:VX+VN]=np.array(Image.open(f_).convert('RGB').resize((VN,VN),Image.LANCZOS)).astype(np.float32);n_=P((268,160),(326,150),(326,244),(280,244),(276,220));b_[~n_]=S0[~n_];m.VIS[v_]=m.morceau(tete|(n_&(Y_<242)),b_)
+        m.VIS[v_][cornes]=corn[cornes]
         if v_=='pouvoir':oeil(m.VIS[v_],(150,250,240))
         elif v_=='effort':oeil(m.VIS[v_])
 def pose(M,i):
