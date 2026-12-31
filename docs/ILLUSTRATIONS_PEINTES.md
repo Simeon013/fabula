@@ -19,3 +19,11 @@ Les anciennes sont plus vives et plus dramatiques : fond sombre, contour de lumi
 > Digital painting filling the entire canvas edge to edge, no frame, no border, no text. Front-facing portrait from head to waist of *[Légende : peau très foncée, traits ouest-africains, coiffure, tenue et objet de sa figure]*, *[décor sombre lié au mythe]*, warm ember and gold rim light on hair and shoulders, rich deep colors, rich painterly brushwork, stylized game character art, centered. Exactly two arms, bare forehead with no mark.
 
 Ordre : Ogun, Oya (cuivre, sans garde, tissu droit), Yemoja (éventail rond, longues tresses, robe bleue et blanche), Mami Wata, Shango, Oshun, Èṣù, Ochosi, Mawu.
+
+## 31 décembre : première série avec la lumière des anciennes
+
+Images entières : `tools/pantins/atelier/or_<clé>.webp` ; cadrées et retouchées par `tools/pantins/or_cadre.py` : `atelier/fin_<clé>.webp` (480×640). En attente d'accord avant `img/legendes`.
+
+- Bien : Ogun (graine 171), Oya (274), Yemoja (175), Mami Wata (279, cadrée au-dessus de la taille), Shango (172), Oshun (173).
+- À faire : Èṣù, Ochosi, Mawu (quota atteint après 8 images), puis Legba, Heviosso, Gu, Sakpata, Dan.
+- Consigne qui marche : celle de la section « Lumière », avec « realistic face », décor de nuit ou d'orage. Pour les armes, éviter « sword » ; pour l'afro, « dense tightly coiled 4C kinky hair, perfectly round ».
