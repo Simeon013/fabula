@@ -100,7 +100,7 @@ const HEROES={
  osiris:{name:"Osiris",team:"jn",origin:"Roi des morts et du renouveau · Égypte",role:"Résurrection",pv:10,atq:2,dep:4,cd:3,col:{s:"#4f8a4a",c:P.white,d:P.gold,h:P.white},
   pow:"Renaissance",powText:"Ramène à côté de lui une Légende oubliée de ton équipe, avec la moitié de ses PV. Elle peut agir tout de suite.",pas:"Mort et renaissant",pasText:"Quand il est oublié, il revient dès ton prochain tour.",acc:()=>{}},
  seth:{name:"Seth",team:"jn",origin:"Dieu du désert, de l'orage et du chaos · Égypte",role:"Chaos",pv:10,atq:2,dep:4,cd:3,col:{s:P.black,c:P.red,d:P.redD,h:P.red},
-  pow:"Tempête du désert",powText:"Zone de 3×3 cases, à 3 cases ou moins : 1 dégât aux ennemis, et −1 déplacement à leur prochain tour.",pas:"Seigneur du chaos",pasText:"+1 attaque contre un ennemi ralenti, immobilisé ou protégé par un bouclier.",acc:()=>{}},
+  pow:"Tempête du désert",powText:"Zone de 3×3 cases, à 3 cases ou moins : 1 dégât aux ennemis, ralentis pendant 2 tours.",pas:"Seigneur du chaos",pasText:"+1 attaque contre un ennemi ralenti, immobilisé ou protégé par un bouclier.",acc:()=>{}},
  anubis:{name:"Anubis",team:"jn",origin:"Dieu chacal, guide et juge des morts · Égypte",role:"Exécution",pv:9,atq:2,dep:4,cd:3,col:{s:P.black,c:P.gold,d:P.deep,h:P.black},
   pow:"Pesée du cœur",powText:"Un ennemi à 2 cases ou moins qui n'a plus que 4 PV ou moins est vaincu, même s'il a un bouclier. 5 PV s'il a la fièvre ou une brûlure.",pas:"Guide des âmes",pasText:"Regagne 1 PV quand une unité tombe à 2 cases de lui ou moins.",acc:()=>{}},
  sekhmet:{name:"Sekhmet",team:"jn",origin:"Déesse lionne de la guerre et des fièvres · Égypte",role:"Assaut",pv:9,atq:2,dep:4,cd:4,col:{s:P.ochre,c:P.red,d:P.redD,h:P.ochre},
@@ -151,7 +151,7 @@ const ANIM={oya:{d:"/pixellab",m:[26,46],g:[41,72],sz:53},yemoja:{d:"/pixellab",
 // Légendes sculptées en code (tools/sculpte) : 12 images par mouvement ; « haut » = vide au-dessus de la tête
 if(!ANCIENS)for(const k of SCULPTEES)ANIM[k]={m:[36,68],g:[60,112],sz:80,n:12,haut:22,d:SCULPT1?"/v1":""};
 // Vodun et Orishas redessinés : dessins tirés d'un modèle d'images, animés en pantin (tools/pantins), deux fois plus fins que la carte
-const FINES=[...VODUN,"shango","ogun","oshun","oya","yemoja","esu","ochosi","tano","yaa","asase","anansi","sasabonsam","anubis","horus","sekhmet","isis"];for(const k of FINES)ANIM[k]={m:[36,68],g:[60,112],sz:160,n:12,haut:22,fin:2,d:"/flux"};
+const FINES=[...VODUN,"shango","ogun","oshun","oya","yemoja","esu","ochosi","tano","yaa","asase","anansi","sasabonsam","anubis","horus","sekhmet","isis","seth"];for(const k of FINES)ANIM[k]={m:[36,68],g:[60,112],sz:160,n:12,haut:22,fin:2,d:"/flux"};
 ANIM.mawulisa.k=ANIM.oshun.k=ANIM.ochosi.k=[...ANIM_K,"nu"]; // « nu » : bras levés sans les astres, qui volent au-dessus d'elle pendant le pouvoir
 // dans la vitrine (petit jeu dans un cadre), on ne charge que les Légendes de la scène
 function chargeAnim(hk){const H0=HEROES[hk],A0=ANIM[hk];if(!A0||H0.anim)return;H0.anim={};H0.big={};const ks=A0.k||ANIM_K;
@@ -976,8 +976,8 @@ const POW={
   run:async(u,t,hid)=>{const v=osirisQui(u.team);if(!v||unitAt(...t))return;await play({k:"osiris",u,dest:t,qui:v.k},hid);v.oubli=0;v.x=v.px=t[0];v.y=v.py=t[1];v.pv=Math.ceil(v.max/2);v.buf=[];v.shield=null;v.undo=null;v.moved=v.acted=false;G.renait=v.id;
    log(`${name(v)} revient${FEM.includes(v.k)?", ramenée":", ramené"} par Osiris.`,u.team===ME?"ok":"ia");computeVis()}},
  seth:{tiles:u=>{const o=[];for(let y=u.y-3;y<=u.y+3;y++)for(let x=u.x-3;x<=u.x+3;x++)if(inB(x,y)&&man({x,y},u)<=3)o.push([x,y]);return o},
-  ai:u=>{let best=null;for(const t of POW.seth.tiles(u)){const vs=sethVictimes(u,t),s=vs.reduce((a,v)=>a+valKill(v,1)+.7,0);if(vs.length&&(!best||s>best.s))best={s,t}}return best},
-  run:async(u,t,hid)=>{const vs=sethVictimes(u,t);u.face=Math.sign(t[0]-u.x)||u.face;await play({k:"seth",u,at:t,vs},hid);for(const v of vs){v.buf.push({dep:-1,t:2});hurt(v,1,u.team)}}},
+  ai:u=>{let best=null;for(const t of POW.seth.tiles(u)){const vs=sethVictimes(u,t),s=vs.reduce((a,v)=>a+valKill(v,1)+1,0);if(vs.length&&(!best||s>best.s))best={s,t}}return best},
+  run:async(u,t,hid)=>{const vs=sethVictimes(u,t);u.face=Math.sign(t[0]-u.x)||u.face;await play({k:"seth",u,at:t,vs},hid);for(const v of vs){v.buf.push({dep:-1,t:3});hurt(v,1,u.team)}}},
  anubis:{tiles:u=>foesOf(u).filter(v=>man(v,u)<=2&&pesable(v)&&(u.team!==ME||seen(v))).map(v=>[v.x,v.y]),
   ai:u=>{let best=null;for(const v of foesOf(u).filter(v=>man(v,u)<=2&&pesable(v))){const s=v.pv*(v.k?1.4:1)+(v.k?9:3.2);if(!best||s>best.s)best={s,t:[v.x,v.y]}}return best},
   run:async(u,t,hid)=>{const v=unitAt(...t);if(!v||!pesable(v))return;u.face=Math.sign(t[0]-u.x)||u.face;await play({k:"anubis",u,tg:v,dmgV:v.pv},hid);v.shield=null;hurt(v,v.pv,u.team)}},

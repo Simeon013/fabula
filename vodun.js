@@ -267,6 +267,39 @@ isis:{d:3600,
    const m=lis(.85,1.05,z)*(1-lis(1.45,1.68,z));if(m>0){const A=px(X-13),B=px(Y-55-5*lis(.85,1.3,z));c.globalAlpha=m;c.fillStyle="#0c1c38";c.fillRect(A-2,B-2,30,15);c.fillStyle="#7fd6e6";c.fillRect(A,B,9,6);c.fillRect(A+1,B+6,7,2);c.fillRect(A+2.5,B+8,4,2);c.fillStyle="#0c1c38";c.fillRect(A+4,B+1.5,1,6);c.fillRect(A+2,B+3,5,1);c.fillStyle="#d8fff2";const G=["0100111","1110001","0100111","0000100","0000111"];G.forEach((l,j)=>[...l].forEach((p,h)=>p==="1"&&c.fillRect(A+11+h*2,B+j*2,2,2)));c.globalAlpha=1}}
   if(s>2.32&&!f.h){f.h=1;for(const v of f.al){v.flash=E.t;E.burst(v.x*E.T+16,v.y*E.T+14,["#7fd6e6","#fff6cc","#f2c14e"],14)}}
   for(let i=0;i<22;i++){const q=(s*.45+alea(i))%1,r=lis(.4,.9,s)*(1-lis(2.6,3,s));carre(x+(alea(i+4)-.5)*140,y+4-72*q,1.5+alea(i),i%2?"#c8fff4":"#ffe9a0",sin(q*PI)*r)}flash(max(0,1-abs(s-.95)/.14),"200,255,246",.22);flash(max(0,1-abs(s-2.32)/.12),"200,255,246",.2)}},
+// Seth : la foudre rouge frappe son épée levée, le désert se lève derrière elle ; une trombe de sable prend toute la zone, soulève les ennemis et les laisse ensablés
+seth:{d:3700,H:128,
+ geo(f){const[X,Y]=pied(...f.at);return[X,Y]},
+ // une trombe : anneaux empilés, étroite au sol, large au ciel ; av : la moitié de devant
+ trombe(X,Y,s,k,al,av){if(k<=0||al<=0)return;const n=30,H=this.H*k;for(let i=0;i<n;i++){const v=i/(n-1),y=Y-2-H*v,r=(9+45*v**1.25+3*sin(i*1.9+s*7))*(.45+.55*k),x=X+(10*sin(s*3.1+v*3.4)*v+3*sin(s*8+v*9))*(E.reduce?.3:1),q=r*.3,a=al*(1-.45*v*v);
+   const col=["#5a1a16","#8e2f1c","#c4552a","#e2944a","#f4c87e"];c.lineCap="butt";c.globalAlpha=a*(av?.62:.9);
+   if(!av){c.fillStyle=i%3?"#7a2619":"#5a1a16";c.beginPath();c.ellipse(px(x),px(y),r,q,0,0,7);c.fill()}
+   for(let j=0;j<3;j++){const w=s*(9-3.5*v)+i*.75+j*2.1,m=((w%(2*PI))+2*PI)%(2*PI),dv=m<PI;if(dv!==!!av)continue;c.strokeStyle=col[(i*2+j*3)%5];c.lineWidth=2+1.6*alea(i*5+j);c.beginPath();c.ellipse(px(x),px(y),r,q,0,m,min(m+1.5,dv?PI:2*PI));c.stroke()}}c.globalAlpha=1},
+ fond(s,x,y,u,f){const[X,Y]=this.geo(f),T=E.T,n=lis(0,.45,s)*(1-lis(3.1,3.55,s));nuit(.55*n,"44,10,10");halo(X,Y-50,120*lis(.9,1.5,s),"224,96,40",.34*n);
+  // la zone prise dans la tempête
+  const z=lis(.1,.45,s)*(1-lis(3,3.4,s));for(let j=-1;j<=1;j++)for(let i=-1;i<=1;i++){const A=(f.at[0]+i)*T+E.ox,B=(f.at[1]+j)*T+E.oy,g=lis(1.2+.12*hypot(i,j),1.5+.12*hypot(i,j),s);c.fillStyle=`rgba(${g>.5?"206,140,66":"230,70,40"},${(.26+.3*g)*z})`;c.fillRect(A,B,T,T);for(let q=0;q<5;q++){const v=(alea(q+i*3+j*7)+s*1.6)%1;c.fillStyle=`rgba(255,216,150,${.8*g*z*sin(v*PI)})`;c.fillRect(px(A+v*26),px(B+5+q*5.5),7,1.5)}}
+  c.strokeStyle=`rgba(255,150,80,${.95*z})`;c.lineWidth=2;c.strokeRect((f.at[0]-1)*T+E.ox+1,(f.at[1]-1)*T+E.oy+1,T*3-2,T*3-2);
+  // le mur de sable du désert roule derrière lui
+  const m=lis(.25,.9,s)*(1-lis(1.5,2.1,s));if(m>0)for(const[e,dy,col]of[[1,0,"#40201a"],[.84,3,"#7a4630"],[.66,7,"#ad7644"],[.44,12,"#d8ac70"]]){c.globalAlpha=.86*m;c.fillStyle=col;for(let i=-32;i<=32;i++){const a=i/32,h=(20+42*(1-a*a)+7*sin(i*.55+s*3)+6*sin(i*1.25-s*5)+5*alea(i+floor(s*8)))*m*e*sqrt(max(0,1-a*a*.96));if(h>dy)c.fillRect(px(x+i*3*(.6+.4*e)*1.05),floor((y+2-h)/3)*3,4,h-dy*.7)}c.globalAlpha=1}
+  if(m>0)for(let i=0;i<34;i++){const q=(alea(i)+s*1.3)%1;carre(x+(alea(i+2)-.5)*190,y-6-62*q*m,2+2*alea(i+5),["#f4c87e","#d98f4a","#7d2f1c"][i%3],sin(q*PI)*m)}
+  cercle(x,y,26*lis(.1,.5,s),9.5*lis(.1,.5,s),-s*1.6,"255,90,50",n*(1-lis(2.6,3,s)));
+  const k=lis(1.15,1.75,s),o=1-lis(2.75,3.25,s);this.trombe(X,Y+12,s,k,o,0);
+  // les ennemis sont soulevés et tournent
+  const l=lis(1.55,1.95,s)*(1-lis(2.42,2.62,s));f.vs.forEach((v,i)=>{v.vol=l*(.55+.12*sin(s*8+i*2))})},
+ devant(s,x,y,u,f){const[X,Y]=this.geo(f),d=u.face<0?-1:1,ex=x+d*13,ey=y-53,k=lis(1.15,1.75,s),o=1-lis(2.75,3.25,s);
+  // la foudre rouge sur l'épée
+  const e=max(0,1-abs(s-.68)/.2);if(e>0)foudre(ex+d*26,ey-120,ex,ey,floor(s*16),2.4,min(1,e*1.6),["200,20,24","255,96,60","255,236,210"]);const ch=lis(.62,.75,s)*(1-lis(1.25,1.5,s));if(ch>0){halo(ex,ey,20*ch,"255,60,40",.7*ch);for(let i=0;i<8;i++){const a=alea(i+floor(s*18))*6.3;carre(ex+cos(a)*13,ey+sin(a)*13,2,i%2?"#ffd8b0":"#ff5a3c",ch)}}
+  // le sable part de l'épée vers la zone
+  for(let i=0;i<60;i++){const q=(s-.85-alea(i)*.5)/.5;if(q<=0||q>=1)continue;const z=q*q*(3-2*q);carre(ex+(X-ex)*z+(alea(i+3)-.5)*26*sin(q*PI),ey+(Y-ey)*z-30*sin(q*PI)+(alea(i+7)-.5)*24*sin(q*PI),2+2*alea(i+2),["#f4c87e","#e2944a","#c4552a"][i%3],sin(q*PI)*1.4)}
+  this.trombe(X,Y+12,s,k,o,1);
+  if(k*o>0){for(let i=0;i<40;i++){const v=(alea(i)+s*.5)%1,a=s*(8-3*v)+i*2.4,r=(20+50*v)*(.5+.5*k);if(sin(a)>-.3)carre(X+cos(a)*r,Y+10-this.H*v*k+sin(a)*r*.3,2+2.5*alea(i+4),["#f4c87e","#8e2f1c","#3a1410"][i%3],k*o)}
+   if(floor(s*7)%2===0&&s>1.5&&s<2.7)foudre(X+(alea(floor(s*7))-.5)*40,Y-this.H+6,X+(alea(floor(s*7)+4)-.5)*50,Y+6,floor(s*7),1.3,.95*o,["200,20,24","255,96,60","255,236,210"])}
+  if(s>2.58&&!f.h){f.h=1;for(const v of f.vs){v.vol=0;touche(v,1,["#f4c87e","#e2944a","#8e2f1c"],24)}}
+  if(s>2.95&&!f.n){f.n=1;for(const v of f.vs)E.annonce(v,{_dep:1})}
+  // ils retombent ensablés : le sable leur serre les jambes
+  const b=lis(2.6,2.8,s)*(1-lis(3.5,3.7,s));if(b>0)for(const v of f.vs){const[A,B]=pied(v.px,v.py);ell(A,B,14,5.5,"150,84,40",.9*b);ell(A,B-2,11,4,"222,160,88",.95*b);for(let i=0;i<3;i++){const a=s*6+i*2.1;c.strokeStyle=`rgba(255,220,150,${.9*b})`;c.lineWidth=1.6;c.beginPath();c.ellipse(A,B-3-i*4,13-i*2,4.5-i*.7,0,a,a+2.4);c.stroke()}}
+  flash(max(0,1-abs(s-.68)/.12),"255,120,90",.42);flash(max(0,1-abs(s-2.6)/.1),"255,200,140",.24);E.shake(s>.62&&s<.85||s>1.3&&s<2.65)},
+ fin(f){for(const v of f.vs)delete v.vol}},
 // Sekhmet : l'Œil de Rê rougit derrière elle, elle aspire la chaleur du désert, puis son rugissement la rend en un torrent de feu qui change le sol en braise
 sekhmet:{d:3500,R:1.32,
  geo(u,f){const[x,y]=pied(u.px,u.py),[dx,dy]=f.dir,h=abs(dx),d=u.face<0?-1:1,mx=x+(h?dx:d)*(h?13:9),my=y-36;return{x,y,mx,my,dx,dy,ax:x+dx*74,ay:h?y-12:y-12+dy*74}},
