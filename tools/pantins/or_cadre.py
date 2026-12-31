@@ -10,12 +10,17 @@ def pose(a,k,x,y,m,f=10): # recolle la retouche k, seulement là où m vaut 1, b
     for q in m:cv2.fillPoly(M,[np.array(q,np.int32)],1)
     M=cv2.GaussianBlur(M,(0,0),f)[...,None];z=a[y:y+h,x:x+w].astype(float);a[y:y+h,x:x+w]=(r*M+z*(1-M)).astype(np.uint8);return a
 def gomme(a,q,r=7):m=np.zeros(a.shape[:2],np.uint8);cv2.polylines(m,[np.array(q,np.int32)],False,255,r[0]);return cv2.inpaint(a,m,r[1],cv2.INPAINT_TELEA)
+def lame(o,a,y0=560,y1=800,y2=892): # Oya : sans garde, la lame (image d'origine o) est allongée jusque dans le poing
+    w=cv2.resize(o[y0:y1],None,fx=1,fy=(y2-y0)/(y1-y0),interpolation=cv2.INTER_CUBIC);b=a.copy();b[y0:y2]=w
+    M=np.zeros(a.shape[:2],np.float32);cv2.fillPoly(M,[np.array([(60,y0),(230,y0),(230,866),(188,878),(164,880),(120,880),(100,872),(60,850)],np.int32)],1)
+    x=np.arange(a.shape[1]);C=np.clip(np.minimum((x-70)/24,(224-x)/38),0,1);C=(C*C*(3-2*C)).astype(np.float32) # côtés très fondus dans le ciel
+    M=(cv2.GaussianBlur(M,(0,0),2.2)*C)[...,None];return (b*M+a*(1-M)).astype(np.uint8)
 for k,(x,y,w) in CAD.items():
     a=np.array(Image.open(D+f'or_{k}.webp').convert('RGB')).copy()
     if k=='yemoja':a=gomme(a,[(277,146),(233,296)],(17,7))
     if k=='mamiwata':a=gomme(a,[(554,276),(554,300)],(34,7))
     if k=='ogun':a=pose(a,k,0,560,[[(150,305),(290,305),(290,640),(150,640)]])
-    if k=='oya':a=pose(a,k,0,680,[[(66,90),(240,90),(240,250),(66,250)]],8)
+    if k=='oya':a=lame(a,pose(a.copy(),k,0,680,[[(66,90),(240,90),(240,250),(66,250)]],8))
     h=w*4//3;Image.fromarray(a[y:y+h,x:x+w]).resize((480,640),Image.LANCZOS).save(D+f'fin_{k}.webp',quality=90)
 W=Image.new('RGB',(6*326,2*440),(24,20,26))
 for i,k in enumerate(CAD):
