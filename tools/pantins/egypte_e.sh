@@ -1,0 +1,6 @@
+#!/bin/bash
+# Seth, d'après la tête de sceptre du Met (555856), une épée courbe (322443) et l'ébauche de sa tête ; après Osiris et Sobek
+cd "$(dirname "$0")"; while pgrep -f "^bash egypte_d.sh" >/dev/null; do sleep 2; done
+eval "$(sed -n '/^A=/p;/^Z=/p;/^e()/p' egypte.sh)"
+eval "$(sed -n '/^O=\|^cd .*M=/p;/^B=/p;/^garde()/,/^Claude/p' orishas.sh | sed 's/^cd "$(dirname "$0")"; //')"
+e seth 407 "Seth, god of the desert, storm and chaos: powerful warrior's human body with the head of the mythical SETH ANIMAL exactly like the head of image 1: very long slender muzzle curved downward like an anteater, two very tall upright ears with flat squared tips, narrow fierce amber eye with black kohl, dark reddish brown fur, no crown, no jackal head. Long striped dark red and gold wig falling on the shoulders. Wide beaded collar red, black and gold, gold armbands and bracelets, bare chest, short pleated black linen kilt with dark red edge and a gold belt with a long red hanging end. The far hand holds one bronze curved sickle sword shaped like the sword of image 2, short handle in the fist, blade pointing down in front of him; the near arm hangs relaxed along the body, hand empty." "seth_tete_ref seth_epee_ref"
