@@ -22,7 +22,8 @@ for q in range(3):
     for i,(x,y) in enumerate(pts[::2]):cv2.circle(o,(x,y),2,((226,176,54),(40,84,170),(226,176,54),(170,40,36))[i%4],-1)
     x,y=pts[-1];cv2.ellipse(o,(x,y+4),(5,8),0,0,360,(12,10,14),-1);cv2.ellipse(o,(x,y+4),(3,6),0,0,360,(226,176,54),-1)
 if 'monter' in sys.argv:
-    q=np.array(Image.open('atelier/osiris_tete2.png').convert('RGB').resize((256,256),Image.LANCZOS)).astype(float);q+=bg-q[4,4].astype(float);s=np.clip((236-np.arange(256))/14,0,1)[:,None,None];x=np.arange(256);s=s*np.clip(np.minimum(x,255-x)/6,0,1)[None,:,None]
+    q=np.array(Image.open('atelier/osiris_tete2.png').convert('RGB').resize((256,256),Image.LANCZOS)).astype(float);q+=bg-q[4,4].astype(float);rf=np.array(Image.open('atelier/osiris_tete2_ref.png').convert('RGB').resize((256,256),Image.LANCZOS)).astype(float);vide=(np.abs(rf-bg).max(2)<12).astype(np.uint8);vide[:,100:]=0;vide[150:]=0;vide=cv2.erode(vide,np.ones((3,3)))>0;q[vide]=bg # une plume en trop
+    s=np.clip((236-np.arange(256))/14,0,1)[:,None,None];x=np.arange(256);s=s*np.clip(np.minimum(x,255-x)/6,0,1)[None,:,None]
     p=o[0:256,128:384].astype(float);o[0:256,128:384]=np.clip(q*s+p*(1-s),0,255);
     q=np.array(Image.open('atelier/osiris_fleau.png').convert('RGB').resize((192,192),Image.LANCZOS)).astype(float);q+=bg-q[4,4].astype(float);x=np.arange(192);w=np.clip(np.minimum(x,191-x)/8,0,1);s=(w[:,None]*w[None])[...,None];p=o[380:572,100:292].astype(float);o[380:572,100:292]=np.clip(q*s+p*(1-s),0,255);Image.fromarray(o).save('atelier/osiris_dieu_d.png')
 else:Image.fromarray(o).save('/tmp/claude-0/s/798190100527/scratchpad/b.png');Image.fromarray(o[0:256,128:384]).resize((384,384),Image.LANCZOS).save('atelier/osiris_tete2_ref.png');Image.fromarray(o[380:572,100:292]).resize((384,384),Image.LANCZOS).save('atelier/osiris_fleau_ref.png')

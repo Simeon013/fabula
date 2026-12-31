@@ -10,5 +10,8 @@ cv2.fillPoly(a,[l],(122,82,44));cv2.polylines(a,[l],True,K,3)
 cv2.polylines(a,[np.array([(238,420),(258,436),(280,452),(304,468),(324,490),(340,520)],np.int32)],False,(76,48,30),3);cv2.polylines(a,[np.array([(262,456),(280,475),(300,489),(320,503),(336,523),(346,540)],np.int32)],False,(244,214,140),3)
 a[main>0]=s0[main>0]
 if 'monter' in sys.argv:
-    q=np.array(Image.open('atelier/seth_arme.png').convert('RGB').resize((N,N),Image.LANCZOS)).astype(float);q+=bg-q[4,-5].astype(float);x=np.arange(N);w=np.clip(np.minimum(x,N-1-x)/8,0,1);s=(w[:,None]*w[None])[...,None];p=a[Y:Y+N,X:X+N].astype(float);a[Y:Y+N,X:X+N]=np.clip(q*s+p*(1-s),0,255);Image.fromarray(a).save('atelier/seth_dieu_e.png')
+    q=np.array(Image.open('atelier/seth_arme.png').convert('RGB').resize((N,N),Image.LANCZOS)).astype(float);q+=bg-q[4,-5].astype(float)
+    r=a[Y:Y+N,X:X+N].astype(float);m=(np.abs(r-bg).max(2)>40)&(r.max(2)>30);m[:,95:215]=False # accorder la lumière au corps, hors de l'épée
+    g=np.median(r[m]/np.maximum(q[m],6),0);print('gain',g);e=np.abs(q-bg).max(2)>26;q[e]*=np.clip(g,.8,1.5)
+    x=np.arange(N);w=np.clip(np.minimum(x,N-1-x)/8,0,1);s=(w[:,None]*w[None])[...,None];p=a[Y:Y+N,X:X+N].astype(float);a[Y:Y+N,X:X+N]=np.clip(q*s+p*(1-s),0,255);Image.fromarray(a).save('atelier/seth_dieu_e.png')
 else:Image.fromarray(a[Y:Y+N,X:X+N]).resize((384,384),Image.LANCZOS).save('atelier/seth_arme_ref.png')
