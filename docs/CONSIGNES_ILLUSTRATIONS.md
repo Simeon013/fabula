@@ -36,3 +36,9 @@ Après chaque lot : copier dans `tools/pantins/atelier/or_<clé>.webp`, contrôl
 Petits portraits des six premières (x, y, côté) : ogun 168 20 260 ; oya 150 75 330 ; yemoja 152 60 280 ; mamiwata 133 40 300 ; shango 172 50 290 ; oshun 145 20 310.
 
 **Style choisi (1er janvier) :** l'utilisateur a comparé les deux outils et préfère nettement Z-Image Turbo. Ne plus faire d'illustration peinte avec l'outil local (`peint_local.sh`, essai arrêté). Il a demandé de peindre automatiquement les illustrations restantes dès que le quota revient, chaque jour, sans attendre de nouvelle demande. La publication, elle, attend son accord.
+
+## Avancement
+
+- **1er janvier :** Èṣù, Ochosi (tige et flèche effacées, corde refaite), Mawu, Legba, Heviosso, Gu, Sakpata (manche raccourci). 13 illustrations sur 26 prêtes dans `atelier/fin_<clé>.webp`.
+- **Dan :** la consigne a déclenché par erreur le filtre automatique de l'outil (image « maybe not safe »), alors qu'il s'agit d'un simple serpent. Réessayer avec une phrase courte et claire ; si le filtre refuse encore, ne pas insister et le dire à l'utilisateur.
+- **Suite :** Dan, Tano, Yaa Asantewaa, Asase Yaa, Anansi, Sasabonsam, Anubis, Horus, puis Sekhmet, Isis, Seth, Osiris, Sobek.
